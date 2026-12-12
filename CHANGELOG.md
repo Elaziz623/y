@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.30.0 — 2026-12-12
+- Y Fit › Antrenman: her hareketin altında nerede yapılacağı yazar: Salon, Salon ya da ev, Ev.
+- Ekipmansız yapılabilen hareketler (şınav, plank vb.) kendiliğinden "Salon ya da ev" olur; hazır ev programlarında da öyle görünür.
+- Planımı düzenle'de her hareketin yanından yeri değiştirebilirsin.
+
 ## 1.29.0 — 2026-12-12
 - Y Fit › Vücut: hedefe ne zaman varacağın tahmin ediliyor. Son 4 haftanın 7 günlük ortalamasına göre haftalık hızı ve tahmini varış tarihini yazar ("Son 4 hafta: haftada −0,6 kg. Bu hızla hedefe tahmini varış: 18 Ocak").
 - 2 haftadan az tartı varsa, son tartı 2 haftadan eskiyse ya da kilo ters yöne gidiyorsa tarih uydurulmaz; kısa bir not çıkar. Hedefteyken gizlenir. Yağ verme, koruma ve kas kazanma için ayrı çalışır.
