@@ -1,5 +1,5 @@
-const C='y-v13';
-const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
+const C='y-v14';
+const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let slowUntil=0;
@@ -30,4 +30,14 @@ self.addEventListener('fetch',e=>{
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'||(u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'))){
     e.respondWith(cacheFirst(e.request));
   }
+});
+
+/* Hatırlatma bildirimine dokununca: Y açıksa öne getirilip ilgili ekrana gidilir, kapalıysa o ekranla açılır. */
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const h=(e.notification.data&&e.notification.data.hash)||'',url=new URL('./'+(h?'#'+h:''),self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+    for(const c of list)if(new URL(c.url).origin===location.origin&&'focus' in c)return c.focus().then(w=>{(w||c).postMessage({y:'hash',hash:h})});
+    return self.clients.openWindow?self.clients.openWindow(url):null;
+  }));
 });

@@ -15,7 +15,7 @@ const today=()=>fmt(new Date());
 const nf=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const dateFor=dow=>{const d=new Date();const cur=(d.getDay()+6)%7,tgt=(dow+6)%7;d.setDate(d.getDate()-cur+tgt);return fmt(d)};
 const pretty=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',weekday:'short'})};
-const blank=()=>({t:0,w:[],sets:{},kg:{},meals:{}});
+const blank=()=>({t:0,w:[],sets:{},kg:{},meals:{},body:{}});
 /* Varsayılan (örnek) plan: kullanıcı ayarlardan kaydedince S.cfg kullanılır */
 const DEF={goalLo:72,goalHi:74,kcalLo:2200,kcalHi:2400,protLo:150,protHi:170,lossLo:0.5,lossHi:0.7,
  days:{0:'',1:'',2:'UA',3:'LA',4:'',5:'UB',6:'LB'},times:{2:'16:00–17:15',3:'11:00–12:15',5:'11:00–12:15',6:''},
@@ -45,14 +45,24 @@ const CUT_VIEWS=['bugun','kilo','menu','plan','ayarlar','program','hedef','hafta
 SUBS.push({screen:'cut',views:CUT_VIEWS,
   open(h){
     for(const a of document.querySelectorAll('#cut nav a'))a.classList.toggle('on',a.dataset.v===(h==='hafta'?'menu':h));
-    if(h==='kilo')requestAnimationFrame(drawChart);
+    if(h==='kilo'){requestAnimationFrame(drawChart);if(typeof fotoOpen==='function')fotoOpen()}
     if(h==='ayarlar')fillCfg();
     if(h==='program')openProgram();
     if(h==='hedef')openHedef();
     if(h==='hafta')openHafta();
   },
   start(uid){listen(uid)},
-  stop(){if(unsub)unsub();unsub=null}
+  /* Oturum kapanınca (ya da hesap silinirken) dinleme durur, eski kişinin verisi ekrandan ve bellekten silinir */
+  stop(){if(unsub)unsub();unsub=null;ref=null;mref=null;cpWait(false);S=blank();renderAll()},
+  /* Gün değişimi: "bugün"e bakan ekranlar yeni güne geçer; elle başka bir gün seçildiyse o seçim korunur */
+  day(prev,d){
+    const [y,m,dd]=prev.split('-').map(Number);
+    if(sel===new Date(y,m-1,dd).getDay())sel=new Date().getDay();
+    if(fDate===prev)fDate=null;
+    if($('wDate').value===prev)$('wDate').value=d;
+    $('todayLbl').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+    renderAll();
+  }
 });
 let S=blank(),sel=new Date().getDay(),ref=null,unsub=null,mref=null;
 const st=t=>{$('saveSt').textContent=t};
@@ -60,12 +70,14 @@ const st=t=>{$('saveSt').textContent=t};
 /* ---------- Kayıt biçimi (v2) ----------
    Ana belge  users/{uid}/apps/cutplan : {v:2, t, cfg:"json", foods:"json", kg:"json", w:{gün:kg}, data:"ayna", hplan?:"json"}
    hplan (isteğe bağlı): yapay zekâ ile hazırlanan haftalık yemek planı ve market listesi (bkz. hafta.js).
-   Ay belgesi users/{uid}/apps/cutplan/ay/{YYYY-AA} : {t, log:{gün:"json"}, sets:{gün:"json"}, meals:{gün:"json"}}
+   Ay belgesi users/{uid}/apps/cutplan/ay/{YYYY-AA} : {t, log:{gün:"json"}, sets:{gün:"json"}, meals:{gün:"json"}, body?:{gün:"json"}}
+   body (1.28+, isteğe bağlı): o günün su/uyku/ölçüleri {su?:ml, uy?:saat, uk?:1–5 uyku kalitesi, bel?, gog?, kol?:cm} (bkz. vucut.js).
+   Eski uygulamalar ve köprü body'yi okumaz; merge ile yazdıkları için silmezler de.
    Kaydederken sadece değişen parçalar merge ile yazılır: iki cihaz farklı parçaları değiştirirse ikisi de kalır,
    büyüyen günlük veri aylara bölündüğü için hiçbir belge 1 MB sınırına yaklaşmaz.
    "data": eski sürümler için ayna (ayarlar, yemeklerim, kilo); yeni sürüm okumaz. v:2 yoksa belge eski biçimdedir
    (tek JSON metni) ve ilk fırsatta yeni biçime çevrilir. Köprü (y-data/bridge/cutplan.js) aynı kuralları uygular. */
-const DAYK=['log','sets','meals'],ISO=/^\d{4}-\d{2}-\d{2}$/;
+const DAYK=['log','sets','meals','body'],ISO=/^\d{4}-\d{2}-\d{2}$/;
 const jp=x=>{try{return JSON.parse(x)}catch(e){return null}};
 const cpLegacy=m=>!!m&&m.v!==2&&typeof m.data==='string';
 /* S → düz parça listesi {anahtar: değer}; karşılaştırma için */
@@ -100,7 +112,7 @@ function cpJoin(main,months){
       s[k]=s[k]||{};const cur=s[k][d];
       if(cur==null)s[k][d]=v;
       else if(k==='log'&&Array.isArray(cur)&&Array.isArray(v)){const ids=new Set(cur.map(e=>e&&e.id));s[k][d]=v.filter(e=>e&&!ids.has(e.id)).concat(cur).sort((a,b)=>(a.t||0)-(b.t||0))}
-      else if(k==='sets'&&typeof cur==='object'&&typeof v==='object')s[k][d]=Object.assign({},v,cur);
+      else if((k==='sets'||k==='body')&&typeof cur==='object'&&typeof v==='object')s[k][d]=Object.assign({},v,cur);
     }
   }
   return s;
@@ -135,6 +147,7 @@ async function cutRead(r){
   return m.exists||mons.length?cpJoin(m.exists?m.data():null,mons):null;
 }
 
+const cpSame=(a,b)=>{const ka=Object.keys(a);if(ka.length!==Object.keys(b).length)return false;for(const k of ka)if(a[k]!==b[k])return false;return true};
 let cpMain,cpMon,cpBase={},cpMeta={main:{},mon:{}},cpFail=false;
 /* Kayıt durumu: bekleyen yazma ve internet durumuna göre. Çevrimdışıyken başlık yanında her zaman görünür. */
 function stNow(){
@@ -170,11 +183,15 @@ function listen(uid){
   if(unsub)unsub();
   ref=db.collection('users').doc(uid).collection('apps').doc('cutplan');mref=ref.collection('ay');
   cpMain=undefined;cpMon=undefined;cpBase={};cpFail=false;cpWait(true);
-  let srvMain=false,srvMon=false,lsDone=false,migrating=false;
+  let srvMain=false,srvMon=false,lsDone=false,migrating=false,drawn=false;
   const upd=()=>{
     if(cpMain===undefined||cpMon===undefined)return;
     cpWait(false);
-    S=cpJoin(cpMain,Object.values(cpMon));cpBase=cpFlat(S);
+    /* Kendi yazmamızın yankısı ya da sadece "gönderildi" bilgisi (metadata) geldiyse veri değişmemiştir:
+       ekranlar yeniden çizilmez (telefonda her dokunuşta 4–5 kez çizim yerine 1; yazılan kg ve odak kaybolmaz). */
+    const nS=cpJoin(cpMain,Object.values(cpMon)),nb=cpFlat(nS),same=drawn&&cpSame(cpBase,nb);
+    if(same)S.t=Math.max(S.t||0,nS.t||0);else S=nS;
+    cpBase=nb;
     const both=srvMain&&srvMon;
     if(both&&!lsDone){
       lsDone=true;
@@ -188,7 +205,8 @@ function listen(uid){
       cpSend(cpFull(S,cpMain)).catch(()=>{}).then(()=>{migrating=false});
     }
     stNow();
-    renderAll();
+    if(same)return;
+    drawn=true;renderAll();
   };
   const err=()=>st('Veriler okunamadı');
   const u1=ref.onSnapshot({includeMetadataChanges:true},snap=>{
@@ -280,14 +298,36 @@ $('exList').addEventListener('change',e=>{
 let wAll=false;
 function sortedW(){return S.w.slice().sort((a,b)=>a.d<b.d?-1:1)}
 function avg7(list,idx){const end=new Date(list[idx].d);const xs=list.filter((p,i)=>i<=idx&&(end-new Date(p.d))/864e5<7);return xs.reduce((s,p)=>s+p.kg,0)/xs.length}
+// Hedefe varış tahmini: son 4 haftanın 7 günlük ortalamalarına doğru uydurulur (en küçük kareler). Veri yazmaz.
+function goalEta(L,c){
+  if(!L.length)return '';
+  const m=MODE(c),last=L[L.length-1],a=avg7(L,L.length-1);
+  const tgt=m==='bulk'?c.goalLo:m==='koru'?(a>c.goalHi?c.goalHi:a<c.goalLo?c.goalLo:null):c.goalHi;
+  if(tgt==null)return '';
+  const need=tgt-a;if(m==='cut'&&need>=0||m==='bulk'&&need<=0)return '';
+  const [y,mo,d]=today().split('-').map(Number),now=new Date(y,mo-1,d),[ly,lm,ld]=last.d.split('-').map(Number);
+  if((now-new Date(ly,lm-1,ld))/864e5>14)return 'Tahmin için yeni bir tartı gir.';
+  const end=new Date(last.d),pts=[];
+  L.forEach((p,i)=>{const x=(end-new Date(p.d))/864e5;if(x<28)pts.push([-x,avg7(L,i)])});
+  const span=-pts[0][0];
+  if(pts.length<3||span<13)return 'Tahmin için en az 2 haftalık tartı gerekli.';
+  const n=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+  let sxy=0,sxx=0;pts.forEach(([x,v])=>{sxy+=(x-mx)*(v-my);sxx+=(x-mx)**2});
+  const r=sxy/sxx,wk=r*7,hz='Son '+Math.round(span/7)+' hafta: haftada '+(wk>=0.05?'+':wk<=-0.05?'−':'')+nf(Math.abs(wk))+' kg.';
+  if(r*need<=0||Math.abs(wk)<0.05)return hz+' Bu hızla hedefe yaklaşmıyorsun; ortalama '+(need<0?'düşmüyor.':'artmıyor.');
+  const days=need/r;if(days>730)return hz+' Bu hızla hedefe varmak 2 yıldan uzun sürer.';
+  const t=new Date(ly,lm-1,ld+Math.ceil(days)),wks=Math.max(1,Math.round((t-now)/6048e5));
+  return hz+' Bu hızla hedefe tahmini varış: '+t.toLocaleDateString('tr-TR',Object.assign({day:'numeric',month:'long'},t.getFullYear()!==now.getFullYear()?{year:'numeric'}:{}))+' (yaklaşık '+wks+' hafta).';
+}
 function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t)i.value=t}
 function renderWeight(){
   syncWDate();const L=sortedW();
-  if(!L.length){$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
+  if(!L.length){$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
   $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';
+  const eta=goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
   $('wMore').hidden=L.length<=14;$('wMore').textContent=wAll?'Sadece son 14 tartıyı göster':'Tüm tartıları göster ('+L.length+')';
   $('wList').innerHTML=(wAll?L:L.slice(-14)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span><b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
   drawChart();
@@ -353,7 +393,7 @@ function renderLabels(){
   if($('fRules'))$('fRules').innerHTML=fr.map(t=>`<li>${esc(t)}</li>`).join('');
   if($('wNote'))$('wNote').textContent=m==='cut'?'Yağ verirken ağırlığı düşürme; tekrar düşerse set sayısını 1 azalt.':'Ağırlığı ya da tekrarı her hafta biraz artırmaya çalış.';
 }
-function renderAll(){renderLabels();renderWorkout();renderWeight();if(typeof renderFood==='function')renderFood();if(typeof renderHafta==='function')renderHafta();if(typeof tkRender==='function')tkRender()}
+function renderAll(){renderLabels();renderWorkout();renderWeight();if(typeof renderFood==='function')renderFood();if(typeof renderHafta==='function')renderHafta();if(typeof renderVucut==='function')renderVucut();if(typeof tkRender==='function')tkRender()}
 
 /* ---------- Plan ayarları ---------- */
 let draftW={};

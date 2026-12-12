@@ -3,6 +3,22 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.29.0 — 2026-12-12
+- Y Fit › Vücut: hedefe ne zaman varacağın tahmin ediliyor. Son 4 haftanın 7 günlük ortalamasına göre haftalık hızı ve tahmini varış tarihini yazar ("Son 4 hafta: haftada −0,6 kg. Bu hızla hedefe tahmini varış: 18 Ocak").
+- 2 haftadan az tartı varsa, son tartı 2 haftadan eskiyse ya da kilo ters yöne gidiyorsa tarih uydurulmaz; kısa bir not çıkar. Hedefteyken gizlenir. Yağ verme, koruma ve kas kazanma için ayrı çalışır.
+
+## 1.28.0 — 2026-12-11
+- Y Fit › Beslenme: günlük su takibi (bardak bardak, hedef seçilebilir).
+- Y Fit › Kilo sekmesinin adı artık "Vücut": uyku (saat ve kalite, 7 günlük özet), vücut ölçüleri (bel, göğüs, kol; ilk ölçüme göre değişim) ve haftalık ilerleme fotoğrafı (önden/yandan, ilk ve son haftayı karşılaştırma).
+- İlerleme fotoğrafları sadece telefonda saklanır; yedeklenmez, başka cihazda görünmez. Fotoğrafa dokunup indirebilirsin.
+
+## 1.27.1 — 2026-12-11
+- Y Takvim'den Y Fit'e geçip eski bir günün kilosuna/yemeğine bakınca, Y Fit sonra bugüne döner; ertesi gün girilen kilo ya da yemek artık yanlışlıkla o eski güne yazılmaz.
+- Daha hızlı: set işaretlemek ya da yemek eklemek ekranı 4–5 kez yerine 1 kez çiziyor; takvim sadece açıkken çiziliyor. Yazılan kg değeri arkadan gelen kayıt onayıyla silinmiyor.
+- Takvim hatırlatma bildirimine dokununca Y takvimde açılıyor (önceden hiçbir şey olmuyordu).
+- Y Fit'teyken çıkan takvim hatırlatması artık alt menüyü kapatmıyor, ekranın üstünde çıkıyor.
+- Hesap silme yarıda kalırsa (internet koptu) uygulamalar boş kalmıyor, verini yeniden gösteriyor.
+
 ## 1.27.0 — 2026-12-11
 - Y Takvim: konum artık haritadan seçilebiliyor (OpenStreetMap): yer/adres arama, haritaya dokunarak seçme, "Konumum". Seçilen nokta etkinliğe kaydedilir; "Yol tarifi" tam o noktayı açar ve telefon takvimine aktarırken de gider.
 - Tekrardaki "Bitiş" seçeneğinin adı "Tekrar ne zaman bitsin?" oldu (üstteki etkinlik bitişiyle karışmasın diye).

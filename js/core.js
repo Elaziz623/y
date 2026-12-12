@@ -1,6 +1,6 @@
 'use strict';
 /* Sürüm: elle değiştirme; birleştirmeden sonra npm run surum artırır (bkz. degisiklikler/README.md). */
-const APP_VERSION='1.27.0';
+const APP_VERSION='1.29.0';
 /* Y çekirdeği: ayarlar, yardımcılar, uygulama rafı, yönlendirme, Firebase, giriş/kayıt, doğrulama, hesap silme. Yüklenme sırası: core.js → ai.js → alt uygulamalar (apps/*) → main.js */
 /* Firebase web ayarları: Firebase konsolu → Project settings → Your apps → firebaseConfig */
 const FIREBASE_CONFIG={
@@ -238,6 +238,8 @@ async function wipeAccount(){
     await d.delete();
   }
   await u.delete();
+  /* Bu cihazdaki ilerleme fotoğrafları (sadece IndexedDB'de, bkz. apps/cut-plani/vucut.js) */
+  if(typeof fotoWipe==='function')await fotoWipe(user.uid).catch(()=>{});
   await user.delete();
 }
 $('delOpen').addEventListener('click',()=>{$('delForm').hidden=false;$('delOpen').hidden=true;$('delMsg').textContent=''});
@@ -247,11 +249,16 @@ $('delForm').addEventListener('submit',async e=>{
   if(!user)return;
   if($('delWord').value.trim().toLocaleUpperCase('tr-TR')!=='SİL'){$('delMsg').textContent='Onay kutusuna SİL yaz.';return}
   $('delGo').disabled=true;$('delMsg').textContent='Siliniyor…';
+  let wiping=false;
   try{
     if(!isGuest())await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,$('delPass').value));
-    await wipeAccount();
+    wiping=true;await wipeAccount();
     await signOutClean(true);
-  }catch(x){$('delMsg').textContent=errMsg(x)}
+  }catch(x){
+    $('delMsg').textContent=errMsg(x);
+    /* Silme yarıda kaldıysa (ör. internet koptu) uygulamalar yeniden dinlemeye başlar; ekran boş kalmaz */
+    if(wiping&&auth.currentUser)start(auth.currentUser);
+  }
   $('delGo').disabled=false;
 });
 
