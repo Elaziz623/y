@@ -191,3 +191,10 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .restt.end{background:var(--acc);color:var(--on)}.restt.end .mute{color:var(--on)}.restt.end b{visibility:hidden}
 #v-bugun:has(.restt:not([hidden])){padding-bottom:72px}
 .hpdis{display:flex;flex-wrap:wrap;gap:0 16px;color:var(--ink)}
+/* Hareketin yeri: Salon / Salon ya da ev / Ev */
+.exh .exn{min-width:0;flex:1}
+.yer{display:inline-block;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:999px;margin-top:4px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.yer.y-se{background:var(--soft);color:var(--acc)}
+.yer.y-e{background:var(--acc);color:var(--on)}
+.pw li .yer{margin-top:0;vertical-align:1px}
+.erow select[data-ef="3"]{grid-column:1/-1}

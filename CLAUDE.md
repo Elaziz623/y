@@ -46,6 +46,7 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
 - `foods`: `[{id, n, d, kcal, p, c, f}]` — Yemeklerim (1 porsiyon). Yoksa `cfg.meals`'ten türetilir.
 - `meals` (eski): `{tarih:[bool]}` işaretleri; okunurken günlüğe çevrilir, o güne yeni kayıt yazılınca silinir.
 - `cfg`: `mode?, goalLo/goalHi, kcalLo/kcalHi, protLo/protHi, fatLo/fatHi?, carbLo/carbHi?, lossLo/lossHi, gainLo/gainHi?, days{0–6 (0=Pazar): antrenman id | ""}, times{0–6: metin}, meals[[ad, açıklama, kcal, protein]], workouts{id:{n, s, x:[[hareket, set, tekrar]]}}, saved`
+  - `x` satırının 4. alanı isteğe bağlı yer: `s` salon | `se` salon ya da ev | `e` ev. Yoksa hareket kütüphanesinden tahmin edilir (`yerDef`, ekipmansız → `se`); sadece tahminden farklıysa yazılır.
   - 1.18.0+ isteğe bağlı alanlar: `mode` = `cut` (yağ verme; alan yoksa bu) | `koru` | `bulk` (kas kazanma). `fatLo/fatHi`, `carbLo/carbHi` (g/gün; yoksa hedef yok). `gainLo/gainHi` (kg/hafta, sadece `bulk`). `koru`/`bulk`'ta `lossLo/lossHi` = 0. Ayarlar formu bilinmeyen alanları korur.
 - **Veri biçimini değiştirirsen** eski kayıtlar da okunabilmeli (yeni alanlar isteğe bağlı olsun). Ayrıca `Elaziz623/y-data` deposundaki köprüyü (`bridge/bridge.js`, `bridge/cutplan.js`, yedek/geri yükleme, `README.md`) ve "Haftalık Cut Planı özeti" zamanlanmış görevini güncellemek gerekebilir.
 

@@ -23,6 +23,16 @@ const DEF={goalLo:72,goalHi:74,kcalLo:2200,kcalHi:2400,protLo:150,protHi:170,los
 const C=()=>{const c=S.cfg||{};return Object.assign({},DEF,c,{days:Object.assign({},DEF.days,c.days||{}),times:Object.assign({},c.days?{}:DEF.times,c.times||{}),meals:Array.isArray(c.meals)?c.meals:DEF.meals})};
 /* Kaydedilmiş antrenman listesi boş olabilir (kullanıcı hepsini sildiyse); örnek antrenmanlar sadece hiç liste yoksa kullanılır */
 const WK=()=>(S.cfg&&S.cfg.workouts&&typeof S.cfg.workouts==='object'&&(S.cfg.saved||Object.keys(S.cfg.workouts).length))?S.cfg.workouts:W;
+/* Hareketin yeri (cfg.workouts[id].x[i][3], isteğe bağlı): 's' salon, 'se' salon ya da ev, 'e' ev.
+   Alan yoksa hareket kütüphanesinden (program.js EXL) tahmin edilir: ekipmansız yapılabilenler 'se', diğerleri 's'. */
+const YER={s:'Salon',se:'Salon ya da ev',e:'Ev'};
+let yerEq=null;
+const yerDef=n=>{
+  if(!yerEq&&typeof EXL!=='undefined'){yerEq={};for(const e of Object.values(EXL).flat())yerEq[e[0].toLocaleLowerCase('tr')]=e[1]}
+  const q=yerEq&&yerEq[String(n||'').trim().toLocaleLowerCase('tr')];return q&&q.includes('b')?'se':'s';
+};
+const yerOf=e=>YER[e[3]]?e[3]:yerDef(e[0]);
+const yerTag=e=>{const y=yerOf(e);return `<span class="yer y-${y}">${YER[y]}</span>`};
 const PLAN_OF=d=>{const id=C().days[d];return id&&WK()[id]?id:null};
 const shortN=n=>{n=String(n).replace(/ vücut/gi,'').replace(/\s+/g,'');return n.length>8?n.slice(0,7)+'…':n};
 const nk=n=>Number(n).toLocaleString('tr-TR');
@@ -224,7 +234,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><h3>${esc(n)}</h3><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
@@ -356,7 +366,7 @@ function wkRows(){
   $('cWk').innerHTML=Object.keys(draftW).map(id=>{const w=draftW[id];return `<details class="wk" data-w="${esc(id)}"${wkOpen.has(id)?' open':''}><summary>${wkSum(id,w)}</summary><div class="wkb">
    <div class="wh"><input data-wf="n" value="${esc(w.n)}" placeholder="Antrenman adı" aria-label="Antrenman adı"><input data-wf="s" value="${esc(w.s||'')}" placeholder="Odak (örn. Güç)" aria-label="Odak"></div>
    <div class="ehead"><span>Hareket</span><span>Set</span><span>Tekrar</span><span></span></div>
-   ${w.x.map((e,i)=>`<div class="erow" data-e="${i}"><input data-ef="0" value="${esc(e[0])}" placeholder="Hareket adı (yaz ya da seç)" aria-label="Hareket adı" list="exLib" autocomplete="off"><div class="step"><button type="button" data-sm="-1" aria-label="Seti azalt">−</button><input data-ef="1" type="number" inputmode="numeric" min="1" max="10" value="${esc(e[1])}" placeholder="Set" aria-label="Set sayısı"><button type="button" data-sm="1" aria-label="Seti artır">+</button></div><input data-ef="2" value="${esc(e[2])}" placeholder="Tekrar (8–10)" aria-label="Tekrar" list="repLib" autocomplete="off"><button class="x" type="button" data-erm="${i}" aria-label="Hareketi sil">×</button></div>`).join('')}
+   ${w.x.map((e,i)=>`<div class="erow" data-e="${i}"><input data-ef="0" value="${esc(e[0])}" placeholder="Hareket adı (yaz ya da seç)" aria-label="Hareket adı" list="exLib" autocomplete="off"><div class="step"><button type="button" data-sm="-1" aria-label="Seti azalt">−</button><input data-ef="1" type="number" inputmode="numeric" min="1" max="10" value="${esc(e[1])}" placeholder="Set" aria-label="Set sayısı"><button type="button" data-sm="1" aria-label="Seti artır">+</button></div><input data-ef="2" value="${esc(e[2])}" placeholder="Tekrar (8–10)" aria-label="Tekrar" list="repLib" autocomplete="off"><button class="x" type="button" data-erm="${i}" aria-label="Hareketi sil">×</button><select data-ef="3" aria-label="Nerede yapılır">${Object.entries(YER).map(([k,l])=>`<option value="${k}"${(e[3]||yerDef(e[0]))===k?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')}
    <div class="acts"><button class="ghost" type="button" data-eadd>+ Hareket ekle</button><button class="ghost" type="button" data-wrm style="color:var(--bad)">Antrenmanı sil</button></div>
   </div></details>`}).join('')||'<p class="mute" style="margin:0">Henüz antrenman yok.</p>';
 }
@@ -369,7 +379,9 @@ function dayRows(c){
 $('cWk').addEventListener('input',e=>{
   const card=e.target.closest('.wk');if(!card)return;const w=draftW[card.dataset.w];
   if(e.target.dataset.wf){w[e.target.dataset.wf]=e.target.value;if(e.target.dataset.wf==='n')wkSums();return}
-  const r=e.target.closest('.erow');if(r)w.x[+r.dataset.e][+e.target.dataset.ef]=e.target.value;
+  const r=e.target.closest('.erow');if(!r)return;const x=w.x[+r.dataset.e];x[+e.target.dataset.ef]=e.target.value;
+  /* Yer elle seçilmediyse hareket adına göre güncellenir */
+  if(e.target.dataset.ef==='0'&&!x[3])r.querySelector('select[data-ef="3"]').value=yerDef(x[0]);
 });
 $('cWk').addEventListener('change',e=>{if(e.target.dataset.wf==='n'){dayRows(C());wkSums()}});
 $('cWk').addEventListener('toggle',e=>{const id=e.target.dataset&&e.target.dataset.w;if(!id)return;if(e.target.open)wkOpen.add(id);else wkOpen.delete(id)},true);
@@ -405,8 +417,8 @@ function fillCfg(){
   const opt=k=>hasRange(c,k)?[c[k+'Lo'],c[k+'Hi']]:['',''];[$('cFLo').value,$('cFHi').value]=opt('fat');[$('cCLo').value,$('cCHi').value]=opt('carb');
   $('cMode').value=MODE(c);cfgMode();
   $('cRest').value=String(REST());if(!$('cRest').value){const o=document.createElement('option');o.value=o.textContent=String(REST());$('cRest').appendChild(o);$('cRest').value=o.value}
-  /* Her satırın 4. alanı hareketin kayıtlı adı: kaydederken ad değiştiyse geçmiş (kg, setler) yeni ada taşınır */
-  draftW=JSON.parse(JSON.stringify(WK()));for(const w of Object.values(draftW))for(const e of w.x)e[3]=e[0];
+  /* Taslakta her satır [ad, set, tekrar, yer ('' = otomatik), kayıtlı ad]. Kayıtlı ad: kaydederken ad değiştiyse geçmiş (kg, setler) yeni ada taşınır */
+  draftW=JSON.parse(JSON.stringify(WK()));for(const w of Object.values(draftW))for(const e of w.x){e[4]=e[0];if(!YER[e[3]])e[3]=''}
   wkOpen=new Set();$('cDays').innerHTML='';wkRows();dayRows(c);wkSums();
   if(!$('exLib').options.length&&typeof EX_NAMES!=='undefined')$('exLib').innerHTML=EX_NAMES.map(n=>`<option value="${esc(n)}">`).join('');
   $('cErr').textContent='';
@@ -443,7 +455,10 @@ $('cfgForm').addEventListener('submit',e=>{
   const workouts={};
   for(const [id,w] of Object.entries(draftW)){
     const n=String(w.n||'').trim().slice(0,30);
-    const x=w.x.filter(e=>String(e[0]).trim()).map(e=>[String(e[0]).trim().slice(0,40),Math.min(10,Math.max(1,Math.round(+e[1]||1))),String(e[2]||'').trim().slice(0,20)]);
+    const x=w.x.filter(e=>String(e[0]).trim()).map(e=>{
+      const r=[String(e[0]).trim().slice(0,40),Math.min(10,Math.max(1,Math.round(+e[1]||1))),String(e[2]||'').trim().slice(0,20)];
+      if(YER[e[3]]&&e[3]!==yerDef(r[0]))r.push(e[3]);return r;
+    });
     if(!n){$('cErr').textContent='Her antrenmana bir ad ver.';return}
     if(!x.length){$('cErr').textContent=n+' antrenmanına en az bir hareket ekle.';return}
     workouts[id]={n,s:String(w.s||'').trim().slice(0,30),x};
@@ -452,7 +467,7 @@ $('cfgForm').addEventListener('submit',e=>{
   for(const el of $('cDays').querySelectorAll('select'))days[el.dataset.day]=workouts[el.value]?el.value:'';
   for(const el of $('cDays').querySelectorAll('input'))times[el.dataset.time]=el.value.trim().slice(0,30);
   const meals=C().meals;
-  renameHistory(Object.values(draftW).flatMap(w=>w.x.filter(e=>e[3]&&String(e[0]).trim()).map(e=>[e[3],String(e[0]).trim().slice(0,40)])),workouts);
+  renameHistory(Object.values(draftW).flatMap(w=>w.x.filter(e=>e[4]&&String(e[0]).trim()).map(e=>[e[4],String(e[0]).trim().slice(0,40)])),workouts);
   /* Bilinmeyen alanlar korunur; boş bırakılan isteğe bağlı hedefler silinir */
   const keep=Object.assign({},S.cfg||{});for(const k of ['fatLo','fatHi','carbLo','carbHi','gainLo','gainHi'])delete keep[k];
   S.cfg=Object.assign(keep,v,{days,times,meals,workouts,saved:true});
