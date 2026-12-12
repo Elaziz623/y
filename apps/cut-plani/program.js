@@ -1,7 +1,7 @@
 'use strict';
 /* Y Fit › Program oluştur (#v-program): hazır programlar ya da birkaç soruyla kişiye özel antrenman programı.
    Program kurallarla, internetsiz hazırlanır (progBuild). İsteğe bağlı olarak yapay zeka (js/ai.js → aiProgram) düzenler.
-   Çıktı mevcut veri biçimindedir: cfg.workouts {id:{n,s,x:[[hareket,set,tekrar]]}} ve cfg.days {0–6: id|""}. */
+   Çıktı mevcut veri biçimindedir: cfg.workouts {id:{n,s,x:[[hareket,set,tekrar,yer?]]}} (yer: cut.js YER) ve cfg.days {0–6: id|""}. */
 
 /* Hareket kütüphanesi. eq: g=spor salonu, d=evde dambıl, b=ekipmansız. lv: en düşük seviye (0 yeni, 1 orta, 2 deneyimli).
    no: bu ağrı/sakatlıkta önerilmez (bel, diz, omuz). Her grup içinde sıra = öncelik. */
@@ -106,7 +106,10 @@ function progBuild(a){
       if(x.length>=count-(fat?1:0))break;
       const ops=exOpts(g,a).filter(e=>!used.has(e[0]));if(!ops.length)continue;
       const e=ops[Math.min(k,ops.length-1)];used.add(e[0]);
-      x.push([e[0],sets(g,a,x.length),reps(g,a,e[0])]);
+      const r=[e[0],sets(g,a,x.length),reps(g,a,e[0])];
+      /* Ev programlarında (dambıl) hareketler ev için de işaretlenir */
+      if(a.eq!=='g'&&yerDef(e[0])!=='se')r.push('se');
+      x.push(r);
     }
     if(fat)x.push([EXL.cardio[0][0],1,reps('cardio',a)]);
     const id='P'+(wi+1);
@@ -144,7 +147,7 @@ function progPreview(msg){
   $('pBody').innerHTML=`<h3 style="font-size:22px;margin:0 0 4px">Programın hazır</h3>
     <p class="mute" style="margin:0 0 10px">${pAi?'Yapay zeka düzenledi. ':''}Kontrol et; beğenmezsen sonra Planımı düzenle'den değiştirebilirsin.</p>
     <div class="pdays">${dayL}</div>
-    ${ids.map(id=>{const w=P.workouts[id];return `<div class="card pw"><div class="exh"><h3>${esc(w.n)}</h3><span class="mute fsm">${esc(w.s||'')}</span></div><ol>${w.x.map(e=>`<li><span>${esc(e[0])}</span><span class="num">${esc(e[1])} × ${esc(e[2])}</span></li>`).join('')}</ol></div>`}).join('')}
+    ${ids.map(id=>{const w=P.workouts[id];return `<div class="card pw"><div class="exh"><h3>${esc(w.n)}</h3><span class="mute fsm">${esc(w.s||'')}</span></div><ol>${w.x.map(e=>`<li><span>${esc(e[0])}</span> ${yerTag(e)}<span class="num">${esc(e[1])} × ${esc(e[2])}</span></li>`).join('')}</ol></div>`}).join('')}
     <p class="mute fsm" style="margin:6px 0 12px">İlk haftalarda hafif başla, hareketi doğru yapmayı öğren. Ağrı olursa hareketi bırak. Sağlık sorunun varsa önce doktoruna danış.</p>
     <div class="card"><label class="fld" style="margin:0">Değiştirmek istediğin bir şey var mı?<textarea id="pNote" rows="2" maxlength="300" placeholder="Örn. karın hareketi ekle, squat yerine başka hareket"></textarea></label>
     <button class="ghost" type="button" id="pAiGo" style="margin-top:8px;width:100%">Yapay zeka ile düzenle</button><p id="pMsg" class="ferr" role="status">${esc(msg||'')}</p></div>
@@ -182,6 +185,9 @@ $('pBody').addEventListener('click',async e=>{
     try{
       const r=await aiProgram(pAns,pProg,note);
       if(!r){$('pMsg').textContent='Yapay zeka geçerli bir program vermedi. Notunu değiştirip tekrar dene.';t.disabled=false;t.textContent='Yapay zeka ile düzenle';return}
+      /* Yapay zeka yer bilgisini bilmez: aynı adlı hareketlerin yeri korunur */
+      const yer={};for(const w of Object.values(pProg.workouts))for(const x of w.x)if(x[3])yer[x[0]]=x[3];
+      for(const w of Object.values(r.prog.workouts))for(const x of w.x)if(yer[x[0]]&&!x[3])x[3]=yer[x[0]];
       pProg=r.prog;pAi=true;progPreview(r.not);
     }catch(x){$('pMsg').textContent=aiErrMsg(x);t.disabled=false;t.textContent='Yapay zeka ile düzenle'}
   }
