@@ -71,7 +71,8 @@ const st=t=>{$('saveSt').textContent=t};
    Ana belge  users/{uid}/apps/cutplan : {v:2, t, cfg:"json", foods:"json", kg:"json", w:{gün:kg}, data:"ayna", hplan?:"json"}
    hplan (isteğe bağlı): yapay zekâ ile hazırlanan haftalık yemek planı ve market listesi (bkz. hafta.js).
    Ay belgesi users/{uid}/apps/cutplan/ay/{YYYY-AA} : {t, log:{gün:"json"}, sets:{gün:"json"}, meals:{gün:"json"}, body?:{gün:"json"}}
-   body (1.28+, isteğe bağlı): o günün su/uyku/ölçüleri {su?:ml, uy?:saat, uk?:1–5 uyku kalitesi, bel?, gog?, kol?:cm} (bkz. vucut.js).
+   body (1.28+, isteğe bağlı): o günün su/uyku/ölçüleri {su?:ml, uy?:saat, uk?:1–5 uyku kalitesi, bel?, gog?, kol?:cm} (bkz. vucut.js)
+   ve (1.31+) ag?:{hareket:kg}: o gün seti işaretlenen hareketlerin kg'ı (Geçen sefer / Rekor, bkz. agSync).
    Eski uygulamalar ve köprü body'yi okumaz; merge ile yazdıkları için silmezler de.
    Kaydederken sadece değişen parçalar merge ile yazılır: iki cihaz farklı parçaları değiştirirse ikisi de kalır,
    büyüyen günlük veri aylara bölündüğü için hiçbir belge 1 MB sınırına yaklaşmaz.
@@ -246,13 +247,16 @@ function renderWorkout(){
       if(i===document.activeElement)continue;
       const n=w.x[+i.dataset.kg][0],kv=S.kg[n]!=null?String(S.kg[n]):'';if(i.value!==kv)i.value=kv;
     }
+    const h=agHist(date);
+    for(const p of L.querySelectorAll('[data-ag]')){const x=agLine(h,w.x[+p.dataset.ag][0],date);if(p.innerHTML!==x)p.innerHTML=x}
   }else{
+  const h=agHist(date);
   L.dataset.key=key;
   L.innerHTML=w.x.map(([n,s,r],i)=>{
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
@@ -263,9 +267,38 @@ $('exList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-ex]');if(!b)return;
   const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+b.dataset.ex][0],j=+b.dataset.s;
   S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
-  save();
+  agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart();
 });
+/* Hareket geçmişi (isteğe bağlı): bir hareketin en az bir seti işaretliyse o günün kg'ı S.body[gün].ag[hareket]
+   olarak saklanır (ay belgesindeki body alanı). S.kg sadece son değeri tutar; ag ile "Geçen sefer" ve "Rekor" gösterilir.
+   Eski günlerde ag yoktur; geçmiş bu sürümden sonra birikir. Hareket adına göre tutulur (S.kg gibi). */
+function agSync(date,n){
+  const on=((S.sets[date]||{})[n]||[]).some(Boolean),kg=S.kg[n];
+  const b0=(S.body||{})[date],b=Object.assign({},b0&&typeof b0==='object'?b0:{});
+  const ag=Object.assign({},b.ag&&typeof b.ag==='object'?b.ag:{});
+  if(on&&typeof kg==='number'&&isFinite(kg)&&kg>0)ag[n]=kg;else delete ag[n];
+  if(Object.keys(ag).length)b.ag=ag;else delete b.ag;
+  S.body=Object.assign({},S.body||{});
+  if(Object.keys(b).length)S.body[date]=b;else delete S.body[date];
+}
+/* Verilen günden önceki kayıtlar: {hareket:{p:[gün,kg] (son kayıt), r:en yüksek kg}} */
+function agHist(date){
+  const h={};
+  for(const d of Object.keys(S.body||{}).sort()){
+    if(!ISO.test(d)||d>=date)continue;const ag=(S.body[d]||{}).ag;if(!ag||typeof ag!=='object')continue;
+    for(const [n,kg] of Object.entries(ag)){if(typeof kg!=='number'||!isFinite(kg)||kg<=0)continue;const o=h[n]=h[n]||{r:0};o.p=[d,kg];if(kg>o.r)o.r=kg}
+  }
+  return h;
+}
+const agKg=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2})+' kg';
+const agDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})};
+function agLine(h,n,date){
+  const o=h[n];if(!o)return '';
+  const cur=((S.body||{})[date]||{}).ag,now=cur&&typeof cur[n]==='number'?cur[n]:null;
+  return `<span>Geçen sefer: <b class="num">${esc(agKg(o.p[1]))}</b> · ${esc(agDay(o.p[0]))}</span><span>Rekor: <b class="num">${esc(agKg(o.r))}</b></span>`
+    +(now!=null&&now>o.r?'<span class="pr">Yeni rekor!</span>':'');
+}
 /* Dinlenme sayacı: bugünün bir seti işaretlenince başlar. Süre cfg.rest (sn, 0 = kapalı; yoksa 90).
    Bitiş anı saklanır; ekran kapanıp açılsa da doğru süreyi gösterir. */
 let restEnd=0,restTick=null,restHide=null;
@@ -292,7 +325,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restEnd)r
 $('exList').addEventListener('change',e=>{
   const i=e.target.dataset.kg;if(i==null)return;
   const n=WK()[PLAN_OF(sel)].x[+i][0];const v=parseFloat(String(e.target.value).replace(',','.'));
-  if(isNaN(v))delete S.kg[n];else S.kg[n]=v;save();
+  if(isNaN(v))delete S.kg[n];else S.kg[n]=v;agSync(dateFor(sel),n);save();
 });
 
 let wAll=false;
@@ -447,6 +480,11 @@ function renameHistory(pairs,workouts){
       const day=S.sets[d];if(!day||!day[from])continue;
       const nd=Object.assign({},day);if(!nd[to])nd[to]=nd[from];if(!keep)delete nd[from];
       S.sets[d]=nd;
+    }
+    for(const d of Object.keys(S.body||{})){
+      const b=S.body[d],ag=b&&b.ag;if(!ag||typeof ag!=='object'||ag[from]==null)continue;
+      const na=Object.assign({},ag);if(na[to]==null)na[to]=na[from];if(!keep)delete na[from];
+      S.body=Object.assign({},S.body,{[d]:Object.assign({},b,{ag:na})});
     }
   }
 }
