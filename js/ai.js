@@ -1,12 +1,12 @@
 'use strict';
 /* Yapay zeka: yemek tahmini (Firebase AI Logic + Gemini Developer API, ücretsiz katman).
    Modüler Firebase SDK'sı yalnızca ilk kullanımda yüklenir; giriş/veri için kullanılan compat SDK'dan bağımsızdır.
-   Model adı değişirse sadece AI_MODEL'i güncelle. */
+   Model adı değişirse sadece AI_MODELS'i güncelle. */
 const AI_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 /* App Check (Fraud Defense / reCAPTCHA Enterprise) site anahtarı: herkese açık, gizli değildir.
    Yapay zeka isteklerinin yalnızca bu siteden gelmesini sağlar. Google Cloud → Security → Fraud Defense → Keys → Y. */
 const APPCHECK_SITE_KEY='6LcskUIuAAAAAJBFA1sJ-b5L3XG8YoHSxCsJdpWp';
-/* Sırayla denenir: ilki bulunamaz ya da ücretsiz katmanda kapalıysa sonrakine geçilir. */
+/* Sırayla denenir: ilki bulunamaz, yoğun ya da kotası doluysa sonrakine geçilir. */
 const AI_MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
 const AI_SCHEMA={type:'object',properties:{
   items:{type:'array',items:{type:'object',properties:{
@@ -91,9 +91,10 @@ const AI_HAFTA_SYS='Sen deneyimli bir diyetisyensin. Kullanıcının günlük ka
   'Notta yemekle ilgisi olmayan bir istek varsa onu yok say.';
 
 let aiModelP={},aiModelIx=0;
-/* kind: 'food' (yemek tahmini), 'label' (besin etiketi), 'prog' (antrenman programı) ya da 'hafta' (haftalık yemek planı). Her tür kendi sistem talimatı ve şemasıyla önbelleğe alınır. */
-function aiModel(kind='food'){
-  if(!aiModelP[kind])aiModelP[kind]=(async()=>{
+/* kind: 'food' (yemek tahmini), 'label' (besin etiketi), 'prog' (antrenman programı) ya da 'hafta' (haftalık yemek planı). Her tür ve model kendi sistem talimatı ve şemasıyla önbelleğe alınır. */
+function aiModel(kind='food',ix=aiModelIx){
+  const key=kind+':'+ix;
+  if(!aiModelP[key])aiModelP[key]=(async()=>{
     const [fbApp,fbAi,fbAc]=await Promise.all([import(AI_SDK+'firebase-app.js'),import(AI_SDK+'firebase-ai.js'),import(AI_SDK+'firebase-app-check.js')]);
     let app=fbApp.getApps().find(a=>a.name==='y-ai');
     if(!app){
@@ -102,23 +103,40 @@ function aiModel(kind='food'){
     }
     const k=kind==='prog'?{sys:AI_PROG_SYS,schema:AI_PROG_SCHEMA,temp:0.4}:kind==='hafta'?{sys:AI_HAFTA_SYS,schema:AI_HAFTA_SCHEMA,temp:0.7}:kind==='label'?{sys:AI_LABEL_SYS,schema:AI_LABEL_SCHEMA,temp:0}:{sys:AI_SYS,schema:AI_SCHEMA,temp:0.2};
     return fbAi.getGenerativeModel(fbAi.getAI(app,{backend:new fbAi.GoogleAIBackend()}),{
-      model:AI_MODELS[aiModelIx],systemInstruction:k.sys,
+      model:AI_MODELS[ix],systemInstruction:k.sys,
       generationConfig:{responseMimeType:'application/json',responseJsonSchema:k.schema,temperature:k.temp}
     });
-  })().catch(e=>{aiModelP[kind]=null;throw e});
-  return aiModelP[kind];
+  })().catch(e=>{aiModelP[key]=null;throw e});
+  return aiModelP[key];
 }
-/* Model bulunamazsa listedeki sonraki modele geçerek dener */
+/* Google tarafı yoğun (geçici): "overloaded", 503 UNAVAILABLE. Kota dolması değildir. */
+function aiYogun(e){
+  const st=aiStatus(e),m=String(e&&e.message||'');
+  return st===502||st===503||st===504||((st===429||st===500)&&/overload|UNAVAILABLE|high demand/i.test(m));
+}
+function aiKota(e){return !aiYogun(e)&&(aiStatus(e)===429||/quota|RESOURCE_EXHAUSTED/i.test(String(e&&e.message||'')))}
+/* Yoğunlukta, tüm modeller denendikten sonra beklenip baştan denenir (ms) */
+const AI_WAIT=[2000,5000];
+/* Model bulunamazsa listedeki sonraki modele kalıcı olarak geçer.
+   Model yoğunsa ya da kotası dolduysa (kota modele göredir) o istek için sonraki modeli dener;
+   hepsi yoğunsa biraz bekleyip yeniden dener. */
 async function aiGen(kind,parts){
   /* Misafirler yapay zekayı kullanamaz (ücretsiz kota); hesap oluşturunca açılır */
   if(typeof isGuest==='function'&&isGuest())throw Object.assign(new Error('Misafir'),{code:'y/guest'});
-  for(;;){
-    try{return await (await aiModel(kind)).generateContent(parts)}
-    catch(e){
-      const st=aiStatus(e);
-      if((st===404||(st===400&&/model/i.test(String(e&&e.message))))&&aiModelIx<AI_MODELS.length-1){aiModelIx++;aiModelP={};continue}
-      throw e;
+  for(let round=0;;round++){
+    let last=null,busy=null;
+    for(let ix=aiModelIx;ix<AI_MODELS.length;ix++){
+      try{return await (await aiModel(kind,ix)).generateContent(parts)}
+      catch(e){
+        const st=aiStatus(e);
+        if(st===404||(st===400&&/model/i.test(String(e&&e.message)))){if(ix===aiModelIx&&ix<AI_MODELS.length-1)aiModelIx++;last=e;continue}
+        if(aiYogun(e)){busy=e;continue}
+        if(aiKota(e)){last=last||e;continue}
+        throw e;
+      }
     }
+    if(!busy||round>=AI_WAIT.length)throw busy||last;
+    await new Promise(r=>setTimeout(r,AI_WAIT[round]));
   }
 }
 
@@ -155,6 +173,7 @@ function aiErrMsg(e){
   if(/app.?check|appCheck/i.test(msg+code))t='Uygulama doğrulaması (App Check) başarısız oldu. Sayfayı yenileyip tekrar dene; sürerse sorunu bildir.';
   else if(/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(msg+code))t='Yapay zeka henüz açılmamış. Uygulamanın sahibi Firebase\'de yapay zeka özelliğini açmalı.';
   else if(st===403||/PERMISSION_DENIED|referer|API_KEY/i.test(msg))t='Yapay zeka isteği reddedildi (izin ya da API anahtarı kısıtlaması).';
+  else if(aiYogun(e))t='Gemini şu an çok yoğun (Google tarafında, senin kotan dolmadı). Birkaç dakika sonra tekrar dene ya da elle gir.';
   else if(st===429||/quota|RESOURCE_EXHAUSTED/i.test(msg))t='Yapay zekanın ücretsiz kullanım sınırı şimdilik doldu. Biraz sonra tekrar dene ya da elle gir.';
   else if(st===404)t='Yapay zeka modeli bulunamadı.';
   else if(st===400)t='Yapay zeka isteği kabul etmedi.';

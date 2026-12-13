@@ -341,6 +341,44 @@ test.describe('Yapay zeka', () => {
     expect(await page.evaluate(() => window.__aiUsedModel)).toBe('gemini-3.5-flash-lite');
   });
 
+  test('model yoğunsa o istek için sıradaki model denenir, ilk model bırakılmaz', async ({ page }) => {
+    await stubAi(page);
+    await page.addInitScript(() => { window.__aiMode = 'busy1'; });
+    await page.goto('/#menu');
+    await page.click('[data-add="ai"]');
+    await page.fill('#aiT', 'tost');
+    await page.click('#aiGo');
+    await expect(page.locator('#aiRes .airow')).toHaveCount(2);
+    expect(await page.evaluate(() => window.__aiUsedModel)).toBe('gemini-3.5-flash-lite');
+    expect(await page.evaluate(() => aiModelIx)).toBe(0);
+  });
+
+  test('bir modelin kotası dolarsa sıradaki model denenir', async ({ page }) => {
+    await stubAi(page);
+    await page.addInitScript(() => { window.__aiMode = 'quota1'; });
+    await page.goto('/#menu');
+    await page.click('[data-add="ai"]');
+    await page.fill('#aiT', 'tost');
+    await page.click('#aiGo');
+    await expect(page.locator('#aiRes .airow')).toHaveCount(2);
+    expect(await page.evaluate(() => window.__aiUsedModel)).toBe('gemini-3.5-flash-lite');
+  });
+
+  test('Gemini yoğunsa bekleyip tekrar dener, sonra kota değil yoğunluk mesajı gösterir', async ({ page }) => {
+    await stubAi(page);
+    await page.addInitScript(() => { window.__aiMode = 'busy'; });
+    await page.goto('/#menu');
+    await page.evaluate(() => { AI_WAIT[0] = 10; AI_WAIT[1] = 10; });
+    await page.click('[data-add="ai"]');
+    await page.fill('#aiT', 'tost');
+    await page.click('#aiGo');
+    await expect(page.locator('#aiMsg')).toContainText('çok yoğun');
+    await expect(page.locator('#aiMsg')).not.toContainText('kullanım sınırı');
+    /* 3 model × 3 tur */
+    expect(await page.evaluate(() => window.__aiCalls.length)).toBe(9);
+    await expect(page.locator('#aiGo')).toBeEnabled();
+  });
+
   test('sunucu isteği reddederse ayrıntılı mesaj gösterilir', async ({ page }) => {
     await stubAi(page);
     await page.addInitScript(() => { window.__aiMode = 'bad'; });
