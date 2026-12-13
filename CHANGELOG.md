@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.31.1 — 2026-12-13
+- Yapay zeka: Gemini yoğun olduğunda ("overloaded") artık "kullanım sınırı doldu" yerine doğru mesaj çıkıyor.
+- Yapay zeka: Gemini yoğunsa ya da bir modelin ücretsiz kotası dolmuşsa otomatik olarak diğer Gemini modelleriyle deneniyor; hepsi yoğunsa birkaç saniye bekleyip yeniden deneniyor.
+
 ## 1.31.0 — 2026-12-13
 - Y Fit › Antrenman: her hareketin altında "Geçen sefer" (kg ve tarih) ve "Rekor" yazar. Rekoru geçince "Yeni rekor!" çıkar.
 - Bir hareketin seti işaretlenince o günkü kg da o günün kaydına yazılır. Geçmiş bu sürümden sonra birikir; eski günlerde kg kaydı yoktu.
