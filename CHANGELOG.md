@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.31.0 — 2026-12-13
+- Y Fit › Antrenman: her hareketin altında "Geçen sefer" (kg ve tarih) ve "Rekor" yazar. Rekoru geçince "Yeni rekor!" çıkar.
+- Bir hareketin seti işaretlenince o günkü kg da o günün kaydına yazılır. Geçmiş bu sürümden sonra birikir; eski günlerde kg kaydı yoktu.
+
 ## 1.30.0 — 2026-12-12
 - Y Fit › Antrenman: her hareketin altında nerede yapılacağı yazar: Salon, Salon ya da ev, Ev.
 - Ekipmansız yapılabilen hareketler (şınav, plank vb.) kendiliğinden "Salon ya da ev" olur; hazır ev programlarında da öyle görünür.
