@@ -352,9 +352,55 @@ function goalEta(L,c){
   const t=new Date(ly,lm-1,ld+Math.ceil(days)),wks=Math.max(1,Math.round((t-now)/6048e5));
   return hz+' Bu hızla hedefe tahmini varış: '+t.toLocaleDateString('tr-TR',Object.assign({day:'numeric',month:'long'},t.getFullYear()!==now.getFullYear()?{year:'numeric'}:{}))+' (yaklaşık '+wks+' hafta).';
 }
+/* Kalori kontrolü (Vücut): son 21 günün (bugün hariç) yemek günlüğü ve tartı eğiliminden gerçek günlük harcamayı tahmin eder:
+   harcama ≈ ortalama alım − günlük kilo değişimi × 7700 kcal. Hedef türüne ve hızına göre kalori aralığı önerir.
+   Sadece "Bu aralığı kullan"a dokunulursa cfg.kcalLo/kcalHi (karbonhidrat hedefi varsa o da aynı farkla) değişir; yeni veri alanı yok.
+   800 kcal altındaki günler eksik yazılmış sayılır ve hesaba girmez. */
+const KK_GUN=21,KK_MIN=10;
+function kalKontrol(L,c){
+  if(typeof dayLog!=='function'||typeof sums!=='function')return null;
+  const [y,mo,d]=today().split('-').map(Number),now=new Date(y,mo-1,d);
+  let n=0,top=0;
+  for(let i=1;i<=KK_GUN;i++){const k=sums(dayLog(fmt(new Date(y,mo-1,d-i)))).kcal;if(k>=800){n++;top+=k}}
+  if(n<KK_MIN)return {msg:'Kalori kontrolü için son 3 haftada en az '+KK_MIN+' günün tüm öğünlerini günlüğe yaz (şu an '+n+' gün).'};
+  const pts=[];
+  L.forEach((p,i)=>{const [py,pm,pd]=p.d.split('-').map(Number),x=(now-new Date(py,pm-1,pd))/864e5;if(x>=0&&x<=28)pts.push([-x,avg7(L,i)])});
+  if(pts.length<3||pts[pts.length-1][0]-pts[0][0]<13)return {msg:'Kalori kontrolü için son 4 haftada en az 2 haftaya yayılan tartı gerekli.'};
+  if(-pts[pts.length-1][0]>7)return {msg:'Kalori kontrolü için yeni bir tartı gir.'};
+  const k=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/k,my=pts.reduce((s,p)=>s+p[1],0)/k;
+  let sxy=0,sxx=0;pts.forEach(([x,v])=>{sxy+=(x-mx)*(v-my);sxx+=(x-mx)**2});
+  const r=sxy/sxx,yer=top/n,tdee=yer-r*7700,wk=r*7;
+  if(tdee<1200||tdee>5000)return {msg:'Tahmini harcama tutarsız çıktı (~'+nk(Math.round(tdee/50)*50)+' kcal). Günlüğe tüm öğünleri yazdığından emin ol.'};
+  const m=MODE(c),sg=x=>(x>=0.05?'+':x<=-0.05?'−':'')+nf(Math.abs(x));
+  const tw=m==='cut'?-(((c.lossLo||0)+(c.lossHi||0))/2||0.5):m==='bulk'?(hasRange(c,'gain')?(c.gainLo+c.gainHi)/2:0.25):0;
+  let mid=tdee+tw*1100,alt=false;
+  const floor=Math.max(1200,tdee*0.75);if(mid<floor){mid=floor;alt=true}
+  const lo=Math.round((mid-100)/50)*50,hi=Math.min(6000,lo+200),cur=(c.kcalLo+c.kcalHi)/2;
+  const txt='Son 3 hafta: günlüğe yazdığın '+n+' günde ortalama '+nk(Math.round(yer/10)*10)+' kcal yedin, kilon haftada '+sg(wk)+' kg değişti. Tahmini günlük harcaman: ~'+nk(Math.round(tdee/50)*50)+' kcal.';
+  const hedef=m==='koru'?'Kilonu korumak':'Haftada '+sg(tw)+' kg';
+  const ok=Math.abs((lo+hi)/2-cur)<100;
+  const oner=ok?hedef+' için kalori aralığın ('+nk(c.kcalLo)+'–'+nk(c.kcalHi)+' kcal) uygun. Böyle devam.'
+    :alt?'Önerilen: '+nk(lo)+'–'+nk(hi)+' kcal (harcamanın çok altına inmemek için). Şu an: '+nk(c.kcalLo)+'–'+nk(c.kcalHi)+' kcal. '+hedef+' için kaloriyi daha da düşürme; adım ve kardiyoyu artır.'
+    :hedef+' için önerilen: '+nk(lo)+'–'+nk(hi)+' kcal. Şu an: '+nk(c.kcalLo)+'–'+nk(c.kcalHi)+' kcal.';
+  return {txt,oner,v:ok?null:{kcalLo:lo,kcalHi:hi}};
+}
+let kkV=null;
+function renderKK(L,c){
+  const R=L.length?kalKontrol(L,c):null;kkV=R&&R.v;
+  $('kkCard').hidden=!R;if(!R)return;
+  $('kkTxt').textContent=R.msg||R.txt;$('kkOner').textContent=R.oner||'';$('kkOner').hidden=!R.oner;$('kkUse').hidden=!kkV;
+}
+$('kkUse').addEventListener('click',()=>{
+  if(!kkV)return;
+  const c=C(),old=S.cfg?JSON.parse(JSON.stringify(S.cfg)):null,v=Object.assign({},kkV);
+  if(hasRange(c,'carb')){const dk=((v.kcalLo+v.kcalHi)-(c.kcalLo+c.kcalHi))/2/4;v.carbLo=Math.max(0,Math.round((c.carbLo+dk)/5)*5);v.carbHi=Math.max(v.carbLo,Math.round((c.carbHi+dk)/5)*5)}
+  S.cfg=Object.assign({},old||{},v);save();
+  undoBar('Kalori aralığın '+nk(v.kcalLo)+'–'+nk(v.kcalHi)+' kcal oldu.',()=>{if(old)S.cfg=old;else delete S.cfg;save()});
+});
 function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t)i.value=t}
 function renderWeight(){
   syncWDate();const L=sortedW();
+  renderKK(L,C());
   if(!L.length){$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
