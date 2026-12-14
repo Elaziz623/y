@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.32.0 — 2026-12-14
+- Yapay zekâ tahmininde (fotoğraf, galeri, yazı) her kalemin altında "Yemeklerime kaydet" düğmesi: barkoddaki gibi günlüğe eklemeden Yemeklerim'e kaydeder.
+
 ## 1.31.1 — 2026-12-13
 - Yapay zeka: Gemini yoğun olduğunda ("overloaded") artık "kullanım sınırı doldu" yerine doğru mesaj çıkıyor.
 - Yapay zeka: Gemini yoğunsa ya da bir modelin ücretsiz kotası dolmuşsa otomatik olarak diğer Gemini modelleriyle deneniyor; hepsi yoğunsa birkaç saniye bekleyip yeniden deneniyor.
