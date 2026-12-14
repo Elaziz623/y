@@ -144,6 +144,8 @@
 .airow .fin{grid-column:1}
 .airow .x{grid-column:2;grid-row:1}
 .airow .ai4,.airow .fsm{grid-column:1/-1}
+.airow .aisv{grid-column:1/-1;width:100%;margin-top:2px}
+.airow .aisv:disabled{color:var(--mute);opacity:1}
 .ai4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ai4 label{font-size:12px;color:var(--mute)}
 .ai4 input{width:100%;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px;text-align:right}

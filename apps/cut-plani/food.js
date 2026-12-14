@@ -337,7 +337,7 @@ $('fPanel').addEventListener('change',async e=>{
 });
 function aiRows(note){
   const t=sums(aiItems);
-  $('aiRes').innerHTML=aiItems.length?`<ul class="favl">${aiItems.map((it,i)=>`<li class="airow" data-ai="${i}"><input class="fin" data-k="n" value="${esc(it.n)}" aria-label="Ad"><div class="ai4"><label>kcal<input data-k="kcal" inputmode="decimal" value="${esc(it.kcal)}"></label><label>Protein<input data-k="p" inputmode="decimal" value="${esc(it.p)}"></label><label>Karb.<input data-k="c" inputmode="decimal" value="${esc(it.c)}"></label><label>Yağ<input data-k="f" inputmode="decimal" value="${esc(it.f)}"></label></div><div class="mute fsm">${esc(it.miktar)}</div><button class="x" type="button" data-ai-rm aria-label="Çıkar">×</button></li>`).join('')}</ul>
+  $('aiRes').innerHTML=aiItems.length?`<ul class="favl">${aiItems.map((it,i)=>`<li class="airow" data-ai="${i}"><input class="fin" data-k="n" value="${esc(it.n)}" aria-label="Ad"><div class="ai4"><label>kcal<input data-k="kcal" inputmode="decimal" value="${esc(it.kcal)}"></label><label>Protein<input data-k="p" inputmode="decimal" value="${esc(it.p)}"></label><label>Karb.<input data-k="c" inputmode="decimal" value="${esc(it.c)}"></label><label>Yağ<input data-k="f" inputmode="decimal" value="${esc(it.f)}"></label></div><div class="mute fsm">${esc(it.miktar)}</div><button class="x" type="button" data-ai-rm aria-label="Çıkar">×</button><button class="ghost aisv" type="button" data-ai-sv${it.sv?' disabled':''}>${it.sv?'✓ Yemeklerime kaydedildi':'Yemeklerime kaydet'}</button></li>`).join('')}</ul>
     <p class="fcalc num" id="aiTot">Toplam: ${nk(r0(t.kcal))} kcal · ${nk(r0(t.p))} g protein</p>
     ${note?`<p class="mute fsm">${esc(note)}</p>`:''}
     <button class="btn" type="button" id="aiAdd">Hepsini ekle</button>`:(note?`<p class="mute">${esc(note)}</p>`:'');
@@ -346,10 +346,19 @@ $('fPanel').addEventListener('input',e=>{
   const row=e.target.closest('[data-ai]');if(!row)return;
   const it=aiItems[+row.dataset.ai],k=e.target.dataset.k;
   it[k]=k==='n'?e.target.value:pnum(e.target.value);
+  if(it.sv){it.sv=false;const b=row.querySelector('[data-ai-sv]');if(b){b.disabled=false;b.textContent='Yemeklerime kaydet'}}
   const t=sums(aiItems.map(x=>({kcal:+x.kcal||0,p:+x.p||0})));if($('aiTot'))$('aiTot').textContent='Toplam: '+nk(r0(t.kcal))+' kcal · '+nk(r0(t.p))+' g protein';
 });
 $('fPanel').addEventListener('click',async e=>{
   if(e.target.closest('[data-ai-rm]')){aiItems.splice(+e.target.closest('[data-ai]').dataset.ai,1);aiRows('');return}
+  /* Tek kalemi Yemeklerime kaydet (barkoddaki gibi): günlüğe eklemez, panel açık kalır; 1 porsiyon = tahmin edilen miktar */
+  if(e.target.closest('[data-ai-sv]')){
+    const b=e.target.closest('[data-ai-sv]'),it=aiItems[+b.closest('[data-ai]').dataset.ai],n=String(it.n||'').trim();
+    if(!n||isNaN(it.kcal)||isNaN(it.p)||it.kcal<0||it.p<0){$('aiMsg').textContent='Kaydetmek için ad, kcal ve protein dolu olmalı.';return}
+    saveFood({n,d:it.miktar,kcal:it.kcal,p:it.p,c:isNaN(it.c)?null:it.c,f:isNaN(it.f)?null:it.f});save();
+    it.sv=true;b.disabled=true;b.textContent='✓ Yemeklerime kaydedildi';$('aiMsg').textContent='';
+    return;
+  }
   if(e.target.id==='aiAdd'){
     const ok=aiItems.filter(i=>String(i.n).trim()&&!isNaN(i.kcal)&&!isNaN(i.p));
     if(!ok.length){$('aiMsg').textContent='Eklenecek geçerli bir kalem yok.';return}

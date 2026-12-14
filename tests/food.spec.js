@@ -316,6 +316,30 @@ test.describe('Yapay zeka', () => {
     expect(opts.generationConfig.responseMimeType).toBe('application/json');
   });
 
+  test('tahmin edilen kalem günlüğe eklemeden Yemeklerime kaydedilir', async ({ page }) => {
+    await stubAi(page);
+    await page.goto('/#menu');
+    await page.click('[data-add="ai"]');
+    await page.fill('#aiT', "5'li ćevapi ve yarım somun");
+    await page.click('#aiGo');
+    await expect(page.locator('#aiRes .airow')).toHaveCount(2);
+    const row = page.locator('.airow').nth(1);
+    await row.locator('[data-k="kcal"]').fill('250');
+    const sv = row.locator('[data-ai-sv]');
+    await sv.click();
+    await expect(sv).toHaveText('✓ Yemeklerime kaydedildi');
+    await expect(sv).toBeDisabled();
+    await expect(page.locator('#aiAdd')).toBeVisible();
+    await expect(page.locator('#fK')).toHaveText('0 / 2.400 kcal');
+    /* Kalem değiştirilirse yeniden kaydedilebilir */
+    await row.locator('[data-k="p"]').fill('9');
+    await expect(sv).toBeEnabled();
+    await page.click('[data-add="fav"]');
+    const fav = page.locator('#favL li', { hasText: 'Somun' });
+    await expect(fav).toHaveCount(1);
+    await expect(fav).toContainText('250 kcal · 9 g protein · yarım');
+  });
+
   test('fotoğraf küçültülüp gönderilir', async ({ page }) => {
     await stubAi(page);
     await page.goto('/#menu');
