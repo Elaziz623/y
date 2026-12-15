@@ -247,6 +247,10 @@ function renderWorkout(){
       if(i===document.activeElement)continue;
       const n=w.x[+i.dataset.kg][0],kv=S.kg[n]!=null?String(S.kg[n]):'';if(i.value!==kv)i.value=kv;
     }
+    for(const p of L.querySelectorAll('[data-pl]')){
+      const inp=L.querySelector(`input[data-kg="${p.dataset.pl}"]`);if(inp===document.activeElement)continue;
+      const x=plLine(w.x[+p.dataset.pl][0],S.kg[w.x[+p.dataset.pl][0]]);if(p.textContent!==x)p.textContent=x;
+    }
     const h=agHist(date);
     for(const p of L.querySelectorAll('[data-ag]')){const x=agLine(h,w.x[+p.dataset.ag][0],date);if(p.innerHTML!==x)p.innerHTML=x}
   }else{
@@ -256,7 +260,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
@@ -299,6 +303,24 @@ function agLine(h,n,date){
   return `<span>Geçen sefer: <b class="num">${esc(agKg(o.p[1]))}</b> · ${esc(agDay(o.p[0]))}</span><span>Rekor: <b class="num">${esc(agKg(o.r))}</b></span>`
     +(now!=null&&now>o.r?'<span class="pr">Yeni rekor!</span>':'');
 }
+/* Plaka hesabı: bar ile yapılan hareketlerde kg'ya göre barın her yanına takılacak diskler (sadece gösterim, veri yok).
+   Bar 20 kg; diskler 25, 20, 15, 10, 5, 2,5, 1,25. Tam çıkmayan kg'da en yakın alttaki toplam yazılır. */
+const PL_NAMES=new Set(['squat','bench press','deadlift','romanian deadlift','overhead press','barbell row','barbell curl']);
+const PL_BAR=n=>{const k=String(n||'').trim().toLocaleLowerCase('tr-TR');return PL_NAMES.has(k)||/\bbarbell\b/.test(k)};
+const PL_DISK=[25,20,15,10,5,2.5,1.25],PL_W=20;
+function plates(kg){
+  if(typeof kg!=='number'||!isFinite(kg)||kg<PL_W||kg>1000)return null;
+  let side=Math.round((kg-PL_W)/2*100)/100;const out=[];
+  for(const d of PL_DISK)while(side>=d-1e-9){out.push(d);side=Math.round((side-d)*100)/100}
+  return {p:out,tot:PL_W+2*out.reduce((a,b)=>a+b,0)};
+}
+const plNum=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2});
+function plLine(n,kg){
+  if(!PL_BAR(n))return '';
+  const r=plates(kg);if(!r)return '';
+  if(!r.p.length)return `Sadece bar (${PL_W} kg)`;
+  return `Her yana: ${r.p.map(plNum).join(' + ')}`+(Math.abs(r.tot-kg)>1e-9?` · toplam ${plNum(r.tot)} kg`:'')+` (${PL_W} kg bar)`;
+}
 /* Dinlenme sayacı: bugünün bir seti işaretlenince başlar. Süre cfg.rest (sn, 0 = kapalı; yoksa 90).
    Bitiş anı saklanır; ekran kapanıp açılsa da doğru süreyi gösterir. */
 let restEnd=0,restTick=null,restHide=null;
@@ -322,6 +344,12 @@ function restStop(){clearInterval(restTick);clearTimeout(restHide);restTick=null
 $('restAdd').addEventListener('click',()=>{if(!restEnd)return restStart();restEnd+=30000;restShow()});
 $('restSkip').addEventListener('click',restStop);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restEnd)restShow()});
+$('exList').addEventListener('input',e=>{
+  const i=e.target.dataset.kg;if(i==null)return;
+  const p=$('exList').querySelector(`[data-pl="${i}"]`);if(!p)return;
+  const n=WK()[PLAN_OF(sel)].x[+i][0],v=parseFloat(String(e.target.value).replace(',','.'));
+  p.textContent=plLine(n,isNaN(v)?null:v);
+});
 $('exList').addEventListener('change',e=>{
   const i=e.target.dataset.kg;if(i==null)return;
   const n=WK()[PLAN_OF(sel)].x[+i][0];const v=parseFloat(String(e.target.value).replace(',','.'));
