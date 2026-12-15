@@ -250,5 +250,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Hareket geçmişi: Geçen sefer · Rekor */
 .agl{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0 0;font-size:13px;color:var(--mute)}
 .agl:empty{display:none}
+.plk{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.plk:empty{display:none}
 .agl b{color:var(--ink);font-weight:600}
 .agl .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px}
