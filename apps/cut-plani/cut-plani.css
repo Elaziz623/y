@@ -254,3 +254,13 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .plk:empty{display:none}
 .agl b{color:var(--ink);font-weight:600}
 .agl .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px}
+/* Hızlı ekleme: önceki günü kopyala, son yediklerin */
+#fQuick{margin:10px 0 0}
+#fCopy{margin:0 0 10px}
+.fqh{margin:0 0 6px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:flex;flex-direction:column;align-items:flex-start;max-width:100%;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fchip b{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fchip span{font-size:12px}
+.fchip:active{border-color:var(--acc)}
+#fQuick[hidden],#fQuick [hidden]{display:none}

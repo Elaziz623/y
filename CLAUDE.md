@@ -15,7 +15,7 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 | `css/app.css` | Y çekirdeğinin stilleri (giriş, ana menü, hesap, ortak bileşenler). Renkler `:root` değişkenlerinde (`--acc` mor vurgu). Açık ve koyu tema birlikte çalışmalı. |
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, yardımcılar (`$`, `esc`), `APPS` uygulama rafı, `SUBS` alt uygulama ekran kaydı, yönlendirme (`route`), giriş/kayıt, e-posta doğrulama, hesap silme. |
 | `apps/cut-plani/cut.js` | Alt uygulama Y Fit: veri (`S`), varsayılan plan (`DEF`, `W`), antrenman, kilo, plan ve plan ayarları. |
-| `apps/cut-plani/food.js` | Y Fit › Beslenme sekmesi (`#v-menu`): günlük, Yemeklerim, elle giriş, barkod (Open Food Facts), yapay zeka arayüzü. |
+| `apps/cut-plani/food.js` | Y Fit › Beslenme sekmesi (`#v-menu`): günlük, hızlı ekleme (önceki günü kopyala, son yediklerin; `renderQuick`), Yemeklerim, elle giriş, barkod (Open Food Facts), yapay zeka arayüzü. |
 | `apps/cut-plani/hafta.js` | Y Fit › Beslenme › Haftalık plan (`#v-hafta`): yapay zekâ (`aiHafta`) ile 7 günlük menü ve market listesi; `S.hplan`'da 7 gün saklanır, dönemde 1 kez yeniden hazırlanabilir. Bugünkü öğünler "Bugün ne yesem?"de de çıkar. |
 | `apps/cut-plani/vucut.js` | Y Fit › su (Beslenme'de, seçili gün), uyku, vücut ölçüleri ve ilerleme fotoğrafları (Vücut sekmesi, `#v-kilo`). Fotoğraflar sadece cihazda (IndexedDB). |
 | `apps/cut-plani/program.js` | Y Fit › Program oluştur (`#v-program`): hareket kütüphanesi (`EXL`), hazır programlar, sorular, kural tabanlı `progBuild()` (internetsiz), yapay zeka ile düzenleme (`aiProgram`). Çıktı mevcut `workouts`/`days` biçimindedir. |

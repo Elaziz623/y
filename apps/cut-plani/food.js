@@ -78,6 +78,7 @@ function renderFood(){
   $('fList').innerHTML=arr.length?arr.map(e=>`<li><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>${fEdit===e.id?`<div class="fedit">${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:''}</li>`).join('')
     :'<li class="mute fempty">Henüz bir şey eklemedin. Yukarıdaki butonlarla ekleyebilirsin.</li>';
   $('fHint').hidden=!arr.length;
+  renderQuick(arr);
   $('fOner').hidden=fDate!==today();
   if(fPanel==='oner'){if(fDate===today())onerRows();else openPanel('')}
   renderWeek();
@@ -93,6 +94,42 @@ function renderWeek(){
 }
 $('fPrev').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);fDate=fmt(new Date(y,m-1,d-1));renderFood()});
 $('fNext').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);const n=fmt(new Date(y,m-1,d+1));if(n<=today()){fDate=n;renderFood()}});
+/* ---------- Hızlı ekleme: önceki günü kopyala, son yediklerin ----------
+   Aynı ad (büyük/küçük harf farkı yok) aynı yemek sayılır. Seçili günde zaten olanlar tekrar önerilmez. */
+const fKey=n=>String(n||'').trim().toLocaleLowerCase('tr');
+const fShift=(d,n)=>{const [y,m,dd]=d.split('-').map(Number);return fmt(new Date(y,m-1,dd+n))};
+let fCopyList=[],fRecList=[];
+function renderQuick(arr){
+  const d=fDate||today(),have=new Set(arr.map(e=>fKey(e.n)));
+  fCopyList=dayLog(fShift(d,-1)).filter(e=>!have.has(fKey(e.n)));
+  const b=$('fCopy');b.hidden=!fCopyList.length;
+  b.textContent=(d===today()?'Dünkünü ekle':'Önceki günü ekle')+' · '+fCopyList.length+' kayıt';
+  /* Son 7 gün: en sık yenen önce, eşitse en son yenen; değerler en son kayıttan */
+  const m=new Map();
+  for(let i=1;i<=7;i++)for(const e of dayLog(fShift(d,-i))){
+    const k=fKey(e.n);if(!k||have.has(k))continue;
+    const o=m.get(k);if(o)o.k++;else m.set(k,{e,k:1,i});
+  }
+  fRecList=[...m.values()].sort((a,b)=>b.k-a.k||a.i-b.i).slice(0,6).map(x=>x.e);
+  $('fRecent').innerHTML=fRecList.map((e,i)=>`<button type="button" class="fchip" data-frec="${i}" aria-label="${esc(e.n)} ekle, ${nk(e.kcal)} kcal"><b>${esc(e.n)}</b><span class="mute">${e.q&&e.q!==1?'×'+esc(nk(e.q))+' · ':''}${nk(e.kcal)} kcal</span></button>`).join('');
+  $('fRecW').hidden=!fRecList.length;
+  $('fQuick').hidden=!fCopyList.length&&!fRecList.length;
+}
+function addCopies(list){
+  const d=fDate||today(),t=Date.now(),add=list.map(e=>Object.assign({},e,{id:newId(),t}));
+  setDay(d,dayLog(d).concat(add));
+  return add.map(e=>e.id);
+}
+$('fCopy').addEventListener('click',()=>{
+  if(!fCopyList.length)return;
+  const d=fDate||today(),ids=new Set(addCopies(fCopyList));
+  undoBar(ids.size+' kayıt eklendi.',()=>setDay(d,dayLog(d).filter(e=>!ids.has(e.id))));
+});
+$('fRecent').addEventListener('click',e=>{
+  const b=e.target.closest('[data-frec]');if(!b)return;
+  const x=fRecList[+b.dataset.frec];if(x)addCopies([x]);
+});
+
 /* Kayda dokununca porsiyonu değiştirilebilir; değerler yeni porsiyona göre ölçeklenir */
 function fScale(id,q){
   const arr=dayLog(fDate).slice(),i=arr.findIndex(x=>x.id===id);if(i<0||!(q>0))return;
