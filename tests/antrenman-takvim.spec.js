@@ -43,3 +43,24 @@ test.describe('Antrenman ekranında takvim', () => {
     await expect(page.locator('#wTk')).toBeHidden();
   });
 });
+
+test.describe('Takvim sıralaması', () => {
+  test.use({ state: { user: RECEP } });
+
+  test('tüm gün etkinlikler saatlilerden önce, saatliler saate göre', async ({ page }) => {
+    await page.clock.setFixedTime(PERSEMBE);
+    await page.goto('/#bugun');
+    await seed(page, {
+      a: { n: 'İstatistik dersi', d: '2026-12-10', s: '10:00' },
+      b: { n: 'Annemin doğum günü', d: '2026-12-10' },
+      c: { n: 'Market', d: '2026-12-10', s: '09:30' },
+      e: { n: 'Akşam koşusu', d: '2026-12-10', s: '18:00' }
+    });
+    const want = ['Annemin doğum günü', 'Market', 'İstatistik dersi', 'Akşam koşusu'];
+    await expect(page.locator('#wTkL .wtkr b')).toHaveText(want);
+    await page.goto('/#takvim');
+    await expect(page.locator('#tkList .tkev b')).toHaveText(want);
+    await page.goto('/#tkliste');
+    await expect(page.locator('#v-tkliste .tkev b').first()).toHaveText('Annemin doğum günü');
+  });
+});

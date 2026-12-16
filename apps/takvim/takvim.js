@@ -101,9 +101,11 @@ function tkCountEnd(e,k){let n=0;const st=tkN(e.d);for(let j=0;j<40000;j++){cons
 function tkDay(d){
   const out=[];
   for(const [id,e] of Object.entries(TK)){const o=tkOcc(e,d);if(o)out.push({id,e,o})}
-  const key=x=>(x.o<d?'':x.e.s||'')+'\u0000'+x.e.n;
-  return out.sort((p,q)=>key(p).localeCompare(key(q),'tr'));
+  return out.sort((p,q)=>tkCmp(p.o<d?'':p.e.s,q.o<d?'':q.e.s,p.e.n,q.e.n));
 }
+/* Önce saat (boş = tüm gün, en başta; "SS:DD" düz karşılaştırılır), sonra ad (Türkçe sıra).
+   Saat ile adı tek metinde localeCompare'e vermek yanlıştı: dil sıralaması ayırıcıyı yok sayıp rakamları harflerden önce koyuyordu. */
+function tkCmp(s1,s2,n1,n2){s1=s1||'';s2=s2||'';return s1<s2?-1:s1>s2?1:String(n1).localeCompare(String(n2),'tr')}
 function tkRepText(e){
   if(!e.r)return '';
   const i=e.i||1,A=tkDate(e.d);
@@ -347,7 +349,7 @@ function tkRenderList(){
     /* Çok günlü etkinlik sadece başladığı gün (ya da listenin ilk günü) görünür */
     for(const [id,e] of evs){const o=tkOcc(e,d);if(o&&(o===d||k===from))items.push({id,e,o})}
     if(!items.length&&!hol)continue;
-    items.sort((p,r)=>((p.e.s||'')+p.e.n).localeCompare((r.e.s||'')+r.e.n,'tr'));n+=items.length;
+    items.sort((p,r)=>tkCmp(p.e.s,r.e.s,p.e.n,r.e.n));n+=items.length;
     out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}`);
   }
   $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki 4 ayda etkinlik yok.'}</p>`;
