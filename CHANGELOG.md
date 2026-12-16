@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.34.0 — 2026-12-15
+- Y Fit › Antrenman: bar ile yapılan hareketlerde (Squat, Bench press, Deadlift, Romanian deadlift, Overhead press, Barbell row, Barbell curl) kg kutusunun altında barın her yanına takılacak diskler yazar ("Her yana: 25 + 5 (20 kg bar)").
+- Kg yazarken hemen güncellenir. O kg disklerle tam çıkmıyorsa en yakın alttaki toplam yazılır. Bar 20 kg; diskler 25, 20, 15, 10, 5, 2,5, 1,25.
+
 ## 1.33.0 — 2026-12-15
 - Y Fit › Vücut: yeni "Kalori kontrolü" kartı. Son 3 haftanın yemek günlüğü ve tartılarından gerçek günlük harcamanı tahmin eder ("Tahmini günlük harcaman: ~2.600 kcal").
 - Hedefine (yağ verme, koruma, kas kazanma ve haftalık hız) göre kalori aralığı önerir; "Bu aralığı kullan" ile tek dokunuşta ayarlara yazar (geri alınabilir). Karbonhidrat hedefin varsa o da aynı farkla kayar.
