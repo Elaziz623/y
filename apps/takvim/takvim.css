@@ -69,6 +69,9 @@
 .tkscope[hidden]{display:none}
 .tkscope p{margin:0;font-weight:600}
 .tkscope .ghost[hidden]{display:none}
+.tkask{border:2px solid var(--acc);margin-bottom:14px}
+.tkaskd{font-size:14px;margin:0 0 14px}
+.tkask p{margin:0 0 8px}.tkask .mute{font-size:14px}.tkask .btn{width:100%}
 .tkbtns{display:flex;gap:8px;margin-top:8px}
 .tkbtns>*{flex:1}
 .tkbtns a.ghost,.tkfile{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}

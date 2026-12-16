@@ -214,7 +214,7 @@ function tkSameRaw(m){
   for(const id of k)if(e[id]!==a[id])return false;
   return true;
 }
-function tkStop(){if(tkUnsub)tkUnsub();tkUnsub=null;tkRef=null;tkRaw={e:{},cfg:null};tkMeta=null;tkLoaded=false;tkFail=false;TK={};tkCfg={};tkSt();tkRender();if(location.hash==='#tkayar')tkFillCfg()}
+function tkStop(){tkAskReset();if(tkUnsub)tkUnsub();tkUnsub=null;tkRef=null;tkRaw={e:{},cfg:null};tkMeta=null;tkLoaded=false;tkFail=false;TK={};tkCfg={};tkSt();tkRender();if(location.hash==='#tkayar')tkFillCfg()}
 window.addEventListener('online',tkSt);window.addEventListener('offline',tkSt);
 
 /* ---------- Y Fit özeti (sadece okunur) ---------- */
@@ -454,7 +454,9 @@ $('tkForm').addEventListener('submit',ev=>{
   if(!old&&Object.keys(TK).length>=TK_MAX){$('tkErr').textContent='En fazla '+TK_MAX+' etkinlik kaydedebilirsin. Eskileri sil.';return}
   if(tkBytes({[id||'yeni']:e})>TK_BYTES){$('tkErr').textContent='Takvim dolu: notları uzun eski etkinlikleri silip tekrar dene.';return}
   if(old&&old.r){tkPend={k:'kaydet',e};tkScopeUI('Değişiklik hangi tekrarlara uygulansın?');return}
-  tkPut(old?id:tkNewId(),e);
+  const nid=old?id:tkNewId();
+  tkPut(nid,e);
+  tkAskIcs(nid,e,old);
   tkDone(e.d,old?'Etkinlik güncellendi.':null,old?()=>tkPut(id,old):null);
 });
 /* Tekrarlanan etkinlik: kapsam seçimi (sadece bu / bu ve sonrakiler / tümü) */
@@ -479,14 +481,15 @@ $('tkScope').addEventListener('click',ev=>{
     return;
   }
   const e=p.e;
+  let ask=id;
   if(sc==='bu'){
     const one=Object.assign({},e),nid=tkNewId();for(const k of ['r','i','w','m','u','k','x'])delete one[k];
-    ch[id]=exc;ch[nid]=one;undo[nid]=null;
+    ch[id]=exc;ch[nid]=one;undo[nid]=null;ask=nid;
   }else if(later){
     const ne=Object.assign({},e),nid=tkNewId();
     if(old.k&&ne.k){delete ne.k;if(old.u)ne.u=old.u}
     if(old.x&&ne.r){const x=old.x.filter(x=>x>=ne.d);if(x.length)ne.x=x}
-    ch[id]=stop;ch[nid]=ne;undo[nid]=null;
+    ch[id]=stop;ch[nid]=ne;undo[nid]=null;ask=nid;
   }else{
     /* Tümü: tarih değiştiyse tüm seri aynı gün sayısı kadar kayar */
     const shift=tkN(e.d)-tkN(o),ne=Object.assign({},e,{d:tkAdd(old.d,shift)});
@@ -497,6 +500,7 @@ $('tkScope').addEventListener('click',ev=>{
     ch[id]=ne;
   }
   tkPutMany(ch);
+  if(ch[ask])tkAskIcs(ask,ch[ask],old);
   tkDone(e.d,'Etkinlik güncellendi.',()=>tkPutMany(undo));
 });
 $('tkDel').addEventListener('click',()=>{
@@ -511,11 +515,31 @@ $('tkCopy').addEventListener('click',()=>{
   if(!c.r&&TK_ISO.test(tkEdit.o||'')){c.d=tkEdit.o;if(old.de)c.de=tkAdd(c.d,tkLen(old))}
   tkEdit={copy:c};tkOpenForm();window.scrollTo(0,0);
 });
+function tkIcsOne(id,e){tkDownload(tkIcs({[id]:e}),(e.n.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'etkinlik')+'.ics')}
 $('tkIcs1').addEventListener('click',()=>{
   const id=tkEdit&&tkEdit.id,e=id&&TK[id];if(!e)return;
-  tkDownload(tkIcs({[id]:e}),(e.n.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'etkinlik')+'.ics');
+  tkIcsOne(id,e);
   $('tkIcsMsg').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; hatırlatmayı da o takvim verir.';
 });
+/* Hatırlatmalı etkinlik kaydedilince "Telefon takvimine ekle" önerilir: telefon (özellikle Android) arka plandaki Y'nin
+   bildirimlerini geciktirir, telefonun kendi takvimi ise hatırlatmayı her zaman verir. Sadece hatırlatma, tarih ya da saat
+   değiştiyse sorulur; "Bir daha sorma" bu cihazda kalır (y-tk- ile başladığı için çıkışta silinir). */
+let tkAskId=null;
+const tkAskOff=()=>{try{return localStorage.getItem('y-tk-ics-sorma')==='1'}catch(x){return false}};
+function tkAskIcs(id,e,old){
+  if(e.h==null||tkAskOff())return;
+  if(old&&old.h===e.h&&old.d===e.d&&old.s===e.s&&old.r===e.r)return;
+  tkAskId=id;$('tkAsk').hidden=false;$('tkAskDone').hidden=true;
+}
+function tkAskHide(){tkAskId=null;$('tkAsk').hidden=true}
+function tkAskReset(){tkAskHide();$('tkAskDone').hidden=true}
+$('tkAskGo').addEventListener('click',()=>{
+  const id=tkAskId,e=id&&TK[id];tkAskHide();if(!e)return;
+  tkIcsOne(id,e);$('tkAskDone').hidden=false;
+});
+$('tkAskNo').addEventListener('click',tkAskHide);
+window.addEventListener('hashchange',()=>{if(!/^#(takvim|etkinlik)$/.test(location.hash))$('tkAskDone').hidden=true});
+$('tkAskOff').addEventListener('click',()=>{try{localStorage.setItem('y-tk-ics-sorma','1')}catch(x){}tkAskHide()});
 /* Yol tarifi: haritadan seçilmiş nokta varsa ona, yoksa yazılan adrese (telefonun harita uygulaması ya da Google Haritalar açılır) */
 $('tkMap').addEventListener('click',()=>{
   const v=$('tkYer').value.trim();if(!v)return;
