@@ -30,7 +30,7 @@ test.describe('Eski biçimden geçiş', () => {
     await expect.poll(async () => (await docs(page))[DOC].v).toBe(2);
     const d = await docs(page);
     const main = d[DOC];
-    expect(JSON.parse(main.eski)).toEqual(LEGACY);
+    expect(main.eski).toBeUndefined();              // eski kopya artık tutulmuyor (yedeklerde var)
     expect(main.w).toEqual({ '2026-11-30': 81.2, '2026-12-07': 80 });
     expect(JSON.parse(main.cfg)).toEqual(LEGACY.cfg);
     expect(JSON.parse(main.foods)).toEqual(LEGACY.foods);
@@ -147,5 +147,18 @@ test.describe('Hesap silme ve dışa aktarma', () => {
     await clickReload(page, '#delGo');
     await expect(page.locator('#auth')).toBeVisible();
     await expect.poll(async () => Object.keys(await docs(page)).filter(k => k.startsWith('users/u-recep'))).toEqual([]);
+  });
+});
+
+test.describe('Geçişten kalan "eski" kopyası', () => {
+  const MAIN = { v: 2, t: 5, cfg: JSON.stringify({ kcalLo: 2000, kcalHi: 2300, saved: true }), w: { '2026-12-07': 80 }, data: '{}', eski: JSON.stringify(LEGACY), hplan: '{"d":"2026-12-07"}' };
+  test.use({ state: { user: RECEP, docs: { [DOC]: MAIN } } });
+
+  test('açılışta bir kez silinir, diğer alanlar olduğu gibi kalır', async ({ page }) => {
+    await page.goto('/#kilo');
+    await expect.poll(async () => 'eski' in (await docs(page))[DOC]).toBe(false);
+    const main = (await docs(page))[DOC];
+    for (const k of ['v', 't', 'cfg', 'w', 'data', 'hplan']) expect(main[k]).toEqual(MAIN[k]);
+    await expect(page.locator('#saveSt')).toHaveText('Kaydedildi');
   });
 });
