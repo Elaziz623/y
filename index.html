@@ -335,6 +335,13 @@
 </header>
 <main class="wrap">
 <section id="v-takvim" class="view" aria-label="Takvim">
+  <div class="card tkask" id="tkAsk" role="status" hidden>
+   <p><b>Hatırlatma Y kapalıyken de gelsin mi?</b></p>
+   <p class="mute">Telefon, arka plandaki Y’nin bildirimlerini geciktirebilir ya da hiç göstermeyebilir. Etkinliği telefonunun takvimine eklersen hatırlatmayı o takvim verir.</p>
+   <button class="btn" type="button" id="tkAskGo">Telefon takvimine ekle</button>
+   <div class="tkbtns"><button class="ghost" type="button" id="tkAskNo">Şimdi değil</button><button class="ghost" type="button" id="tkAskOff">Bir daha sorma</button></div>
+  </div>
+  <p id="tkAskDone" class="card mute tkaskd" role="status" hidden>Dosya indirildi. Açınca etkinlik telefonunun takvimine eklenir; hatırlatmayı o takvim verir.</p>
   <div class="tkm"><button class="round" id="tkPrev" type="button" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="tkMonth" aria-live="polite"></h2><button class="round" id="tkNext" type="button" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="ghost" id="tkToday" type="button">Bugün</button></div>
   <div class="tkwd" id="tkWd" aria-hidden="true"></div>
   <div class="tkg" id="tkGrid"></div>
@@ -366,7 +373,7 @@
     <label class="tkinl" id="tkKW"><input id="tkK" type="number" inputmode="numeric" min="1" max="999" value="10"> kez</label>
    </div>
    <label class="fld">Hatırlatma<select id="tkH"></select></label>
-   <p id="tkRemNote" class="mute tknote" hidden>Hatırlatma, Y açıkken bildirim olarak gelir. Telefon kapalıyken de gelsin istersen kaydettikten sonra <b>Telefon takvimine ekle</b>'ye dokun.</p>
+   <p id="tkRemNote" class="mute tknote" hidden>Hatırlatma, Y açıkken bildirim olarak gelir. Y kapalıyken de gelsin istersen kaydedince çıkan <b>Telefon takvimine ekle</b>'ye dokun.</p>
    <label class="fld">Konum<input id="tkYer" type="text" maxlength="120" autocomplete="off" placeholder="Yaz ya da haritadan seç"></label>
    <div class="tkbtns tkyerb"><button class="ghost" id="tkPick" type="button">Haritadan seç</button><button class="ghost" id="tkMap" type="button" hidden>Yol tarifi</button></div>
    <div class="fld">Renk<div class="tkcols" id="tkCols"></div></div>
