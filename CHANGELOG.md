@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.35.0 — 2026-12-16
+- Y Fit › Beslenme: "Dünkünü ekle" düğmesi. Dün yediklerinden bugün olmayanları tek dokunuşla ekler; "Geri al" ile hepsi geri alınır. Geçmiş bir güne bakarken "Önceki günü ekle" olur.
+- "Son yediklerin": son 7 günde en sık yediğin 6 şey, porsiyonuyla birlikte tek dokunuşla eklenir. Yapay zekâ ya da barkodla girip Yemeklerim'e kaydetmediklerin de çıkar; o gün zaten yediklerin çıkmaz.
+
 ## 1.34.0 — 2026-12-15
 - Y Fit › Antrenman: bar ile yapılan hareketlerde (Squat, Bench press, Deadlift, Romanian deadlift, Overhead press, Barbell row, Barbell curl) kg kutusunun altında barın her yanına takılacak diskler yazar ("Her yana: 25 + 5 (20 kg bar)").
 - Kg yazarken hemen güncellenir. O kg disklerle tam çıkmıyorsa en yakın alttaki toplam yazılır. Bar 20 kg; diskler 25, 20, 15, 10, 5, 2,5, 1,25.
