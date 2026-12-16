@@ -104,3 +104,9 @@ body.tknoscroll{overflow:hidden}
 .tkmapb .tkbtns{margin-top:4px}
 .tkpin{background:var(--acc);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .tkmapw .leaflet-control-attribution{font-size:11px}
+/* Y Fit › Antrenman: seçili günün etkinlikleri */
+.wtk{display:block;text-decoration:none;color:inherit;margin:0 0 12px;padding:10px 14px}
+.wtk[hidden]{display:none}
+.wtkr{display:flex;gap:10px;align-items:baseline;min-height:28px;border-left:4px solid var(--c,var(--line));padding-left:8px;margin-top:6px}
+.wtkr .tm{flex:0 0 auto;font-size:13px;color:var(--mute);min-width:60px}
+.wtkr b{font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

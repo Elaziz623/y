@@ -232,6 +232,7 @@ function renderWorkout(){
   renderDays();
   const k=PLAN_OF(sel),date=dateFor(sel);$('sample').style.display=(S.cfg&&S.cfg.saved)?'none':'block';
   $('dayName').textContent=FULL[sel]+(sel===new Date().getDay()?' · bugün':'');
+  if(typeof tkWorkout==='function')tkWorkout(date);
   if(!k){
     $('wName').textContent='Dinlenme';$('wTime').textContent='';$('prog').textContent='';$('barI').style.width='0';
     $('exList').dataset.key='';$('exList').innerHTML=`<div class="card rest"><h2>${sel===new Date().getDay()?'Bugün dinlen':'Dinlenme günü'}</h2><p class="mute" style="margin:0">Dinlenme günü. ${MODE(C())==='cut'?'8–10':'7–10'} bin adım at.</p></div>`;
