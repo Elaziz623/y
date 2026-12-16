@@ -229,11 +229,28 @@ function tkFit(d){
   return out;
 }
 
+/* ---------- Y Fit › Antrenman'da seçili günün etkinlikleri (sadece okunur) ----------
+   Etkinlik ya da resmi tatil yoksa kart gizli. Dokununca takvim o günde açılır. */
+let tkWDay=null;
+function tkWorkout(d){
+  if(d)tkWDay=d;d=tkWDay;
+  const C0=$('wTk');if(!C0||!d)return;
+  const ev=tkDay(d),hol=tkHolOf(d);
+  const rows=(hol?[`<div class="wtkr"><span class="tm">Tatil</span><b>${esc(hol)}</b></div>`]:[])
+    .concat(ev.slice(0,4).map(x=>`<div class="wtkr" style="--c:${tkC(x.e)}"><span class="tm num">${x.e.s&&x.o===d?esc(x.e.s):'Tüm gün'}</span><b>${esc(x.e.n)}</b></div>`));
+  if(ev.length>4)rows.push(`<div class="mute fsm">+${ev.length-4} etkinlik daha</div>`);
+  const h=rows.join('');
+  if($('wTkL').innerHTML!==h)$('wTkL').innerHTML=h;
+  C0.hidden=!rows.length;
+}
+$('wTk').addEventListener('click',()=>{if(tkWDay){tkSel=tkWDay;tkMon=tkSel.slice(0,7)}});
+
 /* ---------- Ay görünümü ---------- */
 /* Takvim ekranı açık değilken çizilmez (Y Fit'te her kayıtta boşuna çizilmesin); açılınca open() çizer. */
 const tkOn=()=>$('tk').classList.contains('on');
 function tkRender(){
   if(!tkSel){tkSel=today();tkMon=tkSel.slice(0,7)}
+  tkWorkout();
   if(!tkOn())return;
   const [y,m]=tkMon.split('-').map(Number),first=new Date(y,m-1,1),t=today(),f0=tkFirst();
   $('tkMonth').textContent=first.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
