@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.36.0 — 2026-12-16
+- Y Fit: 1.9.0 geçişinden kalan eski veri kopyası (`eski` alanı) artık tutulmuyor; uygulama açılınca bir kez siliniyor. Verilerin hepsi yerinde, kopyası yedeklerde duruyor.
+- Y Takvim: hatırlatmalı bir etkinlik kaydedince "Telefon takvimine ekle" öneriliyor; böylece Y kapalıyken de hatırlatma gelir. "Bir daha sorma" ile kapatılabilir.
+
 ## 1.35.0 — 2026-12-16
 - Y Fit › Beslenme: "Dünkünü ekle" düğmesi. Dün yediklerinden bugün olmayanları tek dokunuşla ekler; "Geri al" ile hepsi geri alınır. Geçmiş bir güne bakarken "Önceki günü ekle" olur.
 - "Son yediklerin": son 7 günde en sık yediğin 6 şey, porsiyonuyla birlikte tek dokunuşla eklenir. Yapay zekâ ya da barkodla girip Yemeklerim'e kaydetmediklerin de çıkar; o gün zaten yediklerin çıkmaz.
