@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.37.1 — 2026-12-16
+- Y Takvim: "Tüm gün" etkinlikler bazen saatli etkinliklerin altına düşüyordu; artık gün görünümünde, listede ve Antrenman'daki takvim kartında hep en üstte, saatliler saat sırasıyla altında.
+
 ## 1.37.0 — 2026-12-16
 - Y Fit › Antrenman: seçili günün Y Takvim etkinlikleri (saat ve ad) ve resmi tatil, antrenmanın üstünde küçük bir kartta görünür. Gün değiştirince o günün etkinlikleri gelir; karta dokununca takvim o günde açılır. Etkinlik yoksa kart çıkmaz.
 
