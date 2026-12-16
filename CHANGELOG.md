@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.37.0 — 2026-12-16
+- Y Fit › Antrenman: seçili günün Y Takvim etkinlikleri (saat ve ad) ve resmi tatil, antrenmanın üstünde küçük bir kartta görünür. Gün değiştirince o günün etkinlikleri gelir; karta dokununca takvim o günde açılır. Etkinlik yoksa kart çıkmaz.
+
 ## 1.36.0 — 2026-12-16
 - Y Fit: 1.9.0 geçişinden kalan eski veri kopyası (`eski` alanı) artık tutulmuyor; uygulama açılınca bir kez siliniyor. Verilerin hepsi yerinde, kopyası yedeklerde duruyor.
 - Y Takvim: hatırlatmalı bir etkinlik kaydedince "Telefon takvimine ekle" öneriliyor; böylece Y kapalıyken de hatırlatma gelir. "Bir daha sorma" ile kapatılabilir.
