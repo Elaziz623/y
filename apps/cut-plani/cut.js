@@ -135,11 +135,11 @@ function cpWrites(a,b,s,DEL){
   return {main:mc?main:null,mon};
 }
 /* Eski biçimden tam geçiş: ana belge baştan (merge'siz) yazılır, tüm günler aylara eklenir.
-   Eski JSON metni bir sürüm boyunca "eski" alanında saklanır. */
-function cpFull(s,legacyMain){
+   1.9.0–1.35 eski JSON metninin bir kopyasını "eski" alanında tutuyordu; artık tutulmaz (yedeklerde var)
+   ve belgede kalmışsa açılışta bir kez silinir (bkz. listen). */
+function cpFull(s){
   const w=cpWrites({},cpFlat(s),s,null);
   w.main=Object.assign({w:{}},w.main||{},{v:2,t:s.t,data:cpMirror(s)});
-  if(legacyMain&&typeof legacyMain.data==='string')w.main.eski=legacyMain.data;
   w.full=true;return w;
 }
 async function cutRead(r){
@@ -174,7 +174,7 @@ function save(){
   S.t=Date.now();renderAll();
   if(!ref)return;
   const next=cpFlat(S);
-  const w=cpLegacy(cpMain)?cpFull(S,cpMain):cpWrites(cpBase,next,S,firebase.firestore.FieldValue.delete());
+  const w=cpLegacy(cpMain)?cpFull(S):cpWrites(cpBase,next,S,firebase.firestore.FieldValue.delete());
   cpBase=next;
   if(!w.main&&!Object.keys(w.mon).length)return;
   st(navigator.onLine?'Kaydediliyor…':'Çevrimdışı · sonra gönderilecek');
@@ -184,7 +184,7 @@ function listen(uid){
   if(unsub)unsub();
   ref=db.collection('users').doc(uid).collection('apps').doc('cutplan');mref=ref.collection('ay');
   cpMain=undefined;cpMon=undefined;cpBase={};cpFail=false;cpWait(true);
-  let srvMain=false,srvMon=false,lsDone=false,migrating=false,drawn=false;
+  let srvMain=false,srvMon=false,lsDone=false,migrating=false,drawn=false,cleaned=false;
   const upd=()=>{
     if(cpMain===undefined||cpMon===undefined)return;
     cpWait(false);
@@ -203,7 +203,12 @@ function listen(uid){
     }
     if(both&&cpLegacy(cpMain)&&!migrating){
       migrating=true;
-      cpSend(cpFull(S,cpMain)).catch(()=>{}).then(()=>{migrating=false});
+      cpSend(cpFull(S)).catch(()=>{}).then(()=>{migrating=false});
+    }
+    /* Geçişten kalan eski kopya: sunucudaki belgede hâlâ varsa bir kez silinir */
+    if(both&&cpMain&&!cpLegacy(cpMain)&&'eski' in cpMain&&!cleaned){
+      cleaned=true;
+      ref.set({eski:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{cleaned=false});
     }
     stNow();
     if(same)return;
