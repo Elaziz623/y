@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.83.0 — 2026-12-18
+- Y Fit › Vücut › Ölçüler: bel / boy oranı (son bel ölçüsü ve "Hedeflerimi hesapla"da yazılan boydan; 0,5 altı sağlıklı).
+
 ## 1.82.0 — 2026-12-18
 - Y Takvim: seçili güne (bugün ve sonrası) "Bu güne anımsatıcı ekle"; anımsatıcı formu o günle açılır, kaydedince takvime dönülür.
 
