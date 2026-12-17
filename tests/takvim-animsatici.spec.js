@@ -43,3 +43,17 @@ test('takvimde günün anımsatıcıları; dokununca düzenleme açılır, geri 
   await page.locator('#tkGrid [data-tkd="2026-12-09"]').click();
   await expect(page.locator('#tkAn')).toBeHidden();
 });
+
+test('ay görünümünde anımsatıcı günlerinde halka; tamamlanınca kalkar', async ({ page }) => {
+  await page.clock.install({ time: PERSEMBE });
+  await page.goto('/#takvim');
+  const ring = d => page.locator(`#tkGrid [data-tkd="${d}"] i.anm`);
+  await expect(ring('2026-12-10')).toHaveCount(1);
+  await expect(ring('2026-12-11')).toHaveCount(1);
+  await expect(ring('2026-12-12')).toHaveCount(0); // tekrarlanan: sadece sıradaki gün
+  await expect(page.locator('#tkGrid [data-tkd="2026-12-11"]')).toHaveAttribute('aria-label', /anımsatıcı var/);
+  await expect(page.locator('#tkLegAn')).toBeVisible();
+  // Spor salonu tamamlanınca 11'deki halka kalkar
+  await page.evaluate(() => { const r = window.__fb.docs['users/u-recep/apps/animsatici'].r; const x = JSON.parse(r.a5); x.ok = 9; window.__fb.put('users/u-recep/apps/animsatici', { v: 1, t: 2, r: Object.assign({}, r, { a5: JSON.stringify(x) }) }); });
+  await expect(ring('2026-12-11')).toHaveCount(0);
+});
