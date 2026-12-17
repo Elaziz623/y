@@ -226,6 +226,17 @@ $('accOut').addEventListener('click',async()=>{
   if(r===false){outForce=true;$('accMsg').textContent='Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.'}
   $('accOut').disabled=false;
 });
+/* Görünüm: Sistem / Açık / Koyu (js/tema.js uygular, cihaza özel) */
+function temaRender(){
+  let t='';try{t=localStorage.getItem('y-tema')||''}catch(x){/* kapalı */}
+  for(const b of $('temaSeg').querySelectorAll('[data-tema]')){const on=b.dataset.tema===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+}
+$('temaSeg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tema]');if(!b)return;const t=b.dataset.tema;
+  try{if(t)localStorage.setItem('y-tema',t);else localStorage.removeItem('y-tema')}catch(x){/* kapalı: sadece bu açılışta */}
+  temaUygula(t);temaRender();
+});
+temaRender();
 $('accReset').addEventListener('click',async()=>{
   if(!auth||!user)return;
   try{await auth.sendPasswordResetEmail(user.email);$('accMsg').textContent='Bağlantıyı '+user.email+' adresine gönderdik.'}catch(x){$('accMsg').textContent=errMsg(x)}
