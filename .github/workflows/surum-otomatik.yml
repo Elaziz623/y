@@ -33,7 +33,7 @@ jobs:
       GH_TOKEN: ${{ secrets.Y_SURUM_TOKEN }}
       DAL: surum-otomatik
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           token: ${{ secrets.Y_SURUM_TOKEN || github.token }}
@@ -52,7 +52,7 @@ jobs:
             echo "devam=0" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "devam=1" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.durum.outputs.devam == '1'
         with:
           node-version: '22'
