@@ -225,10 +225,18 @@ document.querySelector('.fadd').addEventListener('click',e=>{const b=e.target.cl
 $('fPanel').addEventListener('click',e=>{if(e.target.closest('[data-close]'))openPanel('')});
 
 /* Yemeklerim */
+/* Son 30 günde (bugün dahil) hangi ad kaç gün yendi: {fKey(ad): gün sayısı} */
+function favUse(){
+  const o={},t=today();
+  for(let i=0;i<30;i++){const seen=new Set(dayLog(fShift(t,-i)).map(e=>fKey(e.n)));for(const k of seen)o[k]=(o[k]||0)+1}
+  return o;
+}
 function favRows(){
   const q=($('favQ')&&$('favQ').value||'').toLocaleLowerCase('tr-TR').trim();
-  const list=foodsList().filter(f=>!q||f.n.toLocaleLowerCase('tr-TR').includes(q));
-  $('favL').innerHTML=list.length?list.map(f=>`<li data-fid="${esc(f.id)}"><div class="fl"><b>${esc(f.n)}</b><div class="mute fsm">${f.b?'Barkodlu · ':''}1 porsiyon · ${nk(f.kcal)} kcal · ${nk(f.p)} g protein${f.d?' · '+esc(f.d):''}</div></div><div class="favc">${qSelect('q-'+esc(f.id))}<button class="btn" type="button" data-fav-add>Ekle</button><button class="x" type="button" data-fav-del aria-label="${esc(f.n)} yemeğini listeden sil">×</button></div></li>`).join('')
+  /* Son 30 günde en sık yenen önce (aynı ad = aynı yemek); eşitse kayıt sırası */
+  const use=favUse(),u=f=>use[fKey(f.n)]||0;
+  const list=foodsList().filter(f=>!q||f.n.toLocaleLowerCase('tr-TR').includes(q)).map((f,i)=>[f,i]).sort((a,b)=>u(b[0])-u(a[0])||a[1]-b[1]).map(x=>x[0]);
+  $('favL').innerHTML=list.length?list.map(f=>`<li data-fid="${esc(f.id)}"><div class="fl"><b>${esc(f.n)}</b><div class="mute fsm">${f.b?'Barkodlu · ':''}1 porsiyon · ${nk(f.kcal)} kcal · ${nk(f.p)} g protein${f.d?' · '+esc(f.d):''}${u(f)?' · son 30 günde '+u(f)+' gün':''}</div></div><div class="favc">${qSelect('q-'+esc(f.id))}<button class="btn" type="button" data-fav-add>Ekle</button><button class="x" type="button" data-fav-del aria-label="${esc(f.n)} yemeğini listeden sil">×</button></div></li>`).join('')
     :`<li class="mute fempty">${q?'Bulunamadı.':'Listen boş. Sık yediklerini kaydet, tek dokunuşla ekle.'}</li>`;
 }
 $('fPanel').addEventListener('input',e=>{if(e.target.id==='favQ')favRows()});
