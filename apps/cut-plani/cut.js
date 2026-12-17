@@ -610,6 +610,7 @@ function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t
 function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
+  $('wCsv').hidden=!L.length;
   if(!L.length){$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
@@ -687,6 +688,22 @@ $('wForm').addEventListener('submit',e=>{
   $('wIn').value='';$('wDate').value=today();save();
 });
 $('wMore').addEventListener('click',()=>{wAll=!wAll;renderWeight()});
+/* Tartıları ve ölçüleri CSV olarak indir (Excel'de açılır: ; ayraç, virgüllü ondalık, UTF-8 BOM). Sadece okur. */
+function wCsv(){
+  const L=sortedW(),body=S.body||{},dec=v=>v==null?'':String(v).replace('.',',');
+  const days=[...new Set(L.map(p=>p.d).concat(Object.keys(body).filter(d=>ISO.test(d)&&['bel','gog','kol'].some(k=>typeof (body[d]||{})[k]==='number'))))].sort();
+  const rows=[['Tarih','Kilo (kg)','7 gün ortalaması (kg)','Bel (cm)','Göğüs (cm)','Kol (cm)']];
+  for(const d of days){
+    const i=L.findIndex(p=>p.d===d),o=body[d]&&typeof body[d]==='object'?body[d]:{},n=k=>typeof o[k]==='number'&&isFinite(o[k])?o[k]:null;
+    rows.push([d,i<0?'':dec(L[i].kg),i<0?'':dec(Math.round(avg7(L,i)*10)/10),dec(n('bel')),dec(n('gog')),dec(n('kol'))]);
+  }
+  return '\ufeff'+rows.map(r=>r.join(';')).join('\r\n')+'\r\n';
+}
+$('wCsv').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([wCsv()],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='y-kilo-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 $('wList').addEventListener('click',e=>{
   const b=e.target.closest('[data-del]');if(!b)return;
   const p=S.w.find(x=>x.d===b.dataset.del);if(!p)return;
