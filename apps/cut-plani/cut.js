@@ -640,7 +640,7 @@ function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
   $('wCsv').hidden=!L.length;
-  if(!L.length){$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
+  if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
@@ -656,7 +656,7 @@ function renderWeight(){
   if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?'Yeni en yüksek kilo: ':'Yeni en düşük kilo: ')+nf(ex.kg)+' kg. Tebrikler!';
   $('wMore').hidden=L.length<=14;$('wMore').textContent=wAll?'Sadece son 14 tartıyı göster':'Tüm tartıları göster ('+L.length+')';
   $('wList').innerHTML=(wAll?L:L.slice(-14)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span>${ex&&ex.d===p.d?`<i class="wlo">${m==='bulk'?'En yüksek':'En düşük'}</i>`:''}<b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
-  wWeeks(L,c);
+  wWeeks(L,c);aoRender();
   drawChart();
 }
 /* Haftalık ortalamalar (sadece gösterim): Pazartesi–Pazar haftalarının tartı ortalaması ve bir önceki haftaya göre değişim.
@@ -678,6 +678,39 @@ function wWeeks(L,c){
   const tg=lo!=null&&isFinite(lo)&&isFinite(hi);
   $('wWkT').textContent='Değişim: bir önceki haftanın ortalamasına göre.'+(tg?' Hedef hızın: haftada '+nf(Math.min(Math.abs(lo),Math.abs(hi)))+'–'+nf(Math.max(Math.abs(lo),Math.abs(hi)))+' kg '+(m==='bulk'?'artış.':'kayıp.'):'');
 }
+/* Aylık özet (sadece gösterim): seçili ayın antrenman günü/set, tartı ortalaması ve önceki aya göre değişim,
+   günlük tutulan gün ve o günlerin ortalama kalori/proteini. Veri olan aylar arasında ‹ › ile gezilir. */
+let aoAy=null;
+function aoMonths(){
+  const m=new Set();
+  for(const d of Object.keys(S.sets||{}))if(ISO.test(d)&&Object.values(S.sets[d]||{}).some(a=>Array.isArray(a)&&a.some(Boolean)))m.add(d.slice(0,7));
+  for(const p of S.w||[])if(p&&ISO.test(p.d))m.add(p.d.slice(0,7));
+  for(const d of Object.keys(S.log||{}))if(ISO.test(d)&&Array.isArray(S.log[d])&&S.log[d].length)m.add(d.slice(0,7));
+  const t=today().slice(0,7);return [...m].filter(x=>x<=t).sort();
+}
+function aoStats(ay){
+  const o={g:0,n:0,w:[],fd:0,k:0,p:0};
+  for(const [d,st] of Object.entries(S.sets||{})){if(d.slice(0,7)!==ay||!ISO.test(d)||!st)continue;let k=0;for(const a of Object.values(st))if(Array.isArray(a))k+=a.filter(Boolean).length;if(k){o.g++;o.n+=k}}
+  for(const p of S.w||[])if(p&&typeof p.kg==='number'&&String(p.d).slice(0,7)===ay)o.w.push(p.kg);
+  if(typeof dayLog==='function'){const [y,m]=ay.split('-').map(Number),last=new Date(y,m,0).getDate();
+    for(let i=1;i<=last;i++){const s=sums(dayLog(ay+'-'+String(i).padStart(2,'0')));if(s.kcal>0){o.fd++;o.k+=s.kcal;o.p+=s.p}}}
+  return o;
+}
+function aoRender(){
+  const ms=aoMonths(),box=$('aoCard');
+  if(!ms.length){box.hidden=true;return}
+  if(!aoAy||!ms.includes(aoAy))aoAy=ms[ms.length-1];
+  const i=ms.indexOf(aoAy),o=aoStats(aoAy),pv=i>0?aoStats(ms[i-1]):null;
+  const [y,m]=aoAy.split('-').map(Number),av=a=>a.reduce((x,z)=>x+z,0)/a.length;
+  box.hidden=false;$('aoAy').textContent=new Date(y,m-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  $('aoPrev').disabled=i<=0;$('aoNext').disabled=i>=ms.length-1;
+  const rows=[['Antrenman',o.g?o.g+' gün · '+o.n+' set':'Yok']];
+  if(o.w.length){const a=av(o.w),d=pv&&pv.w.length?Math.round((a-av(pv.w))*10)/10:null;rows.push(['Tartı ortalaması',nf(a)+' kg · '+o.w.length+' tartı'+(d!=null?' · önceki aya göre '+(d>0?'+':d<0?'−':'±')+nf(Math.abs(d))+' kg':'')])}
+  rows.push(['Beslenme günlüğü',o.fd?o.fd+' gün · ort. '+nk(Math.round(o.k/o.fd/10)*10)+' kcal, '+nk(Math.round(o.p/o.fd))+' g protein':'Yok']);
+  $('aoL').innerHTML=rows.map(([k,v])=>`<li><div class="aor"><span class="mute fsm">${esc(k)}</span><span class="num">${esc(v)}</span></div></li>`).join('');
+}
+$('aoPrev').addEventListener('click',()=>{const ms=aoMonths(),i=ms.indexOf(aoAy);if(i>0){aoAy=ms[i-1];aoRender()}});
+$('aoNext').addEventListener('click',()=>{const ms=aoMonths(),i=ms.indexOf(aoAy);if(i>=0&&i<ms.length-1){aoAy=ms[i+1];aoRender()}});
 /* Kilo ilerlemesi (sadece gösterim, veri yok): ilk tartıdan bugünkü 7 günlük ortalamaya değişim ve hedefe giden yolun yüzdesi.
    Hedef: yağ vermede goalHi, kas kazanmada goalLo; korumada gösterilmez. */
 function wProgress(L,c){

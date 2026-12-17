@@ -308,3 +308,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .tarl li{flex-wrap:nowrap}
 .tarl .tq{width:72px;flex:none;text-align:center}
 .tarl li[hidden]{display:none}
+/* Vücut › Aylık özet */
+.aonav{display:flex;align-items:center;gap:6px;font-size:14px}
+.aonav .ghost{min-height:36px;min-width:36px;padding:0 10px}
+.aonav b{min-width:110px;text-align:center}
+.aor{display:flex;flex-direction:column;gap:2px;padding:6px 0;font-size:14px}
