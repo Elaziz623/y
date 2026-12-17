@@ -345,7 +345,7 @@ function agLine(h,n,date){
 /* ---------- Antrenman geçmişi (#gecmis, sadece okur, veri biçimi değişmez) ----------
    S.sets'te en az bir seti işaretli günler, yeniden eskiye. Antrenmanın adı o günün hareketleriyle en çok örtüşen
    güncel antrenmandan tahmin edilir (plan sonradan değiştiyse boş kalabilir). kg: o günün ag kaydı (1.31+). */
-let ghN=20,ghFocus=null,ghEx=null; /* ghEx: seçili hareket (sadece onun günleri ve kg grafiği) */
+let ghN=20,ghFocus=null,ghEx=null,ghRekAll=false; /* ghEx: seçili hareket (sadece onun günleri ve kg grafiği) */
 function ghDays(){
   const out=[];
   for(const d of Object.keys(S.sets||{})){
@@ -384,7 +384,7 @@ function renderGecmis(){
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
   const wk=ghWeek(days);
   $('ghSum').textContent=days.length?`${wk?wk+' ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
-  ghRenderEx();ghRenderKas(days,t);
+  ghRenderEx();ghRenderKas(days,t);ghRenderRek(t);
   if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
   if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
   let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
@@ -418,6 +418,31 @@ function ghRenderKas(days,t){
   box.hidden=false;
   box.innerHTML='<h3>Son 7 gün kas grupları</h3><ul class="ghl">'+on.map(g=>`<li><div class="kasr"><span>${esc(g)}</span><span class="num mute">${o[g].n} set · ${esc(ago(o[g].d))}</span></div></li>`).join('')+'</ul>'
     +(off.length?`<p class="mute fsm" style="margin:8px 0 0">Son 7 günde çalışmadığın: ${esc(off.join(', '))}</p>`:'');
+}
+/* Rekorlarım: ag kayıtlarından hareket başına en yüksek kg ve ilk ulaşıldığı gün; bu yılın en iyisi rekordan düşükse o da.
+   Rekoru en yeni olan önce; ilk 5, gerisi "Tümünü göster" ile. Sadece okur. */
+function ghRekor(t){
+  const o={},y=t.slice(0,4);
+  for(const [d,ag] of Object.keys(S.body||{}).sort().map(d=>[d,ISO.test(d)&&d<=t&&(S.body[d]||{}).ag])){
+    if(!ag||typeof ag!=='object')continue;
+    for(const [n,kg] of Object.entries(ag)){
+      if(typeof kg!=='number'||!isFinite(kg)||kg<=0)continue;
+      const r=o[n]=o[n]||{n,kg:0,d:'',y:0};
+      if(kg>r.kg){r.kg=kg;r.d=d}
+      if(d.slice(0,4)===y&&kg>r.y)r.y=kg;
+    }
+  }
+  return Object.values(o).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.n.localeCompare(b.n,'tr'));
+}
+function ghRenderRek(t){
+  const box=$('ghRek'),L=ghEx?[]:ghRekor(t);
+  if(!L.length){box.hidden=true;box.innerHTML='';return}
+  const y=t.slice(0,4),show=ghRekAll?L:L.slice(0,5);
+  box.hidden=false;
+  box.innerHTML='<h3>Rekorlarım</h3><ul class="ghl">'+show.map(r=>{
+    const yr=r.d.slice(0,4)!==y&&r.y?` · bu yıl ${agKg(r.y)}`:'';
+    return `<li><button type="button" class="ghx" data-ghx="${esc(r.n)}" aria-label="${esc(r.n)} geçmişi"><span>${esc(r.n)}</span><span class="num mute"><b>${esc(agKg(r.kg))}</b> · ${esc(agDay(r.d))}${r.d.slice(0,4)!==y?' '+esc(r.d.slice(0,4)):''}${esc(yr)}</span></button></li>`;
+  }).join('')+'</ul>'+(L.length>5?`<button type="button" class="ghost ghall" id="ghRekT" style="margin-top:6px">${ghRekAll?'Daha az göster':'Tümünü göster ('+L.length+')'}</button>`:'');
 }
 /* Seçili hareketin kg geçmişi: ag kayıtlarından çizgi grafik, ilk/son/rekor */
 function ghExHist(n){
@@ -459,7 +484,11 @@ function openGecmis(){
 $('ghMore').addEventListener('click',()=>{ghN+=20;renderGecmis()});
 $('ghList').addEventListener('click',e=>{const b=e.target.closest('[data-ghx]');if(!b)return;ghEx=b.dataset.ghx;ghFocus=null;renderGecmis();window.scrollTo(0,0)});
 $('ghEx').addEventListener('click',e=>{if(!e.target.closest('#ghAll'))return;ghEx=null;renderGecmis()});
-window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghEx=null;ghN=20}});
+$('ghRek').addEventListener('click',e=>{
+  if(e.target.closest('#ghRekT')){ghRekAll=!ghRekAll;renderGecmis();return}
+  const b=e.target.closest('[data-ghx]');if(!b)return;ghEx=b.dataset.ghx;ghFocus=null;renderGecmis();window.scrollTo(0,0);
+});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghEx=null;ghN=20;ghRekAll=false}});
 /* Antrenman'da "Geçen sefer / Rekor" satırına dokununca o hareketin geçmişi açılır */
 $('exList').addEventListener('click',e=>{
   const p=e.target.closest('[data-ag]');if(!p||!p.textContent)return;
