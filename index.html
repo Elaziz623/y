@@ -489,10 +489,11 @@
     <div class="tkrow" id="anSubF"><input id="anSubN" type="text" maxlength="120" autocomplete="off" placeholder="Alt görev ekle" aria-label="Alt görev ekle"><button class="ghost" type="button" id="anSubB">Ekle</button></div>
    </div>
    <p id="anErr" class="anerr" role="alert"></p>
-   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#anliste">Vazgeç</a></div>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#anliste" id="anCancel">Vazgeç</a></div>
    <div class="tkbtns"><button class="ghost" type="button" id="anIcs">Telefon takvimine ekle</button></div>
    <p id="anIcsMsg" class="mute tknote" role="status"></p>
    <div id="anEditW" hidden>
+    <div class="tkbtns" id="anSnz" hidden><span class="mute anszl">Ertele</span><button class="ghost" type="button" data-snz="h">1 saat sonra</button><button class="ghost" type="button" data-snz="y">Yarın</button></div>
     <div class="tkbtns"><button class="ghost" type="button" id="anDone">Tamamlandı</button><button class="ghost tkdel" type="button" id="anDel">Sil</button></div>
    </div>
   </form>
