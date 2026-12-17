@@ -294,7 +294,12 @@ function tkRenderDay(){
   if(f.food)rows.push(['Beslenme',nk(Math.round(f.food.kcal))+' kcal · '+nk(Math.round(f.food.p))+' g protein','menu']);
   $('tkFit').hidden=!rows.length;
   $('tkFitL').innerHTML=rows.map(([k,v,go])=>`<button type="button" class="tkfr" data-tkgo="${go}"><span class="mute">${k}</span><b>${esc(v)}</b></button>`).join('');
+  /* Y Anımsatıcı: o güne düşen açık anımsatıcılar; dokununca düzenleme açılır */
+  const an=typeof anOfDay==='function'?anOfDay(d):[];
+  $('tkAn').hidden=!an.length;
+  $('tkAnL').innerHTML=an.map(([id,x])=>`<button type="button" class="tkfr tkanr" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button>`).join('');
 }
+$('tkAnL').addEventListener('click',e=>{const b=e.target.closest('[data-tkan]');if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'});
 $('tkGrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-tkd]');if(!b)return;
   /* Seçili güne tekrar dokununca o güne yeni etkinlik */
