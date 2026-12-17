@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.80.0 — 2026-12-18
+- Beslenme: geçmiş bir günün kaydına dokununca "Bugüne de ekle"; o yemek bugünün günlüğüne kopyalanır, geri alınabilir.
+
 ## 1.79.0 — 2026-12-18
 - Beslenme: günlükteki bir kayda dokununca "Yemeklerime kaydet" (1 porsiyon olarak); aynı adda yemek varsa çıkmaz, geri alınabilir.
 
