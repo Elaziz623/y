@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.53.1 — 2026-12-17
+- Y Fit › Vücut: çok tartı girildiğinde (ör. 1 yıl) grafik ve hesaplar daha hızlı; her dokunuşta ekranın yenilenmesi yaklaşık 2,5 kat kısaldı.
+
 ## 1.53.0 — 2026-12-17
 - Y Fit › Vücut: "Aylık özet" kartı. Ayın antrenman günü ve set sayısı, tartı ortalaması (önceki aya göre değişim), beslenme günlüğü tutulan gün ve ortalama kalori/protein; ‹ › ile önceki aylar.
 
