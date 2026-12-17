@@ -301,7 +301,8 @@ function tkRenderDay(){
   $('tkAn').hidden=!an.length;
   $('tkAnL').innerHTML=an.map(([id,x])=>`<button type="button" class="tkfr tkanr" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button>`).join('');
 }
-$('tkAnL').addEventListener('click',e=>{const b=e.target.closest('[data-tkan]');if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'});
+function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
+$('tkAnL').addEventListener('click',e=>tkOpenAn(e.target.closest('[data-tkan]')));
 $('tkGrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-tkd]');if(!b)return;
   /* Seçili güne tekrar dokununca o güne yeni etkinlik */
@@ -354,20 +355,28 @@ function tkRenderList(){
   const q=$('tkQ').value.trim().toLocaleLowerCase('tr-TR'),t=today(),tn=tkN(t);
   const from=q?tn-730:tn,to=q?tn+730:tn+120,out=[];let n=0;
   const match=e=>!q||[e.n,e.yer,e.not].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q));
-  const evs=Object.entries(TK).filter(([,e])=>match(e));
+  const evs=Object.entries(TK).filter(([,e])=>match(e)),anD=typeof anByDay==='function'?anByDay(q):{};
   for(let k=from;k<=to&&n<150;k++){
     const d=tkS(k),hol=q?'':tkHolOf(d),items=[];
     /* Çok günlü etkinlik sadece başladığı gün (ya da listenin ilk günü) görünür */
     for(const [id,e] of evs){const o=tkOcc(e,d);if(o&&(o===d||k===from))items.push({id,e,o})}
-    if(!items.length&&!hol)continue;
-    items.sort((p,r)=>tkCmp(p.e.s,r.e.s,p.e.n,r.e.n));n+=items.length;
-    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}`);
+    /* Y Anımsatıcı: o günün açık anımsatıcıları (bugünden önceki gecikmişler listenin ilk gününde) */
+    const an=(anD[d]||[]).concat(k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().flatMap(x=>anD[x]):[]);
+    if(!items.length&&!hol&&!an.length)continue;
+    items.sort((p,r)=>tkCmp(p.e.s,r.e.s,p.e.n,r.e.n));n+=items.length+an.length;
+    an.sort((p,r)=>(p[1].s||'99').localeCompare(r[1].s||'99'));
+    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}${an.map(([id,x])=>tkAnBtn(id,x,t)).join('')}`);
   }
   $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki 4 ayda etkinlik yok.'}</p>`;
   $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki 4 ay';
 }
 $('tkQ').addEventListener('input',tkRenderList);
-$('tkLst').addEventListener('click',e=>tkOpenEv(e.target.closest('[data-tke]')));
+$('tkLst').addEventListener('click',e=>{tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'))});
+/* Listede anımsatıcı satırı: halka işaretli, saat (yoksa boş), "Anımsatıcı" (gecikmişse günüyle) */
+function tkAnBtn(id,x,t){
+  const meta=(x.d<t?'Gecikmiş · '+tkShort(x.d):'Anımsatıcı')+(x.r?' · tekrarlanır':'');
+  return `<button type="button" class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><span class="tb"><b><i class="anm"></i> ${esc(x.n)}</b><small class="mute">${esc(meta)}</small></span></button>`;
+}
 
 /* ---------- Etkinlik formu ---------- */
 function tkColUI(){for(const b of document.querySelectorAll('#tkCols [data-tkc]')){const on=+b.dataset.tkc===tkCol;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
