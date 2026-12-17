@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.77.0 — 2026-12-18
+- Y Takvim › Liste ve arama: anımsatıcılar da görünür ve aranır; gecikmişler bugünün altında. Dokununca düzenleme açılır, geri listeye dönülür.
+
 ## 1.76.0 — 2026-12-18
 - Ana menü Bugün kartı: Anımsatıcı satırında bugünün sıradaki saatli anımsatıcısı da görünür ("2 bugün · 18:00 Spor çantası").
 
