@@ -100,5 +100,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
-      - id: yayin
+      # GitHub bazen yüklenen paketi birkaç saniye bulamıyor ("No artifacts named github-pages", "Fetching artifact
+      # metadata failed"); 2026-12-17'de main'de 60 yayından 6'sı böyle düştü ve hata e-postası attı. Bir kez bekleyip tekrar dener.
+      - id: yayin1
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+      - name: Tekrar denemeden önce bekle
+        if: steps.yayin1.outcome == 'failure'
+        run: sleep 30
+      - id: yayin2
+        if: steps.yayin1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+      - id: yayin
+        name: Yayın adresi
+        env:
+          URL: ${{ steps.yayin2.outputs.page_url || steps.yayin1.outputs.page_url }}
+        run: echo "page_url=$URL" >> "$GITHUB_OUTPUT"
