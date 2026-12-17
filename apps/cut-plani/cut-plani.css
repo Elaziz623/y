@@ -26,6 +26,11 @@
 .sets{display:flex;gap:6px;flex-wrap:wrap}
 .sets button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;font-weight:600;font-size:15px}
 .sets button.done{background:var(--acc);border-color:var(--acc);color:var(--on)}
+/* Set başına tekrar kutuları, set düğmelerinin altında */
+.rpr{margin-top:-4px}
+.rpl{flex:0 0 auto;width:99px;text-align:right;font-size:13px;color:var(--mute)}
+.rps input.rp{width:44px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
+.rps input.rp::placeholder{color:var(--mute);opacity:.6}
 .rest{text-align:center;padding:28px 16px}.rest h2{font-size:36px;margin-bottom:8px}
 .note{font-size:14px;margin:14px 0}
 .wform{display:flex;gap:8px;margin:4px 0 14px}

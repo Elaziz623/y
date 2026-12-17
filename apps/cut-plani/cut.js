@@ -277,6 +277,10 @@ function renderWorkout(){
       if(i===document.activeElement)continue;
       const n=w.x[+i.dataset.kg][0],kv=S.kg[n]!=null?String(S.kg[n]):'';if(i.value!==kv)i.value=kv;
     }
+    for(const i of L.querySelectorAll('input[data-rp]')){
+      if(i===document.activeElement)continue;
+      const v=rpOf(date,w.x[+i.dataset.rp][0])[+i.dataset.s],x=v>0?String(v):'';if(i.value!==x)i.value=x;
+    }
     for(const p of L.querySelectorAll('[data-pl]')){
       const inp=L.querySelector(`input[data-kg="${p.dataset.pl}"]`);if(inp===document.activeElement)continue;
       const x=plLine(w.x[+p.dataset.pl][0],S.kg[w.x[+p.dataset.pl][0]]);if(p.textContent!==x)p.textContent=x;
@@ -294,7 +298,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
@@ -345,8 +349,35 @@ const agDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).
 function agLine(h,n,date){
   const o=h[n];if(!o)return '';
   const cur=((S.body||{})[date]||{}).ag,now=cur&&typeof cur[n]==='number'?cur[n]:null;
-  return `<span>Geçen sefer: <b class="num">${esc(agKg(o.p[1]))}</b> · ${esc(agDay(o.p[0]))}</span><span>Rekor: <b class="num">${esc(agKg(o.r))}</b></span>`
+  const pr=rpDay(o.p[0],n).reps;
+  return `<span>Geçen sefer: <b class="num">${esc(agKg(o.p[1]))}${pr.length?' × '+esc(pr.join(', ')):''}</b> · ${esc(agDay(o.p[0]))}</span><span>Rekor: <b class="num">${esc(agKg(o.r))}</b></span>`
     +(now!=null&&now>o.r?'<span class="pr">Yeni rekor!</span>':'');
+}
+/* Set başına tekrar (isteğe bağlı): S.body[gün].rp = {hareket:[tekrar,…]} (set sırasıyla, yazılmayan set 0).
+   kg gibi hareket adına göre; ay belgesinin body alanında durur (kural değişmez, köprü okumaz). */
+function rpOf(date,n){const t=((S.body||{})[date]||{}).rp,a=t&&typeof t==='object'?t[n]:null;return Array.isArray(a)?a.map(x=>typeof x==='number'&&isFinite(x)&&x>0?Math.round(x):0):[]}
+function rpSet(date,n,j,v){
+  const b0=(S.body||{})[date],b=Object.assign({},b0&&typeof b0==='object'?b0:{});
+  const rp=Object.assign({},b.rp&&typeof b.rp==='object'?b.rp:{}),a=rpOf(date,n);
+  while(a.length<=j)a.push(0);a[j]=v>0?v:0;while(a.length&&!a[a.length-1])a.pop();
+  if(a.length)rp[n]=a;else delete rp[n];
+  if(Object.keys(rp).length)b.rp=rp;else delete b.rp;
+  S.body=Object.assign({},S.body||{});
+  if(Object.keys(b).length)S.body[date]=b;else delete S.body[date];
+}
+/* Hedef tekrarın alt sınırı ("8–10" → 8), kutuda ipucu olarak */
+const rpHint=r=>{const m=String(r||'').match(/\d+/);return m?m[0]:''};
+function rpInputs(i,n,s,r,date){
+  const a=rpOf(date,n),ph=rpHint(r);let x='';
+  for(let j=0;j<s;j++)x+=`<input class="rp" type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-rp="${i}" data-s="${j}" value="${a[j]>0?a[j]:''}" placeholder="${esc(ph)}" aria-label="${esc(n)} set ${j+1} ${/\bsn\b|saniye/.test(r)?'saniye':'tekrar'}">`;
+  return x;
+}
+/* Bir günün hareketi için işaretli setlerin tekrarları ve hacmi (kg × tekrar), tahmini 1 tekrar maks. (Epley, en çok 12 tekrar) */
+function rpDay(date,n){
+  const on=((S.sets||{})[date]||{})[n]||[],a=rpOf(date,n),ag=((S.body||{})[date]||{}).ag,kg=ag&&typeof ag[n]==='number'&&ag[n]>0?ag[n]:null;
+  const reps=[];for(let j=0;j<Math.max(on.length,a.length);j++)if(on[j]&&a[j]>0)reps.push(a[j]);
+  const vol=kg?reps.reduce((t,x)=>t+x*kg,0):0,low=reps.filter(x=>x<=12);
+  return {reps,kg,vol,e1:kg&&low.length?Math.round(kg*(1+Math.max(...low)/30)*10)/10:null};
 }
 /* ---------- Antrenman geçmişi (#gecmis, sadece okur, veri biçimi değişmez) ----------
    S.sets'te en az bir seti işaretli günler, yeniden eskiye. Antrenmanın adı o günün hareketleriyle en çok örtüşen
@@ -400,11 +431,13 @@ function renderGecmis(){
     const ex=x.ex.slice().sort((a,b)=>{const i=ord.indexOf(a[0]),j=ord.indexOf(b[0]);return (i<0?999:i)-(j<0?999:j)});
     const [y,m,dd]=x.d.split('-').map(Number),dt=new Date(y,m-1,dd);
     const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',year:y===new Date().getFullYear()?undefined:'numeric'})+(x.d===t?' · bugün':'');
+    let vol=0;
     const rows=ex.map(([nm,k])=>{
-      const kg=typeof ag[nm]==='number'&&isFinite(ag[nm])?' · '+agKg(ag[nm]):'';
+      const rd=rpDay(x.d,nm);vol+=rd.vol;
+      const kg=(typeof ag[nm]==='number'&&isFinite(ag[nm])?' · '+agKg(ag[nm]):'')+(rd.reps.length?(typeof ag[nm]==='number'?' × ':' · ')+rd.reps.join(', '):'');
       return `<li${nm===ghEx?' class="on"':''}><button type="button" class="ghx" data-ghx="${esc(nm)}" aria-label="${esc(nm)} geçmişi"><span>${esc(nm)}</span><span class="num mute">${k} set${esc(kg)}${pr[nm]?' <b class="pr">Rekor</b>':''}</span></button></li>`;
     }).join('');
-    return `<div class="card gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"><div class="ghh"><b>${esc(lbl)}</b><span class="num mute">${x.n} set</span></div>${w?`<div class="mute fsm">${esc(w.n)}</div>`:''}<ul class="ghl">${rows}</ul></div>`;
+    return `<div class="card gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"><div class="ghh"><b>${esc(lbl)}</b><span class="num mute">${x.n} set${vol?' · '+esc(nk(Math.round(vol)))+' kg hacim':''}</span></div>${w?`<div class="mute fsm">${esc(w.n)}</div>`:''}<ul class="ghl">${rows}</ul></div>`;
   }).join('');
   $('ghMore').hidden=days.length<=n;
 }
@@ -459,6 +492,13 @@ function ghExHist(n){
   }
   return out;
 }
+/* Tahmini 1 tekrar maks. (Epley): tekrarı yazılmış günlerden en iyisi ve sonuncusu */
+function ghE1(n){
+  let best=null,last=null;
+  for(const d of Object.keys(S.body||{}).sort()){if(!ISO.test(d))continue;const e=rpDay(d,n).e1;if(e==null)continue;last=[d,e];if(!best||e>best[1])best=[d,e]}
+  if(!best)return '';
+  return 'Tahmini 1 tekrar maks.: '+agKg(last[1])+(best[0]!==last[0]?' (en iyi '+agKg(best[1])+', '+agDay(best[0])+')':'');
+}
 function ghRenderEx(){
   const box=$('ghEx');box.hidden=!ghEx;$('ghSum').hidden=!!ghEx;if(!ghEx){box.innerHTML='';return}
   const h=ghExHist(ghEx);
@@ -478,7 +518,8 @@ function ghRenderEx(){
       g+=`<text x="${pl}" y="${H-6}" fill="var(--mute)" style="font-size:11px">${esc(agDay(h[0][0]))}</text><text x="${Wd-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${esc(agDay(h[h.length-1][0]))}</text>`;
       svg=`<svg class="ghchart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(ghEx)} kg grafiği">${g}</svg>`;
     }
-    body=`<p class="fsm" style="margin:6px 0 0">${esc(txt)}</p>${svg}`;
+    const e1=ghE1(ghEx);
+    body=`<p class="fsm" style="margin:6px 0 0">${esc(txt)}</p>${e1?`<p class="fsm" style="margin:4px 0 0">${esc(e1)}</p>`:''}${svg}`;
   }
   box.innerHTML=`<div class="ghh"><b>${esc(ghEx)}</b><button type="button" class="ghost ghall" id="ghAll">Tüm antrenmanlar</button></div>${body}`;
 }
@@ -567,6 +608,15 @@ $('exList').addEventListener('input',e=>{
   const d=$('exList').querySelector(`[data-wu="${i}"]`);if(d)wuSet(d,isNaN(v)?null:v);
 });
 $('exList').addEventListener('change',e=>{
+  if(e.target.dataset.rp!=null){
+    const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+e.target.dataset.rp][0],j=+e.target.dataset.s;
+    const v=parseInt(String(e.target.value).replace(/\D/g,''),10),ok=v>0&&v<1000;
+    if(!ok)e.target.value='';
+    rpSet(date,n,j,ok?v:0);
+    /* Tekrar yazılan set işaretli değilse işaretlenir (yaptığın seti yazıyorsun) */
+    if(ok){S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];if(!a[j]){a[j]=true;agSync(date,n)}}
+    save();return;
+  }
   const i=e.target.dataset.kg;if(i==null)return;
   const n=WK()[PLAN_OF(sel)].x[+i][0];const v=parseFloat(String(e.target.value).replace(',','.'));
   if(isNaN(v))delete S.kg[n];else S.kg[n]=v;agSync(dateFor(sel),n);save();
@@ -882,9 +932,13 @@ function renameHistory(pairs,workouts){
       S.sets[d]=nd;
     }
     for(const d of Object.keys(S.body||{})){
-      const b=S.body[d],ag=b&&b.ag;if(!ag||typeof ag!=='object'||ag[from]==null)continue;
-      const na=Object.assign({},ag);if(na[to]==null)na[to]=na[from];if(!keep)delete na[from];
-      S.body=Object.assign({},S.body,{[d]:Object.assign({},b,{ag:na})});
+      const b=S.body[d];if(!b||typeof b!=='object')continue;
+      const nb=Object.assign({},b);let ch=false;
+      for(const f of ['ag','rp']){
+        const o=b[f];if(!o||typeof o!=='object'||o[from]==null)continue;
+        const na=Object.assign({},o);if(na[to]==null)na[to]=na[from];if(!keep)delete na[from];nb[f]=na;ch=true;
+      }
+      if(ch)S.body=Object.assign({},S.body,{[d]:nb});
     }
   }
 }
