@@ -52,6 +52,22 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
     if(h==='hafta')openHafta();
     if(h==='gecmis')openGecmis();
   },
+  /* Ana menüdeki "Bugün" kartı: bugünün antrenmanı, beslenme, su, son tartı */
+  today(){
+    const t=today(),dow=new Date().getDay(),k=PLAN_OF(dow),rows=[];
+    if(k){
+      const w=WK()[k],done=S.sets[t]||{};let tot=0,ok=0;
+      for(const [n,sc] of w.x){tot+=+sc||0;ok+=((done[n]||[]).slice(0,+sc||0)).filter(Boolean).length}
+      rows.push({k:'Antrenman',v:w.n+' · '+ok+' / '+tot+' set',go:'bugun',on:()=>{sel=dow;renderWorkout()}});
+    }else rows.push({k:'Antrenman',v:'Dinlenme günü',go:'bugun',on:()=>{sel=dow;renderWorkout()}});
+    const c=C(),f=typeof sums==='function'?sums(dayLog(t)):null;
+    if(f)rows.push({k:'Beslenme',v:nk(Math.round(f.kcal))+' / '+nk(c.kcalHi)+' kcal · '+nk(Math.round(f.p))+' g protein',go:'menu',on:()=>{fDate=null;renderAll()}});
+    if(typeof SU_HEDEF==='function'){const ml=vnum(bodyOf(t).su)||0;rows.push({k:'Su',v:nf0(ml/1000)+' / '+nf0(SU_HEDEF()/1000)+' L',go:'menu',on:()=>{fDate=null;renderAll()}})}
+    const L=sortedW(),lw=L[L.length-1];
+    if(lw)rows.push({k:'Kilo',v:lw.d===t?nf(lw.kg)+' kg · bugün':nf(lw.kg)+' kg · '+pretty(lw.d),go:'kilo'});
+    else rows.push({k:'Kilo',v:'Henüz tartı yok',go:'kilo'});
+    return rows;
+  },
   start(uid){listen(uid)},
   /* Oturum kapanınca (ya da hesap silinirken) dinleme durur, eski kişinin verisi ekrandan ve bellekten silinir */
   stop(){if(unsub)unsub();unsub=null;ref=null;mref=null;cpWait(false);S=blank();renderAll()},
