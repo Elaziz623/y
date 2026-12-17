@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.70.0 — 2026-12-17
+- Yeni uygulama: Y Anımsatıcı. Yapılacaklar ve hatırlatıcılar; Bugün, Planlı, Tümü, Bayraklı ve Tamamlanan listeleri, kendi listelerin (ad ve renk).
+- Anımsatıcıya gün, saat, tekrar (her gün, hafta içi, hafta, ay, yıl), bayrak, öncelik, not ve alt görevler eklenebiliyor; tekrarlanan anımsatıcı tamamlanınca bir sonraki güne geçiyor.
+- Zamanı gelince Y açıkken bildirim geliyor; kapalıyken de gelsin diye "Telefon takvimine ekle". Ana menüdeki Bugün kartında bugünün ve geciken anımsatıcılar.
+
 ## 1.69.0 — 2026-12-17
 - Plan: haftalık programında kas grubu başına kaç set olduğu (10–20 set aralığına göre "az"/"çok") ve planında olmayan kas grupları.
 
