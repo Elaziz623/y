@@ -268,6 +268,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .wu li{margin:2px 0}
 .wu li b{color:var(--ink);font-weight:600}
 .agl b{color:var(--ink);font-weight:600}
+.agl .up{flex-basis:100%;color:var(--acc);font-weight:600}
 .agl .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px}
 /* Hızlı ekleme: önceki günü kopyala, son yediklerin */
 #fQuick{margin:10px 0 0}
