@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.50.0 — 2026-12-17
+- Y Fit › Antrenman geçmişi: "Rekorlarım" kartı. Her hareketin en yüksek kg'ı ve ilk ulaştığın gün, rekor geçen yıldansa bu yılın en iyisi de yazar. Harekete dokununca kg grafiği açılır.
+
 ## 1.49.0 — 2026-12-17
 - Y Fit › Beslenme › Yemeklerim: "Tarif oluştur". Yemeklerimden malzemeleri ve porsiyonlarını seç, tarifin kaç porsiyon çıktığını yaz; 1 porsiyonun kalori ve besin değerleri hesaplanıp tek yemek olarak kaydedilir.
 
