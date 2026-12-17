@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.71.0 — 2026-12-18
+- Antrenman: dinlenme gününde "Sonraki antrenman: yarın · Upper A · 16:00" yazar; dokununca o güne geçer.
+- Ana menü Bugün kartında dinlenme gününde sonraki antrenman günü görünür.
+
 ## 1.70.0 — 2026-12-17
 - Yeni uygulama: Y Anımsatıcı. Yapılacaklar ve hatırlatıcılar; Bugün, Planlı, Tümü, Bayraklı ve Tamamlanan listeleri, kendi listelerin (ad ve renk).
 - Anımsatıcıya gün, saat, tekrar (her gün, hafta içi, hafta, ay, yıl), bayrak, öncelik, not ve alt görevler eklenebiliyor; tekrarlanan anımsatıcı tamamlanınca bir sonraki güne geçiyor.
