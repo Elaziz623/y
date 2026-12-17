@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.39.0 — 2026-12-17
+- Y Fit › Antrenman: "Antrenman geçmişi" sayfası. Yapılan her antrenman yeniden eskiye: hangi hareketten kaç set, hangi kg, rekor kırılan hareketler. Üstte son 4 haftanın özeti.
+- Y Takvim: geçmiş bir haftadaki antrenmana dokununca artık bugünün antrenmanı değil, geçmişte o gün açılıyor.
+
 ## 1.38.0 — 2026-12-17
 - Uygulamada beklenmedik bir hata olursa, kişisel veri olmadan sessizce kaydedilir ve düzeltilmek üzere geliştiriciye iletilir (saatte en fazla 1 kez)
 
