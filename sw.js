@@ -1,6 +1,10 @@
 const C='y-v15';
 const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
+/* Kendi dosyalarımız tarayıcının HTTP önbelleğine bakmadan sunucuya sorularak alınır (değişmediyse 304, hızlı).
+   GitHub Pages dosyaları 10 dk önbelleğe aldırdığı için, yeni sürüm çıktıktan hemen sonra eski index.html ile yeni
+   cut.js karışabiliyordu (olmayan öğeye erişip uygulama açılmıyordu). */
+const fresh=req=>fetch(req,{cache:'no-cache'});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'no-cache'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let slowUntil=0;
 const cacheFirst=req=>caches.match(req).then(r=>r||fetch(req).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(req,cp));return res}));
@@ -13,13 +17,13 @@ self.addEventListener('fetch',e=>{
     /* Sayfa az önce yavaş ağ yüzünden telefondaki kopyadan açıldıysa, onun dosyaları da beklemeden kopyadan gelir
        (ağdan gelen arkadan önbelleğe yazılır). Tarayıcı CSP yüzünden dosyaları sırayla istediği için her birinde 3 sn beklemek uzun sürer. */
     if(e.request.mode!=='navigate'&&Date.now()<slowUntil){
-      const net=fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
+      const net=fresh(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
       e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||net));
       e.waitUntil(net.catch(()=>{}));
       return;
     }
     /* Önce ağ; zayıf internette (spor salonu) 3 sn içinde cevap gelmezse telefondaki kopya açılır, ağdan gelen sonradan önbelleğe yazılır. */
-    const net=fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
+    const net=fresh(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
     const cached=()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'));
     e.respondWith(new Promise(res=>{
       let done=false;const fin=r=>{if(!done&&r){done=true;res(r)}};
