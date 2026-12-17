@@ -57,8 +57,11 @@ window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slic
 window.addEventListener('hashchange',route);
 /* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
    [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur. */
+/* Ana menü selamı saate göre */
+const hiText=h=>h>=5&&h<11?'Günaydın':h>=11&&h<18?'İyi günler':h>=18&&h<22?'İyi akşamlar':'İyi geceler';
 function homeToday(){
   if(!$('home').classList.contains('on'))return;
+  $('hHi').textContent=hiText(new Date().getHours());
   const rows=user?SUBS.flatMap(s=>typeof s.today==='function'?(s.today()||[]):[]):[];
   homeRows=rows;
   $('hToday').hidden=!rows.length;
