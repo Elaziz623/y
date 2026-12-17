@@ -1,0 +1,40 @@
+name: CodeQL
+
+# GitHub'ın ücretsiz güvenlik taraması (herkese açık depolarda ücretsiz): her PR'da JavaScript kodunda ve
+# workflow dosyalarında güvenlik açığı (ör. kullanıcı verisinin kaçışsız HTML'e girmesi, tehlikeli workflow) arar.
+# Bulgular PR'da yorum olarak ve Security → Code scanning'de görünür.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          language: ${{ matrix.language }}
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - apps/takvim/leaflet
+              - node_modules
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:${{ matrix.language }}

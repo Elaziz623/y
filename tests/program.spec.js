@@ -14,7 +14,7 @@ test.describe('Program kuralları', () => {
     await page.goto('/#bugun');
     const bad = await page.evaluate(() => {
       const out = [];
-      const lib = {}; for (const [g, list] of Object.entries(EXL)) for (const e of list) lib[e[0]] = e;
+      const lib = {}; for (const list of Object.values(EXL)) for (const e of list) lib[e[0]] = e;
       for (const goal of ['yag', 'kas', 'guc', 'saglik']) for (const lv of [0, 1, 2]) for (const n of [2, 3, 4, 5, 6])
         for (const eq of ['g', 'd', 'b']) for (const dur of [30, 45, 60, 75]) for (const inj of [[], ['bel'], ['diz'], ['omuz'], ['bel', 'diz', 'omuz']]) {
           const a = { goal, lv, n, eq, dur, inj }, P = progBuild(a), ids = Object.keys(P.workouts);

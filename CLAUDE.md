@@ -26,6 +26,9 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 | `sw.js` | Çevrimdışı önbellek. Dosya eklersen/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
 | `firestore.rules` | Firestore kurallarının kopyası. Konsola elle yüklenir. Sadece bilinen yollara yazılabilir. Testleri: `npm run test:kurallar` (`tests/kurallar/`, emülatör, Java gerekir; `npm test`'e dahil değil). |
 | `tests/` | Playwright testleri ve sahte Firebase (`firebase-stub.js`). |
+| `tests/gorsel.spec.js`, `tests/ekran-ornekleri/` | Ekran görüntüsü karşılaştırma: ana ekranlar 390 px açık/koyu temada onaylı görüntülerle karşılaştırılır (saat sabit, yazı tipi `@fontsource`'tan). Ekranı bilerek değiştirdiysen `npm run ekran:guncelle` ve yeni görüntülere bak. |
+| `eslint.config.js` | Otomatik kod incelemesi (ESLint, `npm run lint`; `npm test` önce bunu çalıştırır). Script'ler arası ortak adları `index.html` sırasıyla kendisi toplar; tanımsız ad (yazım hatası) yakalanır. |
+| `.github/workflows/codeql.yml` | GitHub CodeQL güvenlik taraması (her PR, ücretsiz). |
 | `.github/workflows/kopru-zamanlayici.yml` | y-data'daki köprüyü saatte bir başlatır (GitHub cron'u özel depoda atladığı için). `kopru-bekle` ortamının 60 dk bekleme süresiyle kendini zincirler; token `Y_DATA_TOKEN` o ortamın secret'ı (sadece main). |
 | `degisiklikler/` | Yayınlanmamış değişiklik notları (PR başına bir dosya). Birleştirmeden sonra `npm run surum` (`scripts/surum.js`) toplayıp sürüm verir. |
 
@@ -75,6 +78,8 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
 ## Çalışma şekli
 1. Her değişiklik ayrı bir dalda yapılır ve pull request ile `main`'e girer. `main`'e doğrudan push yapma.
 2. Değişiklikten sonra `npm test` çalıştır; hepsi geçmeden PR açma. Yeni davranışa test ekle.
+   PR açmadan önce kendi farkını `/code-review` ile incele (yoksa farkı baştan sona kendin oku: hata, `esc()` eksikliği, CLAUDE.md kuralları); bulunanları düzelt ve PR açıklamasına "İnceleme:" satırıyla yaz. CI'da ESLint ve CodeQL de her PR'ı inceler; CodeQL uyarısını yok sayma, düzelt ya da neden yanlış alarm olduğunu PR'da yaz.
+   Ekran görüntüsü testi kırmızıysa: değişiklik o ekranı bilerek değiştirmiyorsa bu bir bozulmadır, düzelt. Bilerek değiştirdiysen `npm run ekran:guncelle`, değişen görüntülere bak ve PR'a ekle.
 3. Arayüzü değiştirdiysen telefon boyutunda (390 px) ekran görüntüsü alıp kendin bak. `tests/smoke.spec.js` her PR'da ana ekranları 390 px'te açık/koyu temada gezer (eksik dosya, JS hatası, taşan öğe arar) ve görüntüleri CI'da `ekran-goruntuleri` olarak yükler.
 4. `APP_VERSION`'a ve `CHANGELOG.md`'ye **dokunma**. Bunun yerine `degisiklikler/<dal-adı>.md` not dosyası ekle (ilk satır `tür: büyük|özellik|düzeltme`, sonra `- ` ile Türkçe satırlar; bkz. `degisiklikler/README.md`). Böylece paralel PR'lar sürüm numarasında çakışmaz. Dosya listesi değiştiyse `sw.js`'teki `C`'yi yine elle artır.
    **Sürüm verme:** PR'ın birleştiğini görünce (ve `degisiklikler/` içinde not varsa) güncel `main`'den yeni bir dal aç, `npm run surum` çalıştır (sürümü artırır, CHANGELOG'a yazar, notları siler), "Sürüm x.y.z" başlıklı PR aç. Recep onu da birleştirir. Başka bir sürüm PR'ı zaten açıksa yenisini açma; o birleşince kalan notlar için aç. (main koruması GitHub Actions'ın main'e yazmasına izin vermiyor; bu yüzden otomatik değil.)
@@ -85,7 +90,9 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
 ```
 npm install                       # ilk kez
 npx playwright install chromium   # ilk kez, test tarayıcısı
-npm test                          # tüm testler
+npm test                          # ESLint + tüm testler
+npm run lint                      # sadece ESLint
+npm run ekran:guncelle            # ekran görüntüsü örneklerini yenile (ekranı bilerek değiştirdiysen)
 python3 -m http.server 4173       # elle denemek için: http://127.0.0.1:4173
 ```
 Not: API anahtarı sadece yayın sitelerine kısıtlı olduğu için yerelde (127.0.0.1) gerçek Firebase'e giriş çalışmaz. Yerelde davranışı testlerle (sahte Firebase) doğrula; gerçek ortamda son kontrolü kullanıcı telefonda yapar.
