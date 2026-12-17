@@ -7,7 +7,7 @@ const SRC={fav:'Yemeklerim',man:'Elle',bar:'Barkod',ai:'Yapay zeka',menu:'Menü'
 const pnum=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?NaN:x};
 const r0=v=>Math.round(Number(v)||0);
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let fDate=null,fPanel='',fEdit=null;
+let fDate=null,fPanel='',fEdit=null,fWkM='k'; /* fWkM: Son 7 gün grafiği k=kalori, p=protein */
 
 function foodsList(){
   if(Array.isArray(S.foods))return S.foods;
@@ -93,16 +93,20 @@ function fStreak(){
 function renderWeek(){
   const c=C(),days=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=fmt(d);days.push([k,sums(dayLog(k))])}
-  const max=Math.max(c.kcalHi*1.2,...days.map(([,s])=>s.kcal));
-  $('fWeek').innerHTML=days.map(([k,s])=>{const [y,m,dd]=k.split('-').map(Number);const wd=SHORT[new Date(y,m-1,dd).getDay()];
-    return `<button type="button" class="fwc${k===(fDate||today())?' on':''}" data-fw="${k}" aria-label="${esc(pretty(k))} günlüğü"><span class="fwv num">${s.kcal?nk(s.kcal):''}</span><div class="fwb"><i class="${s.kcal>c.kcalHi?'over':''}" style="height:${s.kcal/max*100}%"></i><em style="bottom:${c.kcalHi/max*100}%"></em></div><span class="fwd">${wd}</span></button>`}).join('');
+  /* Kalori: çizgi üst sınır, üstü kırmızı. Protein: çizgi alt sınır (hedef en az o kadar), kırmızı yok. */
+  const pr=fWkM==='p',val=s=>pr?Math.round(s.p):s.kcal,goal=pr?c.protLo:c.kcalHi;
+  for(const b of $('fWkM').querySelectorAll('[data-fwm]')){const on=b.dataset.fwm===fWkM;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  const max=Math.max(goal*1.2,...days.map(([,s])=>val(s)));
+  $('fWeek').innerHTML=days.map(([k,s])=>{const [y,m,dd]=k.split('-').map(Number);const wd=SHORT[new Date(y,m-1,dd).getDay()],v=val(s);
+    return `<button type="button" class="fwc${k===(fDate||today())?' on':''}" data-fw="${k}" aria-label="${esc(pretty(k))} günlüğü"><span class="fwv num">${v?nk(v)+(pr?' g':''):''}</span><div class="fwb"><i class="${!pr&&v>goal?'over':''}" style="height:${v/max*100}%"></i><em style="bottom:${goal/max*100}%"></em></div><span class="fwd">${wd}</span></button>`}).join('');
   const had=days.filter(([,s])=>s.kcal>0);
   const sr=fStreak();
   $('fStreak').hidden=sr<2;$('fStreak').textContent=sr>=2?'Kayıt serisi: '+sr+' gün üst üste günlük tuttun.':'';
-  $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+nk(c.kcalHi)+' kcal hedef.'+fHit(had,c)+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';
+  $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+(pr?nk(c.protLo)+' g protein hedefi':nk(c.kcalHi)+' kcal hedef')+'.'+fHit(had,c)+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';
 }
 /* Kayıt olan günlerden kaçında kalori hedef aralığında ve protein en az alt sınırda */
 function fHit(had,c){const n=had.filter(([,s])=>s.kcal>=c.kcalLo&&s.kcal<=c.kcalHi&&s.p>=c.protLo).length;return ' Hedefte kaldığın gün: '+n+' / '+had.length+'.'}
+$('fWkM').addEventListener('click',e=>{const b=e.target.closest('[data-fwm]');if(!b||b.dataset.fwm===fWkM)return;fWkM=b.dataset.fwm;renderWeek()});
 $('fWeek').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b)return;fEdit=null;fDate=b.dataset.fw;renderFood();window.scrollTo(0,0)});
 $('fPrev').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);fDate=fmt(new Date(y,m-1,d-1));renderFood()});
 $('fNext').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);const n=fmt(new Date(y,m-1,d+1));if(n<=today()){fDate=n;renderFood()}});
