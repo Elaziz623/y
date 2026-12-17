@@ -68,7 +68,7 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
 1. `js/core.js` → `APPS` listesine `{id, doc, name, desc, open, color, icon}` ekle (`doc`: Firestore'daki `apps/{doc}` adı; hesap silme bunu kullanır. Alt koleksiyonlar varsa `subs:[ad]` (hesap silinirken silinir) ve `read:ref=>…` (Verilerimi indir için birleşik veri) ekle).
 2. `firestore.rules`'a yeni belgelerin yazma kuralını ekle (yoksa yazma reddedilir), `tests/kurallar/`'a test ekle; main'e girince köprü en geç 1 saatte yükler (uygulama kodu birkaç dakikada yayına çıkar; yeni yola yazan kod o arada reddedilebilir, gerekirse önce kuralları ayrı PR'la gönder).
 3. Dosyaları `index.html`'e (core ile main arasına) ve `sw.js` `SHELL` listesine ekle, `C`'yi artır.
-4. Görünümlerini `#cut`/`#tk` gibi kendi `.screen`'i altında tut (görünümler `#v-<ad>`) ve kendi dosyanda `SUBS.push({screen, views, open(h), start(uid), stop(), day?(önceki, yeni)})` ile kaydol; `route()` ve oturum açma/kapama bunu kullanır.
+4. Görünümlerini `#cut`/`#tk` gibi kendi `.screen`'i altında tut (görünümler `#v-<ad>`) ve kendi dosyanda `SUBS.push({screen, views, open(h), start(uid), stop(), day?(önceki, yeni), today?()})` ile kaydol; `route()` ve oturum açma/kapama bunu kullanır. `today()` isteğe bağlı: ana menüdeki "Bugün" kartına satır verir (`[{k, v, go, on?}]`, `core.js` `homeToday`).
 5. Testlerini `tests/` altına yaz.
 
 ## Güvenlik — kesin kurallar

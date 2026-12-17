@@ -251,6 +251,7 @@ $('wTk').addEventListener('click',()=>{if(tkWDay){tkSel=tkWDay;tkMon=tkSel.slice
 /* Takvim ekranı açık değilken çizilmez (Y Fit'te her kayıtta boşuna çizilmesin); açılınca open() çizer. */
 const tkOn=()=>$('tk').classList.contains('on');
 function tkRender(){
+  homeToday();
   if(!tkSel){tkSel=today();tkMon=tkSel.slice(0,7)}
   tkWorkout();
   if(!tkOn())return;
@@ -858,6 +859,18 @@ SUBS.push({screen:'tk',views:TK_VIEWS,
     else if(h==='tkliste')tkRenderList();
     else tkRender();
     tkRemTick();
+  },
+  /* Ana menüdeki "Bugün" kartı: bugünün etkinlikleri ve sıradaki */
+  today(){
+    if(!tkLoaded)return [];
+    const t=today(),ev=tkDay(t),hol=tkHolOf(t),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    let v;
+    if(!ev.length)v=hol||'Etkinlik yok';
+    else{
+      const nx=ev.find(x=>x.o===t&&x.e.s&&x.e.s>=hm);
+      v=ev.length+' etkinlik'+(nx?' · sıradaki '+nx.e.s+' '+nx.e.n:'');
+    }
+    return [{k:'Takvim',v,go:'takvim',on:()=>{tkSel=t;tkMon=t.slice(0,7)}}];
   },
   start(uid){tkStart(uid)},
   stop(){tkStop()},

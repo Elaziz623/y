@@ -45,10 +45,25 @@ function route(){
     for(const id of sub.views)$('v-'+id).classList.toggle('on',id===h);
     sub.open(h);
   }else if(h==='hesap')show('s-hesap');
-  else show('home');
+  else{show('home');homeToday()}
   window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 window.addEventListener('hashchange',route);
+/* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
+   [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur. */
+function homeToday(){
+  if(!$('home').classList.contains('on'))return;
+  const rows=user?SUBS.flatMap(s=>typeof s.today==='function'?(s.today()||[]):[]):[];
+  homeRows=rows;
+  $('hToday').hidden=!rows.length;
+  $('hTodayL').innerHTML=rows.map((r,i)=>`<button type="button" class="htr" data-htr="${i}"><span class="mute">${esc(r.k)}</span><b>${esc(r.v)}</b></button>`).join('');
+}
+let homeRows=[];
+$('hTodayL').addEventListener('click',e=>{
+  const b=e.target.closest('[data-htr]'),r=b&&homeRows[+b.dataset.htr];if(!r)return;
+  if(typeof r.on==='function')r.on();
+  location.hash=r.go;
+});
 /* Kaydet/uygula sonrası dönüş: geldiğimiz ekran hedeflerden biriyse geri gidilir (telefonun geri tuşu formu yeniden açmasın),
    değilse form adresi geçmişte hedefle değiştirilir. */
 let navFrom='';
