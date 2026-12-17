@@ -1,0 +1,41 @@
+// Y Anımsatıcı hızlı ekleme: metindeki gün/saat ("yarın 9'da", "cuma günü", "akşam 7") anımsatıcının gün ve saati olur.
+const { test, expect } = require('./fixtures');
+
+const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
+const T = new Date('2026-12-10T10:00:00+01:00'); // Perşembe 10:00
+
+test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
+test.use({ state: { user: RECEP } });
+
+test('anQuick metinden gün ve saati çıkarır', async ({ page }) => {
+  await page.clock.install({ time: T });
+  await page.goto('/#animsatici');
+  const q = t => page.evaluate(t => anQuick(t), t);
+  expect(await q('Yarın 9\'da fatura öde')).toEqual({ n: 'fatura öde', d: '2026-12-11', s: '09:00' });
+  expect(await q('Fatura öde yarın saat 18:30')).toEqual({ n: 'Fatura öde', d: '2026-12-11', s: '18:30' });
+  expect(await q('Anneyi ara akşam 7')).toEqual({ n: 'Anneyi ara', d: '2026-12-10', s: '19:00' });
+  expect(await q('İlaç 08.15')).toEqual({ n: 'İlaç', d: '2026-12-11', s: '08:15' }); // saat geçti → yarın
+  expect(await q('Cuma günü kira')).toEqual({ n: 'kira', d: '2026-12-11' });
+  expect(await q('Halı saha pazartesi 20:00')).toEqual({ n: 'Halı saha', d: '2026-12-14', s: '20:00' });
+  expect(await q('öbür gün dişçi')).toEqual({ n: 'dişçi', d: '2026-12-12' });
+  expect(await q('2 ekmek al saat 17')).toEqual({ n: '2 ekmek al', d: '2026-12-10', s: '17:00' });
+  // Anlaşılmayanlar olduğu gibi
+  expect(await q('Cuma namazı')).toEqual({ n: 'Cuma namazı' });
+  expect(await q('Pazar alışverişi')).toEqual({ n: 'Pazar alışverişi' });
+  expect(await q('2 ekmek al')).toEqual({ n: '2 ekmek al' });
+  expect(await q('yarın')).toEqual({ n: 'yarın' });
+  expect(await q('Toplantı 25:00')).toEqual({ n: 'Toplantı 25:00' });
+});
+
+test('hızlı eklemede önizleme yazar ve gün/saatle kaydeder', async ({ page }) => {
+  await page.clock.install({ time: T });
+  await page.goto('/#animsatici');
+  await page.locator('#anTiles [data-anl="tum"]').click();
+  await page.fill('#anQI', 'yarın 9\'da fatura öde');
+  await expect(page.locator('#anQM')).toHaveText('Yarın 09:00 için eklenecek: fatura öde');
+  await page.press('#anQI', 'Enter');
+  const r = await page.evaluate(() => Object.values(window.__fb.docs['users/u-recep/apps/animsatici'].r).map(JSON.parse));
+  expect(r).toHaveLength(1);
+  expect(r[0]).toMatchObject({ n: 'fatura öde', d: '2026-12-11', s: '09:00' });
+  await expect(page.locator('#anQM')).toHaveText('');
+});
