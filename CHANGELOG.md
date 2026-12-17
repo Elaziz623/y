@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.41.0 — 2026-12-17
+- Y Fit › Antrenman geçmişi: bir harekete dokununca o hareketin kg grafiği (ilk, son, rekor) ve sadece o hareketin yapıldığı günler görünür.
+- Antrenman'daki "Geçen sefer · Rekor" satırına dokununca o hareketin geçmişi açılır.
+
 ## 1.40.0 — 2026-12-17
 - Y Fit › Vücut: kilo için ilerleme satırı (ilk tartıdan bu yana değişim ve hedefe giden yolun ne kadarının tamamlandığı, çubukla).
 - Tartı listesinde en düşük kilo (kas kazanmada en yüksek) etiketli; yeni en düşük kilo girince tebrik mesajı çıkar.
