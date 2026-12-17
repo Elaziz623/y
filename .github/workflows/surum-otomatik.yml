@@ -1,0 +1,79 @@
+name: Otomatik sürüm
+
+# main'e bir PR birleşince degisiklikler/ içinde not varsa "Sürüm x.y.z" PR'ını kendisi açar (npm run surum)
+# ve "testler geçince birleştir" (auto-merge) işaretler. Testler geçerse sürüm kendiliğinden yayına çıkar.
+# Sürüm PR'ı birleşince bu iş yeniden çalışır: bu arada birleşen PR'ların notları kaldıysa sıradaki sürümü açar.
+# Aynı anda tek sürüm PR'ı açık olur.
+#
+# Neden token: GITHUB_TOKEN'la açılan PR'da testler (zorunlu "playwright" kontrolü) hiç başlamaz ve
+# GITHUB_TOKEN'la yapılan birleştirme yayını tetiklemez. Bu yüzden Recep'in fine-grained token'ı kullanılır:
+# Y_SURUM_TOKEN, sadece Elaziz623/y, izinler: Contents: Read and write, Pull requests: Read and write.
+# Token "surum" ortamının secret'ıdır; ortam sadece main dalına açıktır, PR'lar ve fork'lar göremez.
+# Ayrıca Settings → General → "Allow auto-merge" açık olmalı.
+# Kapatmak: Actions → Otomatik sürüm → ⋯ → Disable workflow (sonra sürüm PR'ı yine elle: npm run surum).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: surum-otomatik
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  surum:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: surum
+    env:
+      GH_TOKEN: ${{ secrets.Y_SURUM_TOKEN }}
+      DAL: surum-otomatik
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.Y_SURUM_TOKEN || github.token }}
+      - name: Not var mı, açık sürüm PR'ı var mı?
+        id: durum
+        run: |
+          notlar=$(find degisiklikler -name '*.md' ! -name README.md | wc -l)
+          echo "Bekleyen not: $notlar"
+          if [ "$notlar" = 0 ]; then echo "devam=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Y_SURUM_TOKEN yok: Settings → Environments → surum → Environment secrets'a ekle (bkz. bu dosyanın başı)."; exit 1
+          fi
+          acik=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '[.[] | select(.title | startswith("Sürüm "))] | length')
+          if [ "$acik" != 0 ]; then
+            echo "Açık bir sürüm PR'ı var; o birleşince kalan notlar için yenisi açılır."
+            echo "devam=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "devam=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.durum.outputs.devam == '1'
+        with:
+          node-version: '22'
+      - name: Sürümü ver
+        if: steps.durum.outputs.devam == '1'
+        id: ver
+        run: node scripts/surum.js
+      - name: Dalı gönder, PR aç, otomatik birleştirmeyi aç
+        if: steps.durum.outputs.devam == '1'
+        env:
+          SURUM: ${{ steps.ver.outputs.surum }}
+        run: |
+          git config user.name "Y sürüm"
+          git config user.email "${GITHUB_REPOSITORY_OWNER}@users.noreply.github.com"
+          git checkout -b "$DAL"
+          git add -A
+          git commit -q -m "Sürüm $SURUM"
+          git push -f origin "$DAL"
+          govde=$(printf 'Otomatik sürüm PR'"'"'ı (`npm run surum`). Testler geçince kendiliğinden birleşir ve yayına çıkar.\n\n%s\n' \
+            "$(awk '/^## /{n++} n==1' CHANGELOG.md)")
+          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$DAL" --title "Sürüm $SURUM" --body "$govde")
+          echo "PR: $url"
+          gh pr merge --repo "$GITHUB_REPOSITORY" --auto --merge --delete-branch "$url" \
+            || echo "::warning::Otomatik birleştirme açılamadı (Settings → General → Allow auto-merge kapalı olabilir). PR'ı elle birleştir."

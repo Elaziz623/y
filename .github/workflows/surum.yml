@@ -1,7 +1,7 @@
 name: Sürüm notu
 
 # PR'lar sürüm numarasına dokunmaz, degisiklikler/ klasörüne not ekler (bkz. degisiklikler/README.md).
-# Sürüm, birleştirmeden sonra ayrı bir "Sürüm x.y.z" PR'ı ile verilir (npm run surum).
+# Sürüm, birleştirmeden sonra surum-otomatik.yml'nin açtığı ayrı bir "Sürüm x.y.z" PR'ı ile verilir (npm run surum).
 # Not: main koruması GitHub Actions'ın main'e yazmasına izin vermiyor (kişisel depoda istisna eklenemiyor),
 # bu yüzden bu iş sadece PR'ları kontrol eder, main'e yazmaz.
 on:

@@ -1,0 +1,32 @@
+name: Dependabot otomatik birleştirme
+
+# Dependabot'un aylık toplu güncelleme PR'larını "testler geçince birleştir" (auto-merge) işaretler.
+# Testler (zorunlu "playwright" kontrolü) kırmızıysa birleşmez; PR açık kalır, haftalık sağlık kontrolü ya da Claude bakar.
+# Sadece dependabot[bot]'un açtığı PR'lar; ana sürüm (major) atlamaları elle incelenir.
+# Settings → General → "Allow auto-merge" açık olmalı.
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  birlestir:
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
+        id: meta
+        with:
+          github-token: ${{ github.token }}
+      - name: Testler geçince birleştir
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --merge "$PR"
+      - name: Ana sürüm atlaması
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: echo "::notice::Ana sürüm (major) güncellemesi var; otomatik birleştirilmedi, elle incelenmeli."

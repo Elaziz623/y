@@ -1,6 +1,6 @@
-// Firestore güvenlik kuralları — Firebase konsolundaki (proje y623-1a1c9) kuralların kopyası.
-// Bu dosya otomatik yüklenmez. Değiştirirsen: Firebase konsolu → Firestore Database → Rules → yapıştır → Publish.
-// Testler: npm run test:kurallar (Firestore emülatörü, Java gerekir).
+// Firestore güvenlik kuralları (proje y623-1a1c9).
+// main'e girince otomatik yüklenir: y-data köprüsü (bridge/kurallar.js) saatte bir, sadece main'de "kurallar" testi yeşilse.
+// Testler: npm run test:kurallar (Firestore emülatörü, Java gerekir); CI'da "kurallar" işi.
 // - users: herkes yalnızca kendi verisini okur/siler; yazmak için e-postası doğrulanmış olmalı.
 //   Misafir (anonim giriş) kendi uygulama verisini yazabilir; users/{uid} belgesine ve reports'a yazamaz.
 //   Sadece uygulamanın kullandığı yollara yazılabilir (ücretsiz kotayı rastgele belgelerle doldurmayı engeller).
