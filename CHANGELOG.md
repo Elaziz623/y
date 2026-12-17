@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.78.0 — 2026-12-18
+- Y Anımsatıcı: ana ekranda "Hepsini telefon takvimine ekle": günü olan tüm açık anımsatıcılar tek dosyayla telefon takvimine eklenir (Y kapalıyken de hatırlatsın diye).
+
 ## 1.77.1 — 2026-12-18
 - Y Takvim: ay görünümündeki renkli etkinlik etiketleri daha koyu, yazısı daha okunaklı.
 - Y Anımsatıcı: liste başlığı rengi açık ve koyu temada daha okunaklı.
