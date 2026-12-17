@@ -81,7 +81,7 @@ function anNext(x){for(let k=1;k<=4000;k++){const d=tkAdd(x.d,k);if(x.u&&d>x.u)r
 function anOfDay(d){
   if(!anLoaded)return [];
   return Object.entries(AN).filter(([,x])=>!x.ok&&x.d&&(x.d===d||(!!x.r&&d>x.d&&(!x.u||d<=x.u)&&tkIsStart(x,d))))
-    .sort((a,b)=>(a[1].s||'09:00').localeCompare(b[1].s||'09:00')||String(a[1].n).localeCompare(String(b[1].n),'tr'));
+    .sort((a,b)=>(a[1].s||'09:00').localeCompare(b[1].s||'09:00')||trCmp(String(a[1].n),String(b[1].n)));
 }
 /* Y Takvim ay görünümü için: açık anımsatıcıların günleri (tekrarlananın sadece sıradaki günü) */
 function anDates(){const s=new Set();if(anLoaded)for(const x of Object.values(AN))if(!x.ok&&x.d)s.add(x.d);return s}
@@ -112,7 +112,7 @@ function anWhen(x){
 function anCmp([,a],[,b]){
   if(a.d&&b.d){const p=anAt(a)-anAt(b);if(p)return p}
   else if(a.d||b.d)return a.d?-1:1;
-  return (a.c||0)-(b.c||0)||String(a.n).localeCompare(String(b.n),'tr');
+  return (a.c||0)-(b.c||0)||trCmp(String(a.n),String(b.n));
 }
 function anIn(key,x){
   if(key==='bitti')return !!x.ok;

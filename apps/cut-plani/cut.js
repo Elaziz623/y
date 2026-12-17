@@ -532,7 +532,7 @@ function ghRekor(t){
       if(d.slice(0,4)===y&&kg>r.y)r.y=kg;
     }
   }
-  return Object.values(o).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.n.localeCompare(b.n,'tr'));
+  return Object.values(o).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:trCmp(a.n,b.n));
 }
 function ghRenderRek(t){
   const box=$('ghRek'),L=ghEx?[]:ghRekor(t);

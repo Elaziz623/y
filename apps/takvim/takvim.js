@@ -94,7 +94,12 @@ function tkIsStart(e,d,noEnd){
 }
 const tkLen=e=>e.de?tkN(e.de)-tkN(e.d):0;
 /* d gününe düşen tekrarın başlangıç günü (çok günlü etkinlikler dahil) ya da null */
-function tkOcc(e,d){const L=tkLen(e);for(let k=0;k<=L;k++){const s=tkAdd(d,-k);if(tkIsStart(e,s))return s}return null}
+function tkOcc(e,d){
+  /* Hızlı yol: başlamadan önceki günler ve tekrarsız etkinlik (metin karşılaştırması, Date yok). Sonuç aşağıdaki genel yolla aynı. */
+  if(d<e.d)return null;
+  if(!e.r)return d<=(e.de||e.d)&&!(e.u&&e.d>e.u)&&!(e.x&&e.x.includes(e.d))?e.d:null;
+  const L=tkLen(e);for(let k=0;k<=L;k++){const s=tkAdd(d,-k);if(tkIsStart(e,s))return s}return null;
+}
 /* "X kez" → son tekrarın günü */
 function tkCountEnd(e,k){let n=0;const st=tkN(e.d);for(let j=0;j<40000;j++){const d=tkS(st+j);if(tkIsStart(e,d,true)&&++n>=k)return d}return null}
 /* Gün listesi: [{id, e, o:tekrarın başlangıcı}]; önceki günden süren ve tüm gün olanlar başta, sonra saate göre */
@@ -105,7 +110,7 @@ function tkDay(d){
 }
 /* Önce saat (boş = tüm gün, en başta; "SS:DD" düz karşılaştırılır), sonra ad (Türkçe sıra).
    Saat ile adı tek metinde localeCompare'e vermek yanlıştı: dil sıralaması ayırıcıyı yok sayıp rakamları harflerden önce koyuyordu. */
-function tkCmp(s1,s2,n1,n2){s1=s1||'';s2=s2||'';return s1<s2?-1:s1>s2?1:String(n1).localeCompare(String(n2),'tr')}
+function tkCmp(s1,s2,n1,n2){s1=s1||'';s2=s2||'';return s1<s2?-1:s1>s2?1:trCmp(String(n1),String(n2))}
 function tkRepText(e){
   if(!e.r)return '';
   const i=e.i||1,A=tkDate(e.d);
@@ -361,11 +366,13 @@ function tkRenderList(){
     /* Çok günlü etkinlik sadece başladığı gün (ya da listenin ilk günü) görünür */
     for(const [id,e] of evs){const o=tkOcc(e,d);if(o&&(o===d||k===from))items.push({id,e,o})}
     /* Y Anımsatıcı: o günün açık anımsatıcıları (bugünden önceki gecikmişler listenin ilk gününde) */
-    const an=(anD[d]||[]).concat(k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().flatMap(x=>anD[x]):[]);
+    /* Gecikmişler: en yeni 20 tanesi, gerisi sayı olarak */
+    const late=k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().reverse().flatMap(x=>anD[x]):[],lateMore=Math.max(0,late.length-20);
+    const an=(anD[d]||[]).concat(late.slice(0,20));
     if(!items.length&&!hol&&!an.length)continue;
     items.sort((p,r)=>tkCmp(p.e.s,r.e.s,p.e.n,r.e.n));n+=items.length+an.length;
     an.sort((p,r)=>(p[1].s||'99').localeCompare(r[1].s||'99'));
-    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}${an.map(([id,x])=>tkAnBtn(id,x,t)).join('')}`);
+    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}${an.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
   }
   $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki 4 ayda etkinlik yok.'}</p>`;
   $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki 4 ay';
