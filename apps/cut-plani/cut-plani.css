@@ -252,6 +252,12 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .agl:empty{display:none}
 .plk{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .plk:empty{display:none}
+.wu{margin:0;font-size:13px;color:var(--mute)}
+.wu[hidden]{display:none}
+.wu summary{cursor:pointer;color:var(--acc);font-weight:600;padding:8px 0;width:max-content}
+.wu ol{margin:4px 0 0;padding-left:20px}
+.wu li{margin:2px 0}
+.wu li b{color:var(--ink);font-weight:600}
 .agl b{color:var(--ink);font-weight:600}
 .agl .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px}
 /* Hızlı ekleme: önceki günü kopyala, son yediklerin */
