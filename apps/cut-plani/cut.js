@@ -477,8 +477,9 @@ function ghRekor(t){
     if(!ag||typeof ag!=='object')continue;
     for(const [n,kg] of Object.entries(ag)){
       if(typeof kg!=='number'||!isFinite(kg)||kg<=0)continue;
-      const r=o[n]=o[n]||{n,kg:0,d:'',y:0};
+      const r=o[n]=o[n]||{n,kg:0,d:'',y:0,e1:0};
       if(kg>r.kg){r.kg=kg;r.d=d}
+      const e=rpDay(d,n).e1;if(e&&e>r.e1)r.e1=e;
       if(d.slice(0,4)===y&&kg>r.y)r.y=kg;
     }
   }
@@ -490,7 +491,7 @@ function ghRenderRek(t){
   const y=t.slice(0,4),show=ghRekAll?L:L.slice(0,5);
   box.hidden=false;
   box.innerHTML='<h3>Rekorlarım</h3><ul class="ghl">'+show.map(r=>{
-    const yr=r.d.slice(0,4)!==y&&r.y?` · bu yıl ${agKg(r.y)}`:'';
+    const yr=(r.d.slice(0,4)!==y&&r.y?` · bu yıl ${agKg(r.y)}`:'')+(r.e1?` · 1RM ~${agKg(r.e1)}`:'');
     return `<li><button type="button" class="ghx" data-ghx="${esc(r.n)}" aria-label="${esc(r.n)} geçmişi"><span>${esc(r.n)}</span><span class="num mute"><b>${esc(agKg(r.kg))}</b> · ${esc(agDay(r.d))}${r.d.slice(0,4)!==y?' '+esc(r.d.slice(0,4)):''}${esc(yr)}</span></button></li>`;
   }).join('')+'</ul>'+(L.length>5?`<button type="button" class="ghost ghall" id="ghRekT" style="margin-top:6px">${ghRekAll?'Daha az göster':'Tümünü göster ('+L.length+')'}</button>`:'');
 }
