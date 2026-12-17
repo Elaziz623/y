@@ -1,0 +1,474 @@
+'use strict';
+/* Y Anımsatıcı — Y'nin alt uygulaması: yapılacaklar ve hatırlatıcılar (Samsung Reminder / Apple Anımsatıcılar gibi).
+   Akıllı listeler (Bugün, Planlı, Tümü, Bayraklı, Tamamlanan), kendi listelerin (ad, renk), tarih/saat, tekrar,
+   bayrak, öncelik, not, alt görevler, arama; Y açıkken bildirim, kapalıyken için .ics ile telefon takvimine aktarma.
+   Ortak araçlar (core.js): $, esc, db, SUBS, undoBar, navDone, homeToday. Takvim yardımcıları (takvim.js):
+   tkOk, tkAdd, tkN, tkDate, tkMin, tkShort, tkLong, tkIsStart (tekrar kuralı), tkIcs/tkDownload, TK_COL, TK_COLN, TK_FREQ, TK_EVERY, TK_HM.
+   Firestore: users/{uid}/apps/animsatici : {v:1, t, r:{<id>:"<JSON>"}, l?:"<JSON>"}
+   Anımsatıcı (n dışındaki her alan isteğe bağlı):
+     n başlık, l liste kimliği (yoksa "Anımsatıcılar"), d gün "YYYY-AA-GG", s saat "SS:DD" (sadece d varsa; yoksa 09:00'da hatırlatır),
+     r tekrar "g"|"h"|"a"|"y", i her kaç (2–99), w haftalıkta günler [0–6] (hafta içi: [1,2,3,4,5]), u tekrarın son günü,
+     not, f:1 bayraklı, p öncelik 1–3, a alt görevler [[metin, 0|1]] (en fazla 30), ok tamamlanma zamanı (ms), c oluşturma zamanı (ms).
+   l (listeler): [{id, n, c:renk 0–5}] (en fazla 50; "g" = varsayılan liste, silinemez).
+   Tekrarlanan anımsatıcı tamamlanınca bir sonraki güne geçer (tekrar bittiyse tamamlanır).
+   Her anımsatıcı ana belgede ayrı alan olarak merge ile yazılır (silme: FieldValue.delete()); kurallar en fazla 2000'e izin verir. */
+const AN_VIEWS=['animsatici','anliste','anform','anlform'];
+const AN_MAX=2000,AN_LMAX=50,AN_BYTES=900000,AN_DEF='g',AN_SUBMAX=30;
+const AN_SMART={bugun:'Bugün',plan:'Planlı',tum:'Tümü',bayrak:'Bayraklı',bitti:'Tamamlanan'};
+const AN_SC={bugun:'#2563eb',plan:'#dc2626',tum:'#475569',bayrak:'#d97706',bitti:'#059669'};
+const AN_IC={
+  bugun:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  plan:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 14h2M12 14h2M16 14h0M8 17h2"/>',
+  tum:'<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/>',
+  bayrak:'<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>',
+  bitti:'<path d="M5 12l4 4 10-10"/>'
+};
+const AN_PRI=['','!','!!','!!!'];
+let AN={},anLists=[],anRaw={r:{},l:null},anRef=null,anUnsub=null,anMeta=null,anLoaded=false,anFail=false;
+let anCur='bugun',anEdit=null,anSubs=[],anShowDone=false,anLEdit=null,anLCol=0,anNewFor=null;
+
+/* ---------- Veri ---------- */
+const anDefList=()=>({id:AN_DEF,n:'Anımsatıcılar',c:1});
+/* Veritabanından gelen anımsatıcıyı temizle: bilinmeyen/bozuk alanlar atılır */
+function anClean(x){
+  if(!x||typeof x!=='object'||typeof x.n!=='string'||!x.n.trim())return null;
+  const o={n:x.n.slice(0,200)};
+  if(typeof x.l==='string'&&/^[a-z0-9]{1,20}$/.test(x.l)&&x.l!==AN_DEF)o.l=x.l;
+  if(tkOk(x.d)){
+    o.d=x.d;
+    if(TK_HM.test(x.s||''))o.s=x.s;
+    if(TK_FREQ[x.r]){
+      o.r=x.r;
+      if(Number.isInteger(x.i)&&x.i>1&&x.i<100)o.i=x.i;
+      if(x.r==='h'&&Array.isArray(x.w)){const w=[...new Set(x.w.filter(v=>Number.isInteger(v)&&v>=0&&v<7))].sort();if(w.length)o.w=w}
+      if(tkOk(x.u)&&x.u>=x.d)o.u=x.u;
+    }
+  }
+  if(typeof x.not==='string'&&x.not)o.not=x.not.slice(0,1000);
+  if(x.f===1)o.f=1;
+  if(x.p===1||x.p===2||x.p===3)o.p=x.p;
+  if(Array.isArray(x.a)){const a=x.a.filter(s=>Array.isArray(s)&&typeof s[0]==='string'&&s[0].trim()).slice(0,AN_SUBMAX).map(s=>[s[0].slice(0,120),s[1]?1:0]);if(a.length)o.a=a}
+  if(Number.isFinite(x.ok)&&x.ok>0)o.ok=x.ok;
+  if(Number.isFinite(x.c)&&x.c>0)o.c=x.c;
+  return o;
+}
+const anParse=m=>{const o={};for(const [id,v] of Object.entries((m&&m.r)||{})){let x=null;try{x=anClean(JSON.parse(v))}catch(_){}if(x)o[id]=x}return o};
+function anParseLists(s){
+  let a=null;try{a=JSON.parse(s||'null')}catch(e){}
+  const out=[];
+  if(Array.isArray(a))for(const L of a){
+    if(!L||typeof L!=='object'||typeof L.id!=='string'||!/^[a-z0-9]{1,20}$/.test(L.id)||typeof L.n!=='string'||!L.n.trim()||out.some(o=>o.id===L.id))continue;
+    out.push({id:L.id,n:L.n.slice(0,40),c:Number.isInteger(L.c)&&L.c>=0&&L.c<TK_COL.length?L.c:0});
+    if(out.length>=AN_LMAX)break;
+  }
+  if(!out.some(L=>L.id===AN_DEF))out.unshift(anDefList());
+  return out;
+}
+anLists=anParseLists(null);
+async function anRead(r){const s=await r.get();if(!s.exists)return null;const d=s.data();return {listeler:anParseLists(d.l),animsaticilar:anParse(d)}}
+
+const anList=id=>anLists.find(L=>L.id===id)||anLists.find(L=>L.id===AN_DEF)||anDefList();
+const anLid=x=>x.l&&anLists.some(L=>L.id===x.l)?x.l:AN_DEF;
+const anColor=L=>TK_COL[L.c]||TK_COL[0];
+const anNowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+/* Hatırlatma zamanı (ms): saat yoksa o gün 09:00 */
+const anAt=x=>tkDate(x.d).getTime()+(x.s?tkMin(x.s):540)*6e4;
+/* Gecikmiş: tamamlanmamış, günü geçmiş ya da bugün saati geçmiş */
+function anLate(x){if(x.ok||!x.d)return false;const t=today();return x.d<t||(x.d===t&&!!x.s&&x.s<anNowHM())}
+/* Tekrarlanan anımsatıcının bir sonraki günü (yoksa null) */
+function anNext(x){for(let k=1;k<=4000;k++){const d=tkAdd(x.d,k);if(x.u&&d>x.u)return null;if(tkIsStart(x,d))return d}return null}
+const anWeekday=x=>x.r==='h'&&Array.isArray(x.w)&&x.w.join()==='1,2,3,4,5';
+function anRepText(x){
+  if(!x.r)return '';
+  let t=anWeekday(x)?'Hafta içi her gün':x.i>1?`Her ${x.i} ${TK_FREQ[x.r]}`:TK_EVERY[x.r];
+  if(x.u)t+=` · ${tkShort(x.u)} tarihine kadar`;
+  return t;
+}
+function anWhen(x){
+  const t=today(),d=x.d;
+  let s=d===t?'Bugün':d===tkAdd(t,1)?'Yarın':d===tkAdd(t,-1)?'Dün':tkShort(d)+(d.slice(0,4)!==t.slice(0,4)?' '+d.slice(0,4):'');
+  if(x.s)s+=' '+x.s;
+  return s;
+}
+/* Sıra: tarihliler zamana göre önce, tarihsizler eklenme sırasıyla sonra */
+function anCmp([,a],[,b]){
+  if(a.d&&b.d){const p=anAt(a)-anAt(b);if(p)return p}
+  else if(a.d||b.d)return a.d?-1:1;
+  return (a.c||0)-(b.c||0)||String(a.n).localeCompare(String(b.n),'tr');
+}
+function anIn(key,x){
+  if(key==='bitti')return !!x.ok;
+  if(x.ok)return false;
+  if(key==='bugun')return !!x.d&&x.d<=today();
+  if(key==='plan')return !!x.d;
+  if(key==='tum')return true;
+  if(key==='bayrak')return !!x.f;
+  return anLid(x)===key;
+}
+const anItems=key=>Object.entries(AN).filter(([,x])=>anIn(key,x));
+const anCount=key=>{let n=0;for(const x of Object.values(AN))if(anIn(key,x))n++;return n};
+
+/* ---------- Kayıt ---------- */
+function anSt(){
+  const el=$('anSt');if(!anRef){el.textContent='';return}
+  if(!anLoaded){el.textContent=navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…';return}
+  const pend=anMeta&&anMeta.hasPendingWrites;
+  if(anFail){el.textContent='Kaydedilemedi';return}
+  el.textContent=!navigator.onLine?(pend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(pend?'Kaydediliyor…':'Kaydedildi');
+}
+function anWrite(o){
+  if(!anRef)return;
+  anRef.set(Object.assign({v:1,t:Date.now()},o),{merge:true}).then(()=>{if(anFail){anFail=false;anSt()}},()=>{anFail=true;anSt()});
+  anSt();
+}
+/* Anımsatıcıların belgede tutacağı yaklaşık bayt (değişiklikler uygulanmış hâliyle) */
+function anBytes(ch){
+  const all=Object.assign({},AN,ch||{}),enc=new TextEncoder();let n=0;
+  for(const [id,x] of Object.entries(all))if(x)n+=id.length+enc.encode(JSON.stringify(x)).length+8;
+  return n;
+}
+/* Birden çok anımsatıcıyı tek yazmada değiştir: {id: anımsatıcı | null (sil)} */
+function anPutMany(ch,lists){
+  const r={},DEL=firebase.firestore.FieldValue.delete();
+  for(const [id,v] of Object.entries(ch)){if(v){AN[id]=v;r[id]=anRaw.r[id]=JSON.stringify(v)}else{delete AN[id];delete anRaw.r[id];r[id]=DEL}}
+  const o={r};
+  if(lists){anRaw.l=JSON.stringify(anLists);o.l=anRaw.l}
+  anRender();anWrite(o);
+}
+const anPut=(id,x)=>anPutMany({[id]:x});
+const anNewId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function anStart(uid){
+  anStop();
+  anRef=db.collection('users').doc(uid).collection('apps').doc('animsatici');
+  anUnsub=anRef.onSnapshot({includeMetadataChanges:true},snap=>{
+    const m=snap.exists?snap.data():null;
+    /* Kendi yazmamızın yankısı ya da sadece "gönderildi" bilgisi: veri aynı, sadece durum yazısı */
+    if(anLoaded&&anSameRaw(m)){anMeta=snap.metadata;anSt();return}
+    anRaw={r:Object.assign({},(m&&m.r)||{}),l:(m&&m.l)||null};
+    AN=anParse(m);anLists=anParseLists(m&&m.l);
+    anMeta=snap.metadata;anLoaded=true;anSt();anRender();anTick();
+  },()=>{$('anSt').textContent='Veriler okunamadı'});
+  anSt();
+}
+function anSameRaw(m){
+  const r=(m&&m.r)||{},a=anRaw.r,k=Object.keys(r);
+  if(((m&&m.l)||null)!==anRaw.l||k.length!==Object.keys(a).length)return false;
+  for(const id of k)if(r[id]!==a[id])return false;
+  return true;
+}
+function anStop(){if(anUnsub)anUnsub();anUnsub=null;anRef=null;anRaw={r:{},l:null};anMeta=null;anLoaded=false;anFail=false;AN={};anLists=anParseLists(null);anSt();anRender()}
+window.addEventListener('online',anSt);window.addEventListener('offline',anSt);
+
+/* ---------- Çizim ---------- */
+const anOn=()=>$('an').classList.contains('on');
+function anRender(){
+  homeToday();
+  if(!anOn())return;
+  const h=location.hash.slice(1);
+  if(h==='animsatici')anRenderHome();
+  else if(h==='anliste')anRenderList();
+}
+function anRow(id,x,showList){
+  const L=anList(anLid(x)),meta=[];
+  if(x.d)meta.push(`<span class="${anLate(x)?'anlate':''}">${esc(anWhen(x))}</span>`);
+  if(x.r)meta.push(`<span>↻ ${esc(anRepText(x))}</span>`);
+  if(x.a)meta.push(`<span>${x.a.filter(s=>s[1]).length}/${x.a.length} alt görev</span>`);
+  if(showList)meta.push(`<span class="anln" style="--c:${anColor(L)}">${esc(L.n)}</span>`);
+  return `<div class="anr${x.ok?' done':''}" style="--c:${anColor(L)}">`+
+    `<button type="button" class="anck" data-anck="${esc(id)}" aria-pressed="${x.ok?'true':'false'}" aria-label="${esc((x.ok?'Tamamlanmadı say: ':'Tamamla: ')+x.n)}"></button>`+
+    `<button type="button" class="anb" data-ane="${esc(id)}"><b>${x.p?`<span class="anp">${AN_PRI[x.p]}</span> `:''}${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b>`+
+    `${x.not?`<span class="mute anot">${esc(x.not)}</span>`:''}${meta.length?`<small class="mute">${meta.join(' · ')}</small>`:''}</button></div>`;
+}
+function anRenderHome(){
+  const q=$('anQ').value.trim().toLocaleLowerCase('tr-TR');
+  $('anHome').hidden=!!q;$('anRes').hidden=!q;
+  if(q){
+    const hit=Object.entries(AN).filter(([,x])=>[x.n,x.not,...(x.a||[]).map(s=>s[0])].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)));
+    hit.sort((a,b)=>(!!a[1].ok-!!b[1].ok)||anCmp(a,b));
+    $('anRes').innerHTML=hit.length?hit.slice(0,100).map(([id,x])=>anRow(id,x,true)).join(''):'<p class="mute anempty">Eşleşen anımsatıcı yok.</p>';
+    return;
+  }
+  $('anTiles').innerHTML=['bugun','plan','tum','bayrak'].map(k=>`<a class="ant" href="#anliste" data-anl="${k}"><span class="ic" style="background:${AN_SC[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${AN_IC[k]}</svg></span><b class="num">${anCount(k)}</b><span>${AN_SMART[k]}</span></a>`).join('');
+  const done=anCount('bitti');
+  $('anDoneL').innerHTML=`<span class="dot" style="background:${AN_SC.bitti}"></span><span>Tamamlanan</span><b class="num mute">${done}</b>`;
+  $('anLs').innerHTML=anLists.map(L=>`<a class="anlr" href="#anliste" data-anl="${esc(L.id)}"><span class="dot" style="background:${anColor(L)}"></span><span>${esc(L.n)}</span><b class="num mute">${anCount(L.id)}</b></a>`).join('');
+  $('anLAdd').hidden=anLists.length>=AN_LMAX;
+}
+function anGroup(title,rows,cls){return rows.length?`<h3 class="anh${cls?' '+cls:''}">${esc(title)}</h3>`+rows.join(''):''}
+function anRenderList(){
+  const key=anCur,smart=AN_SMART[key],L=smart?null:anList(key);
+  if(!smart&&L.id!==key)anCur=L.id;
+  $('anLH').textContent=smart||L.n;
+  $('anLH').style.setProperty('--c',smart?AN_SC[key]:anColor(L));
+  $('anLEd').hidden=!!smart;
+  $('anQF').hidden=key==='bitti';
+  const items=anItems(anCur).sort(anCmp);
+  let h='';
+  if(key==='plan'){
+    const t=today(),late=items.filter(([,x])=>x.d<t),by={};
+    for(const it of items)if(it[1].d>=t)(by[it[1].d]=by[it[1].d]||[]).push(it);
+    h=anGroup('Gecikmiş',late.map(([id,x])=>anRow(id,x,true)),'late');
+    for(const [d,arr] of Object.entries(by))h+=anGroup(tkLong(d)+(d===t?' · bugün':d===tkAdd(t,1)?' · yarın':''),arr.map(([id,x])=>anRow(id,x,true)));
+  }else if(key==='tum'){
+    for(const Lx of anLists)h+=anGroup(Lx.n,items.filter(([,x])=>anLid(x)===Lx.id).map(([id,x])=>anRow(id,x,false)));
+  }else if(key==='bitti'){
+    items.sort((a,b)=>b[1].ok-a[1].ok);
+    h=items.slice(0,300).map(([id,x])=>anRow(id,x,true)).join('');
+  }else h=items.map(([id,x])=>anRow(id,x,!!smart)).join('');
+  if(!items.length)h=`<p class="mute anempty">${key==='bitti'?'Tamamlanan anımsatıcı yok.':key==='bugun'?'Bugün için anımsatıcı yok.':'Burada anımsatıcı yok. Yukarıdan ekle.'}</p>`;
+  /* Kendi listende tamamlananlar istenirse altta */
+  const doneHere=smart?[]:Object.entries(AN).filter(([,x])=>x.ok&&anLid(x)===anCur).sort((a,b)=>b[1].ok-a[1].ok);
+  $('anDoneT').hidden=!doneHere.length;
+  $('anDoneT').textContent=(anShowDone?'Tamamlananları gizle':'Tamamlananları göster')+` (${doneHere.length})`;
+  if(anShowDone&&doneHere.length)h+='<h3 class="anh">Tamamlanan</h3>'+doneHere.slice(0,200).map(([id,x])=>anRow(id,x,false)).join('');
+  $('anClr').hidden=!(key==='bitti'&&items.length);
+  $('anL').innerHTML=h;
+}
+
+/* ---------- Tamamlama ---------- */
+/* Tamamla ya da geri aç; geri alma çubuğu için [metin, geri al] döner */
+function anToggle(id){
+  const x=AN[id];if(!x)return null;
+  const old=x,undo=()=>anPut(id,old);
+  if(x.ok){const n=Object.assign({},x);delete n.ok;anPut(id,n);return null}
+  if(x.r&&x.d){
+    const nx=anNext(x);
+    if(nx){
+      /* Tekrarlanan: sonraki güne geçer, alt görevler sıfırlanır */
+      const n=Object.assign({},x,{d:nx});if(n.a)n.a=n.a.map(s=>[s[0],0]);
+      anPut(id,n);return ['Sonraki: '+anWhen(n),undo];
+    }
+  }
+  anPut(id,Object.assign({},x,{ok:Date.now()}));
+  return ['Tamamlandı: '+x.n,undo];
+}
+/* Ekran değiştirip geri alma çubuğunu göster (çubuk adres değişince kapanır; yeni ekran açıldıktan sonra gösterilir) */
+function anNav(go,u){
+  const show=()=>{if(u)undoBar(u[0],u[1])};
+  if(location.hash==='#'+(typeof go==='string'?go:'anliste')){show();return}
+  window.addEventListener('hashchange',show,{once:true});
+  if(typeof go==='string')location.replace('#'+go);else go();
+}
+const anBack=()=>navDone('anliste',['anliste','animsatici']);
+function anRowClick(e){
+  const c=e.target.closest('[data-anck]');if(c){const u=anToggle(c.dataset.anck);if(u)undoBar(u[0],u[1]);return}
+  const b=e.target.closest('[data-ane]');if(b&&AN[b.dataset.ane]){anEdit=b.dataset.ane;location.hash='anform'}
+}
+$('anL').addEventListener('click',anRowClick);
+$('anRes').addEventListener('click',anRowClick);
+$('anDoneT').addEventListener('click',()=>{anShowDone=!anShowDone;anRenderList()});
+$('anClr').addEventListener('click',()=>{
+  const ch={},old={};
+  for(const [id,x] of Object.entries(AN))if(x.ok){ch[id]=null;old[id]=x}
+  const n=Object.keys(ch).length;if(!n)return;
+  anPutMany(ch);undoBar(n+' anımsatıcı silindi',()=>anPutMany(old));
+});
+/* Listeye geç: akıllı liste ya da kendi listen */
+for(const id of ['anTiles','anLs','anDoneL'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-anl]');if(a){anCur=a.dataset.anl;anShowDone=false}});
+$('anQ').addEventListener('input',anRenderHome);
+
+/* Hızlı ekle: bulunulan listeye; Bugün/Planlı'da bugüne, Bayraklı'da bayraklı */
+$('anQF').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('anQI').value.trim();if(!n)return;
+  if(Object.keys(AN).length>=AN_MAX){$('anQM').textContent=`En fazla ${AN_MAX} anımsatıcı olabilir. Tamamlananları silerek yer aç.`;return}
+  const x={n:n.slice(0,200),c:Date.now()};
+  if(!AN_SMART[anCur]&&anCur!==AN_DEF)x.l=anCur;
+  if(anCur==='bugun'||anCur==='plan')x.d=today();
+  if(anCur==='bayrak')x.f=1;
+  $('anQI').value='';$('anQM').textContent='';
+  anPut(anNewId(),x);
+  if(x.d)anAskNotify();
+});
+
+/* ---------- Anımsatıcı formu ---------- */
+function anSubsUI(){
+  $('anSubL').innerHTML=anSubs.map((s,i)=>`<div class="ansub"><input type="checkbox" data-ansc="${i}" ${s[1]?'checked':''} aria-label="Yapıldı"><input type="text" data-anst="${i}" value="${esc(s[0])}" maxlength="120" aria-label="Alt görev"><button type="button" class="round" data-ansx="${i}" aria-label="Alt görevi sil"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
+  $('anSubF').hidden=anSubs.length>=AN_SUBMAX;
+}
+$('anSubL').addEventListener('change',e=>{const c=e.target.closest('[data-ansc]');if(c&&anSubs[+c.dataset.ansc])anSubs[+c.dataset.ansc][1]=c.checked?1:0});
+$('anSubL').addEventListener('input',e=>{const t=e.target.closest('[data-anst]');if(t&&anSubs[+t.dataset.anst])anSubs[+t.dataset.anst][0]=t.value});
+$('anSubL').addEventListener('click',e=>{const b=e.target.closest('[data-ansx]');if(b){anSubs.splice(+b.dataset.ansx,1);anSubsUI()}});
+function anSubAdd(){const v=$('anSubN').value.trim();if(!v||anSubs.length>=AN_SUBMAX)return;anSubs.push([v.slice(0,120),0]);$('anSubN').value='';anSubsUI();$('anSubN').focus()}
+$('anSubB').addEventListener('click',anSubAdd);
+$('anSubN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();anSubAdd()}});
+function anFormUI(){
+  const r=$('anR').value,hasD=!!$('anD').value;
+  $('anRepW').hidden=!r||r==='hi';
+  $('anIL').textContent=r&&r!=='hi'?TK_FREQ[r]:'';
+  $('anDX').hidden=!hasD&&!$('anS').value;
+  $('anRemNote').hidden=!hasD&&!$('anS').value;
+}
+for(const id of ['anR','anD','anS'])$(id).addEventListener('input',anFormUI);
+/* Saat ya da tekrar seçilip gün boşsa gün bugün olur */
+for(const id of ['anS','anR'])$(id).addEventListener('change',()=>{if($('anS').value||$('anR').value){if(!$('anD').value)$('anD').value=today();anFormUI()}});
+$('anDX').addEventListener('click',()=>{$('anD').value='';$('anS').value='';$('anR').value='';anFormUI()});
+function anOpenForm(){
+  const x=anEdit&&AN[anEdit];
+  if(anEdit&&!x){anEdit=null}
+  $('anFormH').textContent=x?'Anımsatıcı':'Yeni anımsatıcı';
+  $('anErr').textContent='';$('anIcsMsg').textContent='';
+  $('anLSel').innerHTML=anLists.map(L=>`<option value="${esc(L.id)}">${esc(L.n)}</option>`).join('');
+  const v=x||{};
+  $('anN').value=v.n||'';$('anNot').value=v.not||'';
+  $('anD').value=v.d||(anNewFor?anNewFor.d||'':'');$('anS').value=v.s||'';
+  $('anR').value=anWeekday(v)?'hi':v.r||'';
+  $('anI').value=v.i||1;$('anU').value=v.u||'';
+  $('anLSel').value=x?anLid(v):anNewFor&&anNewFor.l||AN_DEF;
+  $('anP').value=String(v.p||0);
+  $('anF').checked=x?!!v.f:!!(anNewFor&&anNewFor.f);
+  anSubs=(v.a||[]).map(s=>s.slice());anSubsUI();$('anSubN').value='';
+  $('anEditW').hidden=!x;
+  $('anDone').textContent=x&&x.ok?'Tamamlanmadı say':'Tamamlandı';
+  anFormUI();
+  if(!x)setTimeout(()=>{if(location.hash==='#anform')$('anN').focus()},50);
+}
+function anFromForm(){
+  const n=$('anN').value.trim();
+  if(!n){$('anErr').textContent='Başlık yaz.';return null}
+  const old=anEdit&&AN[anEdit],x={n:n.slice(0,200),c:old&&old.c||Date.now()};
+  const l=$('anLSel').value;if(l&&l!==AN_DEF&&anLists.some(L=>L.id===l))x.l=l;
+  let d=$('anD').value;const s=$('anS').value,r=$('anR').value;
+  if(!d&&(s||r))d=today();
+  if(d){
+    if(!tkOk(d)){$('anErr').textContent='Geçerli bir gün seç.';return null}
+    x.d=d;
+    if(TK_HM.test(s))x.s=s;
+    if(r==='hi'){x.r='h';x.w=[1,2,3,4,5]}
+    else if(TK_FREQ[r]){x.r=r;const i=Math.round(+$('anI').value);if(i>1&&i<100)x.i=i}
+    const u=$('anU').value;
+    if(x.r&&u){if(!tkOk(u)||u<d){$('anErr').textContent='Tekrarın son günü, anımsatıcının gününden önce olamaz.';return null}x.u=u}
+  }
+  const not=$('anNot').value.trim();if(not)x.not=not.slice(0,1000);
+  if($('anF').checked)x.f=1;
+  const p=+$('anP').value;if(p>=1&&p<=3)x.p=p;
+  const a=anSubs.filter(s=>s[0].trim()).map(s=>[s[0].trim().slice(0,120),s[1]?1:0]);if(a.length)x.a=a;
+  if(old&&old.ok)x.ok=old.ok;
+  return x;
+}
+$('anForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const x=anFromForm();if(!x)return;
+  const id=anEdit&&AN[anEdit]?anEdit:anNewId();
+  if(!AN[id]&&Object.keys(AN).length>=AN_MAX){$('anErr').textContent=`En fazla ${AN_MAX} anımsatıcı olabilir. Tamamlananları silerek yer aç.`;return}
+  if(anBytes({[id]:x})>AN_BYTES){$('anErr').textContent='Anımsatıcılar çok yer kaplıyor. Eski ya da uzun notlu anımsatıcıları sil.';return}
+  anPut(id,x);
+  if(x.d&&!x.ok)anAskNotify();
+  anEdit=null;anNav(anBack);
+});
+$('anDone').addEventListener('click',()=>{const id=anEdit;if(!AN[id])return;const u=anToggle(id);anEdit=null;anNav(anBack,u)});
+$('anDel').addEventListener('click',()=>{
+  const id=anEdit,old=AN[id];if(!old)return;
+  anPut(id,null);anEdit=null;
+  anNav(anBack,['Anımsatıcı silindi',()=>anPut(id,old)]);
+});
+/* Telefon takvimine ekle: günü olan anımsatıcı, alarmlı etkinlik olarak .ics (saat yoksa 09:00'da çalar) */
+$('anIcs').addEventListener('click',()=>{
+  const x=anFromForm();if(!x)return;
+  if(!x.d){$('anIcsMsg').textContent='Önce bir gün seç.';return}
+  const e={n:x.n,d:x.d,h:0};
+  for(const k of ['s','r','i','w','u'])if(x[k]!=null)e[k]=x[k];
+  const not=[x.not,...(x.a||[]).map(s=>'- '+s[0])].filter(Boolean).join('\n');if(not)e.not=not;
+  tkDownload(tkIcs({[(anEdit||anNewId())+'-an']:e}),(x.n.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'animsatici')+'.ics');
+  $('anIcsMsg').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; hatırlatmayı o takvim verir.';
+});
+$('anAdd').addEventListener('click',()=>{
+  anEdit=null;
+  anNewFor=location.hash==='#anliste'?{l:AN_SMART[anCur]?AN_DEF:anCur,d:anCur==='bugun'||anCur==='plan'?today():'',f:anCur==='bayrak'}:null;
+  location.hash='anform';
+});
+
+/* ---------- Liste formu ---------- */
+function anLColUI(){for(const b of document.querySelectorAll('#anLCols [data-anc]')){const on=+b.dataset.anc===anLCol;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+$('anLCols').innerHTML=TK_COL.map((c,i)=>`<button type="button" data-anc="${i}" style="background:${c}" aria-label="${TK_COLN[i]}"></button>`).join('');
+$('anLCols').addEventListener('click',e=>{const b=e.target.closest('[data-anc]');if(b){anLCol=+b.dataset.anc;anLColUI()}});
+function anOpenLForm(){
+  const L=anLEdit&&anLists.find(x=>x.id===anLEdit);
+  if(!L)anLEdit=null;
+  $('anLFH').textContent=L?'Listeyi düzenle':'Yeni liste';
+  $('anLN').value=L?L.n:'';anLCol=L?L.c:(anLists.length%TK_COL.length);anLColUI();
+  $('anLErr').textContent='';
+  $('anLDel').hidden=!L||L.id===AN_DEF;
+  setTimeout(()=>{if(location.hash==='#anlform'&&!L)$('anLN').focus()},50);
+}
+$('anLAdd').addEventListener('click',()=>{anLEdit=null;location.hash='anlform'});
+$('anLEd').addEventListener('click',()=>{anLEdit=anCur;location.hash='anlform'});
+$('anLForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('anLN').value.trim();if(!n){$('anLErr').textContent='Liste adı yaz.';return}
+  if(!anLoaded){$('anLErr').textContent='Veriler yükleniyor, biraz sonra tekrar dene.';return}
+  const i=anLists.findIndex(x=>x.id===anLEdit);
+  if(i>=0)anLists[i]=Object.assign({},anLists[i],{n:n.slice(0,40),c:anLCol});
+  else{
+    if(anLists.length>=AN_LMAX){$('anLErr').textContent=`En fazla ${AN_LMAX} liste olabilir.`;return}
+    const id=Date.now().toString(36);anLists.push({id,n:n.slice(0,40),c:anLCol});anCur=id;
+  }
+  anPutMany({},true);
+  const was=anLEdit;anLEdit=null;
+  if(was)navDone('anliste',['anliste']);else location.replace('#anliste');
+});
+/* Listeyi sil: içindeki anımsatıcılarla birlikte; geri alınabilir */
+$('anLDel').addEventListener('click',()=>{
+  const id=anLEdit,L=anLists.find(x=>x.id===id);if(!L||id===AN_DEF)return;
+  const oldLists=anLists.slice(),ch={},old={};
+  for(const [rid,x] of Object.entries(AN))if(x.l===id){ch[rid]=null;old[rid]=x}
+  anLists=anLists.filter(x=>x.id!==id);anPutMany(ch,true);
+  anLEdit=null;anCur='bugun';
+  anNav('animsatici',[`"${L.n}" listesi silindi`,()=>{anLists=oldLists;anPutMany(old,true)}]);
+});
+
+/* ---------- Hatırlatmalar ----------
+   Y açıkken her 30 sn bakılır; zamanı gelen (son 15 dk içinde) anımsatıcı bildirim olarak gösterilir. Uygulama kapalıyken
+   bildirim için sunucu gerekir (ücretsiz planda yok): "Telefon takvimine ekle" ile telefonun takvimi hatırlatır. */
+function anFired(){try{return JSON.parse(localStorage.getItem('y-an-fired')||'{}')||{}}catch(e){return {}}}
+function anTick(){
+  if(!anLoaded)return;
+  const now=Date.now(),fired=anFired();let ch=false;
+  for(const [k,v] of Object.entries(fired))if(now-v>9*864e5){delete fired[k];ch=true}
+  for(const [id,x] of Object.entries(AN)){
+    if(x.ok||!x.d)continue;
+    const at=anAt(x),key=id+'|'+x.d+'|'+(x.s||'');
+    if(now>=at&&now-at<15*6e4&&!fired[key]){fired[key]=now;ch=true;anNotify(id,x)}
+  }
+  if(ch)try{localStorage.setItem('y-an-fired',JSON.stringify(fired))}catch(e){}
+}
+function anNotify(id,x){
+  const body='Anımsatıcı'+(x.s?' · '+x.s:'')+(x.not?' · '+x.not.slice(0,80):'');
+  $('tkToastT').textContent=x.n+' · '+body;$('tkToast').hidden=false;
+  try{
+    if(window.Notification&&Notification.permission==='granted'){
+      const o={body,tag:'y-an-'+id,icon:'icon-192.png',data:{hash:'animsatici'}};
+      if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(x.n,o)).catch(()=>{});
+      else{const n=new Notification(x.n,o);n.onclick=()=>{try{window.focus()}catch(e){}location.hash='animsatici';n.close()}}
+    }
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+}
+function anAskNotify(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}}
+setInterval(anTick,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')anTick()});
+
+SUBS.push({screen:'an',views:AN_VIEWS,
+  open(h){
+    const back={animsatici:'#ana',anliste:'#animsatici',anform:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
+    $('anBack').href=back;
+    $('anBack').setAttribute('aria-label',h==='animsatici'?'Ana menü':'Geri');
+    $('anAdd').hidden=h==='anform'||h==='anlform'||(h==='anliste'&&anCur==='bitti');
+    if(h==='anform')anOpenForm();
+    else if(h==='anlform')anOpenLForm();
+    else{anNewFor=null;anRender()}
+    anTick();
+  },
+  /* Ana menüdeki "Bugün" kartı: bugünün ve gecikmiş anımsatıcılar */
+  today(){
+    if(!anLoaded)return [];
+    const t=today(),open=Object.values(AN).filter(x=>!x.ok);
+    if(!open.length)return [];
+    const due=open.filter(x=>x.d&&x.d<=t),late=due.filter(anLate).length;
+    const v=due.length?due.length+' bugün'+(late?' · '+late+' gecikmiş':''):'Bugün için yok';
+    return [{k:'Anımsatıcı',v,go:'anliste',on:()=>{anCur='bugun';anShowDone=false}}];
+  },
+  start(uid){anStart(uid)},
+  stop(){anStop()},
+  day(){anRender()}
+});

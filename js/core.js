@@ -20,7 +20,8 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- Uygulama rafı: yeni uygulamalar buraya eklenir ---------- */
 const APPS=[
  {id:'cut',doc:'cutplan',subs:['ay'],read:r=>cutRead(r),name:'Y Fit',desc:'Antrenman, kilo ve menü',open:'#bugun',color:'#7c3aed',icon:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'},
- {id:'takvim',doc:'takvim',read:r=>tkRead(r),name:'Y Takvim',desc:'Etkinlikler ve Y Fit günlerin',open:'#takvim',color:'#0e7490',icon:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+ {id:'takvim',doc:'takvim',read:r=>tkRead(r),name:'Y Takvim',desc:'Etkinlikler ve Y Fit günlerin',open:'#takvim',color:'#0e7490',icon:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ {id:'animsatici',doc:'animsatici',read:r=>anRead(r),name:'Y Anımsatıcı',desc:'Yapılacaklar ve hatırlatıcılar',open:'#animsatici',color:'#2563eb',icon:'<circle cx="6" cy="7" r="2" stroke="#fff" stroke-width="2" fill="none"/><path d="M5 17l1.2 1.2L8.5 16M11 7h9M11 17h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
 ];
 $('apps').innerHTML=APPS.map(a=>`<a class="tile" href="${a.open}"><span class="ic" style="background:${a.color}"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('')+'<div class="tile soon" aria-disabled="true"><span class="ic"></span><b>Yeni uygulama</b><span>Yakında</span></div>';
 

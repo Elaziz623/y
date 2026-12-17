@@ -60,6 +60,18 @@ await t('takvimde e liste olamaz', assertFails(setDoc(doc(A, 'users/a/apps/takvi
 const cokE = {}; for (let i = 0; i < 2001; i++) cokE['e' + i] = '{}';
 await t('2000 etkinlikten fazlası yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/takvim'), { v: 1, e: cokE })));
 await t('takvim alt koleksiyonu yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/takvim/x/1'), { x: 1 })));
+const an = { v: 1, t: 1, r: { abc: '{"n":"Süt al"}' }, l: '[{"id":"g","n":"Anımsatıcılar","c":1}]' };
+await t('anımsatıcı yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/animsatici'), an)));
+await t('anımsatıcı merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/animsatici'), { t: 2, r: { abc: deleteField() } }, { merge: true })));
+await t('misafir anımsatıcı yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/animsatici'), an)));
+await t('doğrulanmamış anımsatıcı yazamaz', assertFails(setDoc(doc(U, 'users/u/apps/animsatici'), an)));
+await t('başkasının anımsatıcısına yazamaz', assertFails(setDoc(doc(B, 'users/a/apps/animsatici'), an)));
+await t('başkasının anımsatıcısını okuyamaz', assertFails(getDoc(doc(B, 'users/a/apps/animsatici'))));
+await t('anımsatıcıda r liste olamaz', assertFails(setDoc(doc(A, 'users/a/apps/animsatici'), { v: 1, r: [] })));
+await t('anımsatıcı listeleri metin olmalı', assertFails(setDoc(doc(A, 'users/a/apps/animsatici'), { v: 1, l: [1] })));
+const cokR = {}; for (let i = 0; i < 2001; i++) cokR['r' + i] = '{}';
+await t('2000 anımsatıcıdan fazlası yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/animsatici'), { v: 1, r: cokR })));
+await t('fazladan alan yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/animsatici'), { v: 1, t: 1, r: {}, l: '', x: 1, y: 2 })));
 const now = Date.now(), rep = c => ({ uid: 'a', email: 'a@x.com', text: 'merhaba', version: '1.13.1', view: 'bugun', ua: 'x', screen: '390x844', created: c });
 const rid = c => 'a_' + Math.floor(c / 600000);
 await t('bildirim yazılır', assertSucceeds(setDoc(doc(A, 'reports/' + rid(now)), rep(now))));

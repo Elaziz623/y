@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="apps/cut-plani/cut-plani.css">
 <link rel="stylesheet" href="apps/takvim/takvim.css">
+<link rel="stylesheet" href="apps/animsatici/animsatici.css">
 </head>
 <body>
 
@@ -441,6 +442,72 @@
 </section>
 </main>
 </div>
+<!-- ===== Y Anımsatıcı (apps/animsatici) ===== -->
+<div id="an" class="screen">
+<header class="wrap">
+ <div class="top"><a class="round" id="anBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Anımsatıcı</h1><button class="round" id="anAdd" type="button" aria-label="Anımsatıcı ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="sub mute"><span id="anSt"></span></div>
+</header>
+<main class="wrap">
+<section id="v-animsatici" class="view" aria-label="Anımsatıcı listeleri">
+  <label class="fld anq">Ara<input id="anQ" type="search" autocomplete="off" placeholder="Başlık, not ya da alt görev"></label>
+  <div id="anRes" hidden></div>
+  <div id="anHome">
+   <div class="ants" id="anTiles"></div>
+   <a class="anlr andone" href="#anliste" data-anl="bitti" id="anDoneL"></a>
+   <h3 class="anh">Listelerim</h3>
+   <div id="anLs"></div>
+   <button class="ghost anladd" type="button" id="anLAdd">Liste ekle</button>
+  </div>
+</section>
+<section id="v-anliste" class="view" aria-label="Anımsatıcılar">
+  <div class="anlt"><h2 id="anLH"></h2><button class="ghost" type="button" id="anLEd">Düzenle</button></div>
+  <form id="anQF" class="anqf"><input id="anQI" type="text" maxlength="200" autocomplete="off" placeholder="Yeni anımsatıcı" aria-label="Yeni anımsatıcı"><button class="btn" type="submit">Ekle</button></form>
+  <p id="anQM" class="mute tknote" role="status"></p>
+  <div id="anL"></div>
+  <button class="link andt" type="button" id="anDoneT" hidden></button>
+  <button class="ghost tkdel" type="button" id="anClr" hidden>Tamamlananların hepsini sil</button>
+</section>
+<section id="v-anform" class="view" aria-label="Anımsatıcı">
+  <form id="anForm" class="card" novalidate>
+   <h2 id="anFormH" style="font-size:30px;margin-bottom:12px">Yeni anımsatıcı</h2>
+   <label class="fld">Başlık<input id="anN" type="text" maxlength="200" autocomplete="off" required></label>
+   <label class="fld">Not<textarea id="anNot" rows="2" maxlength="1000"></textarea></label>
+   <div class="tk2"><label class="fld">Gün<input id="anD" type="date"></label><label class="fld">Saat<input id="anS" type="time"></label></div>
+   <button class="link andx" type="button" id="anDX" hidden>Günü ve saati kaldır</button>
+   <p id="anRemNote" class="mute tknote" hidden>Saat seçmezsen o gün 09:00'da hatırlatır. Bildirim Y açıkken gelir; kapalıyken de gelsin istersen <b>Telefon takvimine ekle</b>'ye dokun.</p>
+   <label class="fld">Tekrar<select id="anR"><option value="">Tekrarlanmaz</option><option value="g">Her gün</option><option value="hi">Hafta içi her gün</option><option value="h">Her hafta</option><option value="a">Her ay</option><option value="y">Her yıl</option></select></label>
+   <div id="anRepW" class="tkrep" hidden>
+    <label class="tkinl">Her <input id="anI" type="number" inputmode="numeric" min="1" max="99" value="1"> <span id="anIL"></span></label>
+    <label class="fld">Tekrarın son günü (isteğe bağlı)<input id="anU" type="date"></label>
+   </div>
+   <label class="fld">Liste<select id="anLSel"></select></label>
+   <label class="fld">Öncelik<select id="anP"><option value="0">Yok</option><option value="1">Düşük (!)</option><option value="2">Orta (!!)</option><option value="3">Yüksek (!!!)</option></select></label>
+   <label class="tkchk"><input id="anF" type="checkbox"> Bayrak koy</label>
+   <div class="fld">Alt görevler<div id="anSubL"></div>
+    <div class="tkrow" id="anSubF"><input id="anSubN" type="text" maxlength="120" autocomplete="off" placeholder="Alt görev ekle" aria-label="Alt görev ekle"><button class="ghost" type="button" id="anSubB">Ekle</button></div>
+   </div>
+   <p id="anErr" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#anliste">Vazgeç</a></div>
+   <div class="tkbtns"><button class="ghost" type="button" id="anIcs">Telefon takvimine ekle</button></div>
+   <p id="anIcsMsg" class="mute tknote" role="status"></p>
+   <div id="anEditW" hidden>
+    <div class="tkbtns"><button class="ghost" type="button" id="anDone">Tamamlandı</button><button class="ghost tkdel" type="button" id="anDel">Sil</button></div>
+   </div>
+  </form>
+</section>
+<section id="v-anlform" class="view" aria-label="Liste">
+  <form id="anLForm" class="card" novalidate>
+   <h2 id="anLFH" style="font-size:30px;margin-bottom:12px">Yeni liste</h2>
+   <label class="fld">Liste adı<input id="anLN" type="text" maxlength="40" autocomplete="off" required></label>
+   <div class="fld">Renk<div class="tkcols" id="anLCols"></div></div>
+   <p id="anLErr" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#animsatici">Vazgeç</a></div>
+   <div class="tkbtns"><button class="ghost tkdel" type="button" id="anLDel" hidden>Listeyi ve içindekileri sil</button></div>
+  </form>
+</section>
+</main>
+</div>
 <div id="tkMapW" class="tkmapw" role="dialog" aria-modal="true" aria-labelledby="tkMapH" hidden>
  <div class="tkmaph"><button class="round" id="tkMapX" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="tkMapH">Konum seç</h2></div>
  <form id="tkMapF" class="tkmaps" role="search"><input id="tkMapQ" type="search" autocomplete="off" placeholder="Yer ya da adres ara" aria-label="Yer ya da adres ara"><button class="btn" id="tkMapGo" type="submit">Ara</button></form>
@@ -465,6 +532,7 @@
 <script src="apps/cut-plani/hafta.js"></script>
 <script src="apps/cut-plani/vucut.js"></script>
 <script src="apps/takvim/takvim.js"></script>
+<script src="apps/animsatici/animsatici.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
