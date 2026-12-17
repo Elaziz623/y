@@ -170,8 +170,19 @@ function openPanel(kind,opt={}){
     P.innerHTML=`<div class="card fpan">${panelHead('Bugün ne yesem?')}<div id="onerB" aria-live="polite"></div></div>`;
     onerRows();
   }else if(kind==='fav'){
-    P.innerHTML=`<div class="card fpan">${panelHead('Yemeklerim')}<input class="fin" id="favQ" type="search" placeholder="Ara" aria-label="Yemeklerimde ara"><ul class="favl" id="favL"></ul><button class="ghost" type="button" id="favNew" style="margin-top:8px">+ Yeni yemek kaydet</button></div>`;
+    P.innerHTML=`<div class="card fpan">${panelHead('Yemeklerim')}<input class="fin" id="favQ" type="search" placeholder="Ara" aria-label="Yemeklerimde ara"><ul class="favl" id="favL"></ul><div class="f2" style="margin-top:8px"><button class="ghost" type="button" id="favNew">+ Yeni yemek kaydet</button><button class="ghost" type="button" id="favTarif">+ Tarif oluştur</button></div></div>`;
     favRows();
+  }else if(kind==='tarif'){
+    const list=foodsList();
+    P.innerHTML=`<div class="card fpan">${panelHead('Tarif oluştur')}
+     <p class="mute fsm" style="margin:0 0 8px">Yemeklerimden malzemeleri ve kaç porsiyon kullandığını yaz; toplam, tek yemek olarak Yemeklerime kaydedilir.</p>
+     <label class="fld">Tarifin adı<input id="tN" autocomplete="off" maxlength="60" placeholder="Örn. Yulaf lapası"></label>
+     ${list.length?`<input class="fin" id="tQ" type="search" placeholder="Malzeme ara" aria-label="Malzeme ara"><ul class="favl tarl" id="tL">${list.map(f=>`<li data-tid="${esc(f.id)}"><div class="fl"><b>${esc(f.n)}</b><div class="mute fsm">1 porsiyon · ${nk(f.kcal)} kcal · ${nk(f.p)} g protein</div></div><input class="fin tq" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${esc(f.n)}: kaç porsiyon"></li>`).join('')}</ul>`:'<p class="mute">Önce malzemeleri Yemeklerime kaydet (barkod, yapay zeka ya da elle).</p>'}
+     <label class="fld" style="margin-top:10px">Tarif kaç porsiyon çıkıyor?<input id="tP" inputmode="decimal" autocomplete="off" value="1"></label>
+     <p class="fsm" id="tSum" style="font-weight:600"></p>
+     <p id="tErr" class="ferr" role="alert"></p>
+     <button class="btn" type="button" id="tGo"${list.length?'':' disabled'}>Yemeklerime kaydet</button></div>`;
+    tarifSum();$('tN').focus();
   }else if(kind==='man'){
     P.innerHTML=`<div class="card fpan">${panelHead(opt.saveOnly?'Yeni yemek kaydet':'Elle gir')}
      <form id="manF" novalidate>
@@ -216,6 +227,7 @@ function favRows(){
 $('fPanel').addEventListener('input',e=>{if(e.target.id==='favQ')favRows()});
 $('fPanel').addEventListener('click',e=>{
   if(e.target.id==='favNew'){openPanel('man',{saveOnly:true});return}
+  if(e.target.id==='favTarif'){openPanel('tarif');return}
   const li=e.target.closest('[data-fid]');if(!li)return;
   const f=foodsList().find(x=>x.id===li.dataset.fid);if(!f)return;
   if(e.target.closest('[data-fav-add]')){
@@ -229,6 +241,37 @@ $('fPanel').addEventListener('click',e=>{
   }
 });
 
+/* Tarif: Yemeklerimden malzemeler × porsiyon, toplam ÷ tarifin porsiyon sayısı = 1 porsiyon; normal yemek olarak kaydedilir (yeni veri alanı yok) */
+function tarifCalc(){
+  const all=foodsList(),items=[];
+  for(const li of document.querySelectorAll('#tL [data-tid]')){
+    const q=pnum(li.querySelector('.tq').value),f=all.find(x=>x.id===li.dataset.tid);
+    if(f&&q>0&&q<=100)items.push([f,q]);
+  }
+  const tot=items.reduce((a,[f,q])=>({kcal:a.kcal+f.kcal*q,p:a.p+f.p*q,c:f.c==null?a.c:(a.c||0)+f.c*q,f:f.f==null?a.f:(a.f||0)+f.f*q}),{kcal:0,p:0,c:null,f:null});
+  const por=pnum($('tP').value);
+  return {items,tot,por};
+}
+function tarifSum(){
+  if(!$('tSum'))return;
+  const {items,tot,por}=tarifCalc();
+  $('tSum').textContent=items.length&&por>0?items.length+' malzeme. 1 porsiyon: '+nk(r0(tot.kcal/por))+' kcal · '+nk(r0(tot.p/por))+' g protein':'';
+}
+$('fPanel').addEventListener('input',e=>{
+  if(fPanel!=='tarif')return;
+  if(e.target.id==='tQ'){const q=e.target.value.toLocaleLowerCase('tr-TR').trim();for(const li of document.querySelectorAll('#tL [data-tid]'))li.hidden=!!q&&!li.querySelector('b').textContent.toLocaleLowerCase('tr-TR').includes(q);return}
+  tarifSum();
+});
+$('fPanel').addEventListener('click',e=>{
+  if(e.target.id!=='tGo')return;
+  const n=$('tN').value.trim(),{items,tot,por}=tarifCalc();
+  if(!n){$('tErr').textContent='Tarifin adını yaz.';return}
+  if(!items.length){$('tErr').textContent='En az bir malzemeye porsiyon yaz.';return}
+  if(!(por>=0.25&&por<=50)){$('tErr').textContent='Porsiyon sayısı 0,25–50 arasında olmalı.';return}
+  const d='Tarif: '+items.map(([f,q])=>f.n+' ×'+nk(q)).join(', ');
+  saveFood({n,d:d.length>120?d.slice(0,119)+'…':d,kcal:tot.kcal/por,p:tot.p/por,c:tot.c==null?null:tot.c/por,f:tot.f==null?null:tot.f/por});
+  save();openPanel('fav');
+});
 /* Elle gir */
 $('fPanel').addEventListener('submit',e=>{
   if(e.target.id!=='manF')return;e.preventDefault();
