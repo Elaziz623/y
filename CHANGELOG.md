@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.67.0 — 2026-12-17
+- Beslenme › Su: son 7 günün su ortalaması ve hedefe ulaştığın gün sayısı.
+
 ## 1.66.0 — 2026-12-17
 - Beslenme: günün kalorisinin protein / karbonhidrat / yağ dağılımı (%) yazar (karbonhidrat/yağ bilgisi olan kayıtlardan).
 
