@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.55.0 — 2026-12-17
+- Y Fit › Antrenman: her setin altına yaptığın tekrarı yazabilirsin (isteğe bağlı; yazınca set işaretlenir). Süreli hareketlerde saniye.
+- "Geçen sefer" satırında geçen seferki tekrarlar da görünür (ör. 75 kg × 6, 6, 5).
+- Antrenman geçmişinde her hareketin tekrarları ve günün toplam hacmi (kg × tekrar); hareket grafiğinde tahmini 1 tekrar maksimumun.
+
 ## 1.54.0 — 2026-12-17
 - Y Fit › Antrenman: bu hafta bitirdiğin günlerin çipinde ✓ görünür.
 
