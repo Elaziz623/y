@@ -30,8 +30,17 @@ test.describe('Y Takvim', () => {
     await page.click('#tkNext');
     await expect(page.locator('#tkMonth')).toHaveText('Ocak 2027');
     await expect(page.locator('#tkGrid button.sel')).toHaveAttribute('data-tkd', '2027-01-01');
+    await expect(page.locator('#tkDayH')).toContainText('1 Ocak Cuma · 22 gün sonra');
+    await page.click('#tkGrid button[data-tkd="2026-12-31"]');
+    await expect(page.locator('#tkDayH')).toContainText('· 21 gün sonra');
     await page.click('#tkToday');
     await expect(page.locator('#tkMonth')).toHaveText('Aralık 2026');
+    await page.click('#tkGrid button[data-tkd="2026-12-11"]');
+    await expect(page.locator('#tkDayH')).toContainText('11 Aralık Cuma · yarın');
+    await page.click('#tkGrid button[data-tkd="2026-12-09"]');
+    await expect(page.locator('#tkDayH')).toContainText('· dün');
+    await page.click('#tkGrid button[data-tkd="2026-12-01"]');
+    await expect(page.locator('#tkDayH')).toContainText('· 9 gün önce');
     // Ayarlar: hafta Pazar başlar, kaydedilir
     await page.click('#tkSet'); await expect(page.locator('#v-tkayar')).toBeVisible();
     await page.selectOption('#tkIlk', '0');
