@@ -518,7 +518,9 @@ SUBS.push({screen:'an',views:AN_VIEWS,
     const t=today(),open=Object.values(AN).filter(x=>!x.ok);
     if(!open.length)return [];
     const due=open.filter(x=>x.d&&x.d<=t),late=due.filter(anLate).length;
-    const v=due.length?due.length+' bugün'+(late?' · '+late+' gecikmiş':''):'Bugün için yok';
+    /* Sıradaki: bugünün saati gelmemiş ilk anımsatıcısı (ad kısaltılır) */
+    const nx=due.filter(x=>x.d===t&&x.s&&!anLate(x)).sort((a,b)=>a.s<b.s?-1:1)[0],nn=nx&&(nx.n.length>22?nx.n.slice(0,21)+'…':nx.n);
+    const v=due.length?due.length+' bugün'+(late?' · '+late+' gecikmiş':'')+(nx?' · '+nx.s+' '+nn:''):'Bugün için yok';
     return [{k:'Anımsatıcı',v,go:'anliste',on:()=>{anCur='bugun';anShowDone=false}}];
   },
   start(uid){anStart(uid)},

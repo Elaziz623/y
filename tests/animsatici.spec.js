@@ -143,7 +143,7 @@ test.describe('Y Anımsatıcı', () => {
       bad: { d: '2026-12-10' }
     }, [{ id: 'g', n: 'Anımsatıcılar', c: 1 }, { id: 'is', n: 'İş', c: 3 }]);
     const card = page.locator('#hTodayL .htr').filter({ hasText: 'Anımsatıcı' });
-    await expect(card).toContainText('2 bugün · 1 gecikmiş');
+    await expect(card).toContainText('2 bugün · 1 gecikmiş · 18:00 Spor çantası');
     await card.click();
     await expect(page).toHaveURL(/#anliste$/);
     await expect(page.locator('#anLH')).toHaveText('Bugün');
