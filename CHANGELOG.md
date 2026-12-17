@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.61.0 — 2026-12-17
+- Beslenme › Son 7 gün: grafikte Kalori / Protein seçimi; protein görünümünde çizgi günlük protein hedefi.
+
 ## 1.60.0 — 2026-12-17
 - Antrenman geçmişinde "Haftalık hacim" kartı: son 8 haftanın kg × tekrar toplamı sütun grafikte, bu hafta ve geçen haftayla birlikte.
 
