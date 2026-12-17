@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.63.0 — 2026-12-17
+- Yemeklerim: son 30 günde en sık yediklerin listenin başında, altında "son 30 günde N gün" yazar.
+
 ## 1.62.0 — 2026-12-17
 - Ana menü › Bugün kartı: bugün sırada etkinlik kalmadıysa önümüzdeki 14 gündeki ilk etkinlik de yazar ("sonraki yarın 08:00 …"); dokununca takvim o günü açar.
 
