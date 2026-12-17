@@ -290,7 +290,7 @@ function renderWorkout(){
       wuSet(d,S.kg[w.x[+d.dataset.wu][0]]);
     }
     const h=agHist(date);
-    for(const p of L.querySelectorAll('[data-ag]')){const x=agLine(h,w.x[+p.dataset.ag][0],date);if(p.innerHTML!==x)p.innerHTML=x}
+    for(const p of L.querySelectorAll('[data-ag]')){const x=agLine(h,w.x[+p.dataset.ag][0],date,w.x[+p.dataset.ag]);if(p.innerHTML!==x)p.innerHTML=x}
   }else{
   const h=agHist(date);
   L.dataset.key=key;
@@ -298,7 +298,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
@@ -346,12 +346,22 @@ function agHist(date){
 }
 const agKg=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2})+' kg';
 const agDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})};
-function agLine(h,n,date){
+/* Kademeli artış ipucu: geçen sefer tüm setlerde hedef tekrarın üst sınırına ulaştıysan ve kg'ı henüz artırmadıysan.
+   Hedef "5–6" → 6; süreli hareketlerde yok. Artış: bar hareketlerinde 2,5 kg, diğerlerinde 1–2 kg (önerilen değer yuvarlanır). */
+function agUp(o,n,x){
+  if(!o||!x||/\bsn\b|saniye/.test(String(x[2]||'')))return '';
+  const nums=String(x[2]||'').match(/\d+/g),top=nums?+nums[nums.length-1]:0,s=+x[1]||0;if(!top||!s)return '';
+  const pr=rpDay(o.p[0],n).reps,last=o.p[1],cur=typeof S.kg[n]==='number'?S.kg[n]:last;
+  if(pr.length<s||pr.some(r=>r<top)||cur>last)return '';
+  const up=PL_BAR(n)?2.5:last>=20?2:1;
+  return `<span class="up">Geçen sefer tüm setlerde ${top}+ tekrar: bugün ${esc(agKg(last+up))} deneyebilirsin.</span>`;
+}
+function agLine(h,n,date,x){
   const o=h[n];if(!o)return '';
   const cur=((S.body||{})[date]||{}).ag,now=cur&&typeof cur[n]==='number'?cur[n]:null;
   const pr=rpDay(o.p[0],n).reps;
   return `<span>Geçen sefer: <b class="num">${esc(agKg(o.p[1]))}${pr.length?' × '+esc(pr.join(', ')):''}</b> · ${esc(agDay(o.p[0]))}</span><span>Rekor: <b class="num">${esc(agKg(o.r))}</b></span>`
-    +(now!=null&&now>o.r?'<span class="pr">Yeni rekor!</span>':'');
+    +(now!=null&&now>o.r?'<span class="pr">Yeni rekor!</span>':'')+agUp(o,n,x);
 }
 /* Set başına tekrar (isteğe bağlı): S.body[gün].rp = {hareket:[tekrar,…]} (set sırasıyla, yazılmayan set 0).
    kg gibi hareket adına göre; ay belgesinin body alanında durur (kural değişmez, köprü okumaz). */
