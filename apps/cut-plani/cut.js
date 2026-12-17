@@ -617,7 +617,11 @@ function renderWeight(){
   $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';
   const eta=goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
   const pg=wProgress(L,c);$('wProg').hidden=!pg;
-  if(pg){$('wProgT').textContent=pg.txt;$('wProgB').hidden=pg.pct==null;$('wProgI').style.width=(pg.pct||0)+'%'}
+  if(pg){
+    $('wProgT').textContent=pg.txt;$('wProgB').hidden=pg.pct==null;$('wProgI').style.width=(pg.pct||0)+'%';
+    $('wProgM').hidden=!(pg.ms&&pg.ms.txt);$('wProgM').textContent=pg.ms?pg.ms.txt:'';
+    $('wProgK').innerHTML=pg.ms?pg.ms.ticks.map(x=>`<b style="left:${x}%"></b>`).join(''):'';
+  }
   const ex=wExtreme(L,m);$('wNew').hidden=!(wNew&&ex&&ex.d===wNew);
   if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?'Yeni en yüksek kilo: ':'Yeni en düşük kilo: ')+nf(ex.kg)+' kg. Tebrikler!';
   $('wMore').hidden=L.length<=14;$('wMore').textContent=wAll?'Sadece son 14 tartıyı göster':'Tüm tartıları göster ('+L.length+')';
@@ -633,8 +637,18 @@ function wProgress(L,c){
   let txt='Başlangıçtan bu yana '+(Math.abs(dk)<0.05?'değişim yok':(dk>0?'+':'−')+nf(Math.abs(dk))+' kg')+' ('+nf(st)+' → '+nf(a)+', '+wk+' haftada).';
   let pct=null;
   const all=m==='bulk'?tgt-st:st-tgt,done=m==='bulk'?a-st:st-a;
-  if(typeof tgt==='number'&&isFinite(tgt)&&all>0){pct=Math.max(0,Math.min(100,Math.round(done/all*100)));txt+=' Hedefe giden yol: %'+pct+' tamam.'}
-  return {txt,pct};
+  let ms=null;
+  if(typeof tgt==='number'&&isFinite(tgt)&&all>0){
+    pct=Math.max(0,Math.min(100,Math.round(done/all*100)));txt+=' Hedefe giden yol: %'+pct+' tamam.';
+    /* Ara hedefler: başlangıçla hedef arasındaki yuvarlak kilolar (yol 4 kg'a kadar 1, 15 kg'a kadar 2, üstü 5 kg arayla) */
+    const step=all<=4?1:all<=15?2:5,up=m==='bulk',lv=[];
+    for(let v=up?Math.floor(st/step)*step+step:Math.ceil(st/step)*step-step;up?v<tgt:v>tgt;v+=up?step:-step)if(Math.abs(v-st)>=0.5&&Math.abs(v-tgt)>=0.5)lv.push(v);
+    lv.push(tgt);
+    const reached=v=>up?a>=v:a<=v,nx=lv.find(v=>!reached(v)),got=lv.filter(reached);
+    ms={ticks:lv.slice(0,-1).map(v=>Math.round(Math.abs(v-st)/all*1000)/10),
+      txt:nx==null?'':'Sıradaki ara hedef: '+nf(nx)+' kg ('+nf(Math.abs(nx-a))+' kg kaldı)'+(got.length?'. Geçtiklerin: '+got.map(v=>nf(v)).join(', ')+' kg.':'.')};
+  }
+  return {txt,pct,ms};
 }
 /* En düşük (yağ vermede) ya da en yüksek (kas kazanmada) tartı; eşitlikte en yenisi. Korumada yok. */
 function wExtreme(L,m){
