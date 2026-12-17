@@ -150,7 +150,8 @@
 .ai4 label{font-size:12px;color:var(--mute)}
 .ai4 input{width:100%;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px;text-align:right}
 .fweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;margin-top:10px}
-.fwc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.fwc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.fwc.on .fwd{color:var(--acc);font-weight:700}
 .fwv{font-size:11px;color:var(--mute);height:14px;white-space:nowrap}
 .fwb{position:relative;flex:1;width:100%;max-width:34px;background:var(--soft);border-radius:6px;overflow:hidden}
 .fwb i{position:absolute;left:0;right:0;bottom:0;background:var(--acc);border-radius:6px 6px 0 0}
