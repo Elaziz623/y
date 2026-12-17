@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.48.0 — 2026-12-17
+- Y Fit › Vücut: "Tartıları indir (Excel)" düğmesi. Tüm tartılar, 7 günlük ortalama ve bel/göğüs/kol ölçüleri Excel'de açılan bir dosya olarak iner.
+
 ## 1.47.0 — 2026-12-17
 - Y Fit › Vücut: kilo ara hedefleri. İlerleme çubuğunda yuvarlak kilolar işaretli; altında sıradaki ara hedef, ne kadar kaldığı ve geçtiklerin yazar.
 
