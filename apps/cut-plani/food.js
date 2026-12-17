@@ -77,7 +77,7 @@ function renderFood(){
   /* Kalorinin makrolara dağılımı (protein ve karbonhidrat 4, yağ 9 kcal/g); sadece karb/yağ bilgisi olan kayıtlardan */
   const pc=s.cf?fPct(sums(arr.filter(e=>e.c!=null||e.f!=null))):'';$('fPct').hidden=!pc;$('fPct').textContent=pc;
   $('fListH').textContent=fDate===today()?'Bugün yediklerin':dayLabel(fDate)+' yediklerin';
-  $('fList').innerHTML=arr.length?arr.map(e=>`<li><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>${fEdit===e.id?`<div class="fedit">${e.src==='fav'||fHasFood(e.n)?'':`<button class="ghost" type="button" data-fsv="${esc(e.id)}">Yemeklerime kaydet</button>`}${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:''}</li>`).join('')
+  $('fList').innerHTML=arr.length?arr.map(e=>`<li><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>${fEdit===e.id?`<div class="fedit">${fDate<today()?`<button class="ghost" type="button" data-ftd="${esc(e.id)}">Bugüne de ekle</button>`:''}${e.src==='fav'||fHasFood(e.n)?'':`<button class="ghost" type="button" data-fsv="${esc(e.id)}">Yemeklerime kaydet</button>`}${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:''}</li>`).join('')
     :'<li class="mute fempty">Henüz bir şey eklemedin. Yukarıdaki butonlarla ekleyebilirsin.</li>';
   $('fHint').hidden=!arr.length;
   renderQuick(arr);
@@ -164,6 +164,13 @@ function fSaveFav(id){
   fEdit=null;save();renderFood();
   undoBar(e.n+' Yemeklerime kaydedildi.',()=>{setFoods(foodsList().filter(x=>x.id!==fid));save();renderFood()});
 }
+/* Geçmiş bir gündeki kaydı bugüne kopyala (geçmiş günde kalınır; geri alınabilir) */
+function fToToday(id){
+  const e=dayLog(fDate).find(x=>x.id===id);if(!e)return;
+  const t=today(),c=Object.assign({},e,{id:newId(),t:Date.now()});
+  setDay(t,dayLog(t).concat([c]));fEdit=null;renderFood();
+  undoBar(e.n+' bugüne eklendi.',()=>setDay(t,dayLog(t).filter(x=>x.id!==c.id)));
+}
 function fScale(id,q){
   const arr=dayLog(fDate).slice(),i=arr.findIndex(x=>x.id===id);if(i<0||!(q>0))return;
   const e=arr[i],k=q/(e.q||1),sc=v=>v==null?null:r0(v*k);
@@ -174,6 +181,7 @@ $('fList').addEventListener('keydown',e=>{const t=e.target.closest('[data-fedit]
 $('fList').addEventListener('click',e=>{
   const q=e.target.closest('[data-fq]');if(q){fScale(q.dataset.fq,+$('fQ').value);return}
   const sv=e.target.closest('[data-fsv]');if(sv){fSaveFav(sv.dataset.fsv);return}
+  const td=e.target.closest('[data-ftd]');if(td){fToToday(td.dataset.ftd);return}
   const ed=e.target.closest('[data-fedit]');if(ed){fEdit=fEdit===ed.dataset.fedit?null:ed.dataset.fedit;renderFood();return}
   const b=e.target.closest('[data-fdel]');if(!b)return;
   const d=fDate,arr=dayLog(d),i=arr.findIndex(x=>x.id===b.dataset.fdel);if(i<0)return;

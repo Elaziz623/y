@@ -324,4 +324,4 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .aonav .ghost{min-height:36px;min-width:36px;padding:0 10px}
 .aonav b{min-width:110px;text-align:center}
 .aor{display:flex;flex-direction:column;gap:2px;padding:6px 0;font-size:14px}
-.fedit{flex-wrap:wrap}.fedit [data-fsv]{order:2;flex:1 1 100%;min-height:44px}
+.fedit{flex-wrap:wrap}.fedit [data-fsv],.fedit [data-ftd]{order:2;flex:1 1 100%;min-height:44px}
