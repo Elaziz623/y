@@ -25,7 +25,8 @@ const AN_IC={
 };
 const AN_PRI=['','!','!!','!!!'];
 let AN={},anLists=[],anRaw={r:{},l:null},anRef=null,anUnsub=null,anMeta=null,anLoaded=false,anFail=false;
-let anCur='bugun',anEdit=null,anSubs=[],anShowDone=false,anLEdit=null,anLCol=0,anNewFor=null;
+/* anLim: listede bir seferde çizilen en çok satır (çok anımsatıcıda hız için); Daha fazla göster artırır */
+let anLim=300,anCur='bugun',anEdit=null,anSubs=[],anShowDone=false,anLEdit=null,anLCol=0,anNewFor=null;
 
 /* ---------- Veri ---------- */
 const anDefList=()=>({id:AN_DEF,n:'Anımsatıcılar',c:1});
@@ -223,7 +224,9 @@ function anRenderList(){
   $('anLH').style.setProperty('--c',smart?AN_SC[key]:anColor(L));
   $('anLEd').hidden=!!smart;
   $('anQF').hidden=key==='bitti';
-  const items=anItems(anCur).sort(anCmp);
+  let items=anItems(anCur).sort(anCmp);
+  if(key==='bitti')items.sort((a,b)=>b[1].ok-a[1].ok);
+  const all=items.length;items=items.slice(0,anLim);
   let h='';
   if(key==='plan'){
     const t=today(),late=items.filter(([,x])=>x.d<t),by={};
@@ -233,9 +236,9 @@ function anRenderList(){
   }else if(key==='tum'){
     for(const Lx of anLists)h+=anGroup(Lx.n,items.filter(([,x])=>anLid(x)===Lx.id).map(([id,x])=>anRow(id,x,false)));
   }else if(key==='bitti'){
-    items.sort((a,b)=>b[1].ok-a[1].ok);
-    h=items.slice(0,300).map(([id,x])=>anRow(id,x,true)).join('');
+    h=items.map(([id,x])=>anRow(id,x,true)).join('');
   }else h=items.map(([id,x])=>anRow(id,x,!!smart)).join('');
+  if(all>items.length)h+=`<button class="ghost anmore" type="button" data-anmore>Daha fazla göster (${all-items.length})</button>`;
   if(!items.length)h=`<p class="mute anempty">${key==='bitti'?'Tamamlanan anımsatıcı yok.':key==='bugun'?'Bugün için anımsatıcı yok.':'Burada anımsatıcı yok. Yukarıdan ekle.'}</p>`;
   /* Kendi listende tamamlananlar istenirse altta */
   const doneHere=smart?[]:Object.entries(AN).filter(([,x])=>x.ok&&anLid(x)===anCur).sort((a,b)=>b[1].ok-a[1].ok);
@@ -285,7 +288,8 @@ $('anClr').addEventListener('click',()=>{
   anPutMany(ch);undoBar(n+' anımsatıcı silindi',()=>anPutMany(old));
 });
 /* Listeye geç: akıllı liste ya da kendi listen */
-for(const id of ['anTiles','anLs','anDoneL'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-anl]');if(a){anCur=a.dataset.anl;anShowDone=false}});
+for(const id of ['anTiles','anLs','anDoneL'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-anl]');if(a){anCur=a.dataset.anl;anShowDone=false;anLim=300}});
+$('anL').addEventListener('click',e=>{if(e.target.closest('[data-anmore]')){anLim+=300;anRenderList()}});
 $('anQ').addEventListener('input',anRenderHome);
 
 /* Hızlı eklemede gün ve saat yazmak: "yarın", "bugün", "öbür gün", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
@@ -544,7 +548,7 @@ SUBS.push({screen:'an',views:AN_VIEWS,
     /* Sıradaki: bugünün saati gelmemiş ilk anımsatıcısı (ad kısaltılır) */
     const nx=due.filter(x=>x.d===t&&x.s&&!anLate(x)).sort((a,b)=>a.s<b.s?-1:1)[0],nn=nx&&(nx.n.length>22?nx.n.slice(0,21)+'…':nx.n);
     const v=due.length?due.length+' bugün'+(late?' · '+late+' gecikmiş':'')+(nx?' · '+nx.s+' '+nn:''):'Bugün için yok';
-    return [{k:'Anımsatıcı',v,go:'anliste',on:()=>{anCur='bugun';anShowDone=false}}];
+    return [{k:'Anımsatıcı',v,go:'anliste',on:()=>{anCur='bugun';anShowDone=false;anLim=300}}];
   },
   start(uid){anStart(uid)},
   stop(){anStop()},

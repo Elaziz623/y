@@ -57,3 +57,4 @@
 #anSubF input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
 #anSnz .anszl{flex:none;align-self:center;font-size:15px}
 #anIcsAllW{margin-top:20px}#anIcsAllW .tknote{margin-top:8px}
+.anmore{width:100%;margin-top:8px}
