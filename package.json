@@ -11,11 +11,11 @@
     "test:kurallar": "cd tests/kurallar && npm ci --no-audit --no-fund && npm test"
   },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
+    "@eslint/js": "10.0.1",
     "@fontsource/barlow": "5.3.1",
     "@fontsource/barlow-condensed": "5.3.1",
     "@playwright/test": "1.63.0",
-    "eslint": "9.39.5",
+    "eslint": "10.17.0",
     "globals": "17.15.0"
   }
 }
