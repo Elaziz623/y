@@ -25,7 +25,7 @@
 .tkg button.red .dn .num{color:var(--bad);font-weight:600}
 .tkg button.now.red .dn .num{color:var(--on)}
 .tkg button.sel{border:2px solid var(--ink);padding:2px 1px}
-.tkg .ch{display:block;font-size:10px;line-height:14px;border-radius:3px;padding:0 2px;background:var(--c);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left}
+.tkg .ch{display:block;font-size:10px;line-height:14px;border-radius:3px;padding:0 2px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left}
 .tkg .ch.hol{background:transparent;color:var(--bad);padding:0}
 .tkg .more{font-size:10px;color:var(--mute);text-align:left;padding-left:2px}
 .tkg b.fit,.tkleg b{display:inline-block;width:6px;height:6px;border-radius:1px;background:var(--ink)}
