@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.58.0 — 2026-12-17
+- Y Fit › Antrenman: "Tebrikler" kartında, tekrar yazdıysan günün toplam hacmi de görünür (ör. "20 set, 875 kg hacim").
+
 ## 1.57.0 — 2026-12-17
 - Y Fit › Vücut › Aylık özet: tekrar yazdığın setlerden ayın toplam antrenman hacmi (kg × tekrar).
 
