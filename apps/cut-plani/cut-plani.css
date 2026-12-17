@@ -308,6 +308,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Antrenman geçmişi › kas grupları */
 .ghkas{margin-bottom:12px}
 .ghkas h3{font-size:18px;margin:0 0 4px}
+.ghhac{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:130px}.ghhac .fwc{cursor:default}
 .kasr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 /* Kilo ara hedef işaretleri */
 .wpb{position:relative}

@@ -432,7 +432,7 @@ function renderGecmis(){
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
   const wk=ghWeek(days);
   $('ghSum').textContent=days.length?`${wk?wk+' ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
-  ghRenderEx();ghRenderKas(days,t);ghRenderRek(t);
+  ghRenderEx();ghRenderKas(days,t);ghRenderHac(days,t);ghRenderRek(t);
   if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
   if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
   let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
@@ -468,6 +468,28 @@ function ghRenderKas(days,t){
   box.hidden=false;
   box.innerHTML='<h3>Son 7 gün kas grupları</h3><ul class="ghl">'+on.map(g=>`<li><div class="kasr"><span>${esc(g)}</span><span class="num mute">${o[g].n} set · ${esc(ago(o[g].d))}</span></div></li>`).join('')+'</ul>'
     +(off.length?`<p class="mute fsm" style="margin:8px 0 0">Son 7 günde çalışmadığın: ${esc(off.join(', '))}</p>`:'');
+}
+/* Haftalık hacim: son 8 haftanın (Pazartesi–Pazar) kg × tekrar toplamı (rpDay, sadece işaretli setler).
+   Hiç tekrar yazılmamışsa kart gizli. Sadece okur. */
+function ghHacim(days,t){
+  const w0=wMon(t),[y,m,d]=w0.split('-').map(Number),ws=[];
+  for(let i=7;i>=0;i--){const x=new Date(y,m-1,d-7*i);ws.push({k:fmt(x),v:0})}
+  const ix={};ws.forEach((w,i)=>ix[w.k]=i);
+  for(const x of days){if(x.d>t)continue;const i=ix[wMon(x.d)];if(i==null)continue;for(const [nm] of x.ex)ws[i].v+=rpDay(x.d,nm).vol}
+  ws.forEach(w=>w.v=Math.round(w.v));
+  return ws;
+}
+function ghRenderHac(days,t){
+  const box=$('ghHac'),ws=ghEx?[]:ghHacim(days,t),max=Math.max(0,...ws.map(w=>w.v));
+  if(!max){box.hidden=true;box.innerHTML='';return}
+  const kv=v=>v>=10000?new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:1}).format(v):nk(v),cur=ws[7].v,prev=ws[6].v;
+  box.hidden=false;
+  box.innerHTML='<h3>Haftalık hacim</h3><p class="mute fsm" style="margin:0">Son 8 hafta, kg × tekrar (işaretli setler).'
+    +` Bu hafta şimdiye kadar ${esc(nk(cur))} kg${prev?`, geçen hafta ${esc(nk(prev))} kg`:''}.</p>`
+    +'<div class="fweek ghhac">'+ws.map((w,i)=>{
+      const lb=i===7?'Bu':agDay(w.k);
+      return `<div class="fwc${i===7?' on':''}"><span class="fwv num">${w.v?esc(kv(w.v)):''}</span><div class="fwb"><i style="height:${w.v/max*100}%"></i></div><span class="fwd">${esc(lb)}</span></div>`;
+    }).join('')+'</div>';
 }
 /* Rekorlarım: ag kayıtlarından hareket başına en yüksek kg ve ilk ulaşıldığı gün; bu yılın en iyisi rekordan düşükse o da.
    Rekoru en yeni olan önce; ilk 5, gerisi "Tümünü göster" ile. Sadece okur. */
