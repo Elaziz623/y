@@ -796,17 +796,25 @@ $('kkUse').addEventListener('click',()=>{
   S.cfg=Object.assign({},old||{},v);save();
   undoBar('Kalori aralığın '+nk(v.kcalLo)+'–'+nk(v.kcalHi)+' kcal oldu.',()=>{if(old)S.cfg=old;else delete S.cfg;save()});
 });
+/* Vücut kitle indeksi: 7 günlük ortalama kilo ve "Hedeflerimi hesapla"da bu cihazda yazılan boy (vucut.js olBoy); boy yoksa boş */
+function wBmi(kg){
+  const cm=typeof olBoy==='function'?olBoy():null;if(!cm||!kg)return '';
+  const b=Math.round(kg/((cm/100)**2)*10)/10;
+  const k=b<18.5?'zayıf aralıkta (18,5 altı)':b<25?'normal aralıkta (18,5–25)':b<30?'fazla kilolu aralığında (25–30)':'obezite aralığında (30 ve üstü)';
+  return 'Vücut kitle indeksi: '+nf(b)+' · '+k+'.';
+}
 function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t)i.value=t}
 function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
   $('wCsv').hidden=!L.length;
-  if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
+  if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
   $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';
   const eta=goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
+  const bmi=wBmi(a);$('wBmi').textContent=bmi;$('wBmi').hidden=!bmi;
   const pg=wProgress(L,c);$('wProg').hidden=!pg;
   if(pg){
     $('wProgT').textContent=pg.txt;$('wProgB').hidden=pg.pct==null;$('wProgI').style.width=(pg.pct||0)+'%';

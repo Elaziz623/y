@@ -110,6 +110,19 @@ test.describe('Su, uyku, ölçü', () => {
     await expect(page.locator('#olBH')).toContainText('0,53 · Hedef 0,5’in altı');
   });
 
+  test('vücut kitle indeksi: boy biliniyorsa 7 günlük ortalamadan', async ({ page }) => {
+    await page.clock.setFixedTime(CARSAMBA);
+    await page.goto('/#kilo');
+    await page.fill('#wIn', '81'); await page.click('#wForm button[type=submit]');
+    await expect(page.locator('#stLast')).toHaveText('81,0');
+    await expect(page.locator('#wBmi')).toBeHidden();
+    await page.evaluate(() => localStorage.setItem('y-hedef-u-recep', JSON.stringify({ cm: 180 })));
+    await page.fill('#wIn', '81'); await page.click('#wForm button[type=submit]');
+    await expect(page.locator('#wBmi')).toHaveText('Vücut kitle indeksi: 25,0 · fazla kilolu aralığında (25–30).');
+    await page.fill('#wIn', '80'); await page.click('#wForm button[type=submit]');
+    await expect(page.locator('#wBmi')).toHaveText('Vücut kitle indeksi: 24,7 · normal aralıkta (18,5–25).');
+  });
+
   test('body alanı olmayan eski ay belgeleri ve bozuk değerler sorunsuz okunur', async ({ page }) => {
     await page.clock.setFixedTime(CARSAMBA);
     await page.goto('/#kilo');
