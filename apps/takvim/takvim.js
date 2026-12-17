@@ -570,6 +570,25 @@ $('tkIcs1').addEventListener('click',()=>{
   tkIcsOne(id,e);
   $('tkIcsMsg').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; hatırlatmayı da o takvim verir.';
 });
+/* Etkinliği metin olarak paylaş (WhatsApp vb.): ad, gün ve saat (tekrarda açılan gün), tekrar, konum (+ harita bağlantısı), not */
+function tkShareText(e,o){
+  const d=TK_ISO.test(o||'')?o:e.d,end=e.de?tkAdd(d,tkLen(e)):null;
+  const tm=e.s?e.s+(e.b?'–'+e.b:''):'tüm gün';
+  const L=[e.n,tkLong(d)+(end&&end!==d?' – '+tkLong(end):'')+' · '+tm];
+  if(e.r)L.push(tkRepText(e));
+  if(e.yer)L.push('Konum: '+e.yer);
+  if(Array.isArray(e.ll)&&e.ll.length===2)L.push('https://www.openstreetmap.org/?mlat='+e.ll[0]+'&mlon='+e.ll[1]+'#map=17/'+e.ll[0]+'/'+e.ll[1]);
+  if(e.not)L.push(e.not);
+  return L.join('\n');
+}
+$('tkShare').addEventListener('click',async()=>{
+  const id=tkEdit&&tkEdit.id,e=id&&TK[id];if(!e)return;
+  const txt=tkShareText(e,tkEdit.o);
+  try{
+    if(navigator.share){await navigator.share({title:e.n,text:txt});return}
+    await navigator.clipboard.writeText(txt);$('tkIcsMsg').textContent='Etkinlik kopyalandı.';
+  }catch(x){if(!(x&&x.name==='AbortError'))$('tkIcsMsg').textContent='Paylaşılamadı.'}
+});
 /* Hatırlatmalı etkinlik kaydedilince "Telefon takvimine ekle" önerilir: telefon (özellikle Android) arka plandaki Y'nin
    bildirimlerini geciktirir, telefonun kendi takvimi ise hatırlatmayı her zaman verir. Sadece hatırlatma, tarih ya da saat
    değiştiyse sorulur; "Bir daha sorma" bu cihazda kalır (y-tk- ile başladığı için çıkışta silinir). */
