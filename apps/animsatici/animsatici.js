@@ -246,6 +246,7 @@ function anRenderList(){
   $('anDoneT').textContent=(anShowDone?'Tamamlananları gizle':'Tamamlananları göster')+` (${doneHere.length})`;
   if(anShowDone&&doneHere.length)h+='<h3 class="anh">Tamamlanan</h3>'+doneHere.slice(0,200).map(([id,x])=>anRow(id,x,false)).join('');
   $('anClr').hidden=!(key==='bitti'&&items.length);
+  $('anShare').hidden=key==='bitti'||!items.length;
   $('anL').innerHTML=h;
 }
 
@@ -289,6 +290,19 @@ $('anClr').addEventListener('click',()=>{
 });
 /* Listeye geç: akıllı liste ya da kendi listen */
 for(const id of ['anTiles','anLs','anDoneL'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-anl]');if(a){anCur=a.dataset.anl;anShowDone=false;anLim=300}});
+/* Listeyi paylaş (ör. market listesini WhatsApp'a): açık anımsatıcılar, günü ve alt görevleriyle düz metin.
+   Paylaşma yoksa panoya kopyalar. */
+function anShareText(){
+  const key=anCur,smart=AN_SMART[key],L=smart?null:anList(key),items=anItems(key).sort(anCmp);
+  return (smart||L.n)+'\n'+items.map(([,x])=>'- '+x.n+(x.d?' ('+anWhen(x)+')':'')+(x.a||[]).filter(s=>!s[1]).map(s=>'\n   - '+s[0]).join('')).join('\n');
+}
+$('anShare').addEventListener('click',async()=>{
+  const txt=anShareText();
+  try{
+    if(navigator.share){await navigator.share({title:txt.split('\n')[0],text:txt});return}
+    await navigator.clipboard.writeText(txt);$('anQM').textContent='Liste kopyalandı.';
+  }catch(x){if(!(x&&x.name==='AbortError'))$('anQM').textContent='Paylaşılamadı.'}
+});
 $('anL').addEventListener('click',e=>{if(e.target.closest('[data-anmore]')){anLim+=300;anRenderList()}});
 $('anQ').addEventListener('input',anRenderHome);
 
