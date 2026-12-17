@@ -640,7 +640,7 @@ function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
   $('wCsv').hidden=!L.length;
-  if(!L.length){$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
+  if(!L.length){$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
@@ -656,7 +656,27 @@ function renderWeight(){
   if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?'Yeni en yüksek kilo: ':'Yeni en düşük kilo: ')+nf(ex.kg)+' kg. Tebrikler!';
   $('wMore').hidden=L.length<=14;$('wMore').textContent=wAll?'Sadece son 14 tartıyı göster':'Tüm tartıları göster ('+L.length+')';
   $('wList').innerHTML=(wAll?L:L.slice(-14)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span>${ex&&ex.d===p.d?`<i class="wlo">${m==='bulk'?'En yüksek':'En düşük'}</i>`:''}<b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
+  wWeeks(L,c);
   drawChart();
+}
+/* Haftalık ortalamalar (sadece gösterim): Pazartesi–Pazar haftalarının tartı ortalaması ve bir önceki haftaya göre değişim.
+   Önceki hafta hemen öncekiyse ve hedef türü cut/bulk ise değişim hedef hızındaysa "hedefte" yazar. En çok son 8 hafta. */
+function wMon(d){const [y,m,dd]=d.split('-').map(Number),x=new Date(y,m-1,dd);x.setDate(dd-(x.getDay()+6)%7);return fmt(x)}
+function wWeeks(L,c){
+  const g={};for(const p of L){const k=wMon(p.d);(g[k]=g[k]||[]).push(p.kg)}
+  const ks=Object.keys(g).sort(),box=$('wWk');
+  if(ks.length<2){box.hidden=true;$('wWkL').innerHTML='';return}
+  const m=MODE(c),lo=m==='bulk'?c.gainLo:m==='cut'?-c.lossHi:null,hi=m==='bulk'?c.gainHi:m==='cut'?-c.lossLo:null;
+  const av=k=>g[k].reduce((a,b)=>a+b,0)/g[k].length;
+  const rows=ks.map((k,i)=>{
+    const a=av(k),p=i?ks[i-1]:null,[y,mm,dd]=k.split('-').map(Number),nx=fmt(new Date(y,mm-1,dd-7));
+    const d=p?Math.round((a-av(p))*10)/10:null,ok=d!=null&&p===nx&&lo!=null&&isFinite(lo)&&isFinite(hi)&&d>=Math.min(lo,hi)-0.05&&d<=Math.max(lo,hi)+0.05;
+    return {k,a,n:g[k].length,d,ok};
+  }).slice(-8).reverse();
+  box.hidden=false;
+  $('wWkL').innerHTML=rows.map(r=>`<li><div class="kasr"><span>${esc(agDay(r.k))} haftası <span class="mute">· ${r.n} tartı</span></span><span class="num">${r.ok?'<i class="wlo">Hedefte</i>':''}<b>${esc(nf(r.a))} kg</b>${r.d!=null?` <span class="mute">${esc((r.d>0?'+':r.d<0?'−':'±')+nf(Math.abs(r.d)))}</span>`:''}</span></div></li>`).join('');
+  const tg=lo!=null&&isFinite(lo)&&isFinite(hi);
+  $('wWkT').textContent='Değişim: bir önceki haftanın ortalamasına göre.'+(tg?' Hedef hızın: haftada '+nf(Math.min(Math.abs(lo),Math.abs(hi)))+'–'+nf(Math.max(Math.abs(lo),Math.abs(hi)))+' kg '+(m==='bulk'?'artış.':'kayıp.'):'');
 }
 /* Kilo ilerlemesi (sadece gösterim, veri yok): ilk tartıdan bugünkü 7 günlük ortalamaya değişim ve hedefe giden yolun yüzdesi.
    Hedef: yağ vermede goalHi, kas kazanmada goalLo; korumada gösterilmez. */
