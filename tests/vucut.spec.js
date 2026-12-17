@@ -97,6 +97,19 @@ test.describe('Su, uyku, ölçü', () => {
     expect(Object.keys(m).sort()).toEqual(['body', 't']);
   });
 
+  test('bel / boy oranı: boy bu cihazda biliniyorsa son bel ölçüsünden', async ({ page }) => {
+    await page.clock.setFixedTime(CARSAMBA);
+    await page.goto('/#kilo');
+    await page.fill('#olBel', '86'); await page.click('#olForm button[type=submit]');
+    await expect(page.locator('#olSt')).toBeVisible();
+    await expect(page.locator('#olBH')).toBeHidden(); // boy bilinmiyor
+    await page.evaluate(() => localStorage.setItem('y-hedef-u-recep', JSON.stringify({ cm: 180 })));
+    await page.fill('#olBel', '86,4'); await page.click('#olForm button[type=submit]');
+    await expect(page.locator('#olBH')).toHaveText('Bel / boy oranı: 0,48 · 0,5’in altı, sağlıklı aralıkta.');
+    await page.fill('#olBel', '95'); await page.click('#olForm button[type=submit]');
+    await expect(page.locator('#olBH')).toContainText('0,53 · Hedef 0,5’in altı');
+  });
+
   test('body alanı olmayan eski ay belgeleri ve bozuk değerler sorunsuz okunur', async ({ page }) => {
     await page.clock.setFixedTime(CARSAMBA);
     await page.goto('/#kilo');

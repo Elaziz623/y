@@ -80,6 +80,10 @@ function olRender(){
     const last=bodyOf(xs[xs.length-1])[k],diff=last-bodyOf(xs[0])[k];
     return `<div><b class="num">${esc(cm(last))}</b><span>${esc(l)} (cm)</span>${xs.length>1?`<span class="num oldf">${esc(signed(diff))} cm</span>`:''}</div>`}).filter(Boolean);
   $('olSt').hidden=!st.length;$('olSt').innerHTML=st.join('');
+  /* Bel / boy oranı: son bel ölçüsü ve "Hedeflerimi hesapla"da bu cihazda yazılan boy (yoksa gösterilmez) */
+  const bs=days.filter(d=>vnum(bodyOf(d).bel)!=null),bh=bs.length?olBelBoy(bodyOf(bs[bs.length-1]).bel,olBoy()):null;
+  $('olBH').hidden=bh==null;
+  $('olBH').textContent=bh==null?'':'Bel / boy oranı: '+bh.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+(bh<0.5?' · 0,5’in altı, sağlıklı aralıkta.':' · Hedef 0,5’in altı (bel, boyunun yarısından az).');
   $('olList').innerHTML=days.slice(-12).reverse().map(d=>{const o=bodyOf(d);
     return `<li><span><b>${esc(pretty(d))}</b><span class="mute num olv">${OLC.filter(([k])=>vnum(o[k])!=null).map(([k,l])=>esc(l)+' '+esc(cm(o[k]))).join(' · ')}</span></span><button class="x" type="button" data-oldel="${esc(d)}" aria-label="${esc(pretty(d))} ölçüsünü sil">×</button></li>`}).join('');
 }
@@ -103,6 +107,8 @@ $('olList').addEventListener('click',e=>{
   undoBar(pretty(d)+' ölçüsü silindi.',()=>{setBody(d,old);if($('olDate').value===d)olFill()});
 });
 
+function olBoy(){try{const c=+(JSON.parse(localStorage.getItem(hKey())||'{}')||{}).cm;return c>=100&&c<=250?c:null}catch(x){return null}}
+const olBelBoy=(bel,boy)=>boy?Math.round(bel/boy*100)/100:null;
 /* Ölçü formu sadece tarih değişince (ya da veri ilk gelince) doldurulur: yazılmakta olan değer başka bir dokunuşla silinmez */
 let olFor=null;
 function renderVucut(){suRender();uyRender();olRender();const k=$('olDate').value+'|'+(S.t?1:0);if(k!==olFor){olFor=k;olFill()}}
