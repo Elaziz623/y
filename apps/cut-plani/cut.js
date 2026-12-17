@@ -314,7 +314,7 @@ function agLine(h,n,date){
 /* ---------- Antrenman geçmişi (#gecmis, sadece okur, veri biçimi değişmez) ----------
    S.sets'te en az bir seti işaretli günler, yeniden eskiye. Antrenmanın adı o günün hareketleriyle en çok örtüşen
    güncel antrenmandan tahmin edilir (plan sonradan değiştiyse boş kalabilir). kg: o günün ag kaydı (1.31+). */
-let ghN=20,ghFocus=null;
+let ghN=20,ghFocus=null,ghEx=null; /* ghEx: seçili hareket (sadece onun günleri ve kg grafiği) */
 function ghDays(){
   const out=[];
   for(const d of Object.keys(S.sets||{})){
@@ -349,10 +349,12 @@ function ghRecords(){
 }
 function renderGecmis(){
   if(location.hash!=='#gecmis')return;
-  const days=ghDays(),L=$('ghList'),t=today();
+  let days=ghDays();const L=$('ghList'),t=today();
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
-  $('ghSum').textContent=days.length?`Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set`:'';
-  if(!days.length){L.innerHTML='<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
+  $('ghSum').textContent=days.length?`Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
+  ghRenderEx();
+  if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
+  if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
   let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
   const prs=ghRecords();
   L.innerHTML=days.slice(0,n).map(x=>{
@@ -362,11 +364,43 @@ function renderGecmis(){
     const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',year:y===new Date().getFullYear()?undefined:'numeric'})+(x.d===t?' · bugün':'');
     const rows=ex.map(([nm,k])=>{
       const kg=typeof ag[nm]==='number'&&isFinite(ag[nm])?' · '+agKg(ag[nm]):'';
-      return `<li><span>${esc(nm)}</span><span class="num mute">${k} set${esc(kg)}${pr[nm]?' <b class="pr">Rekor</b>':''}</span></li>`;
+      return `<li${nm===ghEx?' class="on"':''}><button type="button" class="ghx" data-ghx="${esc(nm)}" aria-label="${esc(nm)} geçmişi"><span>${esc(nm)}</span><span class="num mute">${k} set${esc(kg)}${pr[nm]?' <b class="pr">Rekor</b>':''}</span></button></li>`;
     }).join('');
     return `<div class="card gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"><div class="ghh"><b>${esc(lbl)}</b><span class="num mute">${x.n} set</span></div>${w?`<div class="mute fsm">${esc(w.n)}</div>`:''}<ul class="ghl">${rows}</ul></div>`;
   }).join('');
   $('ghMore').hidden=days.length<=n;
+}
+/* Seçili hareketin kg geçmişi: ag kayıtlarından çizgi grafik, ilk/son/rekor */
+function ghExHist(n){
+  const out=[];
+  for(const d of Object.keys(S.body||{}).sort()){
+    const ag=ISO.test(d)&&(S.body[d]||{}).ag,kg=ag&&typeof ag==='object'?ag[n]:null;
+    if(typeof kg==='number'&&isFinite(kg)&&kg>0)out.push([d,kg]);
+  }
+  return out;
+}
+function ghRenderEx(){
+  const box=$('ghEx');box.hidden=!ghEx;$('ghSum').hidden=!!ghEx;if(!ghEx){box.innerHTML='';return}
+  const h=ghExHist(ghEx);
+  let body;
+  if(!h.length)body='<p class="mute fsm" style="margin:6px 0 0">Bu hareket için kg kaydı yok (vücut ağırlığıyla yapılıyor ya da kg yazılmamış).</p>';
+  else{
+    const ks=h.map(x=>x[1]),r=Math.max(...ks),f=h[0][1],l=h[h.length-1][1],dk=Math.round((l-f)*100)/100;
+    const txt=`Rekor ${agKg(r)} · ilk ${agKg(f)} → son ${agKg(l)}`+(h.length>1&&dk?` (${dk>0?'+':'−'}${agKg(Math.abs(dk))})`:'');
+    let svg='';
+    if(h.length>1){
+      const Wd=340,H=130,pl=36,pr=10,pt=10,pb=22,lo=Math.floor(Math.min(...ks)-1),hi=Math.ceil(r+1);
+      const X=i=>pl+i/(h.length-1)*(Wd-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+      let g=`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--line)"/><line x1="${pl}" x2="${Wd-pr}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="var(--line)"/>`;
+      g+=`<text x="${pl-6}" y="${Y(hi)+4}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${hi}</text><text x="${pl-6}" y="${Y(lo)+4}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${lo}</text>`;
+      g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="${h.map((x,i)=>X(i)+','+Y(x[1])).join(' ')}"/>`;
+      g+=h.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="3.5" fill="${x[1]===r?'var(--acc)':'var(--ink)'}"/>`).join('');
+      g+=`<text x="${pl}" y="${H-6}" fill="var(--mute)" style="font-size:11px">${esc(agDay(h[0][0]))}</text><text x="${Wd-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${esc(agDay(h[h.length-1][0]))}</text>`;
+      svg=`<svg class="ghchart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(ghEx)} kg grafiği">${g}</svg>`;
+    }
+    body=`<p class="fsm" style="margin:6px 0 0">${esc(txt)}</p>${svg}`;
+  }
+  box.innerHTML=`<div class="ghh"><b>${esc(ghEx)}</b><button type="button" class="ghost ghall" id="ghAll">Tüm antrenmanlar</button></div>${body}`;
 }
 function openGecmis(){
   renderGecmis();
@@ -374,7 +408,14 @@ function openGecmis(){
   if(f)requestAnimationFrame(()=>f.scrollIntoView({block:'center'}));else window.scrollTo(0,0);
 }
 $('ghMore').addEventListener('click',()=>{ghN+=20;renderGecmis()});
-window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghN=20}});
+$('ghList').addEventListener('click',e=>{const b=e.target.closest('[data-ghx]');if(!b)return;ghEx=b.dataset.ghx;ghFocus=null;renderGecmis();window.scrollTo(0,0)});
+$('ghEx').addEventListener('click',e=>{if(!e.target.closest('#ghAll'))return;ghEx=null;renderGecmis()});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghEx=null;ghN=20}});
+/* Antrenman'da "Geçen sefer / Rekor" satırına dokununca o hareketin geçmişi açılır */
+$('exList').addEventListener('click',e=>{
+  const p=e.target.closest('[data-ag]');if(!p||!p.textContent)return;
+  const w=WK()[PLAN_OF(sel)];if(!w)return;ghEx=w.x[+p.dataset.ag][0];location.hash='gecmis';
+});
 /* Plaka hesabı: bar ile yapılan hareketlerde kg'ya göre barın her yanına takılacak diskler (sadece gösterim, veri yok).
    Bar 20 kg; diskler 25, 20, 15, 10, 5, 2,5, 1,25. Tam çıkmayan kg'da en yakın alttaki toplam yazılır. */
 const PL_NAMES=new Set(['squat','bench press','deadlift','romanian deadlift','overhead press','barbell row','barbell curl']);
