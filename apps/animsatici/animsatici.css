@@ -55,3 +55,4 @@
 .ansub input[type=text]{flex:1;min-width:0;margin:0;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
 #anSubF{margin-top:8px}
 #anSubF input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+#anSnz .anszl{flex:none;align-self:center;font-size:15px}

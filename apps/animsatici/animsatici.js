@@ -327,6 +327,7 @@ function anOpenForm(){
   anSubs=(v.a||[]).map(s=>s.slice());anSubsUI();$('anSubN').value='';
   $('anEditW').hidden=!x;
   $('anDone').textContent=x&&x.ok?'Tamamlanmadı say':'Tamamlandı';
+  $('anSnz').hidden=!x||!x.d||!!x.ok||!!x.r;
   anFormUI();
   if(!x)setTimeout(()=>{if(location.hash==='#anform')$('anN').focus()},50);
 }
@@ -364,6 +365,20 @@ $('anForm').addEventListener('submit',e=>{
   anEdit=null;anNav(anBack);
 });
 $('anDone').addEventListener('click',()=>{const id=anEdit;if(!AN[id])return;const u=anToggle(id);anEdit=null;anNav(anBack,u)});
+/* Ertele (tekrarlanmayan, açık anımsatıcı): "1 saat sonra" = şimdiden ya da hatırlatma zamanından (hangisi sonraysa) 1 saat sonra,
+   5 dakikaya yuvarlanır; "Yarın" = yarın aynı saatte. Sadece d/s değişir. */
+function anSnooze(x,k){
+  const n=Object.assign({},x),t=today();
+  if(k==='y'){n.d=tkAdd(t,1);return n}
+  const at=new Date(Math.max(Date.now(),x.d?anAt(x):0)+36e5);at.setMinutes(Math.ceil(at.getMinutes()/5)*5,0,0);
+  n.d=fmt(at);n.s=String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0');
+  return n;
+}
+$('anSnz').addEventListener('click',e=>{
+  const b=e.target.closest('[data-snz]'),id=anEdit,old=AN[id];if(!b||!old||!old.d||old.ok||old.r)return;
+  const n=anSnooze(old,b.dataset.snz);anPut(id,n);anEdit=null;
+  anNav(anBack,['Ertelendi: '+anWhen(n),()=>anPut(id,old)]);
+});
 $('anDel').addEventListener('click',()=>{
   const id=anEdit,old=AN[id];if(!old)return;
   anPut(id,null);anEdit=null;
@@ -458,7 +473,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 SUBS.push({screen:'an',views:AN_VIEWS,
   open(h){
     const back={animsatici:'#ana',anliste:'#animsatici',anform:navFrom==='takvim'?'#takvim':'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
-    $('anBack').href=back;
+    $('anBack').href=back;$('anCancel').href=h==='anform'?back:'#anliste';
     $('anBack').setAttribute('aria-label',h==='animsatici'?'Ana menü':'Geri');
     $('anAdd').hidden=h==='anform'||h==='anlform'||(h==='anliste'&&anCur==='bitti');
     if(h==='anform')anOpenForm();

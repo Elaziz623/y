@@ -49,6 +49,9 @@ function route(){
   else{show('home');homeToday()}
   window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
+/* Önceki ekran (navFrom) route'tan önce güncellenir; böylece ekranlar open() içinde nereden gelindiğini bilir */
+let navFrom='';
+window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slice(1)}catch(x){navFrom=''}});
 window.addEventListener('hashchange',route);
 /* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
    [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur. */
@@ -67,8 +70,6 @@ $('hTodayL').addEventListener('click',e=>{
 });
 /* Kaydet/uygula sonrası dönüş: geldiğimiz ekran hedeflerden biriyse geri gidilir (telefonun geri tuşu formu yeniden açmasın),
    değilse form adresi geçmişte hedefle değiştirilir. */
-let navFrom='';
-window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slice(1)}catch(x){navFrom=''}});
 function navDone(to,from){if((from||[to]).includes(navFrom)&&history.length>1)history.back();else location.replace('#'+to)}
 
 /* ---------- Uygulamayı yükle ve paylaş ----------
