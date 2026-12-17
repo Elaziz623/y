@@ -210,6 +210,8 @@ function anRenderHome(){
   $('anTiles').innerHTML=['bugun','plan','tum','bayrak'].map(k=>`<a class="ant" href="#anliste" data-anl="${k}"><span class="ic" style="background:${AN_SC[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${AN_IC[k]}</svg></span><b class="num">${anCount(k)}</b><span>${AN_SMART[k]}</span></a>`).join('');
   const done=anCount('bitti');
   $('anDoneL').innerHTML=`<span class="dot" style="background:${AN_SC.bitti}"></span><span>Tamamlanan</span><b class="num mute">${done}</b>`;
+  const ni=anIcsList().length;$('anIcsAllW').hidden=!ni;
+  $('anIcsAll').textContent=`Hepsini telefon takvimine ekle (${ni})`;
   $('anLs').innerHTML=anLists.map(L=>`<a class="anlr" href="#anliste" data-anl="${esc(L.id)}"><span class="dot" style="background:${anColor(L)}"></span><span>${esc(L.n)}</span><b class="num mute">${anCount(L.id)}</b></a>`).join('');
   $('anLAdd').hidden=anLists.length>=AN_LMAX;
 }
@@ -425,15 +427,26 @@ $('anDel').addEventListener('click',()=>{
   anPut(id,null);anEdit=null;
   anNav(anBack,['Anımsatıcı silindi',()=>anPut(id,old)]);
 });
-/* Telefon takvimine ekle: günü olan anımsatıcı, alarmlı etkinlik olarak .ics (saat yoksa 09:00'da çalar) */
-$('anIcs').addEventListener('click',()=>{
-  const x=anFromForm();if(!x)return;
-  if(!x.d){$('anIcsMsg').textContent='Önce bir gün seç.';return}
+/* Anımsatıcı → .ics etkinliği: alarmlı (saat yoksa 09:00'da çalar), not + alt görevler açıklamada */
+function anIcsEv(x){
   const e={n:x.n,d:x.d,h:0};
   for(const k of ['s','r','i','w','u'])if(x[k]!=null)e[k]=x[k];
   const not=[x.not,...(x.a||[]).map(s=>'- '+s[0])].filter(Boolean).join('\n');if(not)e.not=not;
-  tkDownload(tkIcs({[(anEdit||anNewId())+'-an']:e}),(x.n.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'animsatici')+'.ics');
+  return e;
+}
+/* Telefon takvimine ekle: günü olan anımsatıcı */
+$('anIcs').addEventListener('click',()=>{
+  const x=anFromForm();if(!x)return;
+  if(!x.d){$('anIcsMsg').textContent='Önce bir gün seç.';return}
+  tkDownload(tkIcs({[(anEdit||anNewId())+'-an']:anIcsEv(x)}),(x.n.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'animsatici')+'.ics');
   $('anIcsMsg').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; hatırlatmayı o takvim verir.';
+});
+/* Hepsini telefon takvimine ekle: günü olan tüm açık anımsatıcılar tek dosyada (aynı UID: tekrar eklenirse takvim günceller) */
+const anIcsList=()=>Object.entries(AN).filter(([,x])=>!x.ok&&x.d);
+$('anIcsAll').addEventListener('click',()=>{
+  const L=anIcsList();if(!L.length)return;
+  tkDownload(tkIcs(Object.fromEntries(L.map(([id,x])=>[id+'-an',anIcsEv(x)]))),'y-animsaticilar.ics');
+  $('anIcsAllM').textContent=`${L.length} anımsatıcı dosyaya yazıldı. Dosyayı açınca telefonunun takvimine eklenir.`;
 });
 $('anAdd').addEventListener('click',()=>{
   anEdit=null;
