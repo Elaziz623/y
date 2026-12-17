@@ -57,3 +57,29 @@ test('ay görünümünde anımsatıcı günlerinde halka; tamamlanınca kalkar',
   await page.evaluate(() => { const r = window.__fb.docs['users/u-recep/apps/animsatici'].r; const x = JSON.parse(r.a5); x.ok = 9; window.__fb.put('users/u-recep/apps/animsatici', { v: 1, t: 2, r: Object.assign({}, r, { a5: JSON.stringify(x) }) }); });
   await expect(ring('2026-12-11')).toHaveCount(0);
 });
+
+test('liste ve aramada anımsatıcılar; gecikmiş bugünün altında; dokununca form, geri listeye', async ({ page }) => {
+  await page.clock.install({ time: PERSEMBE });
+  await page.goto('/#tkliste');
+  const A = page.locator('#tkLst .tkanev');
+  await expect(A).toHaveCount(3); // Vitamin (sıradaki), Fatura, Spor salonu; tamamlanan ve tarihsiz yok
+  await expect(A.filter({ hasText: 'Fatura öde' })).toContainText('18:00');
+  await expect(A.filter({ hasText: 'Vitamin iç' })).toContainText('tekrarlanır');
+  // Arama nottan/adından
+  await page.fill('#tkQ', 'spor');
+  await expect(A).toHaveCount(1);
+  await A.click();
+  await expect(page).toHaveURL(/#anform$/);
+  await expect(page.locator('#anN')).toHaveValue('Spor salonu');
+  await page.click('#anCancel');
+  await expect(page).toHaveURL(/#tkliste$/);
+});
+
+test('gecikmiş anımsatıcı listede bugünün altında', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-12T08:00:00+01:00') });
+  await page.goto('/#tkliste');
+  const first = page.locator('#tkLst h3').first();
+  await expect(first).toContainText('bugün');
+  const late = page.locator('#tkLst .tkanev').filter({ hasText: 'Fatura öde' });
+  await expect(late).toContainText('Gecikmiş · 10 Ara');
+});
