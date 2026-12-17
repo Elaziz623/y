@@ -16,7 +16,7 @@ test('rekorlar en yeniden eskiye, bu yılın en iyisi, ilk 5 ve tümü, dokununc
     S.body = {
       '2025-11-01': { ag: { Squat: 100, 'Bench press': 60 } },
       '2026-03-01': { ag: { Squat: 90, 'Bench press': 65 } },
-      '2026-12-08': { ag: { 'Bench press': 70, 'Lat pulldown': 50, 'A <b>': 10, B: 11, C: 12 } },
+      '2026-12-08': { ag: { 'Bench press': 70, 'Lat pulldown': 50, 'A <b>': 10, B: 11, C: 12 }, rp: { 'Bench press': [6] } },
       '2026-12-20': { ag: { 'Bench press': 99 } } // gelecekteki gün sayılmaz
     };
     save();
@@ -26,7 +26,7 @@ test('rekorlar en yeniden eskiye, bu yılın en iyisi, ilk 5 ve tümü, dokununc
   const rows = box.locator('.ghx');
   await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText('A <b>');
-  await expect(box.locator('[data-ghx="Bench press"]')).toContainText('70 kg · 8 Ara');
+  await expect(box.locator('[data-ghx="Bench press"]')).toContainText('70 kg · 8 Ara · 1RM ~84 kg');
   await page.locator('#ghRekT').click();
   await expect(rows).toHaveCount(6);
   await expect(box.locator('[data-ghx="Squat"]')).toContainText('100 kg · 1 Kas 2025 · bu yıl 90 kg');
