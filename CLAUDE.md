@@ -3,7 +3,7 @@
 Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan önce baştan sona oku.
 
 ## Proje
-- **Y**: Recep'in (GitHub: Elaziz623) kişisel uygulama rafı. Telefona kurulan bir PWA. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Projenin adı Y'dir; alt uygulamaları: **Y Fit** (eski adı Cut Planı) ve **Y Takvim**.
+- **Y**: Recep'in (GitHub: Elaziz623) kişisel uygulama rafı. Telefona kurulan bir PWA. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Projenin adı Y'dir; alt uygulamaları: **Y Fit** (eski adı Cut Planı), **Y Takvim** ve **Y Anımsatıcı**.
 - Depolar: `Elaziz623/y` (bu depo, herkese açık) ve `Elaziz623/y-data` (özel: köprü, yedekler, bildirimler). Eski adları `cut-plani` / `cut-plani-data`.
 - Yayın adresi: https://elaziz623.github.io/y/ (GitHub Pages; `main`'i `.github/workflows/yayin.yml` yayınlar, Pages kaynağı "GitHub Actions"; eski adres /cut-plani/ artık çalışmaz). `main`'e giren her şey birkaç dakika içinde herkesin telefonuna gider.
 - **PR önizleme:** bu depodan açılan her PR https://elaziz623.github.io/y/onizleme/pr-<numara>/ adresinde yayınlanır (workflow PR'a adresi yorum olarak yazar). Aynı alan adı olduğu için giriş çalışır ama **gerçek hesap ve gerçek veriyle** çalışır; veri biçimini değiştiren PR'ları önizlemede misafir hesabıyla dene. PR açıklamasına önizleme adresini ve telefonda neyin denenmesi gerektiğini yaz.
@@ -12,7 +12,7 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 ## Dosyalar
 | Dosya | Ne yapar |
 | --- | --- |
-| `index.html` | Tüm ekranların HTML'i. Ekranlar: `#splash`, `#auth`, `#verify`, `#home`, `#s-hesap`, `#cut` (içinde görünümler `#v-bugun`, `#v-kilo` (sekme adı Vücut), `#v-menu`, `#v-plan`, `#v-ayarlar`, `#v-program`, `#v-gecmis` (Antrenman geçmişi, `cut.js` `renderGecmis`)), `#tk` (Y Takvim: `#v-takvim`, `#v-tkliste`, `#v-etkinlik`, `#v-tkayar`). |
+| `index.html` | Tüm ekranların HTML'i. Ekranlar: `#splash`, `#auth`, `#verify`, `#home`, `#s-hesap`, `#cut` (içinde görünümler `#v-bugun`, `#v-kilo` (sekme adı Vücut), `#v-menu`, `#v-plan`, `#v-ayarlar`, `#v-program`, `#v-gecmis` (Antrenman geçmişi, `cut.js` `renderGecmis`)), `#tk` (Y Takvim: `#v-takvim`, `#v-tkliste`, `#v-etkinlik`, `#v-tkayar`), `#an` (Y Anımsatıcı: `#v-animsatici` listeler, `#v-anliste`, `#v-anform`, `#v-anlform`). |
 | `css/app.css` | Y çekirdeğinin stilleri (giriş, ana menü, hesap, ortak bileşenler). Renkler `:root` değişkenlerinde (`--acc` mor vurgu). Açık ve koyu tema birlikte çalışmalı. |
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, yardımcılar (`$`, `esc`), `APPS` uygulama rafı, `SUBS` alt uygulama ekran kaydı, yönlendirme (`route`), giriş/kayıt, e-posta doğrulama, hesap silme. |
 | `apps/cut-plani/cut.js` | Alt uygulama Y Fit: veri (`S`), varsayılan plan (`DEF`, `W`), antrenman, kilo, plan ve plan ayarları. |
@@ -23,6 +23,7 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 | `js/ai.js` | Yapay zeka: Firebase AI Logic modüler SDK'sını (13.4.0) ilk kullanımda yükler; `AI_MODELS` (sırayla denenir), `aiEstimate()` (yemek), `aiProgram()` (antrenman programı), `aiErrMsg()`. |
 | `apps/cut-plani/cut-plani.css` | Y Fit stilleri. |
 | `apps/takvim/takvim.js`, `takvim.css` | Alt uygulama Y Takvim: ay/liste/arama, etkinlikler (çok günlü, gelişmiş tekrar, "sadece bu/sonrakiler/tümü", hatırlatma, konum), resmi tatiller (TR, BA), `.ics` dışa/içe aktarma, ayarlar (`#v-tkayar`), haritadan konum seçme (Leaflet `apps/takvim/leaflet/`, OpenStreetMap döşemeleri, Nominatim arama; ücretsiz, arama sadece düğmeyle ve en fazla saniyede 1), o günün Y Fit özeti (sadece okur); Y Fit › Antrenman'da seçili günün etkinlik kartı (`tkWorkout`, `#wTk`). |
+| `apps/animsatici/animsatici.js`, `animsatici.css` | Alt uygulama Y Anımsatıcı: akıllı listeler (Bugün, Planlı, Tümü, Bayraklı, Tamamlanan), kendi listeler, hızlı ekleme, gün/saat/tekrar/bayrak/öncelik/not/alt görev, tekrarlanan tamamlanınca sonraki güne geçer, arama, Y açıkken bildirim (`anTick`), `.ics` ile telefon takvimine (takvim.js `tkIcs`). Tekrar kuralı ve tarih yardımcıları takvim.js'ten (`tkIsStart`, `tkOk`…), o yüzden ondan sonra yüklenir. Form sınıflarının bir kısmı takvim.css'ten. |
 | `js/hata.js` | Uygulama içi hata kaydı (yakalanmayan hatalar → `errors/`, kişisel veri temizlenir). `core.js`'ten önce yüklenir. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker. |
 | `sw.js` | Çevrimdışı önbellek. Dosya eklersen/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
@@ -37,7 +38,7 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 | `.github/dependabot.yml`, `.github/workflows/dependabot-otomatik.yml` | Ayda bir toplu paket güncellemesi (npm, `tests/kurallar`, workflow eylemleri); testler geçince kendisi birleşir, ana sürüm (major) atlamaları hariç. `@playwright/test` hariç (Docker imajıyla birlikte elle). |
 | `degisiklikler/` | Yayınlanmamış değişiklik notları (PR başına bir dosya). Birleştirmeden sonra `surum-otomatik.yml` `npm run surum` (`scripts/surum.js`) ile toplayıp sürüm verir. |
 
-Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/<ad>/` altında (kod + stil). Ekranların HTML'i `index.html`'de, her alt uygulamanınki kendi yorum başlığıyla. Script'ler klasik `<script>` olarak sırayla yüklenir (core → ai → apps/cut-plani/* → apps/takvim/takvim → main); üst düzey `const/let` değişkenleri dosyalar arasında ortaktır. Modül sistemi yok, derleme adımı yok.
+Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/<ad>/` altında (kod + stil). Ekranların HTML'i `index.html`'de, her alt uygulamanınki kendi yorum başlığıyla. Script'ler klasik `<script>` olarak sırayla yüklenir (core → ai → apps/cut-plani/* → apps/takvim/takvim → apps/animsatici/animsatici → main); üst düzey `const/let` değişkenleri dosyalar arasında ortaktır. Modül sistemi yok, derleme adımı yok.
 
 ## Veri modeli (Firestore, proje `y623-1a1c9`)
 - `users/{uid}`: `{email, created}`
@@ -55,6 +56,7 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
   - `eski` (1.9.0–1.35): geçiş öncesi JSON'un kopyasıydı; artık yazılmaz, belgede kalmışsa uygulama açılışta siler.
   - Hesap silme ve "Verilerimi indir" `APPS` içindeki `subs`/`read` alanlarını kullanır.
 - Y Takvim: `users/{uid}/apps/takvim`: `{v:1, t, e:{<id>:"<JSON>"}, cfg?:"<JSON>"}`. Etkinlik `{n, d:"YYYY-AA-GG", s?/b?:"SS:DD" (yoksa tüm gün), de?:bitiş günü (çok günlü), yer?, ll?:[enlem, boylam] (haritadan seçilen), not?, c?:0–5 renk, h?:hatırlatma dk, r?:"g"|"h"|"a"|"y", i?:her kaç, w?:[haftanın günleri 0–6], m?:"n"|"s" (ayın N./son X günü), u?:son gün, k?:kaç kez (u ondan hesaplanır), x?:[çıkarılan günler]}`; açıklaması `apps/takvim/takvim.js` başında. `cfg`: `{ilk:0|1, tat:"TR"|"BA"|"", fit:bool}`. Her etkinlik `e` içinde ayrı alan, `merge` ile yazılır/silinir; kural en fazla 2000 etkinlik ve 5 alan. Köprü okumaz; yedekler tüm `apps/*` belgelerini zaten alır. Hatırlatmalar sadece uygulama açıkken gelir (sunucu yok); kapalıyken için `.ics` ile telefon takvimine aktarılır.
+- Y Anımsatıcı: `users/{uid}/apps/animsatici`: `{v:1, t, r:{<id>:"<JSON>"}, l?:"<JSON>"}`. Anımsatıcı `{n, l?:liste id (yoksa varsayılan "g"), d?:"YYYY-AA-GG", s?:"SS:DD" (sadece d ile; yoksa 09:00'da hatırlatır), r?:"g"|"h"|"a"|"y", i?, w?:[0–6] (hafta içi [1..5]), u?:tekrarın son günü, not?, f?:1 bayrak, p?:1–3 öncelik, a?:[[metin, 0|1]] alt görevler (≤30), ok?:tamamlanma ms, c?:oluşturma ms}`. `l`: `[{id, n, c:0–5}]` (≤50; "g" silinemez). Her anımsatıcı `r` içinde ayrı alan, `merge` ile yazılır/silinir; kural en fazla 2000 anımsatıcı, 5 alan, `l` ≤20000 karakter. Köprü okumaz; yedekler tüm `apps/*` belgelerini alır. Bildirim sadece uygulama açıkken.
 - `log`: `{tarih: [{id, n, q, kcal, p, c, f, src, t}]}` — yemek günlüğü; değerler kaydın toplamı (porsiyon çarpılmış), `c`/`f` boş olabilir, `src`: fav|man|bar|ai|menu|plan.
 - `foods`: `[{id, n, d, kcal, p, c, f}]` — Yemeklerim (1 porsiyon). Yoksa `cfg.meals`'ten türetilir.
 - `meals` (eski): `{tarih:[bool]}` işaretleri; okunurken günlüğe çevrilir, o güne yeni kayıt yazılınca silinir.

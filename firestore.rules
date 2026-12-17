@@ -48,6 +48,14 @@ service cloud.firestore {
                             && request.resource.data.get('e', {}) is map
                             && request.resource.data.get('e', {}).size() <= 2000;
     }
+    // Y Anımsatıcı: {v, t, r:{id:"<JSON>"}, l?:"<JSON>"}; her anımsatıcı r içinde ayrı alan, en fazla 2000 anımsatıcı.
+    match /users/{uid}/apps/animsatici {
+      allow create, update: if writer(uid) && under(5)
+                            && request.resource.data.get('r', {}) is map
+                            && request.resource.data.get('r', {}).size() <= 2000
+                            && request.resource.data.get('l', '') is string
+                            && request.resource.data.get('l', '').size() <= 20000;
+    }
 
     match /errors/{id} {
       allow create: if request.auth != null
