@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.49.0 — 2026-12-17
+- Y Fit › Beslenme › Yemeklerim: "Tarif oluştur". Yemeklerimden malzemeleri ve porsiyonlarını seç, tarifin kaç porsiyon çıktığını yaz; 1 porsiyonun kalori ve besin değerleri hesaplanıp tek yemek olarak kaydedilir.
+
 ## 1.48.0 — 2026-12-17
 - Y Fit › Vücut: "Tartıları indir (Excel)" düğmesi. Tüm tartılar, 7 günlük ortalama ve bel/göğüs/kol ölçüleri Excel'de açılan bir dosya olarak iner.
 
