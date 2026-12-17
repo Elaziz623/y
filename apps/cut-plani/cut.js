@@ -66,6 +66,7 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
   }
 });
 let S=blank(),sel=new Date().getDay(),ref=null,unsub=null,mref=null;
+let wNew=null; /* Az önce girilen tartı yeni en düşük/en yüksekse o günün tarihi (Vücut'tan çıkınca silinir) */
 const st=t=>{$('saveSt').textContent=t};
 
 /* ---------- Kayıt biçimi (v2) ----------
@@ -500,16 +501,39 @@ function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t
 function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
-  if(!L.length){$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
+  if(!L.length){$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
   $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';
   const eta=goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
+  const pg=wProgress(L,c);$('wProg').hidden=!pg;
+  if(pg){$('wProgT').textContent=pg.txt;$('wProgB').hidden=pg.pct==null;$('wProgI').style.width=(pg.pct||0)+'%'}
+  const ex=wExtreme(L,m);$('wNew').hidden=!(wNew&&ex&&ex.d===wNew);
+  if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?'Yeni en yüksek kilo: ':'Yeni en düşük kilo: ')+nf(ex.kg)+' kg. Tebrikler!';
   $('wMore').hidden=L.length<=14;$('wMore').textContent=wAll?'Sadece son 14 tartıyı göster':'Tüm tartıları göster ('+L.length+')';
-  $('wList').innerHTML=(wAll?L:L.slice(-14)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span><b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
+  $('wList').innerHTML=(wAll?L:L.slice(-14)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span>${ex&&ex.d===p.d?`<i class="wlo">${m==='bulk'?'En yüksek':'En düşük'}</i>`:''}<b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
   drawChart();
 }
+/* Kilo ilerlemesi (sadece gösterim, veri yok): ilk tartıdan bugünkü 7 günlük ortalamaya değişim ve hedefe giden yolun yüzdesi.
+   Hedef: yağ vermede goalHi, kas kazanmada goalLo; korumada gösterilmez. */
+function wProgress(L,c){
+  const m=MODE(c);if(m==='koru'||L.length<2)return null;
+  const st=L[0].kg,a=avg7(L,L.length-1),dk=a-st,tgt=m==='bulk'?c.goalLo:c.goalHi;
+  const [y,mo,d]=L[0].d.split('-').map(Number),wk=Math.max(1,Math.round((new Date()-new Date(y,mo-1,d))/6048e5));
+  let txt='Başlangıçtan bu yana '+(Math.abs(dk)<0.05?'değişim yok':(dk>0?'+':'−')+nf(Math.abs(dk))+' kg')+' ('+nf(st)+' → '+nf(a)+', '+wk+' haftada).';
+  let pct=null;
+  const all=m==='bulk'?tgt-st:st-tgt,done=m==='bulk'?a-st:st-a;
+  if(typeof tgt==='number'&&isFinite(tgt)&&all>0){pct=Math.max(0,Math.min(100,Math.round(done/all*100)));txt+=' Hedefe giden yol: %'+pct+' tamam.'}
+  return {txt,pct};
+}
+/* En düşük (yağ vermede) ya da en yüksek (kas kazanmada) tartı; eşitlikte en yenisi. Korumada yok. */
+function wExtreme(L,m){
+  if(m==='koru'||L.length<2)return null;
+  let b=null;for(const p of L)if(!b||(m==='bulk'?p.kg>=b.kg:p.kg<=b.kg))b=p;
+  return b;
+}
+window.addEventListener('hashchange',()=>{wNew=null;$('wNew').hidden=true});
 function drawChart(){
   const s=$('chart'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
   const L=sortedW();
@@ -534,7 +558,9 @@ $('wForm').addEventListener('submit',e=>{
   if(v<40||v>200){$('wErr').textContent='Kilo 40–200 kg arasında olmalı.';return}
   $('wErr').textContent='';
   syncWDate();const d=$('wDate').value;
-  S.w=S.w.filter(p=>p.d!==d);S.w.push({d,kg:Math.round(v*10)/10});
+  const kg=Math.round(v*10)/10,m=MODE(C()),prev=S.w.filter(p=>p.d!==d);
+  wNew=prev.length&&m!=='koru'&&prev.every(p=>m==='bulk'?kg>p.kg:kg<p.kg)?d:null;
+  S.w=prev;S.w.push({d,kg});
   $('wIn').value='';$('wDate').value=today();save();
 });
 $('wMore').addEventListener('click',()=>{wAll=!wAll;renderWeight()});

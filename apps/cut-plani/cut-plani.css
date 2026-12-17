@@ -273,3 +273,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghl li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:14px}
 .ghl li:first-child{border-top:0}
 .ghl .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px;font-size:12px}
+/* Kilo ilerlemesi, en düşük tartı */
+.wprog{margin:-4px 0 12px}
+.wprog .bar{margin:8px 0 0}
+.wnew{margin:-4px 0 12px;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600}
+.wlo{font-style:normal;font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:1px 8px;margin-right:8px}
