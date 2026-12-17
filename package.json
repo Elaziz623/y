@@ -3,11 +3,19 @@
   "private": true,
   "description": "Y: kişisel uygulama rafı (PWA). Testler için geliştirme bağımlılıkları.",
   "scripts": {
-    "test": "playwright test",
+    "test": "eslint . && playwright test",
+    "lint": "eslint .",
+    "test:gorsel": "docker run --rm -v \"$PWD\":/w -w /w -e GORSEL=1 mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test tests/gorsel.spec.js",
+    "ekran:guncelle": "docker run --rm -v \"$PWD\":/w -w /w -e GORSEL=1 mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test tests/gorsel.spec.js --update-snapshots",
     "surum": "node scripts/surum.js",
     "test:kurallar": "cd tests/kurallar && npm ci --no-audit --no-fund && npm test"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@eslint/js": "9.39.5",
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "9.39.5",
+    "globals": "17.15.0"
   }
 }

@@ -1,5 +1,5 @@
-const C='y-v14';
-const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
+const C='y-v15';
+const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let slowUntil=0;
@@ -8,6 +8,8 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
   if(u.origin===location.origin){
+    /* PR önizlemeleri (/onizleme/pr-N/) bu uygulamanın parçası değil: önbelleğe alma, ağdan gelsin */
+    if(u.pathname.includes('/onizleme/'))return;
     /* Sayfa az önce yavaş ağ yüzünden telefondaki kopyadan açıldıysa, onun dosyaları da beklemeden kopyadan gelir
        (ağdan gelen arkadan önbelleğe yazılır). Tarayıcı CSP yüzünden dosyaları sırayla istediği için her birinde 3 sn beklemek uzun sürer. */
     if(e.request.mode!=='navigate'&&Date.now()<slowUntil){
