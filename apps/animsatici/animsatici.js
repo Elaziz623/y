@@ -235,6 +235,10 @@ function anRenderList(){
     for(const [d,arr] of Object.entries(by))h+=anGroup(tkLong(d)+(d===t?' · bugün':d===tkAdd(t,1)?' · yarın':''),arr.map(([id,x])=>anRow(id,x,true)));
   }else if(key==='tum'){
     for(const Lx of anLists)h+=anGroup(Lx.n,items.filter(([,x])=>anLid(x)===Lx.id).map(([id,x])=>anRow(id,x,false)));
+  }else if(key==='bugun'&&items.some(([,x])=>x.d<today())){
+    /* Bugün: gecikmişler varsa ayrı başlıkla üstte */
+    const t=today();
+    h=anGroup('Gecikmiş',items.filter(([,x])=>x.d<t).map(([id,x])=>anRow(id,x,true)),'late')+anGroup('Bugün',items.filter(([,x])=>x.d>=t).map(([id,x])=>anRow(id,x,true)));
   }else if(key==='bitti'){
     h=items.map(([id,x])=>anRow(id,x,true)).join('');
   }else h=items.map(([id,x])=>anRow(id,x,!!smart)).join('');
