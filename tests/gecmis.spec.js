@@ -1,0 +1,73 @@
+// Antrenman geçmişi (#gecmis): yapılan antrenmanlar yeniden eskiye, set sayısı, kg ve rekor. Takvimden geçmiş bir güne dokununca o gün açılır.
+const { test, expect } = require('./fixtures');
+
+const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
+const DOC = 'users/u-recep/apps/cutplan';
+const WED = new Date('2026-12-09T10:00:00+01:00');
+const J = o => JSON.stringify(o);
+
+test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
+
+test.describe('Antrenman geçmişi', () => {
+  test.use({ state: { user: RECEP, docs: {
+    [DOC]: { v: 2, t: 9, kg: J({ Squat: 90 }), w: {}, data: '{}' },
+    [DOC + '/ay/2026-11']: { t: 9,
+      sets: { '2026-11-25': J({ Squat: [true, true, true], 'Leg curl': [true, false, false] }), '2026-11-26': J({ Squat: [false, false] }) },
+      body: { '2026-11-25': J({ ag: { Squat: 85 } }) } },
+    [DOC + '/ay/2026-12']: { t: 9,
+      sets: { '2026-12-02': J({ Squat: [true, true, false], 'Bilinmeyen hareket <b>x</b>': [true] }) },
+      body: { '2026-12-02': J({ ag: { Squat: 90 } }) } }
+  } } });
+
+  test('Antrenman sekmesinden açılır; günler yeniden eskiye, kg ve rekor görünür', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    await page.click('a[href="#gecmis"]');
+    await expect(page.locator('#v-gecmis')).toBeVisible();
+    await expect(page.locator('#cut nav a.on')).toHaveAttribute('data-v', 'bugun');
+    const cards = page.locator('#ghList .gh');
+    // Hiç seti işaretlenmemiş gün (26 Kasım) listede yok
+    await expect(cards).toHaveCount(2);
+    await expect(page.locator('#ghSum')).toHaveText('Son 4 hafta: 2 antrenman · 7 set');
+    const first = cards.first();
+    await expect(first).toHaveAttribute('data-gh', '2026-12-02');
+    await expect(first.locator('.ghh')).toContainText('2 Aralık Çarşamba');
+    await expect(first.locator('.ghh')).toContainText('3 set');
+    await expect(first).toContainText('Lower A');
+    await expect(first.locator('li').first()).toContainText('Squat');
+    await expect(first.locator('li').first()).toContainText('2 set · 90 kg');
+    await expect(first.locator('li').first().locator('.pr')).toHaveText('Rekor');
+    // Ad HTML olarak işlenmez
+    await expect(first.locator('li b:not(.pr)')).toHaveCount(0);
+    await expect(first).toContainText('Bilinmeyen hareket <b>x</b>');
+    const second = cards.nth(1);
+    await expect(second).toContainText('3 set · 85 kg');
+    await expect(second).toContainText('Leg curl');
+    // İlk kayıt rekor sayılmaz
+    await expect(second.locator('.pr')).toHaveCount(0);
+  });
+
+  test('takvimde geçmiş haftadaki antrenmana dokununca geçmişte o gün açılır', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#takvim');
+    await page.click('#tkPrev');
+    await page.click('[data-tkd="2026-11-25"]');
+    await expect(page.locator('#tkFitL')).toContainText('4 set yapıldı');
+    await page.click('[data-tkgo="gecmis"]');
+    await expect(page).toHaveURL(/#gecmis$/);
+    await expect(page.locator('#ghList .gh.on')).toHaveAttribute('data-gh', '2026-11-25');
+    // Ayrılınca vurgu kalkar
+    await page.click('#cut nav a[data-v="bugun"]');
+    await page.click('a[href="#gecmis"]');
+    await expect(page.locator('#ghList .gh.on')).toHaveCount(0);
+  });
+});
+
+test.describe('Antrenman geçmişi boş', () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, w: {}, data: '{}' } } } });
+  test('yapılan antrenman yoksa açıklama görünür', async ({ page }) => {
+    await page.goto('/#gecmis');
+    await expect(page.locator('#ghList')).toContainText('Henüz yapılmış antrenman yok');
+    await expect(page.locator('#ghMore')).toBeHidden();
+  });
+});

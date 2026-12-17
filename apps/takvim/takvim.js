@@ -285,7 +285,7 @@ function tkRenderDay(){
   $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):'<p class="mute tkempty">Bu gün için etkinlik yok. Eklemek için güne tekrar dokun.</p>';
   /* Y Fit: yapılan antrenman, planlanan antrenman (bugün ve sonrası), kilo, beslenme */
   const f=tkFit(d),rows=[];
-  if(f.sets)rows.push(['Antrenman',f.sets+' set yapıldı'+(f.plan?' · '+f.plan.n:''),'bugun']);
+  if(f.sets)rows.push(['Antrenman',f.sets+' set yapıldı'+(f.plan?' · '+f.plan.n:''),dateFor(tkDate(d).getDay())===d?'bugun':'gecmis']);
   else if(f.plan&&d>=t)rows.push(['Antrenman',f.plan.n+(C().times[tkDate(d).getDay()]?' · '+C().times[tkDate(d).getDay()]:'')+' (plan)','bugun']);
   if(f.kg!=null)rows.push(['Kilo',nf(f.kg)+' kg','kilo']);
   if(f.food)rows.push(['Beslenme',nk(Math.round(f.food.kcal))+' kcal · '+nk(Math.round(f.food.p))+' g protein','menu']);
@@ -322,6 +322,7 @@ $('tkFitL').addEventListener('click',e=>{
   if(go==='menu')fDate=d;
   if(go==='bugun'&&dateFor(dow)===d)sel=dow;
   if(go==='kilo')$('wDate').value=d;
+  if(go==='gecmis')ghFocus=d;
   tkJump=d;renderAll();location.hash=go;
 });
 /* Takvimden açılan gün geçicidir: Y Fit'ten çıkınca Y Fit yine bugüne döner

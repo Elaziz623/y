@@ -41,15 +41,16 @@ const nk=n=>Number(n).toLocaleString('tr-TR');
 const MODE=c=>c.mode==='koru'||c.mode==='bulk'?c.mode:'cut';
 const hasRange=(c,k)=>typeof c[k+'Lo']==='number'&&typeof c[k+'Hi']==='number'&&c[k+'Hi']>0;
 /* Y Fit ekranı ve görünümleri (yönlendirme core.js route() → SUBS) */
-const CUT_VIEWS=['bugun','kilo','menu','plan','ayarlar','program','hedef','hafta'];
+const CUT_VIEWS=['bugun','kilo','menu','plan','ayarlar','program','hedef','hafta','gecmis'];
 SUBS.push({screen:'cut',views:CUT_VIEWS,
   open(h){
-    for(const a of document.querySelectorAll('#cut nav a'))a.classList.toggle('on',a.dataset.v===(h==='hafta'?'menu':h));
+    for(const a of document.querySelectorAll('#cut nav a'))a.classList.toggle('on',a.dataset.v===(h==='hafta'?'menu':h==='gecmis'?'bugun':h));
     if(h==='kilo'){requestAnimationFrame(drawChart);if(typeof fotoOpen==='function')fotoOpen()}
     if(h==='ayarlar')fillCfg();
     if(h==='program')openProgram();
     if(h==='hedef')openHedef();
     if(h==='hafta')openHafta();
+    if(h==='gecmis')openGecmis();
   },
   start(uid){listen(uid)},
   /* Oturum kapanınca (ya da hesap silinirken) dinleme durur, eski kişinin verisi ekrandan ve bellekten silinir */
@@ -309,6 +310,70 @@ function agLine(h,n,date){
   return `<span>Geçen sefer: <b class="num">${esc(agKg(o.p[1]))}</b> · ${esc(agDay(o.p[0]))}</span><span>Rekor: <b class="num">${esc(agKg(o.r))}</b></span>`
     +(now!=null&&now>o.r?'<span class="pr">Yeni rekor!</span>':'');
 }
+/* ---------- Antrenman geçmişi (#gecmis, sadece okur, veri biçimi değişmez) ----------
+   S.sets'te en az bir seti işaretli günler, yeniden eskiye. Antrenmanın adı o günün hareketleriyle en çok örtüşen
+   güncel antrenmandan tahmin edilir (plan sonradan değiştiyse boş kalabilir). kg: o günün ag kaydı (1.31+). */
+let ghN=20,ghFocus=null;
+function ghDays(){
+  const out=[];
+  for(const d of Object.keys(S.sets||{})){
+    const st=S.sets[d];if(!ISO.test(d)||!st||typeof st!=='object')continue;
+    const ex=[];let n=0;
+    for(const [nm,a] of Object.entries(st)){if(!Array.isArray(a))continue;const k=a.filter(Boolean).length;if(k){ex.push([nm,k]);n+=k}}
+    if(n)out.push({d,ex,n});
+  }
+  return out.sort((a,b)=>a.d<b.d?1:-1);
+}
+function ghWorkout(ex){
+  let best=null,bs=0;
+  for(const w of Object.values(WK())){
+    if(!w||!Array.isArray(w.x))continue;
+    const names=w.x.map(x=>x[0]),k=ex.filter(([n])=>names.includes(n)).length;
+    if(k>bs){bs=k;best=w}
+  }
+  return best;
+}
+/* Rekor kırılan günler: {gün:{hareket:true}} (önceki en yüksek kg'ı geçen ag kaydı; ilk kayıt rekor sayılmaz) */
+function ghRecords(){
+  const max={},out={};
+  for(const d of Object.keys(S.body||{}).sort()){
+    const ag=ISO.test(d)&&(S.body[d]||{}).ag;if(!ag||typeof ag!=='object')continue;
+    for(const [n,kg] of Object.entries(ag)){
+      if(typeof kg!=='number'||!isFinite(kg)||kg<=0)continue;
+      if(max[n]!=null&&kg>max[n])(out[d]=out[d]||{})[n]=true;
+      if(max[n]==null||kg>max[n])max[n]=kg;
+    }
+  }
+  return out;
+}
+function renderGecmis(){
+  if(location.hash!=='#gecmis')return;
+  const days=ghDays(),L=$('ghList'),t=today();
+  const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
+  $('ghSum').textContent=days.length?`Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set`:'';
+  if(!days.length){L.innerHTML='<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
+  let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
+  const prs=ghRecords();
+  L.innerHTML=days.slice(0,n).map(x=>{
+    const w=ghWorkout(x.ex),ord=w?w.x.map(e=>e[0]):[],ag=((S.body||{})[x.d]||{}).ag||{},pr=prs[x.d]||{};
+    const ex=x.ex.slice().sort((a,b)=>{const i=ord.indexOf(a[0]),j=ord.indexOf(b[0]);return (i<0?999:i)-(j<0?999:j)});
+    const [y,m,dd]=x.d.split('-').map(Number),dt=new Date(y,m-1,dd);
+    const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',year:y===new Date().getFullYear()?undefined:'numeric'})+(x.d===t?' · bugün':'');
+    const rows=ex.map(([nm,k])=>{
+      const kg=typeof ag[nm]==='number'&&isFinite(ag[nm])?' · '+agKg(ag[nm]):'';
+      return `<li><span>${esc(nm)}</span><span class="num mute">${k} set${esc(kg)}${pr[nm]?' <b class="pr">Rekor</b>':''}</span></li>`;
+    }).join('');
+    return `<div class="card gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"><div class="ghh"><b>${esc(lbl)}</b><span class="num mute">${x.n} set</span></div>${w?`<div class="mute fsm">${esc(w.n)}</div>`:''}<ul class="ghl">${rows}</ul></div>`;
+  }).join('');
+  $('ghMore').hidden=days.length<=n;
+}
+function openGecmis(){
+  renderGecmis();
+  const f=ghFocus&&$('ghList').querySelector(`[data-gh="${ghFocus}"]`);
+  if(f)requestAnimationFrame(()=>f.scrollIntoView({block:'center'}));else window.scrollTo(0,0);
+}
+$('ghMore').addEventListener('click',()=>{ghN+=20;renderGecmis()});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghN=20}});
 /* Plaka hesabı: bar ile yapılan hareketlerde kg'ya göre barın her yanına takılacak diskler (sadece gösterim, veri yok).
    Bar 20 kg; diskler 25, 20, 15, 10, 5, 2,5, 1,25. Tam çıkmayan kg'da en yakın alttaki toplam yazılır. */
 const PL_NAMES=new Set(['squat','bench press','deadlift','romanian deadlift','overhead press','barbell row','barbell curl']);
@@ -506,7 +571,7 @@ function renderLabels(){
   if($('fRules'))$('fRules').innerHTML=fr.map(t=>`<li>${esc(t)}</li>`).join('');
   if($('wNote'))$('wNote').textContent=m==='cut'?'Yağ verirken ağırlığı düşürme; tekrar düşerse set sayısını 1 azalt.':'Ağırlığı ya da tekrarı her hafta biraz artırmaya çalış.';
 }
-function renderAll(){renderLabels();renderWorkout();renderWeight();if(typeof renderFood==='function')renderFood();if(typeof renderHafta==='function')renderHafta();if(typeof renderVucut==='function')renderVucut();if(typeof tkRender==='function')tkRender()}
+function renderAll(){renderLabels();renderWorkout();renderWeight();if(typeof renderFood==='function')renderFood();if(typeof renderHafta==='function')renderHafta();if(typeof renderVucut==='function')renderVucut();if(typeof tkRender==='function')tkRender();renderGecmis()}
 
 /* ---------- Plan ayarları ---------- */
 let draftW={};
