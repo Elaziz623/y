@@ -52,9 +52,11 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Yarıda iptal edilen yayın "başarısız" sayılıp e-posta atıyordu (ör. birleştirme + aynı anda PR güncellemesi).
+    # Artık çalışan yayın biter, sonraki sırada bekler (bekleyen eskisi iptal edilir, en yenisi yayınlanır).
     concurrency:
       group: pages
-      cancel-in-progress: true
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
