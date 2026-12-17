@@ -54,3 +54,17 @@ test('tek tartıda ilerleme gösterilmez; hedefin ötesinden başlayınca yüzde
   await expect(page.locator('#wProgT')).not.toContainText('%');
   await expect(page.locator('#wProgB')).toBeHidden();
 });
+
+test('ara hedefler: sıradaki yuvarlak kilo ve geçilenler, çubukta işaretler', async ({ page }) => {
+  await kur(page, CUT, W);
+  // 84 → 78 (6 kg, 2 kg arayla): 82, 80, 78. Ortalama 81,0 → 82 geçildi, sıradaki 80
+  await expect(page.locator('#wProgM')).toHaveText('Sıradaki ara hedef: 80,0 kg (1,0 kg kaldı). Geçtiklerin: 82,0 kg.');
+  await expect(page.locator('#wProgK b')).toHaveCount(2);
+  // Kas kazanma: 74 → 80 (6 kg): 76, 78, 80; 7 gün ort. 75 → sıradaki 76, geçilen yok
+  await kur(page, { ...CUT, mode: 'bulk', goalLo: 80, goalHi: 82, lossLo: 0, lossHi: 0, gainLo: 0.2, gainHi: 0.3 },
+    [{ d: '2026-11-19', kg: 74 }, { d: '2026-12-10', kg: 75 }]);
+  await expect(page.locator('#wProgM')).toHaveText('Sıradaki ara hedef: 76,0 kg (1,0 kg kaldı).');
+  // Hedefe varınca ara hedef satırı yok
+  await kur(page, CUT, [{ d: '2026-11-19', kg: 84 }, { d: '2026-12-10', kg: 77.5 }]);
+  await expect(page.locator('#wProgM')).toBeHidden();
+});
