@@ -302,3 +302,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Kilo ara hedef işaretleri */
 .wpb{position:relative}
 #wProgK b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--card);opacity:.9}
+/* Tarif oluştur */
+.tarl{max-height:320px;overflow:auto}
+.tarl li{flex-wrap:nowrap}
+.tarl .tq{width:72px;flex:none;text-align:center}
+.tarl li[hidden]{display:none}
