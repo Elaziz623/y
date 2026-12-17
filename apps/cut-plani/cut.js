@@ -756,8 +756,8 @@ function aoMonths(){
   const t=today().slice(0,7);return [...m].filter(x=>x<=t).sort();
 }
 function aoStats(ay){
-  const o={g:0,n:0,w:[],fd:0,k:0,p:0};
-  for(const [d,st] of Object.entries(S.sets||{})){if(d.slice(0,7)!==ay||!ISO.test(d)||!st)continue;let k=0;for(const a of Object.values(st))if(Array.isArray(a))k+=a.filter(Boolean).length;if(k){o.g++;o.n+=k}}
+  const o={g:0,n:0,v:0,w:[],fd:0,k:0,p:0};
+  for(const [d,st] of Object.entries(S.sets||{})){if(d.slice(0,7)!==ay||!ISO.test(d)||!st)continue;let k=0;for(const [nm,a] of Object.entries(st))if(Array.isArray(a)){k+=a.filter(Boolean).length;o.v+=rpDay(d,nm).vol}if(k){o.g++;o.n+=k}}
   for(const p of S.w||[])if(p&&typeof p.kg==='number'&&String(p.d).slice(0,7)===ay)o.w.push(p.kg);
   if(typeof dayLog==='function'){const [y,m]=ay.split('-').map(Number),last=new Date(y,m,0).getDate();
     for(let i=1;i<=last;i++){const s=sums(dayLog(ay+'-'+String(i).padStart(2,'0')));if(s.kcal>0){o.fd++;o.k+=s.kcal;o.p+=s.p}}}
@@ -771,7 +771,7 @@ function aoRender(){
   const [y,m]=aoAy.split('-').map(Number),av=a=>a.reduce((x,z)=>x+z,0)/a.length;
   box.hidden=false;$('aoAy').textContent=new Date(y,m-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
   $('aoPrev').disabled=i<=0;$('aoNext').disabled=i>=ms.length-1;
-  const rows=[['Antrenman',o.g?o.g+' gün · '+o.n+' set':'Yok']];
+  const rows=[['Antrenman',o.g?o.g+' gün · '+o.n+' set'+(o.v?' · '+nk(Math.round(o.v))+' kg hacim':''):'Yok']];
   if(o.w.length){const a=av(o.w),d=pv&&pv.w.length?Math.round((a-av(pv.w))*10)/10:null;rows.push(['Tartı ortalaması',nf(a)+' kg · '+o.w.length+' tartı'+(d!=null?' · önceki aya göre '+(d>0?'+':d<0?'−':'±')+nf(Math.abs(d))+' kg':'')])}
   rows.push(['Beslenme günlüğü',o.fd?o.fd+' gün · ort. '+nk(Math.round(o.k/o.fd/10)*10)+' kcal, '+nk(Math.round(o.p/o.fd))+' g protein':'Yok']);
   $('aoL').innerHTML=rows.map(([k,v])=>`<li><div class="aor"><span class="mute fsm">${esc(k)}</span><span class="num">${esc(v)}</span></div></li>`).join('');
