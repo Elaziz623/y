@@ -10,6 +10,9 @@
 .days button.tr{border-color:var(--acc)}
 .days button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .days button.sel small{color:inherit;opacity:.8}
+.days button.ok:not(.sel){background:var(--soft)}
+.days button.ok small{color:var(--acc);font-weight:700;font-size:13px}
+.days button.sel.ok small{color:inherit}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 12px}
 .hero h2{font-size:44px}.hero .time{font-size:14px;text-align:right}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 16px}

@@ -244,7 +244,13 @@ function listen(uid){
 
 function renderDays(){
   const order=[1,2,3,4,5,6,0];
-  $('days').innerHTML=order.map(d=>`<button data-d="${d}" class="${d===sel?'sel':''} ${PLAN_OF(d)?'tr':''}" aria-pressed="${d===sel}">${SHORT[d]}<small>${PLAN_OF(d)?esc(shortN(WK()[PLAN_OF(d)].n)):'Dinlen'}</small></button>`).join('');
+  $('days').innerHTML=order.map(d=>{const ok=dayDone(d);return `<button data-d="${d}" class="${d===sel?'sel':''} ${PLAN_OF(d)?'tr':''}${ok?' ok':''}" aria-pressed="${d===sel}"${ok?` aria-label="${FULL[d]}, antrenman bitti"`:''}>${SHORT[d]}<small>${ok?'✓':PLAN_OF(d)?esc(shortN(WK()[PLAN_OF(d)].n)):'Dinlen'}</small></button>`}).join('');
+}
+/* Bu haftanın o günündeki antrenmanın tüm setleri işaretli mi (gün çipinde ✓; sadece gösterim) */
+function dayDone(d){
+  const w=WK()[PLAN_OF(d)];if(!w||!Array.isArray(w.x)||!w.x.length)return false;
+  const done=(S.sets||{})[dateFor(d)]||{};
+  return w.x.every(([n,s])=>{const a=done[n]||[];for(let j=0;j<s;j++)if(!a[j])return false;return true});
 }
 function renderWorkout(){
   renderDays();
