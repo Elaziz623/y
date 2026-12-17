@@ -83,6 +83,13 @@ function renderFood(){
   if(fPanel==='oner'){if(fDate===today())onerRows();else openPanel('')}
   renderWeek();
 }
+/* Kayıt serisi: bugünden (bugün henüz boşsa dünden) geriye, günlüğünde en az bir kayıt olan art arda gün sayısı (en çok 366) */
+function fStreak(){
+  let d=today(),n=0;
+  if(!dayLog(d).length)d=fShift(d,-1);
+  while(n<366&&dayLog(d).length){n++;d=fShift(d,-1)}
+  return n;
+}
 function renderWeek(){
   const c=C(),days=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=fmt(d);days.push([k,sums(dayLog(k))])}
@@ -90,6 +97,8 @@ function renderWeek(){
   $('fWeek').innerHTML=days.map(([k,s])=>{const [y,m,dd]=k.split('-').map(Number);const wd=SHORT[new Date(y,m-1,dd).getDay()];
     return `<div class="fwc"><span class="fwv num">${s.kcal?nk(s.kcal):''}</span><div class="fwb"><i class="${s.kcal>c.kcalHi?'over':''}" style="height:${s.kcal/max*100}%"></i><em style="bottom:${c.kcalHi/max*100}%"></em></div><span class="fwd">${wd}</span></div>`}).join('');
   const had=days.filter(([,s])=>s.kcal>0);
+  const sr=fStreak();
+  $('fStreak').hidden=sr<2;$('fStreak').textContent=sr>=2?'Kayıt serisi: '+sr+' gün üst üste günlük tuttun.':'';
   $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+nk(c.kcalHi)+' kcal hedef.':'Henüz kayıt yok.';
 }
 $('fPrev').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);fDate=fmt(new Date(y,m-1,d-1));renderFood()});
