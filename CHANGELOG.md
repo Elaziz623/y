@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.54.0 — 2026-12-17
+- Y Fit › Antrenman: bu hafta bitirdiğin günlerin çipinde ✓ görünür.
+
 ## 1.53.2 — 2026-12-17
 - Erişilebilirlik: Plan ayarlarındaki en az/en çok kutularının ekran okuyucu adları eklendi; Y Takvim'de başka aya ait günlerin yazısı daha okunur (renk karşıtlığı yeterli).
 
