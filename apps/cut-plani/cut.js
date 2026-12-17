@@ -275,6 +275,10 @@ function renderWorkout(){
       const inp=L.querySelector(`input[data-kg="${p.dataset.pl}"]`);if(inp===document.activeElement)continue;
       const x=plLine(w.x[+p.dataset.pl][0],S.kg[w.x[+p.dataset.pl][0]]);if(p.textContent!==x)p.textContent=x;
     }
+    for(const d of L.querySelectorAll('[data-wu]')){
+      const inp=L.querySelector(`input[data-kg="${d.dataset.wu}"]`);if(inp===document.activeElement)continue;
+      wuSet(d,S.kg[w.x[+d.dataset.wu][0]]);
+    }
     const h=agHist(date);
     for(const p of L.querySelectorAll('[data-ag]')){const x=agLine(h,w.x[+p.dataset.ag][0],date);if(p.innerHTML!==x)p.innerHTML=x}
   }else{
@@ -284,7 +288,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date)}</p></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
@@ -450,6 +454,24 @@ function plLine(n,kg){
   if(!r.p.length)return `Sadece bar (${PL_W} kg)`;
   return `Her yana: ${r.p.map(plNum).join(' + ')}`+(Math.abs(r.tot-kg)>1e-9?` · toplam ${plNum(r.tot)} kg`:'')+` (${PL_W} kg bar)`;
 }
+/* Isınma setleri: bar hareketlerinde çalışma kg'ına göre önerilen ısınma, katlanır kutuda (sadece gösterim, veri yok).
+   Bar × 10, sonra %50 × 5, %70 × 3, %85 × 1; disklere uysun diye 2,5 kg'a aşağı yuvarlanır, öncekinden hafif ya da
+   çalışma kg'ına eşit/ağır olan adım atlanır. 40 kg altında ısınma önerilmez (kutu gizlenir). */
+const WU_STEP=[[.5,5],[.7,3],[.85,1]];
+function wuSets(kg){
+  if(typeof kg!=='number'||!isFinite(kg)||kg<40||kg>1000)return [];
+  const out=[{kg:PL_W,r:10}];
+  for(const [f,r] of WU_STEP){const v=Math.floor(kg*f/2.5)*2.5;if(v>out[out.length-1].kg&&v<kg)out.push({kg:v,r})}
+  return out;
+}
+function wuList(kg){
+  return wuSets(kg).map(x=>{
+    const p=plates(x.kg),y=x.kg===PL_W?'sadece bar':p&&p.p.length?'her yana '+p.p.map(plNum).join(' + '):'';
+    return `<li><b>${esc(plNum(x.kg))} kg × ${x.r}</b>${y?` <span>${esc(y)}</span>`:''}</li>`;
+  }).join('');
+}
+const wuHtml=(i,kg)=>{const l=wuList(kg);return `<details class="wu" data-wu="${i}"${l?'':' hidden'}><summary>Isınma setleri</summary><ol>${l}</ol></details>`};
+function wuSet(d,kg){const l=wuList(kg),o=d.querySelector('ol');d.hidden=!l;if(o.innerHTML!==l)o.innerHTML=l}
 /* Dinlenme sayacı: bugünün bir seti işaretlenince başlar. Süre cfg.rest (sn, 0 = kapalı; yoksa 90).
    Bitiş anı saklanır; ekran kapanıp açılsa da doğru süreyi gösterir. */
 let restEnd=0,restTick=null,restHide=null;
@@ -478,6 +500,7 @@ $('exList').addEventListener('input',e=>{
   const p=$('exList').querySelector(`[data-pl="${i}"]`);if(!p)return;
   const n=WK()[PLAN_OF(sel)].x[+i][0],v=parseFloat(String(e.target.value).replace(',','.'));
   p.textContent=plLine(n,isNaN(v)?null:v);
+  const d=$('exList').querySelector(`[data-wu="${i}"]`);if(d)wuSet(d,isNaN(v)?null:v);
 });
 $('exList').addEventListener('change',e=>{
   const i=e.target.dataset.kg;if(i==null)return;
