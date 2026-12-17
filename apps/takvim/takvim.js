@@ -280,7 +280,9 @@ function tkEvBtn(x,d,list){
 }
 function tkRenderDay(){
   const d=tkSel,t=today(),hol=tkHolOf(d);
-  $('tkDayH').textContent=tkLong(d)+(d===t?' · bugün':'');
+  /* Bugüne uzaklık: yarın/dün, en çok 1 yıl için "N gün sonra/önce" */
+  const n=tkN(d)-tkN(t),rel=n===0?'bugün':n===1?'yarın':n===-1?'dün':Math.abs(n)<=366?Math.abs(n)+' gün '+(n>0?'sonra':'önce'):'';
+  $('tkDayH').textContent=tkLong(d)+(rel?' · '+rel:'');
   $('tkHolD').textContent=hol;$('tkHolD').hidden=!hol;
   const ev=tkDay(d);
   $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):'<p class="mute tkempty">Bu gün için etkinlik yok. Eklemek için güne tekrar dokun.</p>';
