@@ -897,6 +897,15 @@ $('wList').addEventListener('click',e=>{
   undoBar(pretty(p.d)+' tartısı silindi.',()=>{S.w=S.w.filter(x=>x.d!==p.d);S.w.push(p);save()});
 });
 
+/* Plan: haftalık programda kas grubu başına set (program.js kasOf); sadece gösterim */
+function planKas(c){
+  const box=$('planKas'),o={},w=WK();
+  if(typeof kasOf==='function')for(const d of [0,1,2,3,4,5,6]){const x=w[c.days[d]];if(!x)continue;for(const [n,sc] of x.x){const g=kasOf(n);if(g)o[g]=(o[g]||0)+(+sc||0)}}
+  const on=KAS_SIRA.filter(g=>o[g]),off=KAS_SIRA.filter(g=>!o[g]);
+  box.hidden=!on.length;if(!on.length){box.innerHTML='';return}
+  box.innerHTML='<h3>Haftalık set (kas grubu)</h3><ul class="ghl">'+on.map(g=>`<li><div class="kasr"><span>${esc(g)}</span><span class="num mute">${o[g]} set${o[g]<10?' · az':o[g]>20?' · çok':''}</span></div></li>`).join('')+'</ul>'
+    +`<p class="mute fsm" style="margin:8px 0 0">Kas başına haftada 10–20 set çoğu kişi için iyi bir aralık.${off.length?' Planında olmayan: '+esc(off.join(', '))+'.':''}</p>`;
+}
 function renderLabels(){
   const c=C(),r=(a,b)=>a===b?nk(a):nk(a)+'–'+nk(b);
   const m=MODE(c),gr=hasRange(c,'gain');
@@ -916,6 +925,7 @@ function renderLabels(){
    :m==='bulk'?['2 hafta üst üste ortalama artmazsa: günde 100–150 kcal artır.','Haftada '+nk(gr?c.gainHi:0.3)+' kg\'dan hızlı artıyorsan ya da bel çevren hızla büyüyorsa: günde 100–150 kcal azalt.','Her antrenmanda ağırlığı ya da tekrarı biraz artırmaya çalış; kas büyümesinin ana sinyali bu.','Hedefe ulaşınca ya da bel çevren belirgin artınca 1–2 hafta koruma kalorisinde kal, sonra karar ver.','Ayda bir bel çevreni ölç ve aynı ışıkta fotoğraf çek.']
    :['2 hafta üst üste ortalama düşmezse: günde 150–200 kcal azalt ya da haftada 2–3 kez 20–30 dk tempolu kardiyo ekle.','Haftada '+nk(Math.max(1,c.lossHi))+' kg\'dan hızlı düşüyorsan ya da gücün belirgin azalıyorsa: günde 150–200 kcal artır.',nk(c.kcalLo)+' kcal\'nin altına inmeden önce adım ve kardiyoyu artır.','Hedefe ulaşınca 1–2 hafta koruma kalorisinde ara ver, sonra devam et ya da yavaşça kilo al.','Ayda bir bel çevreni ölç ve aynı ışıkta fotoğraf çek.'];
   $('planR').innerHTML=rules.map(t=>`<li>${esc(t)}</li>`).join('');
+  planKas(c);
   /* Beslenme › Seçim kuralları ve antrenman notu hedef türüne göre */
   const fr=m==='bulk'?['Her öğünde bir protein olsun: tavuk, köfte, balık, yumurta, yoğurt, baklagil.','Ekmek, pilav, makarna, yulaf ve patatesi azaltma; antrenman günlerinde biraz artırabilirsin.','Doymakta zorlanıyorsan kuruyemiş, fıstık ezmesi, süt ya da kefir gibi yoğun kalorili şeyler ekle.','Hamur işi, kızartma ve tatlı haftada 1–2 kez; kaloriyi temiz yemeklerden almaya çalış.']
    :m==='koru'?['Önce protein seç: ızgara tavuk, köfte, balık, yumurta, baklagil.','Ekmek, pilav ve makarnada normal porsiyon, salata ve sebze serbest.','Hamur işi, kızartma ve tatlı haftada 1–2 kez.','Kola ve meyve suyu yerine su, maden suyu, ayran, şekersiz çay.']
