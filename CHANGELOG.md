@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.42.0 — 2026-12-17
+- Ana menüde "Bugün" kartı: bugünkü antrenman (kaç set yapıldı), kalori ve protein, su, son tartı ve bugünkü takvim etkinlikleri (sıradaki etkinlik). Satıra dokununca ilgili ekran bugünle açılır.
+
 ## 1.41.0 — 2026-12-17
 - Y Fit › Antrenman geçmişi: bir harekete dokununca o hareketin kg grafiği (ilk, son, rekor) ve sadece o hareketin yapıldığı günler görünür.
 - Antrenman'daki "Geçen sefer · Rekor" satırına dokununca o hareketin geçmişi açılır.
