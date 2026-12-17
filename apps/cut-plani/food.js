@@ -74,6 +74,8 @@ function renderFood(){
   $('fCF').textContent=mac.length?(mac.length<2&&s.cf?(mac[0][0]==='carb'?'Yağ '+nk(s.f)+' g':'Karbonhidrat '+nk(s.c)+' g'):'')+(miss&&arr.length?(mac.length<2&&s.cf?' · ':'')+miss+' kayıtta yağ/karbonhidrat bilgisi yok.':'')
     :s.cf?'Karbonhidrat '+nk(s.c)+' g · Yağ '+nk(s.f)+' g':'';
   $('fMacGo').hidden=mac.length>0;
+  /* Kalorinin makrolara dağılımı (protein ve karbonhidrat 4, yağ 9 kcal/g); sadece karb/yağ bilgisi olan kayıtlardan */
+  const pc=s.cf?fPct(sums(arr.filter(e=>e.c!=null||e.f!=null))):'';$('fPct').hidden=!pc;$('fPct').textContent=pc;
   $('fListH').textContent=fDate===today()?'Bugün yediklerin':dayLabel(fDate)+' yediklerin';
   $('fList').innerHTML=arr.length?arr.map(e=>`<li><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>${fEdit===e.id?`<div class="fedit">${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:''}</li>`).join('')
     :'<li class="mute fempty">Henüz bir şey eklemedin. Yukarıdaki butonlarla ekleyebilirsin.</li>';
@@ -82,6 +84,11 @@ function renderFood(){
   $('fOner').hidden=fDate!==today();
   if(fPanel==='oner'){if(fDate===today())onerRows();else openPanel('')}
   renderWeek();
+}
+function fPct(s){
+  const p=s.p*4,c=s.c*4,f=s.f*9,t=p+c+f;if(!(t>0))return '';
+  const a=[p,c,f].map(x=>Math.round(x/t*100));
+  return 'Dağılım: protein %'+a[0]+' · karbonhidrat %'+a[1]+' · yağ %'+a[2];
 }
 /* Kayıt serisi: bugünden (bugün henüz boşsa dünden) geriye, günlüğünde en az bir kayıt olan art arda gün sayısı (en çok 366) */
 function fStreak(){
