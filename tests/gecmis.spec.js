@@ -28,7 +28,7 @@ test.describe('Antrenman geçmişi', () => {
     const cards = page.locator('#ghList .gh');
     // Hiç seti işaretlenmemiş gün (26 Kasım) listede yok
     await expect(cards).toHaveCount(2);
-    await expect(page.locator('#ghSum')).toHaveText('Son 4 hafta: 2 antrenman · 7 set');
+    await expect(page.locator('#ghSum')).toHaveText('Son 4 hafta: 2 antrenman · 7 set. Kg grafiği için harekete dokun.');
     const first = cards.first();
     await expect(first).toHaveAttribute('data-gh', '2026-12-02');
     await expect(first.locator('.ghh')).toContainText('2 Aralık Çarşamba');
@@ -60,6 +60,33 @@ test.describe('Antrenman geçmişi', () => {
     await page.click('#cut nav a[data-v="bugun"]');
     await page.click('a[href="#gecmis"]');
     await expect(page.locator('#ghList .gh.on')).toHaveCount(0);
+  });
+  test('harekete dokununca sadece o hareketin günleri ve kg grafiği; Antrenman\'daki rekor satırından da açılır', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#gecmis');
+    await page.locator('#ghList .gh').first().locator('[data-ghx="Squat"]').click();
+    const box = page.locator('#ghEx');
+    await expect(box).toBeVisible();
+    await expect(box).toContainText('Squat');
+    await expect(box).toContainText('Rekor 90 kg · ilk 85 kg → son 90 kg (+5 kg)');
+    await expect(box.locator('svg.ghchart circle')).toHaveCount(2);
+    await expect(page.locator('#ghSum')).toBeHidden();
+    await expect(page.locator('#ghList .gh')).toHaveCount(2);
+    await page.locator('#ghList [data-ghx="Leg curl"]').click();
+    await expect(box).toContainText('Leg curl');
+    await expect(box).toContainText('kg kaydı yok');
+    await expect(page.locator('#ghList .gh')).toHaveCount(1);
+    await page.click('#ghAll');
+    await expect(box).toBeHidden();
+    await expect(page.locator('#ghList .gh')).toHaveCount(2);
+
+    await page.click('#cut nav a[data-v="bugun"]');
+    await page.locator('#exList .card.ex').first().locator('.agl').click();
+    await expect(page).toHaveURL(/#gecmis$/);
+    await expect(box).toContainText('Squat');
+    await page.click('#cut nav a[data-v="bugun"]');
+    await page.click('a[href="#gecmis"]');
+    await expect(box).toBeHidden();
   });
 });
 
