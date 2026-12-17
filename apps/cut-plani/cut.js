@@ -59,7 +59,7 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
       const w=WK()[k],done=S.sets[t]||{};let tot=0,ok=0;
       for(const [n,sc] of w.x){tot+=+sc||0;ok+=((done[n]||[]).slice(0,+sc||0)).filter(Boolean).length}
       rows.push({k:'Antrenman',v:w.n+' · '+ok+' / '+tot+' set',go:'bugun',on:()=>{sel=dow;renderWorkout()}});
-    }else rows.push({k:'Antrenman',v:'Dinlenme günü',go:'bugun',on:()=>{sel=dow;renderWorkout()}});
+    }else{const n=nextW(dow);rows.push({k:'Antrenman',v:'Dinlenme günü'+(n?' · sonraki '+n.lbl:''),go:'bugun',on:()=>{sel=dow;renderWorkout()}})}
     const c=C(),f=typeof sums==='function'?sums(dayLog(t)):null;
     if(f)rows.push({k:'Beslenme',v:nk(Math.round(f.kcal))+' / '+nk(c.kcalHi)+' kcal · '+nk(Math.round(f.p))+' g protein',go:'menu',on:()=>{fDate=null;renderAll()}});
     if(typeof SU_HEDEF==='function'){const ml=vnum(bodyOf(t).su)||0;rows.push({k:'Su',v:nf0(ml/1000)+' / '+nf0(SU_HEDEF()/1000)+' L',go:'menu',on:()=>{fDate=null;renderAll()}})}
@@ -258,6 +258,19 @@ function wDur(left,ok){
   const m=Math.max(5,Math.round(left*(45+(REST()||90))/300)*5);
   return (ok?' · kalan ~':' · yaklaşık ')+m+' dk';
 }
+/* Dinlenme gününden sonraki ilk antrenman (1–7 gün sonra). Etiket bugüne göre: bugün / yarın / gün adı.
+   Aynı haftadaysa (Pazartesi–Pazar) dokununca o güne geçilebilir. Sadece gösterim. */
+function nextW(d){
+  const base=new Date(dateFor(d)+'T12:00:00');
+  for(let i=1;i<=7;i++){
+    const nd=(d+i)%7,k=PLAN_OF(nd),w=k&&WK()[k];if(!w)continue;
+    const x=new Date(base);x.setDate(x.getDate()+i);const ds=fmt(x),t=new Date();t.setHours(12,0,0,0);
+    const diff=Math.round((x-t)/864e5);
+    return {d:nd,w,tm:C().times[nd]||'',same:dateFor(nd)===ds,lbl:diff===0?'bugün':diff===1?'yarın':(i===7?'gelecek ':'')+FULL[nd]};
+  }
+  return null;
+}
+const nextLine=n=>n.lbl+' · '+n.w.n+(n.tm?' · '+n.tm:'');
 function renderWorkout(){
   renderDays();
   const k=PLAN_OF(sel),date=dateFor(sel);$('sample').style.display=(S.cfg&&S.cfg.saved)?'none':'block';
@@ -265,7 +278,7 @@ function renderWorkout(){
   if(typeof tkWorkout==='function')tkWorkout(date);
   if(!k){
     $('wName').textContent='Dinlenme';$('wTime').textContent='';$('prog').textContent='';$('barI').style.width='0';$('wDone').hidden=true;
-    $('exList').dataset.key='';$('exList').innerHTML=`<div class="card rest"><h2>${sel===new Date().getDay()?'Bugün dinlen':'Dinlenme günü'}</h2><p class="mute" style="margin:0">Dinlenme günü. ${MODE(C())==='cut'?'8–10':'7–10'} bin adım at.</p></div>`;
+    $('exList').dataset.key='';$('exList').innerHTML=`<div class="card rest"><h2>${sel===new Date().getDay()?'Bugün dinlen':'Dinlenme günü'}</h2><p class="mute" style="margin:0">Dinlenme günü. ${MODE(C())==='cut'?'8–10':'7–10'} bin adım at.</p>${(n=>!n?'':n.same?`<button class="ghost nextw" data-nw="${n.d}">Sonraki antrenman: ${esc(nextLine(n))}</button>`:`<p class="mute nextw">Sonraki antrenman: ${esc(nextLine(n))}</p>`)(nextW(sel))}</div>`;
     return;
   }
   const w=WK()[k];const done=(S.sets[date]||{});
@@ -313,6 +326,7 @@ function renderWorkout(){
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.d;renderWorkout()});
 $('exList').addEventListener('click',e=>{
+  const nw=e.target.closest('button[data-nw]');if(nw){sel=+nw.dataset.nw;renderWorkout();return}
   const b=e.target.closest('button[data-ex]');if(!b)return;
   const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+b.dataset.ex][0],j=+b.dataset.s;
   S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];

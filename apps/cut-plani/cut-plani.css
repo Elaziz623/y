@@ -32,6 +32,7 @@
 .rps input.rp{width:44px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
 .rps input.rp::placeholder{color:var(--mute);opacity:.6}
 .rest{text-align:center;padding:28px 16px}.rest h2{font-size:36px;margin-bottom:8px}
+.rest .nextw{margin:14px auto 0;display:block;max-width:100%;font-size:15px}
 .note{font-size:14px;margin:14px 0}
 .wform{display:flex;gap:8px;margin:4px 0 14px}
 .wform #wDate{flex:0 0 auto;width:auto;font-size:16px;padding:0 8px;color:var(--ink)}
