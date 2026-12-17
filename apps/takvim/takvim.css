@@ -49,6 +49,7 @@
 .tkfr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0;text-align:left}
 .tkfr:last-child{border-bottom:0}
 .tkfr b{font-weight:600;text-align:right;font-size:15px}
+.tkanr b{text-align:left;min-width:0;overflow-wrap:anywhere}.tkanr .mute{flex:none;font-size:15px}
 #tk select,#tk .tkin,.tkrow input{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #tk .tkin{margin:0 0 12px}
 #tk .tkin[hidden],.tkinl[hidden],.tkwdays[hidden],#tk .fld[hidden],#tk input[hidden]{display:none}

@@ -77,6 +77,12 @@ const anAt=x=>tkDate(x.d).getTime()+(x.s?tkMin(x.s):540)*6e4;
 function anLate(x){if(x.ok||!x.d)return false;const t=today();return x.d<t||(x.d===t&&!!x.s&&x.s<anNowHM())}
 /* Tekrarlanan anımsatıcının bir sonraki günü (yoksa null) */
 function anNext(x){for(let k=1;k<=4000;k++){const d=tkAdd(x.d,k);if(x.u&&d>x.u)return null;if(tkIsStart(x,d))return d}return null}
+/* Y Takvim gün görünümü için: o güne düşen açık anımsatıcılar (tekrarlananın sonraki günleri dahil), saate göre. Sadece okur. */
+function anOfDay(d){
+  if(!anLoaded)return [];
+  return Object.entries(AN).filter(([,x])=>!x.ok&&x.d&&(x.d===d||(!!x.r&&d>x.d&&(!x.u||d<=x.u)&&tkIsStart(x,d))))
+    .sort((a,b)=>(a[1].s||'09:00').localeCompare(b[1].s||'09:00')||String(a[1].n).localeCompare(String(b[1].n),'tr'));
+}
 const anWeekday=x=>x.r==='h'&&Array.isArray(x.w)&&x.w.join()==='1,2,3,4,5';
 function anRepText(x){
   if(!x.r)return '';
@@ -147,6 +153,7 @@ function anStart(uid){
     anRaw={r:Object.assign({},(m&&m.r)||{}),l:(m&&m.l)||null};
     AN=anParse(m);anLists=anParseLists(m&&m.l);
     anMeta=snap.metadata;anLoaded=true;anSt();anRender();anTick();
+    if(location.hash==='#takvim'&&typeof tkRenderDay==='function')tkRenderDay();
   },()=>{$('anSt').textContent='Veriler okunamadı'});
   anSt();
 }
@@ -249,7 +256,7 @@ function anNav(go,u){
   window.addEventListener('hashchange',show,{once:true});
   if(typeof go==='string')location.replace('#'+go);else go();
 }
-const anBack=()=>navDone('anliste',['anliste','animsatici']);
+const anBack=()=>navDone('anliste',['anliste','animsatici','takvim']);
 function anRowClick(e){
   const c=e.target.closest('[data-anck]');if(c){const u=anToggle(c.dataset.anck);if(u)undoBar(u[0],u[1]);return}
   const b=e.target.closest('[data-ane]');if(b&&AN[b.dataset.ane]){anEdit=b.dataset.ane;location.hash='anform'}
@@ -450,7 +457,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 SUBS.push({screen:'an',views:AN_VIEWS,
   open(h){
-    const back={animsatici:'#ana',anliste:'#animsatici',anform:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
+    const back={animsatici:'#ana',anliste:'#animsatici',anform:navFrom==='takvim'?'#takvim':'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
     $('anBack').href=back;
     $('anBack').setAttribute('aria-label',h==='animsatici'?'Ana menü':'Geri');
     $('anAdd').hidden=h==='anform'||h==='anlform'||(h==='anliste'&&anCur==='bitti');
