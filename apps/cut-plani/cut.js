@@ -898,7 +898,7 @@ function fillCfg(){
 /* Haftalık değişim satırı hedef türüne göre: yağ vermede kayıp, kas kazanmada artış, korumada gizli */
 function cfgMode(){
   const m=$('cMode').value,c=C(),row=$('cLRow');
-  row.hidden=m==='koru';$('cLLbl').textContent=m==='bulk'?'Haftalık artış (kg)':'Haftalık kayıp (kg)';
+  row.hidden=m==='koru';$('cLLbl').textContent=m==='bulk'?'Haftalık artış (kg)':'Haftalık kayıp (kg)';{const w=m==='bulk'?'Haftalık artış':'Haftalık kayıp';$('cLLo').setAttribute('aria-label',w+' en az');$('cLHi').setAttribute('aria-label',w+' en çok')}
   const [lo,hi]=m==='bulk'?(hasRange(c,'gain')?[c.gainLo,c.gainHi]:[0.1,0.25]):(c.lossHi>0?[c.lossLo,c.lossHi]:[DEF.lossLo,DEF.lossHi]);
   $('cLLo').value=lo;$('cLHi').value=hi;
 }
