@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.87.0 — 2026-12-18
+- Ana menü: "Merhaba" yerine saate göre selam (Günaydın, İyi günler, İyi akşamlar, İyi geceler).
+
 ## 1.86.0 — 2026-12-18
 - Y Fit › Antrenman geçmişi: "Son 12 hafta" takvimi (antrenman günleri set sayısına göre koyu; dokununca o gün açılır).
 
