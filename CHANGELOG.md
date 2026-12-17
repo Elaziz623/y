@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.74.0 — 2026-12-18
+- Y Takvim: ay görünümünde anımsatıcısı olan günlerde küçük halka (tekrarlananın sadece sıradaki günü).
+
 ## 1.73.0 — 2026-12-18
 - Y Anımsatıcı: tekrarlanmayan anımsatıcıyı düzenlerken "Ertele: 1 saat sonra / Yarın" düğmeleri; geri alınabilir.
 - Takvimden açılan anımsatıcıda geri ve Vazgeç takvime döner.
