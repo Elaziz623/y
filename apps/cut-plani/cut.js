@@ -252,7 +252,7 @@ function renderWorkout(){
   $('dayName').textContent=FULL[sel]+(sel===new Date().getDay()?' · bugün':'');
   if(typeof tkWorkout==='function')tkWorkout(date);
   if(!k){
-    $('wName').textContent='Dinlenme';$('wTime').textContent='';$('prog').textContent='';$('barI').style.width='0';
+    $('wName').textContent='Dinlenme';$('wTime').textContent='';$('prog').textContent='';$('barI').style.width='0';$('wDone').hidden=true;
     $('exList').dataset.key='';$('exList').innerHTML=`<div class="card rest"><h2>${sel===new Date().getDay()?'Bugün dinlen':'Dinlenme günü'}</h2><p class="mute" style="margin:0">Dinlenme günü. ${MODE(C())==='cut'?'8–10':'7–10'} bin adım at.</p></div>`;
     return;
   }
@@ -292,6 +292,7 @@ function renderWorkout(){
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
+  wDoneRender(w,date,tot>0&&ok===tot);
   $('barI').style.width=(tot?ok/tot*100:0)+'%';
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.d;renderWorkout()});
@@ -302,6 +303,16 @@ $('exList').addEventListener('click',e=>{
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart();
 });
+/* Tüm setler bitince tebrik kartı: set sayısı ve o gün kırılan rekorlar (sadece gösterim) */
+function wDoneRender(w,date,on){
+  const box=$('wDone');box.hidden=!on;if(!on)return;
+  const h=agHist(date),ag=((S.body||{})[date]||{}).ag||{},prs=[];
+  for(const [n] of w.x){const o=h[n],kg=ag[n];if(o&&typeof kg==='number'&&kg>o.r&&!prs.some(p=>p[0]===n))prs.push([n,kg])}
+  const tot=w.x.reduce((a,x)=>a+(+x[1]||0),0);
+  $('wDoneT').textContent=(date===today()?'Bugünkü antrenman bitti: ':'Antrenman bitti: ')+tot+' set.';
+  $('wDoneR').innerHTML=prs.map(([n,kg])=>`<li><span>${esc(n)}</span><b class="num">${esc(agKg(kg))}</b></li>`).join('');
+  $('wDoneRH').hidden=!prs.length;
+}
 /* Hareket geçmişi (isteğe bağlı): bir hareketin en az bir seti işaretliyse o günün kg'ı S.body[gün].ag[hareket]
    olarak saklanır (ay belgesindeki body alanı). S.kg sadece son değeri tutar; ag ile "Geçen sefer" ve "Rekor" gösterilir.
    Eski günlerde ag yoktur; geçmiş bu sürümden sonra birikir. Hareket adına göre tutulur (S.kg gibi). */
