@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.65.0 — 2026-12-17
+- Antrenman geçmişi: "Seri: N hafta üst üste antrenman yaptın" (en az bir antrenman yapılan art arda haftalar).
+
 ## 1.64.0 — 2026-12-17
 - Antrenman: set sayacının yanında tahmini süre ("yaklaşık 45 dk", başladıktan sonra "kalan ~40 dk"); dinlenme süresi ayarına göre hesaplanır.
 
