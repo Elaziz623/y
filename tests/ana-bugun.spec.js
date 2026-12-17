@@ -54,6 +54,16 @@ test.describe('Ana menü Bugün kartı', () => {
     await expect(page).toHaveURL(/#kilo$/);
   });
 
+  test('bugün sırada etkinlik kalmadıysa sonraki gün gösterilir, dokununca o gün açılır', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-09T16:00:00+01:00') });
+    await page.goto('/#ana');
+    const row = page.locator('#hTodayL .htr').filter({ hasText: 'Takvim' });
+    await expect(row).toHaveText(/2 etkinlik · sonraki yarın 08:00 Yarın/);
+    await row.click();
+    await expect(page).toHaveURL(/#takvim$/);
+    await expect(page.locator('#tkGrid button.sel')).toHaveAttribute('data-tkd', '2026-12-10');
+  });
+
   test('veri değişince kart güncellenir', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#ana');

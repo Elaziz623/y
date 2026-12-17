@@ -864,13 +864,16 @@ SUBS.push({screen:'tk',views:TK_VIEWS,
   today(){
     if(!tkLoaded)return [];
     const t=today(),ev=tkDay(t),hol=tkHolOf(t),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    let v;
+    let v,go=t;
+    const nx=ev.find(x=>x.o===t&&x.e.s&&x.e.s>=hm);
     if(!ev.length)v=hol||'Etkinlik yok';
-    else{
-      const nx=ev.find(x=>x.o===t&&x.e.s&&x.e.s>=hm);
-      v=ev.length+' etkinlik'+(nx?' · sıradaki '+nx.e.s+' '+nx.e.n:'');
+    else v=ev.length+' etkinlik'+(nx?' · sıradaki '+nx.e.s+' '+nx.e.n:'');
+    /* Bugün sırada etkinlik kalmadıysa önümüzdeki 14 günde başlayan ilk etkinlik; dokununca o gün açılır */
+    if(!nx)for(let k=1;k<=14;k++){
+      const d=tkAdd(t,k),x=tkDay(d).find(y=>y.o===d);
+      if(x){v+=' · sonraki '+(k===1?'yarın':k<7?TK_DAYS[tkDate(d).getDay()]:tkShort(d))+(x.e.s?' '+x.e.s:'')+' '+x.e.n;go=d;break}
     }
-    return [{k:'Takvim',v,go:'takvim',on:()=>{tkSel=t;tkMon=t.slice(0,7)}}];
+    return [{k:'Takvim',v,go:'takvim',on:()=>{tkSel=go;tkMon=go.slice(0,7)}}];
   },
   start(uid){tkStart(uid)},
   stop(){tkStop()},
