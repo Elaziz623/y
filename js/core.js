@@ -15,6 +15,8 @@ const FIREBASE_CONFIG={
 /* Başka bir sitenin içinde (iframe) açılırsa gösterme: tıklama tuzağına (clickjacking) karşı */
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.href=location.href}catch(e){}}
 const $=id=>document.getElementById(id);
+/* Türkçe alfabetik karşılaştırma; tek Collator (localeCompare(x,'tr') her çağrıda yenisini kurar, uzun listelerde yavaş) */
+const trCmp=new Intl.Collator('tr').compare;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Uygulama rafı: yeni uygulamalar buraya eklenir ---------- */
