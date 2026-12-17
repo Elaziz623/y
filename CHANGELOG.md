@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.38.0 — 2026-12-17
+- Uygulamada beklenmedik bir hata olursa, kişisel veri olmadan sessizce kaydedilir ve düzeltilmek üzere geliştiriciye iletilir (saatte en fazla 1 kez)
+
 ## 1.37.1 — 2026-12-16
 - Y Takvim: "Tüm gün" etkinlikler bazen saatli etkinliklerin altına düşüyordu; artık gün görünümünde, listede ve Antrenman'daki takvim kartında hep en üstte, saatliler saat sırasıyla altında.
 
