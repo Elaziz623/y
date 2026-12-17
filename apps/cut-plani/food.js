@@ -95,12 +95,15 @@ function renderWeek(){
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=fmt(d);days.push([k,sums(dayLog(k))])}
   const max=Math.max(c.kcalHi*1.2,...days.map(([,s])=>s.kcal));
   $('fWeek').innerHTML=days.map(([k,s])=>{const [y,m,dd]=k.split('-').map(Number);const wd=SHORT[new Date(y,m-1,dd).getDay()];
-    return `<div class="fwc"><span class="fwv num">${s.kcal?nk(s.kcal):''}</span><div class="fwb"><i class="${s.kcal>c.kcalHi?'over':''}" style="height:${s.kcal/max*100}%"></i><em style="bottom:${c.kcalHi/max*100}%"></em></div><span class="fwd">${wd}</span></div>`}).join('');
+    return `<button type="button" class="fwc${k===(fDate||today())?' on':''}" data-fw="${k}" aria-label="${esc(pretty(k))} günlüğü"><span class="fwv num">${s.kcal?nk(s.kcal):''}</span><div class="fwb"><i class="${s.kcal>c.kcalHi?'over':''}" style="height:${s.kcal/max*100}%"></i><em style="bottom:${c.kcalHi/max*100}%"></em></div><span class="fwd">${wd}</span></button>`}).join('');
   const had=days.filter(([,s])=>s.kcal>0);
   const sr=fStreak();
   $('fStreak').hidden=sr<2;$('fStreak').textContent=sr>=2?'Kayıt serisi: '+sr+' gün üst üste günlük tuttun.':'';
-  $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+nk(c.kcalHi)+' kcal hedef.':'Henüz kayıt yok.';
+  $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+nk(c.kcalHi)+' kcal hedef.'+fHit(had,c)+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';
 }
+/* Kayıt olan günlerden kaçında kalori hedef aralığında ve protein en az alt sınırda */
+function fHit(had,c){const n=had.filter(([,s])=>s.kcal>=c.kcalLo&&s.kcal<=c.kcalHi&&s.p>=c.protLo).length;return ' Hedefte kaldığın gün: '+n+' / '+had.length+'.'}
+$('fWeek').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b)return;fEdit=null;fDate=b.dataset.fw;renderFood();window.scrollTo(0,0)});
 $('fPrev').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);fDate=fmt(new Date(y,m-1,d-1));renderFood()});
 $('fNext').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);const n=fmt(new Date(y,m-1,d+1));if(n<=today()){fDate=n;renderFood()}});
 /* ---------- Hızlı ekleme: önceki günü kopyala, son yediklerin ----------
