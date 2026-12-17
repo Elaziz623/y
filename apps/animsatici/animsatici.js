@@ -83,6 +83,8 @@ function anOfDay(d){
   return Object.entries(AN).filter(([,x])=>!x.ok&&x.d&&(x.d===d||(!!x.r&&d>x.d&&(!x.u||d<=x.u)&&tkIsStart(x,d))))
     .sort((a,b)=>(a[1].s||'09:00').localeCompare(b[1].s||'09:00')||String(a[1].n).localeCompare(String(b[1].n),'tr'));
 }
+/* Y Takvim ay görünümü için: açık anımsatıcıların günleri (tekrarlananın sadece sıradaki günü) */
+function anDates(){const s=new Set();if(anLoaded)for(const x of Object.values(AN))if(!x.ok&&x.d)s.add(x.d);return s}
 const anWeekday=x=>x.r==='h'&&Array.isArray(x.w)&&x.w.join()==='1,2,3,4,5';
 function anRepText(x){
   if(!x.r)return '';
@@ -153,7 +155,7 @@ function anStart(uid){
     anRaw={r:Object.assign({},(m&&m.r)||{}),l:(m&&m.l)||null};
     AN=anParse(m);anLists=anParseLists(m&&m.l);
     anMeta=snap.metadata;anLoaded=true;anSt();anRender();anTick();
-    if(location.hash==='#takvim'&&typeof tkRenderDay==='function')tkRenderDay();
+    if(location.hash==='#takvim'&&typeof tkRender==='function')tkRender();
   },()=>{$('anSt').textContent='Veriler okunamadı'});
   anSt();
 }

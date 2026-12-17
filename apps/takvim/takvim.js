@@ -259,15 +259,17 @@ function tkRender(){
   $('tkMonth').textContent=first.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
   $('tkWd').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${TK_DS[(i+f0)%7]}</span>`).join('');
   const off=(first.getDay()-f0+7)%7,cells=Math.ceil((off+tkDim(first))/7)*7;
-  let h='';
+  let h='',anAny=false;
+  /* Y Anımsatıcı: açık anımsatıcının günü (tekrarlananın sadece sıradaki günü) küçük halkayla */
+  const anD=typeof anDates==='function'?anDates():new Set();
   for(let i=0;i<cells;i++){
-    const dt=new Date(y,m-1,1-off+i),d=fmt(dt),ev=tkDay(d),fit=tkFit(d).sets>0,hol=tkHolOf(d);
+    const dt=new Date(y,m-1,1-off+i),d=fmt(dt),ev=tkDay(d),fit=tkFit(d).sets>0,hol=tkHolOf(d),an=anD.has(d);if(an)anAny=true;
     const chips=(hol?[`<span class="ch hol">${esc(hol)}</span>`]:[]).concat(ev.map(x=>`<span class="ch" style="--c:${tkC(x.e)}">${esc(x.e.n)}</span>`));
     const more=chips.length>3?chips.length-2:0,show=more?chips.slice(0,2):chips;
-    const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?', '+ev.length+' etkinlik':'')+(fit?', antrenman yapıldı':'');
-    h+=`<button type="button" data-tkd="${d}" class="${dt.getMonth()!==m-1?'out':''}${d===t?' now':''}${d===tkSel?' sel':''}${hol?' red':''}" aria-pressed="${d===tkSel}" aria-label="${esc(lbl)}"><span class="dn"><span class="num">${dt.getDate()}</span>${fit?'<b class="fit"></b>':''}</span>${show.join('')}${more?`<span class="more">+${more}</span>`:''}</button>`;
+    const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?', '+ev.length+' etkinlik':'')+(fit?', antrenman yapıldı':'')+(an?', anımsatıcı var':'');
+    h+=`<button type="button" data-tkd="${d}" class="${dt.getMonth()!==m-1?'out':''}${d===t?' now':''}${d===tkSel?' sel':''}${hol?' red':''}" aria-pressed="${d===tkSel}" aria-label="${esc(lbl)}"><span class="dn"><span class="num">${dt.getDate()}</span>${fit?'<b class="fit"></b>':''}${an?'<i class="anm"></i>':''}</span>${show.join('')}${more?`<span class="more">+${more}</span>`:''}</button>`;
   }
-  $('tkGrid').innerHTML=h;
+  $('tkGrid').innerHTML=h;$('tkLegAn').hidden=!anAny;
   tkRenderDay();
   if(location.hash==='#tkliste')tkRenderList();
 }
