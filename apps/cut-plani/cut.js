@@ -568,7 +568,8 @@ $('exList').addEventListener('change',e=>{
 
 let wAll=false;
 function sortedW(){return S.w.slice().sort((a,b)=>a.d<b.d?-1:1)}
-function avg7(list,idx){const end=new Date(list[idx].d);const xs=list.filter((p,i)=>i<=idx&&(end-new Date(p.d))/864e5<7);return xs.reduce((s,p)=>s+p.kg,0)/xs.length}
+/* 7 günlük ortalama: list tarihe göre sıralı (sortedW); idx'ten geriye, son 7 gün içindekiler. Geriye taradığı için O(7), grafik ve tahminler 1 yıllık veride de hızlı. */
+function avg7(list,idx){const end=new Date(list[idx].d);let s=0,n=0;for(let i=idx;i>=0&&(end-new Date(list[i].d))/864e5<7;i--){s+=list[i].kg;n++}return s/n}
 // Hedefe varış tahmini: son 4 haftanın 7 günlük ortalamalarına doğru uydurulur (en küçük kareler). Veri yazmaz.
 function goalEta(L,c){
   if(!L.length)return '';
