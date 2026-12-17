@@ -39,4 +39,21 @@ test.describe('Antrenman bitti kartı', () => {
     await page.locator('#days button[data-d="0"]').click();
     await expect(box).toBeHidden();
   });
+
+  test('Paylaş: hareketler, kg, tekrarlar ve rekor metin olarak', async ({ page }) => {
+    await page.addInitScript(() => { window.__shared = null; navigator.share = async d => { window.__shared = d; }; });
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    await page.locator('#exList .card.ex').filter({ hasText: 'Plank' }).locator('button[data-ex]').nth(2).click();
+    await page.evaluate(() => { S.body['2026-12-09'] = Object.assign({}, S.body['2026-12-09'], { rp: { Squat: [5, 5, 4, 4] } }); save(); });
+    await page.click('#wShare');
+    const d = await page.evaluate(() => window.__shared);
+    expect(d.title).toBe('Lower A · 9 Ara');
+    const L = d.text.split('\n');
+    expect(L[1]).toBe('20 set · 1.575 kg hacim');
+    expect(L).toContain('- Squat 87,5 kg × 5, 5, 4, 4');
+    expect(L).toContain('- Leg press 100 kg · 3 set');
+    expect(L).toContain('- Plank · 3 set');
+    expect(L[L.length - 1]).toBe('Yeni rekor: Squat 87,5 kg');
+  });
 });
