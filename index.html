@@ -160,6 +160,7 @@
   <div id="prog" class="num mute" style="font-size:14px"></div>
   <div class="bar"><i id="barI" style="width:0"></i></div>
   <div id="exList"></div>
+  <a class="ghost flink ghlink" href="#gecmis">Antrenman geçmişi</a>
   <div id="restT" class="restt" role="timer" aria-live="off" hidden><span class="mute">Dinlen</span><b id="restN" class="num">1:30</b><button class="ghost" type="button" id="restAdd">+30 sn</button><button class="ghost" type="button" id="restSkip">Geç</button></div>
   <p class="note mute">Ana hareketlerde 2–3 dk, diğerlerinde 60–90 sn dinlen. Setleri tükenişe 1–2 tekrar kala bitir. <span id="wNote">Yağ verirken ağırlığı düşürme; tekrar düşerse set sayısını 1 azalt.</span></p>
 </section>
@@ -270,6 +271,12 @@
 <section id="v-program" class="view" aria-label="Program oluştur">
   <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Program oluştur</h2></div>
   <div id="pBody"></div>
+</section>
+<section id="v-gecmis" class="view" aria-label="Antrenman geçmişi">
+  <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Antrenman geçmişi</h2></div>
+  <p class="mute fsm" id="ghSum" style="margin:0 0 12px"></p>
+  <div id="ghList"></div>
+  <button class="ghost" type="button" id="ghMore" hidden style="margin-top:10px;width:100%">Daha eski antrenmanlar</button>
 </section>
 <section id="v-hafta" class="view" aria-label="Haftalık plan">
   <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Haftalık plan</h2></div>

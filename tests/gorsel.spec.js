@@ -17,7 +17,7 @@ const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, pa
 const SABIT = new Date(2026, 5, 17, 10, 0, 0); // 17 Haziran 2026 Çarşamba 10:00
 const SCREENS = [
   ['ana', '#home'], ['bugun', '#v-bugun'], ['kilo', '#v-kilo'], ['menu', '#v-menu'], ['plan', '#v-plan'],
-  ['ayarlar', '#v-ayarlar'], ['program', '#v-program'], ['hedef', '#v-hedef'], ['hafta', '#v-hafta'],
+  ['ayarlar', '#v-ayarlar'], ['program', '#v-program'], ['hedef', '#v-hedef'], ['hafta', '#v-hafta'], ['gecmis', '#v-gecmis'],
   ['takvim', '#v-takvim'], ['etkinlik', '#v-etkinlik'], ['tkliste', '#v-tkliste'], ['tkayar', '#v-tkayar'], ['hesap', '#s-hesap']
 ];
 
