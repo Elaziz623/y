@@ -19,6 +19,25 @@ test.describe('Antrenman geçmişi', () => {
       body: { '2026-12-02': J({ ag: { Squat: 90 } }) } }
   } } });
 
+  test('Son 12 hafta takvimi: antrenman günleri koyu, dokununca o gün seçilir', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#gecmis');
+    const tk = page.locator('#ghTk');
+    await expect(tk).toBeVisible();
+    await expect(tk).toContainText('2 antrenman günü');
+    await expect(tk.locator('.ghtk > *')).toHaveCount(84);
+    await expect(tk.locator('[data-ghd]')).toHaveCount(2);
+    await expect(tk.locator('.tdy')).toHaveCount(1);
+    await expect(tk.locator('.fut')).toHaveCount(4); // Per–Paz
+    const b = tk.locator('[data-ghd="2026-11-25"]');
+    await expect(b).toHaveAttribute('aria-label', /: 4 set$/);
+    await b.click();
+    await expect(page.locator('#ghList .gh.on')).toHaveAttribute('data-gh', '2026-11-25');
+    // Hareket seçilince gizlenir
+    await page.locator('#ghList [data-ghx="Squat"]').first().click();
+    await expect(tk).toBeHidden();
+  });
+
   test('Antrenman sekmesinden açılır; günler yeniden eskiye, kg ve rekor görünür', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');

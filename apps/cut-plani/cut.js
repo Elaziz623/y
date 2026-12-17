@@ -452,7 +452,7 @@ function renderGecmis(){
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
   const wk=ghWeek(days),sr=ghSeri(days,t);
   $('ghSum').textContent=days.length?`${wk?wk+' ':''}${sr>=2?'Seri: '+sr+' hafta üst üste antrenman yaptın. ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
-  ghRenderEx();ghRenderKas(days,t);ghRenderHac(days,t);ghRenderRek(t);
+  ghRenderEx();ghRenderTk(days,t);ghRenderKas(days,t);ghRenderHac(days,t);ghRenderRek(t);
   if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
   if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
   let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
@@ -506,6 +506,28 @@ function ghHacim(days,t){
   ws.forEach(w=>w.v=Math.round(w.v));
   return ws;
 }
+/* Son 12 hafta takvimi: her sütun bir hafta (Pazartesi üstte), antrenman günleri set sayısına göre koyu. Dokununca o gün listede açılır. */
+function ghTkDays(days,t){
+  const [y,m,d]=wMon(t).split('-').map(Number),by={},out=[];
+  for(const x of days)by[x.d]=x.n;
+  for(let i=-77;i<7;i++){const k=fmt(new Date(y,m-1,d+i));out.push({d:k,n:by[k]||0,f:k>t})}
+  return out;
+}
+function ghRenderTk(days,t){
+  const box=$('ghTk');
+  if(ghEx||!days.length){box.hidden=true;box.innerHTML='';return}
+  const L=ghTkDays(days,t),cnt=L.filter(x=>x.n).length;
+  box.hidden=false;
+  box.innerHTML=`<h3>Son 12 hafta</h3><p class="mute fsm" style="margin:0">${cnt} antrenman günü. Her sütun bir hafta, Pazartesi üstte.</p><div class="ghtk">`+L.map(x=>{
+    if(x.f)return '<i class="fut"></i>';
+    if(!x.n)return `<i${x.d===t?' class="tdy"':''}></i>`;
+    return `<button type="button" class="l${x.n>=15?3:x.n>=8?2:1}${x.d===t?' tdy':''}" data-ghd="${x.d}" aria-label="${esc(pretty(x.d)+': '+x.n+' set')}"></button>`;
+  }).join('')+'</div>';
+}
+$('ghTk').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ghd]');if(!b)return;ghFocus=b.dataset.ghd;renderGecmis();
+  const f=$('ghList').querySelector(`[data-gh="${ghFocus}"]`);if(f)f.scrollIntoView({block:'center'});
+});
 function ghRenderHac(days,t){
   const box=$('ghHac'),ws=ghEx?[]:ghHacim(days,t),max=Math.max(0,...ws.map(w=>w.v));
   if(!max){box.hidden=true;box.innerHTML='';return}
