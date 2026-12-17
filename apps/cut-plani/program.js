@@ -21,6 +21,26 @@ const EXL={
  core:[['Plank','gdb',0,''],['Dead bug','gdb',0,''],['Yan plank','gdb',0,''],['Hanging leg raise','g',2,'bel'],['Kablo crunch','g',1,'bel'],['Bird dog','gdb',0,'']],
  cardio:[['Kardiyo: tempolu yürüyüş, bisiklet ya da eliptik','gdb',0,'']]
 };
+/* Kas grubu (Antrenman geçmişi › son 7 gün): önce hareket kütüphanesi, yoksa addan tahmin; bilinmiyorsa null */
+const KAS_GRUP={squat:'Bacak',lunge:'Bacak',legx:'Bacak',hinge:'Kalça ve arka bacak',calf:'Baldır',hpush:'Göğüs',vpush:'Omuz',delt:'Omuz',hpull:'Sırt',vpull:'Sırt',bi:'Kol',tri:'Kol',core:'Karın'};
+const KAS_SIRA=['Göğüs','Sırt','Omuz','Kol','Bacak','Kalça ve arka bacak','Baldır','Karın'];
+const KAS_AD=new Map(Object.entries(EXL).flatMap(([g,xs])=>KAS_GRUP[g]?xs.map(x=>[x[0].toLocaleLowerCase('tr-TR'),KAS_GRUP[g]]):[]));
+const KAS_RE=[[/calf|baldır/,'Baldır'],[/deadlift|hip thrust|glute|kalça|leg curl/,'Kalça ve arka bacak'],[/squat|leg press|lunge|leg ext|bacak|step-up/,'Bacak'],[/bench|chest|göğüs|şınav|push-?up|fly|dips/,'Göğüs'],[/row|pulldown|pull-?up|chin|barfiks|sırt/,'Sırt'],[/shoulder|omuz|overhead|lateral|raise|face pull/,'Omuz'],[/curl|triceps|biceps|kol/,'Kol'],[/plank|crunch|karın|abs|leg raise|dead bug/,'Karın']];
+function kasOf(n){
+  const k=String(n||'').trim().toLocaleLowerCase('tr-TR');if(!k)return null;
+  if(KAS_AD.has(k))return KAS_AD.get(k);
+  for(const [re,g] of KAS_RE)if(re.test(k))return g;
+  return null;
+}
+/* Son 7 gün (bugün dahil) kas grubu başına set sayısı ve son çalışılan gün; days: ghDays() çıktısı */
+function kasOzet(days,t){
+  const [y,m,d]=t.split('-').map(Number),from=fmt(new Date(y,m-1,d-6)),out={};
+  for(const x of days){
+    if(x.d<from||x.d>t)continue;
+    for(const [n,k] of x.ex){const g=kasOf(n);if(!g)continue;const o=out[g]=out[g]||{n:0,d:x.d};o.n+=k;if(x.d>o.d)o.d=x.d}
+  }
+  return out;
+}
 /* Düzenleme ekranındaki öneri listesi için tüm hareket adları */
 const EX_NAMES=[...new Set(Object.values(EXL).flat().map(e=>e[0]))].sort((a,b)=>a.localeCompare(b,'tr'));
 const COMPOUND=new Set(['squat','hinge','lunge','hpush','vpush','hpull','vpull']);

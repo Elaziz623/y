@@ -295,3 +295,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .wdr{list-style:none;margin:4px 0 0;padding:0}
 .wdr:empty{display:none}
 .wdr li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:14px}
+/* Antrenman geçmişi › kas grupları */
+.ghkas{margin-bottom:12px}
+.ghkas h3{font-size:18px;margin:0 0 4px}
+.kasr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}

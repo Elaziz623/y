@@ -384,7 +384,7 @@ function renderGecmis(){
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
   const wk=ghWeek(days);
   $('ghSum').textContent=days.length?`${wk?wk+' ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
-  ghRenderEx();
+  ghRenderEx();ghRenderKas(days,t);
   if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
   if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
   let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
@@ -407,6 +407,17 @@ function ghWeek(days){
   const plan=[1,2,3,4,5,6,0].filter(d=>PLAN_OF(d));if(!plan.length)return '';
   const done=new Set(days.map(x=>x.d)),n=plan.filter(d=>done.has(dateFor(d))).length;
   return `Bu hafta: ${n} / ${plan.length} antrenman${n>=plan.length?' (tamam!)':''}.`;
+}
+/* Son 7 günde hangi kas grubu kaç set çalıştı, ne zaman (program.js kasOzet); dinlenmiş gruplar tek satır */
+function ghRenderKas(days,t){
+  const box=$('ghKas'),o=!ghEx&&days.length&&typeof kasOzet==='function'?kasOzet(days,t):null;
+  if(!o||!Object.keys(o).length){box.hidden=true;box.innerHTML='';return}
+  const [y,m,d]=t.split('-').map(Number),now=new Date(y,m-1,d);
+  const ago=s=>{const [a,b,c]=s.split('-').map(Number),n=Math.round((now-new Date(a,b-1,c))/864e5);return n===0?'bugün':n===1?'dün':n+' gün önce'};
+  const on=KAS_SIRA.filter(g=>o[g]),off=KAS_SIRA.filter(g=>!o[g]);
+  box.hidden=false;
+  box.innerHTML='<h3>Son 7 gün kas grupları</h3><ul class="ghl">'+on.map(g=>`<li><div class="kasr"><span>${esc(g)}</span><span class="num mute">${o[g].n} set · ${esc(ago(o[g].d))}</span></div></li>`).join('')+'</ul>'
+    +(off.length?`<p class="mute fsm" style="margin:8px 0 0">Son 7 günde çalışmadığın: ${esc(off.join(', '))}</p>`:'');
 }
 /* Seçili hareketin kg geçmişi: ag kayıtlarından çizgi grafik, ilk/son/rekor */
 function ghExHist(n){
