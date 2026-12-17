@@ -83,3 +83,23 @@ test('gecikmiş anımsatıcı listede bugünün altında', async ({ page }) => {
   const late = page.locator('#tkLst .tkanev').filter({ hasText: 'Fatura öde' });
   await expect(late).toContainText('Gecikmiş · 10 Ara');
 });
+
+test('takvimde seçili güne anımsatıcı ekle; kaydedince takvime döner, geçmiş günde düğme yok', async ({ page }) => {
+  await page.clock.install({ time: PERSEMBE });
+  await page.goto('/#takvim');
+  await page.locator('#tkGrid [data-tkd="2026-12-14"]').click();
+  await expect(page.locator('#tkAnAdd')).toBeVisible();
+  await page.click('#tkAnAdd');
+  await expect(page).toHaveURL(/#anform$/);
+  await expect(page.locator('#anD')).toHaveValue('2026-12-14');
+  await page.fill('#anN', 'Diş hekimi');
+  await page.fill('#anS', '10:00');
+  await page.click('#anForm button[type=submit]');
+  await expect(page).toHaveURL(/#takvim$/);
+  await expect(page.locator('#tkAnL .tkanr', { hasText: 'Diş hekimi' })).toContainText('10:00');
+  const x = await page.evaluate(() => Object.values(window.__fb.docs['users/u-recep/apps/animsatici'].r).map(JSON.parse).find(v => v.n === 'Diş hekimi'));
+  expect(x).toMatchObject({ d: '2026-12-14', s: '10:00' });
+  expect(x.l).toBeUndefined();
+  await page.locator('#tkGrid [data-tkd="2026-12-09"]').click();
+  await expect(page.locator('#tkAnAdd')).toBeHidden();
+});

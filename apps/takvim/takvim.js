@@ -304,10 +304,13 @@ function tkRenderDay(){
   /* Y Anımsatıcı: o güne düşen açık anımsatıcılar; dokununca düzenleme açılır */
   const an=typeof anOfDay==='function'?anOfDay(d):[];
   $('tkAn').hidden=!an.length;
+  /* Bugün ve sonrası için o güne yeni anımsatıcı (Y Anımsatıcı yüklüyse) */
+  $('tkAnAdd').hidden=typeof anOfDay!=='function'||d<t;
   $('tkAnL').innerHTML=an.map(([id,x])=>`<button type="button" class="tkfr tkanr" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button>`).join('');
 }
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
 $('tkAnL').addEventListener('click',e=>tkOpenAn(e.target.closest('[data-tkan]')));
+$('tkAnAdd').addEventListener('click',()=>{if(typeof AN==='undefined')return;anEdit=null;anNewFor={l:AN_DEF,d:tkSel};location.hash='anform'});
 $('tkGrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-tkd]');if(!b)return;
   /* Seçili güne tekrar dokununca o güne yeni etkinlik */
