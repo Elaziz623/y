@@ -38,3 +38,19 @@ jobs:
           path: test-results/ekranlar/
           retention-days: 14
           if-no-files-found: ignore
+
+  # Firestore kuralları (firestore.rules) emülatörde test edilir. main'deki kurallar y-data köprüsü tarafından
+  # Firebase'e otomatik yüklenir; köprü sadece bu iş main'de yeşilse yükler (bkz. y-data bridge/kurallar.js).
+  kurallar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:kurallar

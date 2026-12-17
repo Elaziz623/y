@@ -26,14 +26,16 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 | `js/hata.js` | Uygulama içi hata kaydı (yakalanmayan hatalar → `errors/`, kişisel veri temizlenir). `core.js`'ten önce yüklenir. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker. |
 | `sw.js` | Çevrimdışı önbellek. Dosya eklersen/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
-| `firestore.rules` | Firestore kurallarının kopyası. Konsola elle yüklenir. Sadece bilinen yollara yazılabilir. Testleri: `npm run test:kurallar` (`tests/kurallar/`, emülatör, Java gerekir; `npm test`'e dahil değil). |
+| `firestore.rules` | Firestore kuralları. Sadece bilinen yollara yazılabilir. Testleri: `npm run test:kurallar` (`tests/kurallar/`, emülatör, Java gerekir; `npm test`'e dahil değil, CI'da `kurallar` işi her PR'da çalışır). **main'e girince otomatik yayına çıkar:** y-data köprüsü (`bridge/kurallar.js`) saatte bir main'deki dosyayı Firebase'e yükler, sadece main'in son commit'inde `kurallar` testi yeşilse. Sonuç y-data `kurallar.json`'da. Konsola elle yapıştırma yok. |
 | `tests/` | Playwright testleri ve sahte Firebase (`firebase-stub.js`). |
 | `tests/gorsel.spec.js`, `tests/ekran-ornekleri/` | Ekran görüntüsü karşılaştırma: ana ekranlar 390 px açık/koyu temada onaylı görüntülerle karşılaştırılır (saat sabit, yazı tipi `@fontsource`'tan). Sadece Playwright Docker imajında çalışır (CI'da her PR; yerelde `npm run test:gorsel`, düz `npm test` atlar). Ekranı bilerek değiştirdiysen `npm run ekran:guncelle` (Docker) ve yeni görüntülere bak. Bulut oturumunda Docker için önce `sudo dockerd &`. İmaj sürümü `@playwright/test` ile aynı olmalı (`test.yml`, `package.json`). |
 | `eslint.config.js` | Otomatik kod incelemesi (ESLint, `npm run lint`; `npm test` önce bunu çalıştırır). Script'ler arası ortak adları `index.html` sırasıyla kendisi toplar; tanımsız ad (yazım hatası) yakalanır. |
 | `.github/workflows/yayin.yml` | Siteyi Pages'e yayınlar: `main` kökte, açık PR'lar `onizleme/pr-N/` altında (sürümde `-prN`, "ÖNİZLEME" etiketi, önbelleksiz service worker). Fork PR'ları yayınlanmaz. |
 | `.github/workflows/codeql.yml` | GitHub CodeQL güvenlik taraması (her PR, ücretsiz). |
 | `.github/workflows/kopru-zamanlayici.yml` | y-data'daki köprüyü saatte bir başlatır (GitHub cron'u özel depoda atladığı için). `kopru-bekle` ortamının 60 dk bekleme süresiyle kendini zincirler; token `Y_DATA_TOKEN` o ortamın secret'ı (sadece main). |
-| `degisiklikler/` | Yayınlanmamış değişiklik notları (PR başına bir dosya). Birleştirmeden sonra `npm run surum` (`scripts/surum.js`) toplayıp sürüm verir. |
+| `.github/workflows/surum-otomatik.yml` | main'e her birleştirmeden sonra `degisiklikler/`'de not varsa "Sürüm x.y.z" PR'ını kendisi açar ve otomatik birleştirmeyi açar (testler geçince birleşir, yayına çıkar). Token `Y_SURUM_TOKEN`, `surum` ortamının secret'ı (sadece main). |
+| `.github/dependabot.yml`, `.github/workflows/dependabot-otomatik.yml` | Ayda bir toplu paket güncellemesi (npm, `tests/kurallar`, workflow eylemleri); testler geçince kendisi birleşir, ana sürüm (major) atlamaları hariç. `@playwright/test` hariç (Docker imajıyla birlikte elle). |
+| `degisiklikler/` | Yayınlanmamış değişiklik notları (PR başına bir dosya). Birleştirmeden sonra `surum-otomatik.yml` `npm run surum` (`scripts/surum.js`) ile toplayıp sürüm verir. |
 
 Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/<ad>/` altında (kod + stil). Ekranların HTML'i `index.html`'de, her alt uygulamanınki kendi yorum başlığıyla. Script'ler klasik `<script>` olarak sırayla yüklenir (core → ai → apps/cut-plani/* → apps/takvim/takvim → main); üst düzey `const/let` değişkenleri dosyalar arasında ortaktır. Modül sistemi yok, derleme adımı yok.
 
@@ -64,7 +66,7 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
 ## Yeni alt uygulama eklemek
 0. Klasör aç: `apps/<ad>/` (ör. `apps/okuma-listesi/`); kodu `apps/<ad>/<ad>.js`, stilleri `apps/<ad>/<ad>.css`.
 1. `js/core.js` → `APPS` listesine `{id, doc, name, desc, open, color, icon}` ekle (`doc`: Firestore'daki `apps/{doc}` adı; hesap silme bunu kullanır. Alt koleksiyonlar varsa `subs:[ad]` (hesap silinirken silinir) ve `read:ref=>…` (Verilerimi indir için birleşik veri) ekle).
-2. `firestore.rules`'a yeni belgelerin yazma kuralını ekle (yoksa yazma reddedilir), `tests/kurallar/`'a test ekle; Recep konsola yükler.
+2. `firestore.rules`'a yeni belgelerin yazma kuralını ekle (yoksa yazma reddedilir), `tests/kurallar/`'a test ekle; main'e girince köprü en geç 1 saatte yükler (uygulama kodu birkaç dakikada yayına çıkar; yeni yola yazan kod o arada reddedilebilir, gerekirse önce kuralları ayrı PR'la gönder).
 3. Dosyaları `index.html`'e (core ile main arasına) ve `sw.js` `SHELL` listesine ekle, `C`'yi artır.
 4. Görünümlerini `#cut`/`#tk` gibi kendi `.screen`'i altında tut (görünümler `#v-<ad>`) ve kendi dosyanda `SUBS.push({screen, views, open(h), start(uid), stop(), day?(önceki, yeni)})` ile kaydol; `route()` ve oturum açma/kapama bunu kullanır.
 5. Testlerini `tests/` altına yaz.
@@ -86,7 +88,8 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
    Ekran görüntüsü testi kırmızıysa: değişiklik o ekranı bilerek değiştirmiyorsa bu bir bozulmadır, düzelt. Bilerek değiştirdiysen `npm run ekran:guncelle`, değişen görüntülere bak ve PR'a ekle.
 3. Arayüzü değiştirdiysen telefon boyutunda (390 px) ekran görüntüsü alıp kendin bak. `tests/smoke.spec.js` her PR'da ana ekranları 390 px'te açık/koyu temada gezer (eksik dosya, JS hatası, taşan öğe arar) ve görüntüleri CI'da `ekran-goruntuleri` olarak yükler.
 4. `APP_VERSION`'a ve `CHANGELOG.md`'ye **dokunma**. Bunun yerine `degisiklikler/<dal-adı>.md` not dosyası ekle (ilk satır `tür: büyük|özellik|düzeltme`, sonra `- ` ile Türkçe satırlar; bkz. `degisiklikler/README.md`). Böylece paralel PR'lar sürüm numarasında çakışmaz. Dosya listesi değiştiyse `sw.js`'teki `C`'yi yine elle artır.
-   **Sürüm verme:** PR'ın birleştiğini görünce (ve `degisiklikler/` içinde not varsa) güncel `main`'den yeni bir dal aç, `npm run surum` çalıştır (sürümü artırır, CHANGELOG'a yazar, notları siler), "Sürüm x.y.z" başlıklı PR aç. Recep onu da birleştirir. Başka bir sürüm PR'ı zaten açıksa yenisini açma; o birleşince kalan notlar için aç. (main koruması GitHub Actions'ın main'e yazmasına izin vermiyor; bu yüzden otomatik değil.)
+   **Sürüm verme otomatik:** PR birleşince `.github/workflows/surum-otomatik.yml` "Sürüm x.y.z" PR'ını kendisi açar ve testler geçince kendisi birleştirir. Sürüm PR'ını elle **açma**. Sadece o iş kırmızıysa ya da sürüm PR'ı testlerde takıldıysa bak (elle yedek yol: güncel main'den dal → `npm run surum` → "Sürüm x.y.z" PR'ı).
+   **Otomatik birleştirme (auto-merge):** Claude şu PR'larda "testler geçince birleştir"i kendisi açabilir (`gh api -X PUT repos/Elaziz623/y/pulls/<n>/ccr/auto_merge -f merge_method=merge`): not türü `düzeltme` olan küçük hata düzeltmeleri; veri biçimine, girişe, `firestore.rules`'a, `.github/`'a, köprüye/yedeğe dokunmayanlar. Yeni özellik, `büyük` tür ve bu listedekiler Recep'in birleştirmesine kalır. Auto-merge açtığını PR açıklamasında ve Recep'e yazdığın mesajda söyle.
 5. PR açıklamasında: ne değişti, neden, nasıl test edildi, kullanıcının yapması gereken bir şey var mı.
 6. Büyük ya da geri dönüşü zor değişikliklerden önce (veri biçimi, giriş sistemi) kullanıcıya sor ve yedek dal aç.
 

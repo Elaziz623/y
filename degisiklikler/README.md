@@ -10,6 +10,6 @@ tür: özellik
 
 `tür`: `büyük` (veriyi ya da girişi etkileyen köklü değişiklik), `özellik` (yeni özellik) ya da `düzeltme`.
 
-PR `main`'e birleşince, onu açan Claude güncel `main`'den yeni bir dal açıp `npm run surum` çalıştırır: bekleyen notlar toplanır,
+PR `main`'e birleşince `.github/workflows/surum-otomatik.yml` kendiliğinden `npm run surum` çalıştırır: bekleyen notlar toplanır,
 sürüm en büyük türe göre artar (büyük → 2.0.0, özellik → 1.11.0, düzeltme → 1.10.1), `CHANGELOG.md`'ye yazılır, notlar silinir.
-Bu değişiklik "Sürüm x.y.z" PR'ı olarak açılır ve Recep birleştirir. Aynı anda tek sürüm PR'ı açık olur.
+Bu değişiklik "Sürüm x.y.z" PR'ı olarak açılır ve testler geçince kendiliğinden birleşir (auto-merge). Aynı anda tek sürüm PR'ı açık olur.

@@ -1,0 +1,41 @@
+# Paket güncellemeleri: ayda bir, her ekosistem için tek toplu PR.
+# Testler geçince .github/workflows/dependabot-otomatik.yml kendiliğinden birleştirir (sadece test araçları ve
+# workflow eylemleri; uygulamanın kendisi CDN'den yüklenir, bu paketler yayına girmez).
+# @playwright/test burada güncellenmez: sürümü test.yml/package.json'daki Docker imajıyla aynı olmalı (elle, birlikte).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Sarajevo
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: '@playwright/test'
+    groups:
+      paketler:
+        patterns: ['*']
+    commit-message:
+      prefix: 'Paketler'
+  - package-ecosystem: npm
+    directory: /tests/kurallar
+    schedule:
+      interval: monthly
+      timezone: Europe/Sarajevo
+    open-pull-requests-limit: 1
+    groups:
+      kural-testi:
+        patterns: ['*']
+    commit-message:
+      prefix: 'Kural testi paketleri'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Sarajevo
+    open-pull-requests-limit: 1
+    groups:
+      eylemler:
+        patterns: ['*']
+    commit-message:
+      prefix: 'Workflow eylemleri'
