@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.52.0 — 2026-12-17
+- Y Fit › Vücut: "Haftalık ortalamalar" kartı. Son 8 haftanın (Pazartesi–Pazar) tartı ortalaması ve bir önceki haftaya göre değişim; değişim hedef hızındaysa "Hedefte" yazar.
+
 ## 1.51.0 — 2026-12-17
 - Y Fit › Beslenme › Son 7 gün: bir güne dokununca o günün günlüğü açılır; seçili gün vurgulu.
 - Son 7 gün altında "Hedefte kaldığın gün: N / M" (kalori aralığında ve protein yeterli olan günler).
