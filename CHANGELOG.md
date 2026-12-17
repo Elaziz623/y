@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.51.0 — 2026-12-17
+- Y Fit › Beslenme › Son 7 gün: bir güne dokununca o günün günlüğü açılır; seçili gün vurgulu.
+- Son 7 gün altında "Hedefte kaldığın gün: N / M" (kalori aralığında ve protein yeterli olan günler).
+
 ## 1.50.0 — 2026-12-17
 - Y Fit › Antrenman geçmişi: "Rekorlarım" kartı. Her hareketin en yüksek kg'ı ve ilk ulaştığın gün, rekor geçen yıldansa bu yılın en iyisi de yazar. Harekete dokununca kg grafiği açılır.
 
