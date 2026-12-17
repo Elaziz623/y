@@ -25,5 +25,12 @@ test('geçmiş: bu haftaki plan günlerinden kaçı yapıldı', async ({ page })
   await page.goto('/#gecmis');
   // Örnek plan: Salı, Çarşamba, Cuma, Cumartesi (4 gün). Pazartesi plan dışı, Salı ve Çarşamba yapıldı.
   await page.evaluate(() => { S.sets = { '2026-12-07': { Squat: [true] }, '2026-12-08': { 'Bench press': [true] }, '2026-12-09': { Squat: [true] }, '2026-12-01': { Squat: [true] } }; save(); });
-  await expect(page.locator('#ghSum')).toContainText('Bu hafta: 2 / 4 antrenman.');
+  await expect(page.locator('#ghSum')).toContainText('Bu hafta: 2 / 4 antrenman. Seri: 2 hafta üst üste antrenman yaptın.');
+  // Arada boş hafta varsa seri orada biter; tek hafta seri sayılmaz
+  await page.evaluate(() => { S.sets['2026-11-18'] = { Squat: [true] }; save(); });
+  await expect(page.locator('#ghSum')).toContainText('Seri: 2 hafta');
+  await page.evaluate(() => { S.sets['2026-11-24'] = { Squat: [true] }; save(); });
+  await expect(page.locator('#ghSum')).toContainText('Seri: 4 hafta');
+  await page.evaluate(() => { S.sets = { '2026-12-09': { Squat: [true] } }; save(); });
+  await expect(page.locator('#ghSum')).not.toContainText('Seri');
 });

@@ -28,7 +28,7 @@ test.describe('Antrenman geçmişi', () => {
     const cards = page.locator('#ghList .gh');
     // Hiç seti işaretlenmemiş gün (26 Kasım) listede yok
     await expect(cards).toHaveCount(2);
-    await expect(page.locator('#ghSum')).toHaveText(/^Bu hafta: 0 \/ \d+ antrenman\. Son 4 hafta: 2 antrenman · 7 set\. Kg grafiği için harekete dokun\.$/);
+    await expect(page.locator('#ghSum')).toHaveText(/^Bu hafta: 0 \/ \d+ antrenman\. Seri: 2 hafta üst üste antrenman yaptın\. Son 4 hafta: 2 antrenman · 7 set\. Kg grafiği için harekete dokun\.$/);
     const first = cards.first();
     await expect(first).toHaveAttribute('data-gh', '2026-12-02');
     await expect(first.locator('.ghh')).toContainText('2 Aralık Çarşamba');

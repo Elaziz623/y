@@ -436,8 +436,8 @@ function renderGecmis(){
   if(location.hash!=='#gecmis')return;
   let days=ghDays();const L=$('ghList'),t=today();
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
-  const wk=ghWeek(days);
-  $('ghSum').textContent=days.length?`${wk?wk+' ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
+  const wk=ghWeek(days),sr=ghSeri(days,t);
+  $('ghSum').textContent=days.length?`${wk?wk+' ':''}${sr>=2?'Seri: '+sr+' hafta üst üste antrenman yaptın. ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
   ghRenderEx();ghRenderKas(days,t);ghRenderHac(days,t);ghRenderRek(t);
   if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
   if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
@@ -457,6 +457,13 @@ function renderGecmis(){
     return `<div class="card gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"><div class="ghh"><b>${esc(lbl)}</b><span class="num mute">${x.n} set${vol?' · '+esc(nk(Math.round(vol)))+' kg hacim':''}</span></div>${w?`<div class="mute fsm">${esc(w.n)}</div>`:''}<ul class="ghl">${rows}</ul></div>`;
   }).join('');
   $('ghMore').hidden=days.length<=n;
+}
+/* Haftalık seri: en az bir antrenman yapılan art arda hafta sayısı (Pazartesi başlar). Bu hafta henüz yoksa geçen haftadan sayılır. */
+function ghSeri(days,t){
+  const wk=new Set(days.filter(x=>x.d<=t).map(x=>wMon(x.d)));
+  const [y,m,d]=wMon(t).split('-').map(Number);let i=wk.has(wMon(t))?0:1,n=0;
+  while(n<520&&wk.has(fmt(new Date(y,m-1,d-7*i)))){n++;i++}
+  return n;
 }
 /* Bu hafta (Pazartesi–Pazar): plandaki antrenman günlerinden kaçında en az bir set işaretli; planda gün yoksa boş */
 function ghWeek(days){
