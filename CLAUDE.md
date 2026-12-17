@@ -5,7 +5,8 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 ## Proje
 - **Y**: Recep'in (GitHub: Elaziz623) kişisel uygulama rafı. Telefona kurulan bir PWA. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Projenin adı Y'dir; alt uygulamaları: **Y Fit** (eski adı Cut Planı) ve **Y Takvim**.
 - Depolar: `Elaziz623/y` (bu depo, herkese açık) ve `Elaziz623/y-data` (özel: köprü, yedekler, bildirimler). Eski adları `cut-plani` / `cut-plani-data`.
-- Yayın adresi: https://elaziz623.github.io/y/ (GitHub Pages, `main` dalının kökünden; eski adres /cut-plani/ artık çalışmaz). `main`'e giren her şey birkaç dakika içinde herkesin telefonuna gider.
+- Yayın adresi: https://elaziz623.github.io/y/ (GitHub Pages; `main`'i `.github/workflows/yayin.yml` yayınlar, Pages kaynağı "GitHub Actions"; eski adres /cut-plani/ artık çalışmaz). `main`'e giren her şey birkaç dakika içinde herkesin telefonuna gider.
+- **PR önizleme:** bu depodan açılan her PR https://elaziz623.github.io/y/onizleme/pr-<numara>/ adresinde yayınlanır (workflow PR'a adresi yorum olarak yazar). Aynı alan adı olduğu için giriş çalışır ama **gerçek hesap ve gerçek veriyle** çalışır; veri biçimini değiştiren PR'ları önizlemede misafir hesabıyla dene. PR açıklamasına önizleme adresini ve telefonda neyin denenmesi gerektiğini yaz.
 - Kullanıcı Türkçe konuşur. Arayüzdeki tüm metinler Türkçe, sade ve kısa.
 
 ## Dosyalar
@@ -22,12 +23,14 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 | `js/ai.js` | Yapay zeka: Firebase AI Logic modüler SDK'sını (13.4.0) ilk kullanımda yükler; `AI_MODELS` (sırayla denenir), `aiEstimate()` (yemek), `aiProgram()` (antrenman programı), `aiErrMsg()`. |
 | `apps/cut-plani/cut-plani.css` | Y Fit stilleri. |
 | `apps/takvim/takvim.js`, `takvim.css` | Alt uygulama Y Takvim: ay/liste/arama, etkinlikler (çok günlü, gelişmiş tekrar, "sadece bu/sonrakiler/tümü", hatırlatma, konum), resmi tatiller (TR, BA), `.ics` dışa/içe aktarma, ayarlar (`#v-tkayar`), haritadan konum seçme (Leaflet `apps/takvim/leaflet/`, OpenStreetMap döşemeleri, Nominatim arama; ücretsiz, arama sadece düğmeyle ve en fazla saniyede 1), o günün Y Fit özeti (sadece okur); Y Fit › Antrenman'da seçili günün etkinlik kartı (`tkWorkout`, `#wTk`). |
+| `js/hata.js` | Uygulama içi hata kaydı (yakalanmayan hatalar → `errors/`, kişisel veri temizlenir). `core.js`'ten önce yüklenir. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker. |
 | `sw.js` | Çevrimdışı önbellek. Dosya eklersen/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
 | `firestore.rules` | Firestore kurallarının kopyası. Konsola elle yüklenir. Sadece bilinen yollara yazılabilir. Testleri: `npm run test:kurallar` (`tests/kurallar/`, emülatör, Java gerekir; `npm test`'e dahil değil). |
 | `tests/` | Playwright testleri ve sahte Firebase (`firebase-stub.js`). |
-| `tests/gorsel.spec.js`, `tests/ekran-ornekleri/` | Ekran görüntüsü karşılaştırma: ana ekranlar 390 px açık/koyu temada onaylı görüntülerle karşılaştırılır (saat sabit, yazı tipi `@fontsource`'tan). Ekranı bilerek değiştirdiysen `npm run ekran:guncelle` ve yeni görüntülere bak. |
+| `tests/gorsel.spec.js`, `tests/ekran-ornekleri/` | Ekran görüntüsü karşılaştırma: ana ekranlar 390 px açık/koyu temada onaylı görüntülerle karşılaştırılır (saat sabit, yazı tipi `@fontsource`'tan). Sadece Playwright Docker imajında çalışır (CI'da her PR; yerelde `npm run test:gorsel`, düz `npm test` atlar). Ekranı bilerek değiştirdiysen `npm run ekran:guncelle` (Docker) ve yeni görüntülere bak. Bulut oturumunda Docker için önce `sudo dockerd &`. İmaj sürümü `@playwright/test` ile aynı olmalı (`test.yml`, `package.json`). |
 | `eslint.config.js` | Otomatik kod incelemesi (ESLint, `npm run lint`; `npm test` önce bunu çalıştırır). Script'ler arası ortak adları `index.html` sırasıyla kendisi toplar; tanımsız ad (yazım hatası) yakalanır. |
+| `.github/workflows/yayin.yml` | Siteyi Pages'e yayınlar: `main` kökte, açık PR'lar `onizleme/pr-N/` altında (sürümde `-prN`, "ÖNİZLEME" etiketi, önbelleksiz service worker). Fork PR'ları yayınlanmaz. |
 | `.github/workflows/codeql.yml` | GitHub CodeQL güvenlik taraması (her PR, ücretsiz). |
 | `.github/workflows/kopru-zamanlayici.yml` | y-data'daki köprüyü saatte bir başlatır (GitHub cron'u özel depoda atladığı için). `kopru-bekle` ortamının 60 dk bekleme süresiyle kendini zincirler; token `Y_DATA_TOKEN` o ortamın secret'ı (sadece main). |
 | `degisiklikler/` | Yayınlanmamış değişiklik notları (PR başına bir dosya). Birleştirmeden sonra `npm run surum` (`scripts/surum.js`) toplayıp sürüm verir. |
@@ -37,6 +40,7 @@ Klasör düzeni: Y çekirdeği `js/` ve `css/` altında; her alt uygulama `apps/
 ## Veri modeli (Firestore, proje `y623-1a1c9`)
 - `users/{uid}`: `{email, created}`
 - `reports/{uid}_{created/600000}`: `{uid, email, text, version, view, ua, screen, created}` — Sorun bildir formu. İstemci sadece oluşturur, okuyamaz; belge adı yüzünden kullanıcı başına 10 dakikada 1 bildirim; köprü saatlik olarak `y-data/reports/` klasörüne aktarır.
+- `errors/{uid}_{created/3600000}`: `{uid, version, ua, list:"<JSON>", created}` — uygulama içi hata kaydı (`js/hata.js`, core'dan önce yüklenir). `list`: `[{m:mesaj, s:"fonksiyon@dosya:satır:sütun < …", v:ekran, n:kaç kez, t:ilk zaman}]`, en fazla 10 hata / 4000 karakter. Mesajdaki tırnak içi metin, e-posta ve uzun sayılar silinir; internet hataları ve başka kaynaklı hatalar kaydedilmez. Saatte en fazla 1 belge; istemci sadece oluşturur. Köprü (`bridge/hatalar.js`) saatlik olarak `y-data/hatalar/YYYY-AA.json`'a toplar (uid yazmaz) ve belgeleri siler. Yeni bir hata türü görürsen düzelt.
 - Yedekler: `y-data` deposunda `backups/daily` (30 gün) ve `backups/monthly` (süresiz), AES-256-GCM ile şifreli; anahtar yalnızca `BACKUP_KEY` secret'ında. Geri yükleme: o depodaki **Geri yükle** workflow'u.
 - Y Fit (Cut Planı) verisi (1.9.0+, biçim v2) bölünmüş durur; uygulama içinde hepsi tek `S` nesnesinde birleşir: `{t, w:[{d,kg}], sets:{tarih:{hareket:[bool]}}, kg:{hareket:sayı}, meals:{tarih:[bool]}, cfg:{...}, log, foods}`.
   - Ana belge `users/{uid}/apps/cutplan`: `{v:2, t, cfg:"<JSON>", foods:"<JSON>", kg:"<JSON>", w:{tarih:kg}, data:"<ayna>", hplan?:"<JSON>"}`.
@@ -92,7 +96,8 @@ npm install                       # ilk kez
 npx playwright install chromium   # ilk kez, test tarayıcısı
 npm test                          # ESLint + tüm testler
 npm run lint                      # sadece ESLint
-npm run ekran:guncelle            # ekran görüntüsü örneklerini yenile (ekranı bilerek değiştirdiysen)
+npm run test:gorsel               # ekran görüntüsü testi (Docker)
+npm run ekran:guncelle            # ekran görüntüsü örneklerini yenile (Docker; ekranı bilerek değiştirdiysen)
 python3 -m http.server 4173       # elle denemek için: http://127.0.0.1:4173
 ```
 Not: API anahtarı sadece yayın sitelerine kısıtlı olduğu için yerelde (127.0.0.1) gerçek Firebase'e giriş çalışmaz. Yerelde davranışı testlerle (sahte Firebase) doğrula; gerçek ortamda son kontrolü kullanıcı telefonda yapar.

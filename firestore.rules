@@ -8,6 +8,9 @@
 // - reports: doğrulanmış kullanıcı yalnızca kendi adına, belirli alanlarla bildirim oluşturabilir; kimse okuyamaz
 //   (bildirimleri sunucu tarafındaki köprü okur). Belge adı "uid_10dakika" olduğu için kullanıcı başına
 //   10 dakikada en fazla 1 bildirim yazılabilir.
+// - errors: uygulamanın kendiliğinden gönderdiği hata kaydı (js/hata.js). Giriş yapmış herkes (misafir dahil)
+//   yalnızca kendi adına oluşturabilir, kimse okuyamaz (köprü okur, aktarır ve siler). Belge adı "uid_saat":
+//   kullanıcı başına saatte en fazla 1 belge; hatalar tek bir en fazla 4000 karakterlik JSON metninde.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -44,6 +47,19 @@ service cloud.firestore {
       allow create, update: if writer(uid) && under(5)
                             && request.resource.data.get('e', {}) is map
                             && request.resource.data.get('e', {}).size() <= 2000;
+    }
+
+    match /errors/{id} {
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['uid', 'version', 'ua', 'list', 'created'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.version is string && request.resource.data.version.size() <= 20
+                    && request.resource.data.ua is string && request.resource.data.ua.size() <= 200
+                    && request.resource.data.list is string && request.resource.data.list.size() <= 4000
+                    && request.resource.data.created is int
+                    && request.resource.data.created <= request.time.toMillis() + 600000
+                    && request.resource.data.created >= request.time.toMillis() - 172800000
+                    && id == request.auth.uid + '_' + string(int(request.resource.data.created / 3600000));
     }
 
     match /reports/{id} {

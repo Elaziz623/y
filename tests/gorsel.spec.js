@@ -3,8 +3,10 @@
 // Bir değişiklik başka bir ekranın görünüşünü bozarsa (kayan düğme, kaybolan yazı, renk) test kırmızı yanar;
 // CI'daki "test-raporu" içinde beklenen / gerçek / fark görüntüleri olur.
 //
+// Yazı tipi çizimi makineden makineye birkaç piksel değiştiği için bu test sadece Playwright'ın resmi Docker
+// imajında çalışır: CI'da her zaman, yerelde `npm run test:gorsel` ile (Docker gerekir). Düz `npm test` bunu atlar.
 // Değişiklik bir ekranı BİLEREK değiştiriyorsa örnekleri yenile ve farkı gözle kontrol et:
-//   npm run ekran:guncelle
+//   npm run ekran:guncelle   (Docker yoksa: CI'daki test-raporu'ndaki "actual" görüntülerini kullan)
 // Görüntüler her makinede aynı çıksın diye: saat sabit, yazı tipi (Barlow) internetten değil node_modules'tan,
 // sürüm numarası maskeli, animasyonlar kapalı.
 const fs = require('fs');
@@ -26,11 +28,13 @@ const FONT_CSS = [['barlow', [400, 500, 600]], ['barlow-condensed', [600, 700]]]
     .replace(/url\(\.\/files\/([^)]+)\)/g, `url(https://fonts.gstatic.com/y-test/${pkg}/$1)`)))
   .join('\n');
 
+test.skip(!process.env.CI && !process.env.GORSEL, 'Ekran görüntüsü testi sadece Docker imajında: npm run test:gorsel');
+
 test.use({ viewport: { width: 390, height: 844 }, state: { user: RECEP } });
 
 test.beforeEach(async ({ page }) => {
   // fixtures.js'teki "boş yazı tipi" yönlendirmesinin önüne geçer (sonra eklenen yönlendirme önce çalışır)
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, r => {
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => {
     const u = new URL(r.request().url());
     if (u.hostname === 'fonts.googleapis.com') return r.fulfill({ contentType: 'text/css', body: FONT_CSS });
     const m = u.pathname.match(/^\/y-test\/([a-z-]+)\/([\w.-]+\.woff2?)$/);

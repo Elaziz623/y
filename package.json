@@ -5,7 +5,8 @@
   "scripts": {
     "test": "eslint . && playwright test",
     "lint": "eslint .",
-    "ekran:guncelle": "playwright test tests/gorsel.spec.js --update-snapshots",
+    "test:gorsel": "docker run --rm -v \"$PWD\":/w -w /w -e GORSEL=1 mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test tests/gorsel.spec.js",
+    "ekran:guncelle": "docker run --rm -v \"$PWD\":/w -w /w -e GORSEL=1 mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test tests/gorsel.spec.js --update-snapshots",
     "surum": "node scripts/surum.js",
     "test:kurallar": "cd tests/kurallar && npm ci --no-audit --no-fund && npm test"
   },

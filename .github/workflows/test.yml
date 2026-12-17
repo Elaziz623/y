@@ -12,13 +12,16 @@ jobs:
   playwright:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Playwright'ın resmi imajı: tarayıcı ve yazı tipleri sabit, ekran görüntüsü testi (tests/gorsel.spec.js)
+    # her yerde aynı pikselleri üretir. Sürümü package.json'daki @playwright/test ile aynı tut.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
       - run: npm test
         env:
           CI: '1'

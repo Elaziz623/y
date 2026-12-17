@@ -1,0 +1,102 @@
+name: Yayın ve PR önizleme
+
+# Siteyi GitHub Pages'e bu workflow yayınlar (Settings → Pages → Source: GitHub Actions).
+# - main → https://elaziz623.github.io/y/
+# - Bu depodaki her açık PR → https://elaziz623.github.io/y/onizleme/pr-<numara>/
+#   Önizleme aynı alan adında olduğu için giriş (Firebase) çalışır, ama GERÇEK hesabınla ve GERÇEK verinle çalışır:
+#   bir PR'ı birleştirmekle aynı etki. Sayfada "ÖNİZLEME" etiketi ve sürümde "-prN" görünür; service worker'ı
+#   önbellek tutmaz (eski önizleme takılı kalmasın).
+# Güvenlik: sadece bu depodaki dallardan açılan PR'lar yayınlanır (yazma izni olanlar). Fork PR'ları yayınlanmaz;
+# yoksa herkes elaziz623.github.io adresinde istediği sayfayı yayınlayabilirdi.
+# github-pages ortamı sadece main'den yayına izin verdiği için PR olayları yayını main üzerinde yeniden başlatır.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # PR açılınca/güncellenince/kapanınca: yayını main üzerinde yeniden başlat, ilk açılışta adresi PR'a yaz.
+  tetikle:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+      pull-requests: write
+    steps:
+      - name: Yayını yeniden başlat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Bu workflow main'e girmeden ya da Pages kaynağı "GitHub Actions" olmadan başlatılamaz: o zaman sadece uyarı
+        run: |
+          gh workflow run yayin.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            || echo "::warning::Yayın başlatılamadı (workflow henüz main'de değil)."
+      - name: Önizleme adresini PR'a yaz
+        if: github.event.action == 'opened' || github.event.action == 'reopened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/onizleme/pr-$PR/"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="📱 **Önizleme:** $url
+
+          Birkaç dakika içinde hazır olur, her yeni commit'te güncellenir, PR kapanınca kaldırılır.
+          ⚠️ Gerçek hesabınla ve gerçek verinle çalışır (birleştirmekle aynı etki)." > /dev/null
+
+  yayinla:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      pull-requests: read
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Siteyi hazırla (main + açık PR'lar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          # Siteye gerekmeyenler: testler (ekran görüntüleri büyük), workflow'lar, notlar
+          site() { git archive "$1" | tar -x -C "$2" --exclude='tests' --exclude='.github' --exclude='degisiklikler' --exclude='scripts' --exclude='package*.json' --exclude='*.config.js'; }
+          site HEAD _site
+          touch _site/.nojekyll
+          # Bu depodan açılmış (fork olmayan) açık PR'lar
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\") | \"\(.number) \(.head.sha)\"" > prs.txt
+          while read -r n sha; do
+            [ -n "$n" ] || continue
+            git fetch -q --depth=1 origin "$sha"
+            d="_site/onizleme/pr-$n"; mkdir -p "$d"; site "$sha" "$d"
+            # Sürümde PR numarası görünsün (hata kayıtlarında da ayırt edilir)
+            sed -i -E "s/^const APP_VERSION='([^']*)'/const APP_VERSION='\1-pr$n'/" "$d/js/core.js"
+            # Görünür etiket (dokunmayı engellemez)
+            sed -i "0,/<body[^>]*>/s||&<div style=\"position:fixed;left:8px;bottom:8px;z-index:9999;pointer-events:none;background:#f59e0b;color:#000;font:700 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:999px;opacity:.9\">ÖNİZLEME · PR #$n · gerçek veri</div>|" "$d/index.html"
+            # Önizlemenin service worker'ı önbellek tutmaz, eski kopyaları siler (asıl uygulamanınkine dokunmaz)
+            printf "%s\n" "self.addEventListener('install',()=>self.skipWaiting());" \
+              "self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));" > "$d/sw.js"
+            echo "PR #$n önizlemesi hazır ($sha)"
+          done < prs.txt
+          rm -f prs.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: yayin
+        uses: actions/deploy-pages@v4
