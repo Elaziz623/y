@@ -30,6 +30,9 @@ test.describe('Antrenman bitti kartı', () => {
     await expect(page.locator('#wDoneR li')).toHaveCount(1);
     await expect(page.locator('#wDoneR li')).toContainText('Squat');
     await expect(page.locator('#wDoneR li')).toContainText('87,5 kg');
+    // Tekrar yazılmışsa günün hacmi de yazar (87,5 × (5+5) = 875)
+    await page.evaluate(() => { S.body['2026-12-09'] = Object.assign({}, S.body['2026-12-09'], { rp: { Squat: [5, 5] } }); save(); });
+    await expect(box).toContainText('Tebrikler! Bugünkü antrenman bitti: 20 set, 875 kg hacim.');
     await plank.click();
     await expect(box).toBeHidden();
     // Dinlenme gününde kart yok

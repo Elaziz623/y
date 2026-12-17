@@ -319,7 +319,8 @@ function wDoneRender(w,date,on){
   const h=agHist(date),ag=((S.body||{})[date]||{}).ag||{},prs=[];
   for(const [n] of w.x){const o=h[n],kg=ag[n];if(o&&typeof kg==='number'&&kg>o.r&&!prs.some(p=>p[0]===n))prs.push([n,kg])}
   const tot=w.x.reduce((a,x)=>a+(+x[1]||0),0);
-  $('wDoneT').textContent=(date===today()?'Bugünkü antrenman bitti: ':'Antrenman bitti: ')+tot+' set.';
+  const vol=[...new Set(w.x.map(x=>x[0]))].reduce((t,n)=>t+rpDay(date,n).vol,0);
+  $('wDoneT').textContent=(date===today()?'Bugünkü antrenman bitti: ':'Antrenman bitti: ')+tot+' set'+(vol?', '+nk(Math.round(vol))+' kg hacim':'')+'.';
   $('wDoneR').innerHTML=prs.map(([n,kg])=>`<li><span>${esc(n)}</span><b class="num">${esc(agKg(kg))}</b></li>`).join('');
   $('wDoneRH').hidden=!prs.length;
 }
