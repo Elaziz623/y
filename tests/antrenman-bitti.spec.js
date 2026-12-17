@@ -21,7 +21,7 @@ test.describe('Antrenman bitti kartı', () => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
     const box = page.locator('#wDone');
-    await expect(page.locator('#prog')).toHaveText('19 / 20 set tamamlandı');
+    await expect(page.locator('#prog')).toHaveText('19 / 20 set tamamlandı · kalan ~5 dk');
     await expect(box).toBeHidden();
     const plank = page.locator('#exList .card.ex').filter({ hasText: 'Plank' }).locator('button[data-ex]').nth(2);
     await plank.click();

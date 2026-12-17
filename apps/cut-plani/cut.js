@@ -252,6 +252,12 @@ function dayDone(d){
   const done=(S.sets||{})[dateFor(d)]||{};
   return w.x.every(([n,s])=>{const a=done[n]||[];for(let j=0;j<s;j++)if(!a[j])return false;return true});
 }
+/* Tahmini süre: kalan set başına ~45 sn iş + dinlenme (sayaç kapalıysa 90 sn), 5 dk'ya yuvarlanır. Sadece gösterim. */
+function wDur(left,ok){
+  if(left<=0)return '';
+  const m=Math.max(5,Math.round(left*(45+(REST()||90))/300)*5);
+  return (ok?' · kalan ~':' · yaklaşık ')+m+' dk';
+}
 function renderWorkout(){
   renderDays();
   const k=PLAN_OF(sel),date=dateFor(sel);$('sample').style.display=(S.cfg&&S.cfg.saved)?'none':'block';
@@ -301,7 +307,7 @@ function renderWorkout(){
     return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p></div>`;
   }).join('');
   }
-  $('prog').textContent=`${ok} / ${tot} set tamamlandı`;
+  $('prog').textContent=`${ok} / ${tot} set tamamlandı${wDur(tot-ok,ok)}`;
   wDoneRender(w,date,tot>0&&ok===tot);
   $('barI').style.width=(tot?ok/tot*100:0)+'%';
 }
