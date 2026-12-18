@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.95.0 — 2026-12-18
+- Y Takvim: seçili günün altında "+ Etkinlik ekle" ve "+ Anımsatıcı ekle" bağlantıları yan yana (güne iki kez dokunmayı bilmeye gerek yok).
+
 ## 1.94.0 — 2026-12-18
 - Y Takvim › Liste: 4 aydan sonrası için "Sonraki 4 ayı göster" (2 yıla kadar); çok etkinlik varsa "Daha fazla göster".
 
