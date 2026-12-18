@@ -484,9 +484,10 @@
   </div>
 </section>
 <section id="v-anliste" class="view" aria-label="Anımsatıcılar">
-  <div class="anlt"><h2 id="anLH"></h2><button class="ghost" type="button" id="anShare" hidden>Paylaş</button><button class="ghost" type="button" id="anLEd">Düzenle</button></div>
+  <div class="anlt"><h2 id="anLH"></h2><div class="anltb"><button class="ghost" type="button" id="anShare" hidden>Paylaş</button><button class="ghost" type="button" id="anLEd">Düzenle</button></div></div>
   <form id="anQF" class="anqf"><input id="anQI" type="text" maxlength="200" autocomplete="off" placeholder="Yeni anımsatıcı" aria-label="Yeni anımsatıcı"><button class="btn" type="submit">Ekle</button></form>
   <p id="anQM" class="mute tknote" role="status"></p>
+  <label class="ansort mute" id="anSortW" hidden>Sırala<select id="anSort" ><option value="">Tarih</option><option value="p">Öncelik</option><option value="n">Ad</option><option value="c">Eklenme</option></select></label>
   <div id="anL"></div>
   <button class="link andt" type="button" id="anDoneT" hidden></button>
   <button class="ghost tkdel" type="button" id="anClr" hidden>Tamamlananların hepsini sil</button>

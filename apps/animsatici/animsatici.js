@@ -224,6 +224,9 @@ function anLateGroup(late){
   const n=anMovable(anItems(anCur)).length;
   return anGroup('Gecikmiş',late.map(([id,x])=>anRow(id,x,true)),'late',n?` <button type="button" class="anmv" data-anmv aria-label="${n} gecikmiş anımsatıcıyı bugüne taşı">Bugüne taşı (${n})</button>`:'');
 }
+const AN_SORTS=['','p','n','c'];
+function anSortKey(){try{const v=localStorage.getItem('y-an-sort')||'';return AN_SORTS.includes(v)?v:''}catch(e){return ''}}
+$('anSort').addEventListener('change',()=>{try{localStorage.setItem('y-an-sort',$('anSort').value)}catch(e){/* gizli sekme */}anLim=300;anRenderList()});
 function anRenderList(){
   const key=anCur,smart=AN_SMART[key],L=smart?null:anList(key);
   if(!smart&&L.id!==key)anCur=L.id;
@@ -232,6 +235,12 @@ function anRenderList(){
   $('anLEd').hidden=!!smart;
   $('anQF').hidden=key==='bitti';
   let items=anItems(anCur).sort(anCmp);
+  /* Sıralama (bu cihazda): kendi listeler, Tümü ve Bayraklı'da; Bugün/Planlı/Tamamlanan güne göre kalır */
+  const sortable=!smart||key==='tum'||key==='bayrak',so=sortable?anSortKey():'';
+  $('anSortW').hidden=!sortable;$('anSort').value=so;
+  if(so==='p')items.sort((a,b)=>(b[1].p||0)-(a[1].p||0)||anCmp(a,b));
+  else if(so==='n')items.sort((a,b)=>trCmp(String(a[1].n),String(b[1].n)));
+  else if(so==='c')items.sort((a,b)=>(a[1].c||0)-(b[1].c||0));
   if(key==='bitti')items.sort((a,b)=>b[1].ok-a[1].ok);
   const all=items.length;items=items.slice(0,anLim);
   let h='';
