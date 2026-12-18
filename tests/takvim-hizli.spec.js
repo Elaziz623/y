@@ -40,5 +40,9 @@ test('gün yazılmazsa seçili gün; saat yoksa tüm gün; akşam saati', async 
   expect(ev.find(e => e.n === 'Annemin doğum günü')).toEqual({ n: 'Annemin doğum günü', d: '2026-12-15' });
   await add(page, '3 ocak 10-12 vize');
   expect((await events(page)).find(e => e.n === 'vize')).toEqual({ n: 'vize', d: '2027-01-03', s: '10:00', b: '12:00' });
+  await page.fill('#tkQI', 'her salı 19-21 kurs');
+  await expect(page.locator('#tkQM')).toHaveText('15 Aralık Salı 19:00–21:00 · Her hafta · Sal: kurs');
+  await page.press('#tkQI', 'Enter');
+  expect((await events(page)).find(e => e.n === 'kurs')).toEqual({ n: 'kurs', d: '2026-12-15', s: '19:00', b: '21:00', r: 'h' });
   expect(ev.find(e => e.n === 'sinema')).toEqual({ n: 'sinema', d: '2026-12-15', s: '19:00', b: '20:00' });
 });
