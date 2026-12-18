@@ -38,5 +38,7 @@ test('gün yazılmazsa seçili gün; saat yoksa tüm gün; akşam saati', async 
   await add(page, "akşam 7'de sinema");
   const ev = await events(page);
   expect(ev.find(e => e.n === 'Annemin doğum günü')).toEqual({ n: 'Annemin doğum günü', d: '2026-12-15' });
+  await add(page, '3 ocak 10-12 vize');
+  expect((await events(page)).find(e => e.n === 'vize')).toEqual({ n: 'vize', d: '2027-01-03', s: '10:00', b: '12:00' });
   expect(ev.find(e => e.n === 'sinema')).toEqual({ n: 'sinema', d: '2026-12-15', s: '19:00', b: '20:00' });
 });
