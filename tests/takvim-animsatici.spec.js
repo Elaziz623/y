@@ -103,3 +103,13 @@ test('takvimde seçili güne anımsatıcı ekle; kaydedince takvime döner, geç
   await page.locator('#tkGrid [data-tkd="2026-12-09"]').click();
   await expect(page.locator('#tkAnAdd')).toBeHidden();
 });
+
+test('seçili güne etkinlik ekle bağlantısı formu o günle açar', async ({ page }) => {
+  await page.clock.install({ time: PERSEMBE });
+  await page.goto('/#takvim');
+  await page.locator('#tkGrid [data-tkd="2026-12-15"]').click();
+  await expect(page.locator('#tkList')).toContainText('Bu gün için etkinlik yok.');
+  await page.click('#tkEvAdd');
+  await expect(page).toHaveURL(/#etkinlik$/);
+  await expect(page.locator('#tkD')).toHaveValue('2026-12-15');
+});

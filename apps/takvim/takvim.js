@@ -292,7 +292,7 @@ function tkRenderDay(){
   $('tkDayH').textContent=tkLong(d)+(rel?' · '+rel:'');
   $('tkHolD').textContent=hol;$('tkHolD').hidden=!hol;
   const ev=tkDay(d);
-  $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):'<p class="mute tkempty">Bu gün için etkinlik yok. Eklemek için güne tekrar dokun.</p>';
+  $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):'<p class="mute tkempty">Bu gün için etkinlik yok.</p>';
   /* Y Fit: yapılan antrenman, planlanan antrenman (bugün ve sonrası), kilo, beslenme */
   const f=tkFit(d),rows=[];
   if(f.sets)rows.push(['Antrenman',f.sets+' set yapıldı'+(f.plan?' · '+f.plan.n:''),dateFor(tkDate(d).getDay())===d?'bugun':'gecmis']);
@@ -310,6 +310,7 @@ function tkRenderDay(){
 }
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
 $('tkAnL').addEventListener('click',e=>tkOpenAn(e.target.closest('[data-tkan]')));
+$('tkEvAdd').addEventListener('click',()=>{tkEdit=null;location.hash='etkinlik'});
 $('tkAnAdd').addEventListener('click',()=>{if(typeof AN==='undefined')return;anEdit=null;anNewFor={l:AN_DEF,d:tkSel};location.hash='anform'});
 $('tkGrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-tkd]');if(!b)return;
