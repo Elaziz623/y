@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.93.0 — 2026-12-18
+- Y Fit › Plan: "Programımı paylaş" (antrenman günleri, saatler, hareketler set × tekrar); paylaşma yoksa panoya kopyalar.
+
 ## 1.92.0 — 2026-12-18
 - Y Fit › Beslenme: gün başlığına dokununca tarih seçici (geçmiş herhangi bir güne git); geçmiş bir gündeyken "Bugüne dön".
 
