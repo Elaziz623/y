@@ -286,7 +286,7 @@ function renderWorkout(){
   let tot=0,ok=0;
   /* Aynı antrenman ve gün zaten ekrandaysa liste yeniden çizilmez, sadece güncellenir:
      böylece yazılmakta olan kg silinmez ve kg yazdıktan hemen sonra basılan set butonu kaybolmaz. */
-  const key=JSON.stringify([k,date,w.x,w.x.map(e=>ntOf(e[0]))]),L=$('exList');
+  const key=JSON.stringify([k,date,w.x,w.x.map(e=>[ntOf(e[0]),restOf(e[0])]),REST()]),L=$('exList');
   if(L.dataset.key===key){
     for(const b of L.querySelectorAll('button[data-ex]')){
       const n=w.x[+b.dataset.ex][0],on=!!(done[n]||[])[+b.dataset.s];
@@ -317,7 +317,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}<button class="link exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${ntOf(n)?'düzenle':'ekle'}">Not</button></div><span class="num">${s} × ${esc(r)}</span></div>${ntOf(n)?`<p class="exnt">${esc(ntOf(n))}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(ntOf(n))}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}<button class="link exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${ntOf(n)?'düzenle':'ekle'}">Not</button><button class="link exsw" type="button" data-rx="${i}" aria-expanded="false" aria-label="${esc(n)}: dinlenme süresi">${restOf(n)!=null?esc(restLbl(restOf(n)))+' dinlenme':'Dinlenme'}</button></div><span class="num">${s} × ${esc(r)}</span></div>${ntOf(n)?`<p class="exnt">${esc(ntOf(n))}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(ntOf(n))}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div>${rxHtml(i,n)}<div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
   }).join('');
   }
   /* Bütün setleri biten hareketin kartı işaretlenir (kenarlık ve ✓): kalanlar bir bakışta görünür. Sadece gösterim. */
@@ -337,19 +337,36 @@ $('exList').addEventListener('click',e=>{
   S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
   if(a[j]&&date===today())wtMark(date);
   agSync(date,n);save();
-  if(a[j]&&sel===new Date().getDay())restStart();
+  if(a[j]&&sel===new Date().getDay())restStart(n);
 });
 /* Hareket notu (cfg.notes, isteğe bağlı): {hareket adı: metin (tek satır, ≤200)}. kg gibi hareket adına bağlı, bütün antrenmanlarda aynı.
    Antrenman kartında başlığın altında görünür; "Not" ile yazılır, boş kaydedilince silinir. Plan ayarlarında ad değişince taşınır (renameHistory). */
 const NT_MAX=200;
 const ntOf=n=>{const o=S.cfg&&S.cfg.notes,v=o&&typeof o==='object'?o[n]:null;return typeof v==='string'?v:''};
-function ntSet(n,v){
-  v=String(v||'').replace(/\s+/g,' ').trim().slice(0,NT_MAX);if(v===ntOf(n))return;
-  const c=Object.assign({},S.cfg||{}),o=Object.assign({},c.notes&&typeof c.notes==='object'?c.notes:{});
-  if(v)o[n]=v;else delete o[n];
-  if(Object.keys(o).length)c.notes=o;else delete c.notes;
+/* cfg içindeki hareket adı → değer haritasına (notes, restEx) yaz; v null/'' ise o hareketi siler, harita boşalırsa alan silinir */
+function cfgExSet(f,n,v){
+  const c=Object.assign({},S.cfg||{}),o=Object.assign({},c[f]&&typeof c[f]==='object'?c[f]:{});
+  if(v===null||v==='')delete o[n];else o[n]=v;
+  if(Object.keys(o).length)c[f]=o;else delete c[f];
   S.cfg=c;save();
 }
+function ntSet(n,v){
+  v=String(v||'').replace(/\s+/g,' ').trim().slice(0,NT_MAX);if(v===ntOf(n))return;
+  cfgExSet('notes',n,v);
+}
+$('exList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rx]');
+  if(b){
+    const p=$('exList').querySelector(`[data-rxp="${b.dataset.rx}"]`);if(!p)return;
+    p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden));return;
+  }
+  const c=e.target.closest('button[data-rxv]');if(!c)return;
+  const w=WK()[PLAN_OF(sel)],i=+c.closest('[data-rxp]').dataset.rxp;if(!w||!w.x[i])return;
+  const n=w.x[i][0],v=c.dataset.rxv===''?null:+c.dataset.rxv;
+  if(v===restOf(n))return;
+  cfgExSet('restEx',n,v);
+});
+const rxHtml=(i,n)=>{const cur=restOf(n);return `<div class="rxp" data-rxp="${i}" hidden><p class="mute fsm">Bu harekette setten sonra dinlenme. Varsayılan, Plan ayarlarındaki süre.</p><div class="swl">${[['',`Varsayılan (${restLbl(REST())})`],...REX.map(v=>[String(v),restLbl(v)])].map(([v,l])=>{const on=v===''?cur==null:cur===+v;return `<button class="ghost${on?' on':''}" type="button" data-rxv="${v}" aria-pressed="${on}">${esc(l)}</button>`}).join('')}</div></div>`};
 $('exList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-nt]');
   if(b){
@@ -772,8 +789,15 @@ function restShow(){
   if(navigator.vibrate)navigator.vibrate([300,150,300]);
   restHide=setTimeout(restStop,4000);
 }
-function restStart(){
-  const sec=REST();if(!sec)return;
+/* Hareket başına dinlenme (cfg.restEx, isteğe bağlı): {hareket adı: saniye 0–600}; yoksa genel süre (cfg.rest). 0 = o harekette sayaç yok.
+   Notlar gibi hareket adına bağlı; antrenman kartındaki "Dinlenme"den seçilir. */
+const REX=[0,30,45,60,90,120,150,180,240,300];
+const restLbl=s=>!s?'Kapalı':s<60?s+' sn':(s/60).toLocaleString('tr-TR')+' dk';
+const restOf=n=>{const o=S.cfg&&S.cfg.restEx,v=o&&typeof o==='object'?o[n]:null;return typeof v==='number'&&isFinite(v)&&v>=0&&v<=600?Math.round(v):null};
+let restLast=null;
+function restStart(n){
+  if(n!==undefined)restLast=n;
+  const ex=restLast!=null?restOf(restLast):null,sec=ex!=null?ex:REST();if(!sec)return;
   clearTimeout(restHide);restEnd=Date.now()+sec*1000;
   $('restT').classList.remove('end');$('restT').firstChild.textContent='Dinlen';$('restT').hidden=false;
   clearInterval(restTick);restTick=setInterval(restShow,250);restShow();restAwake(true);
@@ -788,7 +812,7 @@ function restAwake(on){
   navigator.wakeLock.request('screen').then(l=>{if($('restT').hidden||restLock){l.release().catch(()=>{});return}restLock=l},()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('restT').hidden)restAwake(true)});
-$('restAdd').addEventListener('click',()=>{if(!restEnd)return restStart();restEnd+=30000;restShow()});
+$('restAdd').addEventListener('click',()=>{if(!restEnd)return restStart(restLast);restEnd+=30000;restShow()});
 $('restSkip').addEventListener('click',restStop);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restEnd)restShow()});
 $('exList').addEventListener('input',e=>{
@@ -1151,10 +1175,11 @@ function renameHistory(pairs,workouts){
   for(const [from,to] of pairs){
     if(from===to)continue;
     const keep=used.has(from);
-    const nt=S.cfg&&S.cfg.notes;
-    if(nt&&typeof nt==='object'&&typeof nt[from]==='string'){
-      const o=Object.assign({},nt);if(o[to]==null)o[to]=o[from];if(!keep)delete o[from];
-      S.cfg=Object.assign({},S.cfg,{notes:o});
+    for(const f of ['notes','restEx']){
+      const m=S.cfg&&S.cfg[f];
+      if(!m||typeof m!=='object'||m[from]==null)continue;
+      const o=Object.assign({},m);if(o[to]==null)o[to]=o[from];if(!keep)delete o[from];
+      S.cfg=Object.assign({},S.cfg,{[f]:o});
     }
     if(S.kg[from]!=null&&S.kg[to]==null)S.kg[to]=S.kg[from];
     if(!keep)delete S.kg[from];
