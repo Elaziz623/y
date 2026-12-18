@@ -803,6 +803,24 @@ function wBmi(kg){
   const k=b<18.5?'zayıf aralıkta (18,5 altı)':b<25?'normal aralıkta (18,5–25)':b<30?'fazla kilolu aralığında (25–30)':'obezite aralığında (30 ve üstü)';
   return 'Vücut kitle indeksi: '+nf(b)+' · '+k+'.';
 }
+/* Haftalık antrenman programını metin olarak paylaş: Pazartesi'den başlayarak antrenman günleri, saat, hareketler (set × tekrar) */
+const DAYN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+function planShareText(c){
+  const wk=WK(),L=['Antrenman programım'];
+  for(const d of [1,2,3,4,5,6,0]){
+    const w=wk[c.days[d]];if(!w||!Array.isArray(w.x))continue;
+    L.push('',DAYN[d]+' · '+w.n+(c.times&&c.times[d]?' · '+c.times[d]:''));
+    for(const x of w.x)if(x&&x[0])L.push('- '+x[0]+(x[1]?' '+x[1]+(x[2]?' × '+x[2]:' set'):''));
+  }
+  return L.length>1?L.join('\n'):'';
+}
+$('planShare').addEventListener('click',async()=>{
+  const txt=planShareText(C());if(!txt){$('planShareM').textContent='Programında antrenman günü yok.';return}
+  try{
+    if(navigator.share){await navigator.share({title:'Antrenman programım',text:txt});return}
+    await navigator.clipboard.writeText(txt);$('planShareM').textContent='Program kopyalandı.';
+  }catch(x){if(!(x&&x.name==='AbortError'))$('planShareM').textContent='Paylaşılamadı.'}
+});
 function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t)i.value=t}
 function renderWeight(){
   syncWDate();const L=sortedW();
