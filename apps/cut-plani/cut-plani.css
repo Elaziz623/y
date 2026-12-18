@@ -350,3 +350,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ntp{display:flex;gap:8px;margin-top:8px}
 .ntp[hidden]{display:none}
 .ntp .fin{flex:1;margin:0}
+/* Hareket başına dinlenme */
+.rxp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.rxp[hidden]{display:none}
+.rxp p{margin:0 0 8px}
+.swl .ghost.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
