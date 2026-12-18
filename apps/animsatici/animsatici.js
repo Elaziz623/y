@@ -216,7 +216,14 @@ function anRenderHome(){
   $('anLs').innerHTML=anLists.map(L=>`<a class="anlr" href="#anliste" data-anl="${esc(L.id)}"><span class="dot" style="background:${anColor(L)}"></span><span>${esc(L.n)}</span><b class="num mute">${anCount(L.id)}</b></a>`).join('');
   $('anLAdd').hidden=anLists.length>=AN_LMAX;
 }
-function anGroup(title,rows,cls){return rows.length?`<h3 class="anh${cls?' '+cls:''}">${esc(title)}</h3>`+rows.join(''):''}
+function anGroup(title,rows,cls,btn){return rows.length?`<h3 class="anh${cls?' '+cls:''}">${esc(title)}${btn||''}</h3>`+rows.join(''):''}
+/* Gecikmiş başlığındaki "Bugüne taşı": günü geçmiş, tekrarlanmayan açık anımsatıcılar bugüne (saat aynı kalır).
+   Tekrarlananlar kendi düzeninde kalır (tamamlayınca sonraki güne geçer). */
+const anMovable=items=>{const t=today();return items.filter(([,x])=>!x.ok&&x.d&&x.d<t&&!x.r)};
+function anLateGroup(late){
+  const n=anMovable(anItems(anCur)).length;
+  return anGroup('Gecikmiş',late.map(([id,x])=>anRow(id,x,true)),'late',n?` <button type="button" class="anmv" data-anmv aria-label="${n} gecikmiş anımsatıcıyı bugüne taşı">Bugüne taşı (${n})</button>`:'');
+}
 function anRenderList(){
   const key=anCur,smart=AN_SMART[key],L=smart?null:anList(key);
   if(!smart&&L.id!==key)anCur=L.id;
@@ -231,14 +238,14 @@ function anRenderList(){
   if(key==='plan'){
     const t=today(),late=items.filter(([,x])=>x.d<t),by={};
     for(const it of items)if(it[1].d>=t)(by[it[1].d]=by[it[1].d]||[]).push(it);
-    h=anGroup('Gecikmiş',late.map(([id,x])=>anRow(id,x,true)),'late');
+    h=anLateGroup(late);
     for(const [d,arr] of Object.entries(by))h+=anGroup(tkLong(d)+(d===t?' · bugün':d===tkAdd(t,1)?' · yarın':''),arr.map(([id,x])=>anRow(id,x,true)));
   }else if(key==='tum'){
     for(const Lx of anLists)h+=anGroup(Lx.n,items.filter(([,x])=>anLid(x)===Lx.id).map(([id,x])=>anRow(id,x,false)));
   }else if(key==='bugun'&&items.some(([,x])=>x.d<today())){
     /* Bugün: gecikmişler varsa ayrı başlıkla üstte */
     const t=today();
-    h=anGroup('Gecikmiş',items.filter(([,x])=>x.d<t).map(([id,x])=>anRow(id,x,true)),'late')+anGroup('Bugün',items.filter(([,x])=>x.d>=t).map(([id,x])=>anRow(id,x,true)));
+    h=anLateGroup(items.filter(([,x])=>x.d<t))+anGroup('Bugün',items.filter(([,x])=>x.d>=t).map(([id,x])=>anRow(id,x,true)));
   }else if(key==='bitti'){
     /* Tamamlanan: tamamlandığı güne göre başlıklar (Bugün, Dün, tarih) */
     const t=today(),y=tkAdd(t,-1),by={};
@@ -283,6 +290,12 @@ function anNav(go,u){
 }
 const anBack=()=>navDone('anliste',['anliste','animsatici','takvim','tkliste']);
 function anRowClick(e){
+  if(e.target.closest('[data-anmv]')){
+    const t=today(),ch={},old={};
+    for(const [id,x] of anMovable(anItems(anCur))){ch[id]=Object.assign({},x,{d:t});old[id]=x}
+    const n=Object.keys(ch).length;if(!n)return;
+    anPutMany(ch);undoBar(n+' anımsatıcı bugüne taşındı',()=>anPutMany(old));return;
+  }
   const c=e.target.closest('[data-anck]');if(c){const u=anToggle(c.dataset.anck);if(u)undoBar(u[0],u[1]);return}
   const b=e.target.closest('[data-ane]');if(b&&AN[b.dataset.ane]){anEdit=b.dataset.ane;location.hash='anform'}
 }
