@@ -326,9 +326,10 @@ $('anShare').addEventListener('click',async()=>{
 $('anL').addEventListener('click',e=>{if(e.target.closest('[data-anmore]')){anLim+=300;anRenderList()}});
 $('anQ').addEventListener('input',anRenderHome);
 
-/* Hızlı eklemede gün ve saat yazmak: "yarın", "bugün", "öbür gün", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
+/* Hızlı eklemede gün ve saat yazmak: "yarın", "bugün", "öbür gün", "20 aralık", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
    "18:00", "18.30", "saat 9", "9'da", "akşam 7". Bulunan kısım başlıktan çıkar. Saat var gün yoksa: saati geçmediyse bugün, geçtiyse yarın.
    Sadece d/s doldurur; anlaşılmazsa metin olduğu gibi kalır. base: saat var gün yoksa kullanılacak gün (Y Takvim'de seçili gün). */
+const AN_MON=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];
 const AN_WD=['pazar','pazartesi','salı','çarşamba','perşembe','cuma','cumartesi'];
 function anQuick(text,base){
   let n=' '+text+' ',d=null,s=null;
@@ -340,7 +341,17 @@ function anQuick(text,base){
     if(h<24&&mi<60){s=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');cut(tm[0])}
   }
   const dm=n.match(/\s(bugün|yarın|öbür gün|yarından sonra)(?=\s)/iu);
-  if(dm){const w=dm[1].toLocaleLowerCase('tr-TR');d=tkAdd(today(),w==='bugün'?0:w==='yarın'?1:2);cut(dm[0])}
+  /* "20 aralık", "3 Ocak 2027", "15 mayısta", "1 Nisan'da": yıl yazılmazsa geçmişte kalıyorsa gelecek yıl */
+  const mm=n.match(new RegExp('\\s(\\d{1,2})\\s+('+AN_MON.join('|')+")(?:\\s+(\\d{4}))?(?:['’]?(?:da|de|ta|te|nda|nde))?(?=\\s)",'iu'));
+  let md=null;
+  if(mm){
+    const mo=AN_MON.indexOf(mm[2].toLocaleLowerCase('tr-TR'))+1,t=today();let y=mm[3]?+mm[3]:+t.slice(0,4);
+    const mk=yy=>yy+'-'+String(mo).padStart(2,'0')+'-'+String(+mm[1]).padStart(2,'0');
+    if(!mm[3]&&mk(y)<t)y++;
+    if(tkOk(mk(y))&&y<=+t.slice(0,4)+10){md=mk(y);cut(mm[0])}
+  }
+  if(md)d=md;
+  else if(dm){const w=dm[1].toLocaleLowerCase('tr-TR');d=tkAdd(today(),w==='bugün'?0:w==='yarın'?1:2);cut(dm[0])}
   else{
     const wm=n.match(new RegExp('\\s('+AN_WD.join('|')+')(\\s+günü)?(?=\\s)','iu'));
     if(wm&&(wm[2]||s)){const k=AN_WD.indexOf(wm[1].toLocaleLowerCase('tr-TR'));d=tkAdd(today(),(k-new Date().getDay()+7)%7);cut(wm[0])}

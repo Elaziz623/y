@@ -19,6 +19,13 @@ test('anQuick metinden gün ve saati çıkarır', async ({ page }) => {
   expect(await q('Halı saha pazartesi 20:00')).toEqual({ n: 'Halı saha', d: '2026-12-14', s: '20:00' });
   expect(await q('öbür gün dişçi')).toEqual({ n: 'dişçi', d: '2026-12-12' });
   expect(await q('2 ekmek al saat 17')).toEqual({ n: '2 ekmek al', d: '2026-12-10', s: '17:00' });
+  // Ay adıyla tarih: yıl yoksa geçmişteyse gelecek yıl
+  expect(await q('20 aralık kira')).toEqual({ n: 'kira', d: '2026-12-20' });
+  expect(await q('Vize 3 Ocak 18:00')).toEqual({ n: 'Vize', d: '2027-01-03', s: '18:00' });
+  expect(await q("1 Nisan'da doğum günü")).toEqual({ n: 'doğum günü', d: '2027-04-01' });
+  expect(await q('Sınav 15 mayısta saat 9')).toEqual({ n: 'Sınav', d: '2027-05-15', s: '09:00' });
+  expect(await q('Düğün 5 Haziran 2028')).toEqual({ n: 'Düğün', d: '2028-06-05' });
+  expect(await q('31 şubat parti')).toEqual({ n: '31 şubat parti' });
   // Anlaşılmayanlar olduğu gibi
   expect(await q('Cuma namazı')).toEqual({ n: 'Cuma namazı' });
   expect(await q('Pazar alışverişi')).toEqual({ n: 'Pazar alışverişi' });
