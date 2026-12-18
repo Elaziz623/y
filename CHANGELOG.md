@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.103.0 — 2026-12-18
+- Y Fit › Antrenman: hareket notu. Kartta "Not"a dokun, ör. "koltuk 4. delik" yaz; o hareket her antrenmanda notuyla görünür.
+
 ## 1.102.0 — 2026-12-18
 - Y Fit › Antrenman: antrenman bitince süresi de yazılır (ilk setten son sete, bu telefonda işaretlediklerine göre); paylaşınca da eklenir.
 
