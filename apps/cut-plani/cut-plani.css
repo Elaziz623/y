@@ -334,3 +334,10 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ftoday{display:block;margin:-6px auto 8px;padding:0 8px}
 .ftoday[hidden]{display:none}
 .uyw{height:110px}.uyw[hidden]{display:none}.fwb i.lo{opacity:.5}
+/* Antrenmanda hareketi değiştir */
+.exn .exsw{min-height:32px;padding:2px 0;margin-left:10px;font-size:14px;vertical-align:1px}
+.swp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.swp[hidden]{display:none}
+.swp p{margin:0 0 8px}
+.swl{display:flex;flex-wrap:wrap;gap:8px}
+.swl .ghost{min-height:40px;padding:8px 12px;font-size:14px}

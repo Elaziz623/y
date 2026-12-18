@@ -32,6 +32,16 @@ function kasOf(n){
   for(const [re,g] of KAS_RE)if(re.test(k))return g;
   return null;
 }
+/* Antrenmanda "Değiştir" için benzer hareketler: önce hareketin kütüphane grubu (ör. Squat → Leg press, Goblet squat…),
+   kütüphanede yoksa addan tahmin edilen kas grubundakiler. Kendisi ve plandaki diğerleri (skip) çıkarılır; en fazla 6 */
+function swapAlts(n,skip){
+  const lc=x=>String(x||'').trim().toLocaleLowerCase('tr-TR'),k=lc(n),no=new Set([k,...(skip||[]).map(lc)]);
+  let gs=Object.keys(KAS_GRUP).filter(g=>EXL[g].some(x=>lc(x[0])===k));
+  if(!gs.length){const m=kasOf(n);gs=m?Object.keys(KAS_GRUP).filter(g=>KAS_GRUP[g]===m):[]}
+  const out=[];
+  for(const g of gs)for(const [a] of EXL[g])if(!no.has(lc(a))){no.add(lc(a));out.push(a)}
+  return out.slice(0,6);
+}
 /* Son 7 gün (bugün dahil) kas grubu başına set sayısı ve son çalışılan gün; days: ghDays() çıktısı */
 function kasOzet(days,t){
   const [y,m,d]=t.split('-').map(Number),from=fmt(new Date(y,m-1,d-6)),out={};

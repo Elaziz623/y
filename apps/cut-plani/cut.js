@@ -317,7 +317,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
   }).join('');
   }
   $('prog').textContent=`${ok} / ${tot} set tamamlandı${wDur(tot-ok,ok)}`;
@@ -332,6 +332,32 @@ $('exList').addEventListener('click',e=>{
   S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart();
+});
+/* Antrenmanda hareketi benzeriyle değiştir (alet doluysa, yapamıyorsan): benzerler program.js swapAlts'tan.
+   Sadece kaydedilmiş planda; plandaki hareketin adı değişir (cfg.workouts, mevcut alan), set ve tekrar aynı kalır,
+   elle seçilmiş yer silinir (yeni hareketin varsayılanı kullanılır). Geçmiş ve kg'lar hareket adına bağlı kalır. Geri alınabilir. */
+const swOk=(w,n)=>!!(S.cfg&&S.cfg.saved)&&swapAlts(n,w.x.map(e=>e[0])).length>0;
+function swapEx(id,i,to){
+  const old=S.cfg;if(!old||!old.saved||!old.workouts)return;
+  const w=old.workouts[id];if(!w||!w.x[i])return;
+  const from=w.x[i][0],x=w.x.map((e,j)=>j===i?[to,e[1],e[2]]:e);
+  S.cfg=Object.assign({},old,{workouts:Object.assign({},old.workouts,{[id]:Object.assign({},w,{x})})});
+  save();
+  undoBar(from+' yerine '+to+'. Planın güncellendi.',()=>{S.cfg=old;save()});
+}
+$('exList').addEventListener('click',e=>{
+  const sw=e.target.closest('button[data-sw]');
+  if(sw){
+    const p=$('exList').querySelector(`[data-swp="${sw.dataset.sw}"]`),w=WK()[PLAN_OF(sel)];if(!p||!w)return;
+    const on=p.hidden;
+    if(on){
+      const alts=swapAlts(w.x[+sw.dataset.sw][0],w.x.map(x=>x[0]));
+      p.innerHTML=`<p class="mute fsm">Benzer hareketler. Seçince planında kalıcı olarak değişir; set ve tekrar aynı kalır.</p><div class="swl">${alts.map(a=>`<button class="ghost" type="button" data-swto="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
+    }
+    p.hidden=!on;sw.setAttribute('aria-expanded',String(on));return;
+  }
+  const to=e.target.closest('button[data-swto]');if(!to)return;
+  swapEx(PLAN_OF(sel),+to.closest('[data-swp]').dataset.swp,to.dataset.swto);
 });
 /* Tüm setler bitince tebrik kartı: set sayısı ve o gün kırılan rekorlar (sadece gösterim) */
 let wDoneOn=null; /* Tebrikler kartındaki antrenman (Paylaş için) */
