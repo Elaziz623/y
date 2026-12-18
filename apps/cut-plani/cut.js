@@ -724,9 +724,18 @@ function restStart(){
   const sec=REST();if(!sec)return;
   clearTimeout(restHide);restEnd=Date.now()+sec*1000;
   $('restT').classList.remove('end');$('restT').firstChild.textContent='Dinlen';$('restT').hidden=false;
-  clearInterval(restTick);restTick=setInterval(restShow,250);restShow();
+  clearInterval(restTick);restTick=setInterval(restShow,250);restShow();restAwake(true);
 }
-function restStop(){clearInterval(restTick);clearTimeout(restHide);restTick=null;restEnd=0;$('restT').hidden=true}
+function restStop(){clearInterval(restTick);clearTimeout(restHide);restTick=null;restEnd=0;$('restT').hidden=true;restAwake(false)}
+/* Dinlenme sayacı açıkken ekran kararmasın (Screen Wake Lock): telefon kilitlenirse sayaç ve titreşim durur.
+   Destek yoksa hiçbir şey olmaz. Sayfa gizlenince tarayıcı bırakır; geri gelince sayaç hâlâ açıksa yeniden istenir. */
+let restLock=null;
+function restAwake(on){
+  if(!on){const l=restLock;restLock=null;if(l)l.release().catch(()=>{});return}
+  if((restLock&&!restLock.released)||!navigator.wakeLock||document.hidden)return;
+  navigator.wakeLock.request('screen').then(l=>{if($('restT').hidden||restLock){l.release().catch(()=>{});return}restLock=l},()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('restT').hidden)restAwake(true)});
 $('restAdd').addEventListener('click',()=>{if(!restEnd)return restStart();restEnd+=30000;restShow()});
 $('restSkip').addEventListener('click',restStop);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restEnd)restShow()});
