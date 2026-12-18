@@ -1,2 +1,2 @@
 tür: özellik
-- Y Fit › Antrenman: hareketin yanında "Değiştir". Alet doluysa ya da yapamıyorsan benzer hareketlerden birini seç; planında kalıcı değişir, set ve tekrar aynı kalır. Geri alınabilir.
+- Y Fit › Antrenman: dinlenme sayacı çalışırken telefonun ekranı kararmaz; sayaç bitince ya da Geç deyince normale döner.
