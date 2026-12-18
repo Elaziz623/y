@@ -320,6 +320,11 @@ function renderWorkout(){
     return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
   }).join('');
   }
+  /* Bütün setleri biten hareketin kartı işaretlenir (kenarlık ve ✓): kalanlar bir bakışta görünür. Sadece gösterim. */
+  L.querySelectorAll('.card.ex').forEach((c,i)=>{
+    const x=w.x[i];if(!x)return;const a=done[x[0]]||[];let k=0;for(let j=0;j<x[1];j++)if(a[j])k++;
+    const on=x[1]>0&&k>=x[1];if(c.classList.contains('exok')!==on)c.classList.toggle('exok',on);
+  });
   $('prog').textContent=`${ok} / ${tot} set tamamlandı${wDur(tot-ok,ok)}`;
   wDoneRender(w,date,tot>0&&ok===tot);
   $('barI').style.width=(tot?ok/tot*100:0)+'%';

@@ -1,2 +1,2 @@
 tür: özellik
-- Y Fit › Antrenman: dinlenme sayacı çalışırken telefonun ekranı kararmaz; sayaç bitince ya da Geç deyince normale döner.
+- Y Fit › Antrenman: bütün setleri biten hareketin kartı işaretlenir (mor kenarlık ve ✓); kalanlar bir bakışta görünür.
