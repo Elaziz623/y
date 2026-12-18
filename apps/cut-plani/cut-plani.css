@@ -256,7 +256,11 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .yer.y-se{background:var(--soft);color:var(--acc)}
 .yer.y-e{background:var(--acc);color:var(--on)}
 .pw li .yer{margin-top:0;vertical-align:1px}
-.erow select[data-ef="3"]{grid-column:1/-1}
+.erow2{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+.erow2 select{flex:1;min-width:0}
+.emv{display:flex;gap:6px}
+.emv button{flex:0 0 52px;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.emv button:disabled{opacity:.35;cursor:default}
 /* Hareket geçmişi: Geçen sefer · Rekor */
 .agl{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0 0;font-size:13px;color:var(--mute)}
 .agl:empty{display:none}
