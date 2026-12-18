@@ -426,7 +426,7 @@ function tkFormUI(){
 }
 for(const id of ['tkR','tkUE'])$(id).addEventListener('change',tkFormUI);
 $('tkAll').addEventListener('change',()=>{
-  if(!tkAllDay()&&!$('tkS').value){const [s,b]=tkNextHour();$('tkS').value=s;$('tkB').value=b}
+  if(!tkAllDay()&&!$('tkS').value){const [s,b]=tkNextHour();$('tkS').value=s;$('tkB').value=b;tkPrevS=s}
   tkFormUI();tkRemUI();
 });
 /* Başlangıç değişince bitiş de aynı kadar kayar (süre korunur) */
@@ -440,7 +440,14 @@ $('tkD').addEventListener('change',()=>{
   }
   tkPrevD=d;tkFormUI();
 });
-$('tkS').addEventListener('change',()=>{const s=$('tkS').value,b=$('tkB').value;if(TK_HM.test(s)&&(!b||b<=s)&&$('tkDE').value===$('tkD').value)$('tkB').value=tkHM(Math.min(tkMin(s)+60,1439))});
+/* Başlangıç saati değişince aynı gündeki bitiş saati de kayar (süre korunur); bitiş yoksa ya da önceyse 1 saat sonrası */
+let tkPrevS='';
+$('tkS').addEventListener('change',()=>{
+  const s=$('tkS').value,b=$('tkB').value,p=tkPrevS;tkPrevS=s;
+  if(!TK_HM.test(s)||$('tkDE').value!==$('tkD').value)return;
+  if(TK_HM.test(p)&&TK_HM.test(b)&&b>p)$('tkB').value=tkHM(Math.min(tkMin(s)+tkMin(b)-tkMin(p),1439));
+  else if(!b||b<=s)$('tkB').value=tkHM(Math.min(tkMin(s)+60,1439));
+});
 function tkNextHour(){const h=new Date().getHours()+1;return h>23?['23:00','23:59']:[tkHM(h*60),tkHM(Math.min(h*60+60,1439))]}
 /* Formu doldur. tkEdit: null (yeni) | {id, o:açılan tekrarın günü} | {copy:etkinlik} */
 function tkOpenForm(){
@@ -453,6 +460,7 @@ function tkOpenForm(){
   $('tkN').value=e?e.n:'';$('tkD').value=d;$('tkDE').value=e?tkAdd(d,tkLen(e)):d;tkPrevD=d;
   $('tkAll').checked=!!e&&!e.s;
   if(e){$('tkS').value=e.s||'';$('tkB').value=e.b||''}else{const [s,b]=tkNextHour();$('tkS').value=s;$('tkB').value=b}
+  tkPrevS=$('tkS').value;
   $('tkR').value=e&&e.r||'';$('tkI').value=e&&e.i||1;
   for(const b of document.querySelectorAll('#tkWdays [data-tkw]'))b.setAttribute('aria-pressed',!!(e&&e.r==='h'&&(e.w||[tkDate(e.d).getDay()]).includes(+b.dataset.tkw)));
   $('tkUE').value=e&&e.k?'k':e&&e.u?'u':'';$('tkU').value=e&&e.u||'';$('tkK').value=e&&e.k||10;
