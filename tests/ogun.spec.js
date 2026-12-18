@@ -55,3 +55,26 @@ test('geçmiş güne eklenen kayıtta öğün yok (Diğer), sonradan seçilir; D
   await expect(heads(page)).toHaveText(['Kahvaltı']);
   expect(await page.evaluate(() => dayLog(today())[0].o)).toBe(0);
 });
+
+test('geçmiş günde öğün başlığındaki "Bugüne ekle" o öğünün hepsini bugüne kopyalar, geri alınabilir', async ({ page }) => {
+  await page.clock.install({ time: T });
+  await page.goto('/#menu');
+  await page.evaluate(([a, b]) => {
+    const e = (id, n, kcal, t, o) => Object.assign({ id, n, q: 1, kcal, p: 10, c: null, f: null, src: 'man', t }, o == null ? {} : { o });
+    setDay('2026-12-09', [e('1', 'Yulaf', 400, a), e('2', 'Kefir', 160, 0, 0), e('3', 'Tavuk', 700, b), e('4', 'Eski', 50, 0)]);
+  }, [at('2026-12-09', '08:15'), at('2026-12-09', '13:00')]);
+  // Bugün: düğme yok
+  await expect(page.locator('#fList [data-fgo]')).toHaveCount(0);
+  await page.click('#fPrev');
+  await expect(heads(page)).toHaveText(['Kahvaltı', 'Öğle', 'Diğer']);
+  // Diğer'de düğme yok
+  await expect(page.locator('#fList [data-fgo]')).toHaveCount(2);
+  await page.click('#fList [data-fgo="0"]');
+  const tl = await page.evaluate(() => dayLog(today()));
+  expect(tl.map(e => [e.n, e.o, e.kcal])).toEqual([['Yulaf', 0, 400], ['Kefir', 0, 160]]);
+  await expect(page.locator('#undoT')).toContainText('Kahvaltı bugüne eklendi (2 kayıt)');
+  await page.locator('#undo button').click();
+  await expect.poll(() => page.evaluate(() => dayLog(today()).length)).toBe(0);
+  // Geçmiş gün değişmedi
+  expect(await page.evaluate(() => dayLog('2026-12-09').length)).toBe(4);
+});
