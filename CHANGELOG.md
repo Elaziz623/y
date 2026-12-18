@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.109.0 — 2026-12-19
+- Y Fit › Beslenme: geçmiş bir güne bakarken öğün başlığında "Bugüne ekle"; o öğünün hepsi (ör. her gün aynı kahvaltı) tek dokunuşla bugüne eklenir, geri alınabilir.
+
 ## 1.108.0 — 2026-12-19
 - Y Takvim: seçili günün altında hızlı ekleme. "cuma 18:00 dişçi", "yarın 9-10:30 toplantı" ya da "akşam 7'de sinema" yaz, Ekle'ye bas; gün ve saat yazıdan okunur (gün yazmazsan seçili gün, saat yazmazsan tüm gün). Geri alınabilir.
 
