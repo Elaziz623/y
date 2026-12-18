@@ -441,6 +441,7 @@ function anOpenForm(){
   $('anEditW').hidden=!x;
   $('anDone').textContent=x&&x.ok?'Tamamlanmadı say':'Tamamlandı';
   $('anSnz').hidden=!x||!x.d||!!x.ok||!!x.r;
+  $('anSnzA').hidden=anNowHM()>='18:30';
   anFormUI();
   if(!x)setTimeout(()=>{if(location.hash==='#anform')$('anN').focus()},50);
 }
@@ -479,10 +480,13 @@ $('anForm').addEventListener('submit',e=>{
 });
 $('anDone').addEventListener('click',()=>{const id=anEdit;if(!AN[id])return;const u=anToggle(id);anEdit=null;anNav(anBack,u)});
 /* Ertele (tekrarlanmayan, açık anımsatıcı): "1 saat sonra" = şimdiden ya da hatırlatma zamanından (hangisi sonraysa) 1 saat sonra,
-   5 dakikaya yuvarlanır; "Yarın" = yarın aynı saatte. Sadece d/s değişir. */
+   5 dakikaya yuvarlanır; "Bu akşam" = bugün 19:00 (18:30'dan önce görünür); "Yarın" / "Haftaya" = 1 / 7 gün sonra aynı saatte.
+   Sadece d/s değişir. */
 function anSnooze(x,k){
   const n=Object.assign({},x),t=today();
   if(k==='y'){n.d=tkAdd(t,1);return n}
+  if(k==='w'){n.d=tkAdd(t,7);return n}
+  if(k==='a'){n.d=t;n.s='19:00';return n}
   const at=new Date(Math.max(Date.now(),x.d?anAt(x):0)+36e5);at.setMinutes(Math.ceil(at.getMinutes()/5)*5,0,0);
   n.d=fmt(at);n.s=String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0');
   return n;
