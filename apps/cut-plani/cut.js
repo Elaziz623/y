@@ -335,6 +335,7 @@ $('exList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-ex]');if(!b)return;
   const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+b.dataset.ex][0],j=+b.dataset.s;
   S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
+  if(a[j]&&date===today())wtMark(date);
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart();
 });
@@ -372,15 +373,33 @@ function wDoneRender(w,date,on){
   for(const [n] of w.x){const o=h[n],kg=ag[n];if(o&&typeof kg==='number'&&kg>o.r&&!prs.some(p=>p[0]===n))prs.push([n,kg])}
   const tot=w.x.reduce((a,x)=>a+(+x[1]||0),0);
   const vol=[...new Set(w.x.map(x=>x[0]))].reduce((t,n)=>t+rpDay(date,n).vol,0);
-  $('wDoneT').textContent=(date===today()?'Bugünkü antrenman bitti: ':'Antrenman bitti: ')+tot+' set'+(vol?', '+nk(Math.round(vol))+' kg hacim':'')+'.';
+  const dk=wtMin(date);
+  $('wDoneT').textContent=(date===today()?'Bugünkü antrenman bitti: ':'Antrenman bitti: ')+tot+' set'+(vol?', '+nk(Math.round(vol))+' kg hacim':'')+(dk?', '+dk+' dk':'')+'.';
   $('wDoneR').innerHTML=prs.map(([n,kg])=>`<li><span>${esc(n)}</span><b class="num">${esc(agKg(kg))}</b></li>`).join('');
   $('wDoneRH').hidden=!prs.length;
   if(!wDoneOn||wDoneOn.d!==date)$('wShareM').textContent='';
-  wDoneOn={w,d:date,prs,tot,vol};
+  wDoneOn={w,d:date,prs,tot,vol,dk};
+}
+/* Antrenman süresi: bugün ilk ve son işaretlenen setin saati, sadece bu cihazda (localStorage, hesap başına; Firestore'a yazılmaz).
+   Tebrik kartında ve paylaşımda gösterilir. Başka gün ya da başka cihazda işaretlenen setlerde süre yoktur. */
+const wtKey=()=>'y-wt-'+((typeof user!=='undefined'&&user&&user.uid)||'');
+function wtMark(date){
+  try{
+    const now=Date.now();let o=JSON.parse(localStorage.getItem(wtKey())||'null');
+    if(!o||o.d!==date||typeof o.s!=='number')o={d:date,s:now};
+    o.e=now;localStorage.setItem(wtKey(),JSON.stringify(o));
+  }catch(e){}
+}
+function wtMin(date){
+  try{
+    const o=JSON.parse(localStorage.getItem(wtKey())||'null');
+    if(!o||o.d!==date||typeof o.s!=='number'||typeof o.e!=='number')return 0;
+    const m=Math.round((o.e-o.s)/60000);return m>=1&&m<=360?m:0;
+  }catch(e){return 0}
 }
 /* Biten antrenmanı metin olarak paylaş: hareketler, kg ve tekrarlar, yeni rekorlar */
 function wShareText(o){
-  const L=[o.w.n+' · '+agDay(o.d),o.tot+' set'+(o.vol?' · '+nk(Math.round(o.vol))+' kg hacim':'')];
+  const L=[o.w.n+' · '+agDay(o.d),o.tot+' set'+(o.vol?' · '+nk(Math.round(o.vol))+' kg hacim':'')+(o.dk?' · '+o.dk+' dk':'')];
   for(const n of [...new Set(o.w.x.map(x=>x[0]))]){
     const k=((S.sets[o.d]||{})[n]||[]).filter(Boolean).length;if(!k)continue;
     const r=rpDay(o.d,n);
@@ -758,7 +777,7 @@ $('exList').addEventListener('change',e=>{
     if(!ok)e.target.value='';
     rpSet(date,n,j,ok?v:0);
     /* Tekrar yazılan set işaretli değilse işaretlenir (yaptığın seti yazıyorsun) */
-    if(ok){S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];if(!a[j]){a[j]=true;agSync(date,n)}}
+    if(ok){S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];if(!a[j]){a[j]=true;agSync(date,n);if(date===today())wtMark(date)}}
     save();return;
   }
   const i=e.target.dataset.kg;if(i==null)return;
