@@ -326,14 +326,23 @@ $('anShare').addEventListener('click',async()=>{
 $('anL').addEventListener('click',e=>{if(e.target.closest('[data-anmore]')){anLim+=300;anRenderList()}});
 $('anQ').addEventListener('input',anRenderHome);
 
-/* Hızlı eklemede gün ve saat yazmak: "yarın", "bugün", "öbür gün", "20 aralık", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
+/* Hızlı eklemede gün, saat ve tekrar yazmak ("her gün", "her cuma", "hafta içi"): "yarın", "bugün", "öbür gün", "20 aralık", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
    "18:00", "18.30", "saat 9", "9'da", "akşam 7". Bulunan kısım başlıktan çıkar. Saat var gün yoksa: saati geçmediyse bugün, geçtiyse yarın.
    Sadece d/s doldurur; anlaşılmazsa metin olduğu gibi kalır. base: saat var gün yoksa kullanılacak gün (Y Takvim'de seçili gün). */
 const AN_MON=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];
 const AN_WD=['pazar','pazartesi','salı','çarşamba','perşembe','cuma','cumartesi'];
 function anQuick(text,base){
-  let n=' '+text+' ',d=null,s=null;
+  let n=' '+text+' ',d=null,s=null,rep=null,repD=false;
   const cut=(m)=>{n=n.replace(m,' ')};
+  /* Tekrar: "her gün", "her hafta", "her ay", "her yıl", "her cuma", "hafta içi (her gün)". Gün yoksa ilk uygun gün. */
+  const rm=n.match(new RegExp('\\s(?:(hafta içi)(?:\\s+her\\s+gün)?|her\\s+(gün|hafta|ay|yıl|'+AN_WD.join('|')+'))(?=\\s)','iu'));
+  if(rm){
+    const w=(rm[2]||'').toLocaleLowerCase('tr-TR'),k=AN_WD.indexOf(w),t=today(),dow=new Date().getDay();
+    if(rm[1]){rep={r:'h',w:[1,2,3,4,5]};d=tkAdd(t,dow===6?2:dow===0?1:0)}
+    else if(k>=0){rep={r:'h'};d=tkAdd(t,(k-dow+7)%7)}
+    else rep={r:{gün:'g',hafta:'h',ay:'a',yıl:'y'}[w]};
+    repD=!!d;cut(rm[0]);
+  }
   const tm=[...n.matchAll(/\s(?:(sabah|öğlen|öğleden sonra|akşam|gece)\s+)?(?:(saat)\s+)?(\d{1,2})(?:[:.](\d{2}))?(['’](?:da|de|ta|te))?(?=\s)/giu)].find(m=>m[1]||m[2]||m[4]||m[5]);
   if(tm){
     let h=+tm[3];const mi=tm[4]?+tm[4]:0,pm=tm[1]&&/öğleden|akşam/iu.test(tm[1]);
@@ -351,19 +360,23 @@ function anQuick(text,base){
     if(tkOk(mk(y))&&y<=+t.slice(0,4)+10){md=mk(y);cut(mm[0])}
   }
   if(md)d=md;
+  else if(d){/* tekrardan gelen gün */}
   else if(dm){const w=dm[1].toLocaleLowerCase('tr-TR');d=tkAdd(today(),w==='bugün'?0:w==='yarın'?1:2);cut(dm[0])}
   else{
     const wm=n.match(new RegExp('\\s('+AN_WD.join('|')+')(\\s+günü)?(?=\\s)','iu'));
     if(wm&&(wm[2]||s)){const k=AN_WD.indexOf(wm[1].toLocaleLowerCase('tr-TR'));d=tkAdd(today(),(k-new Date().getDay()+7)%7);cut(wm[0])}
   }
   if(s&&!d)d=base||(s>anNowHM()?today():tkAdd(today(),1));
+  if(rep&&!d)d=base||today();
+  /* Tekrardan gelen gün bugünse ve saati geçtiyse ilk anımsatma sıradaki tekrar olur */
+  if(rep&&repD&&d===today()&&s&&s<=anNowHM()){const x=Object.assign({d},rep);for(let k=1;k<=400;k++){const y=tkAdd(d,k);if(tkIsStart(x,y)){d=y;break}}}
   n=n.replace(/\s+/g,' ').trim();
   if(!n||(!d&&!s))return {n:text};
-  return Object.assign({n},d?{d}:{},s?{s}:{});
+  return Object.assign({n},d?{d}:{},s?{s}:{},rep||{});
 }
 $('anQI').addEventListener('input',()=>{
   const q=$('anQI').value.trim(),p=q?anQuick(q):{};
-  $('anQM').textContent=p.d?anWhen(p)+' için eklenecek: '+p.n:'';
+  $('anQM').textContent=p.d?anWhen(p)+(p.r?' · '+anRepText(p):'')+' için eklenecek: '+p.n:'';
 });
 /* Hızlı ekle: bulunulan listeye; Bugün/Planlı'da bugüne, Bayraklı'da bayraklı */
 $('anQF').addEventListener('submit',e=>{
@@ -373,7 +386,7 @@ $('anQF').addEventListener('submit',e=>{
   const p=anQuick(q),x={n:p.n.slice(0,200),c:Date.now()};
   if(!AN_SMART[anCur]&&anCur!==AN_DEF)x.l=anCur;
   if(anCur==='bugun'||anCur==='plan')x.d=today();
-  if(p.d){x.d=p.d;if(p.s)x.s=p.s}
+  if(p.d){x.d=p.d;if(p.s)x.s=p.s;if(p.r){x.r=p.r;if(p.w)x.w=p.w}}
   if(anCur==='bayrak')x.f=1;
   $('anQI').value='';$('anQM').textContent='';
   anPut(anNewId(),x);

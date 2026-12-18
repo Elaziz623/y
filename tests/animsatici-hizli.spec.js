@@ -26,6 +26,16 @@ test('anQuick metinden gün ve saati çıkarır', async ({ page }) => {
   expect(await q('Sınav 15 mayısta saat 9')).toEqual({ n: 'Sınav', d: '2027-05-15', s: '09:00' });
   expect(await q('Düğün 5 Haziran 2028')).toEqual({ n: 'Düğün', d: '2028-06-05' });
   expect(await q('31 şubat parti')).toEqual({ n: '31 şubat parti' });
+  // Tekrar (Perşembe 10:00)
+  expect(await q("her gün 9'da vitamin")).toEqual({ n: 'vitamin', d: '2026-12-11', s: '09:00', r: 'g' });
+  expect(await q('her gün su iç')).toEqual({ n: 'su iç', d: '2026-12-10', r: 'g' });
+  expect(await q('Çöpü çıkar her pazartesi')).toEqual({ n: 'Çöpü çıkar', d: '2026-12-14', r: 'h' });
+  expect(await q('her cumartesi 10:00 pazar alışverişi')).toEqual({ n: 'pazar alışverişi', d: '2026-12-12', s: '10:00', r: 'h' });
+  expect(await q('hafta içi her gün 8:30 ilaç')).toEqual({ n: 'ilaç', d: '2026-12-11', s: '08:30', r: 'h', w: [1, 2, 3, 4, 5] });
+  expect(await q('Kira her ay 1 ocak')).toEqual({ n: 'Kira', d: '2027-01-01', r: 'a' });
+  expect(await q('her yıl 5 mart anneme çiçek')).toEqual({ n: 'anneme çiçek', d: '2027-03-05', r: 'y' });
+  expect(await q('her perşembe 9:00 rapor')).toEqual({ n: 'rapor', d: '2026-12-17', s: '09:00', r: 'h' }); // bugünün saati geçti
+  expect(await q('her perşembe 18:00 rapor')).toEqual({ n: 'rapor', d: '2026-12-10', s: '18:00', r: 'h' });
   // Anlaşılmayanlar olduğu gibi
   expect(await q('Cuma namazı')).toEqual({ n: 'Cuma namazı' });
   expect(await q('Pazar alışverişi')).toEqual({ n: 'Pazar alışverişi' });
@@ -45,4 +55,15 @@ test('hızlı eklemede önizleme yazar ve gün/saatle kaydeder', async ({ page }
   expect(r).toHaveLength(1);
   expect(r[0]).toMatchObject({ n: 'fatura öde', d: '2026-12-11', s: '09:00' });
   await expect(page.locator('#anQM')).toHaveText('');
+});
+
+test('hızlı eklemede tekrar: önizleme ve kayıt', async ({ page }) => {
+  await page.clock.install({ time: T });
+  await page.goto('/#animsatici');
+  await page.locator('#anTiles [data-anl="tum"]').click();
+  await page.fill('#anQI', 'hafta içi 8:30 ilaç');
+  await expect(page.locator('#anQM')).toHaveText('Yarın 08:30 · Hafta içi her gün için eklenecek: ilaç');
+  await page.press('#anQI', 'Enter');
+  const r = await page.evaluate(() => Object.values(window.__fb.docs['users/u-recep/apps/animsatici'].r).map(JSON.parse));
+  expect(r[0]).toMatchObject({ n: 'ilaç', d: '2026-12-11', s: '08:30', r: 'h', w: [1, 2, 3, 4, 5] });
 });

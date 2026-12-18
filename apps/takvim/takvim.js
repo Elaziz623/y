@@ -311,7 +311,7 @@ function tkRenderDay(){
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
 $('tkAnL').addEventListener('click',e=>tkOpenAn(e.target.closest('[data-tkan]')));
 $('tkEvAdd').addEventListener('click',()=>{tkEdit=null;location.hash='etkinlik'});
-/* Hızlı etkinlik: "cuma 18:00 dişçi", "yarın 9-10:30 toplantı", "akşam 7'de sinema". Gün ve tek saat Anımsatıcı'nın
+/* Hızlı etkinlik: "cuma 18:00 dişçi", "yarın 9-10:30 toplantı", "akşam 7'de sinema", "her salı 19-21 kurs". Gün ve tek saat Anımsatıcı'nın
    anQuick'iyle okunur; "9-10:30" gibi aralık burada. Gün yazılmazsa seçili gün; saat yoksa tüm gün; bitiş yoksa 1 saat. */
 function tkQuick(text){
   let n=' '+text+' ',s=null,b=null;
@@ -324,9 +324,10 @@ function tkQuick(text){
   const e={n:String(p.n||'').replace(/\s+/g,' ').trim().slice(0,80),d:p.d||base};
   if(!s&&p.s){s=p.s;b=tkHM(Math.min(tkMin(s)+60,1439));if(b<=s)b=null}
   if(s){e.s=s;if(b)e.b=b}
+  if(p.r){e.r=p.r;if(p.w)e.w=p.w}
   return e;
 }
-const tkQText=e=>tkLong(e.d)+(e.s?' '+e.s+(e.b?'–'+e.b:''):' · tüm gün');
+const tkQText=e=>tkLong(e.d)+(e.s?' '+e.s+(e.b?'–'+e.b:''):' · tüm gün')+(e.r?' · '+tkRepText(e):'');
 $('tkQI').addEventListener('input',()=>{
   const q=$('tkQI').value.trim(),e=q?tkQuick(q):null;
   $('tkQM').textContent=e&&e.n?tkQText(e)+': '+e.n:'';
