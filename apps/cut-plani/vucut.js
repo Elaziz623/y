@@ -55,9 +55,16 @@ function uyRender(){
   for(let i=0;i<7;i++){const x=bodyOf(addDays(t,-i));if(vnum(x.uy)!=null)hs.push(x.uy);if(vnum(x.uk)!=null)qs.push(x.uk)}
   const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
   $('uySum').textContent=hs.length||qs.length?'Son 7 gün: '+[hs.length?'ortalama '+nf0(Math.round(avg(hs)*10)/10)+' saat':'',qs.length?'çoğunlukla '+UYQ[Math.round(avg(qs))-1].toLocaleLowerCase('tr-TR'):''].filter(Boolean).join(', ')+'. Hedef 7–9 saat.':'Hedef: her gece 7–9 saat. Az uyku açlığı artırır, toparlanmayı yavaşlatır.';
+  /* Son 7 gece çubukları (en az 2 gece yazıldıysa): kesikli çizgi 7 saat; 7'nin altı soluk. Dokununca o gün seçilir. */
+  const ds=[];for(let i=6;i>=0;i--)ds.push(addDays(t,-i));
+  const vs=ds.map(x=>vnum(bodyOf(x).uy)),n=vs.filter(v=>v!=null).length,mx=Math.max(10,...vs.filter(v=>v!=null));
+  $('uyW').hidden=n<2;
+  $('uyW').innerHTML=n<2?'':ds.map((x,i)=>{const v=vs[i],[y,m,dd]=x.split('-').map(Number),wd=SHORT[new Date(y,m-1,dd).getDay()];
+    return `<button type="button" class="fwc${x===d?' on':''}" data-uyd="${x}" aria-label="${esc(wd+': '+(v==null?'yazılmadı':nf0(v)+' saat'))}"><span class="fwv num">${v==null?'':esc(nf0(v))}</span><span class="fwb"><em style="bottom:${7/mx*100}%"></em>${v==null?'':`<i class="${v<7?'lo':''}" style="height:${v/mx*100}%"></i>`}</span><span class="fwd">${esc(wd)}</span></button>`}).join('');
 }
 $('uyDate').addEventListener('change',uyRender);
 $('uyCard').addEventListener('click',e=>{
+  const w=e.target.closest('[data-uyd]');if(w){$('uyDate').value=w.dataset.uyd;uyRender();return}
   const d=syncDate('uyDate'),o=bodyOf(d);
   const b=e.target.closest('[data-uy]');
   if(b){

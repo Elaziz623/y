@@ -62,6 +62,19 @@ test.describe('Su, uyku, ölçü', () => {
     await page.click('#uyCard [data-uy="-0.5"]');
     expect(await body(page, '2026-12-08')).toEqual({ uy: 7 });
     await expect(page.locator('#uySum')).toContainText('ortalama 7,3 saat');
+    // Son 7 gece çubukları: 2 gece yazılınca çıkar, 7'nin altı soluk; dokununca o gün seçilir
+    const W = page.locator('#uyW');
+    await expect(W).toBeVisible();
+    await expect(W.locator('.fwc')).toHaveCount(7);
+    await expect(W.locator('.fwc i')).toHaveCount(2);
+    await expect(W.locator('[data-uyd="2026-12-09"]')).toHaveAttribute('aria-label', 'Çar: 7,5 saat');
+    await expect(W.locator('[data-uyd="2026-12-07"]')).toHaveAttribute('aria-label', 'Pzt: yazılmadı');
+    await expect(W.locator('[data-uyd="2026-12-08"]')).toHaveClass(/on/);
+    await W.locator('[data-uyd="2026-12-09"]').click();
+    await expect(page.locator('#uyDate')).toHaveValue('2026-12-09');
+    await expect(page.locator('#uyH')).toHaveText('7,5');
+    await page.click('#uyCard [data-uy="-0.5"]'); await page.click('#uyCard [data-uy="-0.5"]');
+    await expect(W.locator('[data-uyd="2026-12-09"] i')).toHaveClass('lo');
   });
 
   test('ölçüler kaydedilir, değişim gösterilir, silinip geri alınır; eski veri bozulmaz', async ({ page }) => {
