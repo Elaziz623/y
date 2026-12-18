@@ -93,7 +93,7 @@ function renderFood(){
   const pc=s.cf?fPct(sums(arr.filter(e=>e.c!=null||e.f!=null))):'';$('fPct').hidden=!pc;$('fPct').textContent=pc;
   $('fListH').textContent=fDate===today()?'Bugün yediklerin':dayLabel(fDate)+' yediklerin';
   $('fList').innerHTML=arr.length?fGroups(arr,fDate).map(([o,g])=>{const k=sums(g).kcal;
-    return `<li class="fgh"><h4>${esc(o==null?'Diğer':OGUN[o])}</h4><span class="num mute">${nk(k)} kcal</span></li>`+g.map(e=>fRow(e,o)).join('')}).join('')
+    return `<li class="fgh"><h4>${esc(o==null?'Diğer':OGUN[o])}</h4><span class="num mute">${nk(k)} kcal</span>${fDate<today()&&o!=null?`<button class="ghost fgadd" type="button" data-fgo="${o}" aria-label="${OGUN[o]} öğününü bugüne ekle">Bugüne ekle</button>`:''}</li>`+g.map(e=>fRow(e,o)).join('')}).join('')
     :'<li class="mute fempty">Henüz bir şey eklemedin. Yukarıdaki butonlarla ekleyebilirsin.</li>';
   $('fHint').hidden=!arr.length;
   renderQuick(arr);
@@ -203,6 +203,13 @@ function fToToday(id){
   setDay(t,dayLog(t).concat([c]));fEdit=null;renderFood();
   undoBar(e.n+' bugüne eklendi.',()=>setDay(t,dayLog(t).filter(x=>x.id!==c.id)));
 }
+/* Geçmiş bir günün bir öğününü (ör. hep aynı kahvaltı) bütün kayıtlarıyla bugüne kopyala; öğün korunur, geri alınabilir */
+function fMealToToday(o){
+  const list=dayLog(fDate).filter(e=>ogunOf(e,fDate)===o);if(!list.length)return;
+  const t=today(),now=Date.now(),add=list.map(e=>{const c=Object.assign({},e,{id:newId(),t:now});return withOgun(c,o)}),ids=new Set(add.map(e=>e.id));
+  setDay(t,dayLog(t).concat(add));fEdit=null;renderFood();
+  undoBar(OGUN[o]+' bugüne eklendi ('+add.length+' kayıt).',()=>setDay(t,dayLog(t).filter(x=>!ids.has(x.id))));
+}
 /* Porsiyon ve öğün (o: 0–3; boş bırakılırsa değişmez) */
 function fScale(id,q,o){
   const arr=dayLog(fDate).slice(),i=arr.findIndex(x=>x.id===id);if(i<0||!(q>0))return;
@@ -216,6 +223,7 @@ $('fList').addEventListener('click',e=>{
   const q=e.target.closest('[data-fq]');if(q){const ov=$('fO')&&$('fO').value;fScale(q.dataset.fq,+$('fQ').value,ov===''||ov==null?null:+ov);return}
   const sv=e.target.closest('[data-fsv]');if(sv){fSaveFav(sv.dataset.fsv);return}
   const td=e.target.closest('[data-ftd]');if(td){fToToday(td.dataset.ftd);return}
+  const go=e.target.closest('[data-fgo]');if(go){fMealToToday(+go.dataset.fgo);return}
   const ed=e.target.closest('[data-fedit]');if(ed){fEdit=fEdit===ed.dataset.fedit?null:ed.dataset.fedit;renderFood();return}
   const b=e.target.closest('[data-fdel]');if(!b)return;
   const d=fDate,arr=dayLog(d),i=arr.findIndex(x=>x.id===b.dataset.fdel);if(i<0)return;
