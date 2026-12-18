@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.107.0 — 2026-12-19
+- Y Fit › Plan ayarları: hareketlerin yanında ↑ ↓ düğmeleri; hareketin sırasını değiştir, antrenmanda bu sırayla görünür. Kg geçmişi ve notlar hareketle birlikte kalır.
+
 ## 1.106.0 — 2026-12-19
 - Y Fit › Beslenme: günlük öğünlere ayrılır (Kahvaltı, Öğle, Akşam, Ara öğün), her öğünün kalorisi başlıkta. Yeni kayıt eklendiği saate göre öğününe girer; kayda dokunup öğünü değiştirebilirsin. Eski kayıtlar eklendikleri saate göre gruplanır.
 
