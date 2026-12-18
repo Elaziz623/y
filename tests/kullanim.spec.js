@@ -16,8 +16,8 @@ test('açılan ekranlar ve basılan düğmeler sayılır, Hesap ekranında gör�
   await page.evaluate(() => { location.hash = 'plan'; });
   await expect(page.locator('#v-plan')).toHaveClass(/on/);
   const o = await page.evaluate(() => JSON.parse(localStorage.getItem('y-kullanim')));
-  expect(o.e.plan).toBe(2);
-  expect(o.e.takvim).toBe(1);
+  expect(o.e['#plan']).toBe(2);
+  expect(o.e['#takvim']).toBe(1);
 
   await page.goto('/#hesap');
   await expect(page.locator('#kulEkran li').first()).toContainText('Y Fit · Plan');

@@ -243,7 +243,8 @@ $('temaSeg').addEventListener('click',e=>{
 temaRender();
 /* ---------- Kullanım sayacı: hangi ekran ve düğme ne kadar kullanılıyor ----------
    Sadece bu cihazda (localStorage 'y-kullanim'), hiçbir yere gönderilmez. Hesap ekranında gösterilir;
-   kullanıcı isterse metin olarak kopyalayıp geliştiriciye verir. Biçim: {since, e:{görünüm:sayı}, b:{düğmeId:sayı}} */
+   kullanıcı isterse metin olarak kopyalayıp geliştiriciye verir. Biçim: {since, e:{'#görünüm':sayı}, b:{'#düğmeId':sayı}}
+   (anahtarın başındaki # adres çubuğundan gelen adın __proto__ gibi özel bir özelliğe yazmasını engeller) */
 const KUL_KEY='y-kullanim';
 function kulOku(){
   try{const o=JSON.parse(localStorage.getItem(KUL_KEY)||'null');if(o&&typeof o==='object'&&o.e&&o.b)return o}catch(x){/* bozuk ya da kapalı */}
@@ -251,7 +252,7 @@ function kulOku(){
 }
 function kulSay(tur,ad){
   if(!ad)return;
-  try{const o=kulOku();o[tur][ad]=(+o[tur][ad]||0)+1;localStorage.setItem(KUL_KEY,JSON.stringify(o))}catch(x){/* kapalı: sayma */}
+  try{const o=kulOku(),k='#'+ad;o[tur][k]=(+o[tur][k]||0)+1;localStorage.setItem(KUL_KEY,JSON.stringify(o))}catch(x){/* kapalı: sayma */}
 }
 /* Kimliği olan düğmeler (sabit arayüz düğmeleri; kullanıcı yazısı taşımaz) sayılır */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[id]');if(b)kulSay('b',b.id)},true);
@@ -266,7 +267,7 @@ function kulBtnAd(id){
   return t||id;
 }
 function kulListe(){
-  const o=kulOku(),top=(m,f,n)=>Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>[f(k),v]);
+  const o=kulOku(),top=(m,f,n)=>Object.entries(m).filter(([k])=>k[0]==='#').sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>[f(k.slice(1)),v]);
   return {since:o.since,e:top(o.e,kulAd,15),b:top(o.b,kulBtnAd,10)};
 }
 function kulMetin(){
