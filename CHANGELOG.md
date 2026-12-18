@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.108.0 — 2026-12-19
+- Y Takvim: seçili günün altında hızlı ekleme. "cuma 18:00 dişçi", "yarın 9-10:30 toplantı" ya da "akşam 7'de sinema" yaz, Ekle'ye bas; gün ve saat yazıdan okunur (gün yazmazsan seçili gün, saat yazmazsan tüm gün). Geri alınabilir.
+
 ## 1.107.0 — 2026-12-19
 - Y Fit › Plan ayarları: hareketlerin yanında ↑ ↓ düğmeleri; hareketin sırasını değiştir, antrenmanda bu sırayla görünür. Kg geçmişi ve notlar hareketle birlikte kalır.
 
