@@ -374,6 +374,14 @@ function anFormUI(){
 for(const id of ['anR','anD','anS'])$(id).addEventListener('input',anFormUI);
 /* Saat ya da tekrar seçilip gün boşsa gün bugün olur */
 for(const id of ['anS','anR'])$(id).addEventListener('change',()=>{if($('anS').value||$('anR').value){if(!$('anD').value)$('anD').value=today();anFormUI()}});
+/* Hızlı gün: bugün, yarın, hafta sonu (sıradaki Cumartesi; bugün Cumartesi/Pazar ise bugün), haftaya (sıradaki Pazartesi) */
+function anQuickDay(k,t){
+  const w=tkDate(t).getDay();
+  if(k==='hs')return tkAdd(t,w===6||w===0?0:6-w);
+  if(k==='ph')return tkAdd(t,(8-w)%7||7);
+  return tkAdd(t,+k||0);
+}
+$('anQD').addEventListener('click',e=>{const b=e.target.closest('[data-qd]');if(!b)return;$('anD').value=anQuickDay(b.dataset.qd,today());anFormUI()});
 $('anDX').addEventListener('click',()=>{$('anD').value='';$('anS').value='';$('anR').value='';anFormUI()});
 function anOpenForm(){
   const x=anEdit&&AN[anEdit];
