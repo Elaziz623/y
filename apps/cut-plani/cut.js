@@ -286,7 +286,7 @@ function renderWorkout(){
   let tot=0,ok=0;
   /* Aynı antrenman ve gün zaten ekrandaysa liste yeniden çizilmez, sadece güncellenir:
      böylece yazılmakta olan kg silinmez ve kg yazdıktan hemen sonra basılan set butonu kaybolmaz. */
-  const key=JSON.stringify([k,date,w.x]),L=$('exList');
+  const key=JSON.stringify([k,date,w.x,w.x.map(e=>ntOf(e[0]))]),L=$('exList');
   if(L.dataset.key===key){
     for(const b of L.querySelectorAll('button[data-ex]')){
       const n=w.x[+b.dataset.ex][0],on=!!(done[n]||[])[+b.dataset.s];
@@ -317,7 +317,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}</div><span class="num">${s} × ${esc(r)}</span></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}<button class="link exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${ntOf(n)?'düzenle':'ekle'}">Not</button></div><span class="num">${s} × ${esc(r)}</span></div>${ntOf(n)?`<p class="exnt">${esc(ntOf(n))}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(ntOf(n))}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div><div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
   }).join('');
   }
   /* Bütün setleri biten hareketin kartı işaretlenir (kenarlık ve ✓): kalanlar bir bakışta görünür. Sadece gösterim. */
@@ -338,6 +338,34 @@ $('exList').addEventListener('click',e=>{
   if(a[j]&&date===today())wtMark(date);
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart();
+});
+/* Hareket notu (cfg.notes, isteğe bağlı): {hareket adı: metin (tek satır, ≤200)}. kg gibi hareket adına bağlı, bütün antrenmanlarda aynı.
+   Antrenman kartında başlığın altında görünür; "Not" ile yazılır, boş kaydedilince silinir. Plan ayarlarında ad değişince taşınır (renameHistory). */
+const NT_MAX=200;
+const ntOf=n=>{const o=S.cfg&&S.cfg.notes,v=o&&typeof o==='object'?o[n]:null;return typeof v==='string'?v:''};
+function ntSet(n,v){
+  v=String(v||'').replace(/\s+/g,' ').trim().slice(0,NT_MAX);if(v===ntOf(n))return;
+  const c=Object.assign({},S.cfg||{}),o=Object.assign({},c.notes&&typeof c.notes==='object'?c.notes:{});
+  if(v)o[n]=v;else delete o[n];
+  if(Object.keys(o).length)c.notes=o;else delete c.notes;
+  S.cfg=c;save();
+}
+$('exList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-nt]');
+  if(b){
+    const p=$('exList').querySelector(`[data-ntp="${b.dataset.nt}"]`);if(!p)return;
+    p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden));
+    if(!p.hidden){const i=p.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+    return;
+  }
+  const sv=e.target.closest('button[data-ntsv]');if(!sv)return;
+  const w=WK()[PLAN_OF(sel)];if(!w)return;
+  ntSet(w.x[+sv.dataset.ntsv][0],sv.parentElement.querySelector('input').value);
+  const p=sv.closest('[data-ntp]');if(p&&p.isConnected){p.hidden=true;const t=$('exList').querySelector(`button[data-nt="${sv.dataset.ntsv}"]`);if(t)t.setAttribute('aria-expanded','false')}
+});
+$('exList').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;const p=e.target.closest('[data-ntp]');if(!p)return;
+  e.preventDefault();p.querySelector('button[data-ntsv]').click();
 });
 /* Antrenmanda hareketi benzeriyle değiştir (alet doluysa, yapamıyorsan): benzerler program.js swapAlts'tan.
    Sadece kaydedilmiş planda; plandaki hareketin adı değişir (cfg.workouts, mevcut alan), set ve tekrar aynı kalır,
@@ -1123,6 +1151,11 @@ function renameHistory(pairs,workouts){
   for(const [from,to] of pairs){
     if(from===to)continue;
     const keep=used.has(from);
+    const nt=S.cfg&&S.cfg.notes;
+    if(nt&&typeof nt==='object'&&typeof nt[from]==='string'){
+      const o=Object.assign({},nt);if(o[to]==null)o[to]=o[from];if(!keep)delete o[from];
+      S.cfg=Object.assign({},S.cfg,{notes:o});
+    }
     if(S.kg[from]!=null&&S.kg[to]==null)S.kg[to]=S.kg[from];
     if(!keep)delete S.kg[from];
     for(const d of Object.keys(S.sets||{})){
