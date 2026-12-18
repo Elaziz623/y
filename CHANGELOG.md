@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.111.0 — 2026-12-19
+- Y Anımsatıcı ve Y Takvim hızlı ekleme: tekrar da yazılabilir ("her gün 9'da vitamin", "her pazartesi çöp", "hafta içi 8:30 ilaç", "her ay 1 ocak kira", "her salı 19-21 kurs"). Bugünün saati geçtiyse ilk tekrar bir sonraki güne düşer.
+
 ## 1.110.0 — 2026-12-19
 - Y Anımsatıcı ve Y Takvim hızlı ekleme: ay adıyla tarih de anlaşılır ("20 aralık kira", "Vize 3 Ocak 18:00", "1 Nisan'da doğum günü", "Düğün 5 Haziran 2028"). Yıl yazılmazsa ve tarih geçtiyse gelecek yıl.
 
