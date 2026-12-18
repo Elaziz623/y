@@ -24,7 +24,8 @@
 .anladd{width:100%}
 .anh{font-size:20px;margin:16px 0 8px}
 .anh::first-letter{text-transform:uppercase}
-.anh.late{color:var(--bad)}
+.anh.late{color:var(--bad);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.anmv{font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
 .anlt{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
 .anlt h2{flex:1;font-size:32px;color:light-dark(color-mix(in srgb,var(--c,var(--ink)) 80%,#000),color-mix(in srgb,var(--c,var(--ink)) 50%,#fff));overflow-wrap:anywhere}
 .anlt .ghost{min-height:40px;padding:0 12px;font-size:15px}

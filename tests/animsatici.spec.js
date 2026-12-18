@@ -151,11 +151,11 @@ test.describe('Y Anımsatıcı', () => {
     await expect(row(page, 'Fatura öde').locator('.anlate')).toHaveText('8 Ara');
     await expect(row(page, 'Fatura öde')).toContainText('İş');
     await expect(row(page, 'Spor çantası').locator('.anlate')).toHaveCount(0);
-    await expect(page.locator('#anL .anh')).toHaveText(['Gecikmiş', 'Bugün']);
+    await expect(page.locator('#anL .anh')).toHaveText([/^Gecikmiş/, 'Bugün']);
     // Planlı: gecikmiş grubu
     await page.click('#anBack');
     await page.click('[data-anl="plan"]');
-    await expect(page.locator('#anL .anh').first()).toHaveText('Gecikmiş');
+    await expect(page.locator('#anL .anh').first()).toHaveText(/^Gecikmiş/);
     // Arama: nottan da bulur
     await page.click('#anBack');
     await page.fill('#anQ', 'roman');
