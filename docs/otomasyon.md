@@ -1,0 +1,17 @@
+# Otomasyon (GitHub Actions)
+
+CLAUDE.md'den taşındı. `.github/`'a ya da sürüm/köprü sürecine dokunmadan önce oku.
+
+| Dosya | Ne yapar |
+| --- | --- |
+| `.github/workflows/yayin.yml` | Siteyi Pages'e yayınlar: `main` kökte, açık PR'lar `onizleme/pr-N/` altında (sürümde `-prN`, "ÖNİZLEME" etiketi, önbelleksiz service worker). Fork PR'ları yayınlanmaz. |
+| `.github/workflows/codeql.yml` | GitHub CodeQL güvenlik taraması (her PR, ücretsiz). |
+| `.github/workflows/kopru-zamanlayici.yml` | y-data'daki köprüyü saatte bir başlatır (GitHub cron'u özel depoda atladığı için). `kopru-bekle` ortamının 60 dk bekleme süresiyle kendini zincirler; token `Y_DATA_TOKEN` o ortamın secret'ı (sadece main). |
+| `.github/workflows/surum-otomatik.yml` | main'e her birleştirmeden sonra `degisiklikler/`'de not varsa "Sürüm x.y.z" PR'ını kendisi açar ve otomatik birleştirmeyi açar (testler geçince birleşir, yayına çıkar). Token `Y_SURUM_TOKEN`, `surum` ortamının secret'ı (sadece main). |
+| `.github/dependabot.yml`, `.github/workflows/dependabot-otomatik.yml` | Ayda bir toplu paket güncellemesi (npm, `tests/kurallar`, workflow eylemleri); testler geçince kendisi birleşir, ana sürüm (major) atlamaları hariç. `@playwright/test` hariç (Docker imajıyla birlikte elle). |
+
+**Sürüm verme otomatik:** PR birleşince `.github/workflows/surum-otomatik.yml` "Sürüm x.y.z" PR'ını kendisi açar ve testler geçince kendisi birleştirir. Sürüm PR'ını elle **açma**. Sadece o iş kırmızıysa ya da sürüm PR'ı testlerde takıldıysa bak (elle yedek yol: güncel main'den dal → `npm run surum` → "Sürüm x.y.z" PR'ı).
+
+**Kural yayını:** `firestore.rules` main'e girince y-data köprüsü (`bridge/kurallar.js`) saatte bir main'deki dosyayı Firebase'e yükler, sadece main'in son commit'inde `kurallar` testi yeşilse. Sonuç y-data `kurallar.json`'da. Konsola elle yapıştırma yok.
+
+**PR önizleme:** her PR https://elaziz623.github.io/y/onizleme/pr-<numara>/ adresinde yayınlanır (workflow adresi PR'a yorum olarak yazar). Aynı alan adı olduğu için **gerçek hesap ve gerçek veriyle** çalışır; veri biçimini değiştiren PR'ları önizlemede misafir hesabıyla dene.
