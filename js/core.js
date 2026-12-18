@@ -43,11 +43,12 @@ function route(){
   const h=location.hash.slice(1);
   if(h!=='hesap')lastView=h||'ana';
   const sub=subOf(h);
+  kulSay('e',sub||h==='hesap'?h:'ana');
   if(sub){
     show(sub.screen);
     for(const id of sub.views)$('v-'+id).classList.toggle('on',id===h);
     sub.open(h);
-  }else if(h==='hesap')show('s-hesap');
+  }else if(h==='hesap'){show('s-hesap');kulRender()}
   else{show('home');homeToday()}
   window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 }
@@ -240,6 +241,56 @@ $('temaSeg').addEventListener('click',e=>{
   temaUygula(t);temaRender();
 });
 temaRender();
+/* ---------- Kullanım sayacı: hangi ekran ve düğme ne kadar kullanılıyor ----------
+   Sadece bu cihazda (localStorage 'y-kullanim'), hiçbir yere gönderilmez. Hesap ekranında gösterilir;
+   kullanıcı isterse metin olarak kopyalayıp geliştiriciye verir. Biçim: {since, e:{'#görünüm':sayı}, b:{'#düğmeId':sayı}}
+   (anahtarın başındaki # adres çubuğundan gelen adın __proto__ gibi özel bir özelliğe yazmasını engeller) */
+const KUL_KEY='y-kullanim';
+function kulOku(){
+  try{const o=JSON.parse(localStorage.getItem(KUL_KEY)||'null');if(o&&typeof o==='object'&&o.e&&o.b)return o}catch(x){/* bozuk ya da kapalı */}
+  return {since:Date.now(),e:{},b:{}};
+}
+function kulSay(tur,ad){
+  if(!ad)return;
+  try{const o=kulOku(),k='#'+ad;o[tur][k]=(+o[tur][k]||0)+1;localStorage.setItem(KUL_KEY,JSON.stringify(o))}catch(x){/* kapalı: sayma */}
+}
+/* Kimliği olan düğmeler (sabit arayüz düğmeleri; kullanıcı yazısı taşımaz) sayılır */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[id]');if(b)kulSay('b',b.id)},true);
+/* Görünüm adı: "Y Fit · Plan" gibi; bilinmeyen ad olduğu gibi */
+function kulAd(h){
+  if(h==='ana')return 'Ana menü';if(h==='hesap')return 'Hesap';
+  const el=$('v-'+h),sub=subOf(h),app=sub&&APPS.find(a=>sub.views.includes(a.open.slice(1)));
+  return (app?app.name+' · ':'')+(el&&el.getAttribute('aria-label')||h);
+}
+function kulBtnAd(id){
+  const el=$(id);const t=el?(el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';
+  return t||id;
+}
+function kulListe(){
+  const o=kulOku(),top=(m,f,n)=>Object.entries(m).filter(([k])=>k[0]==='#').sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>[f(k.slice(1)),v]);
+  return {since:o.since,e:top(o.e,kulAd,15),b:top(o.b,kulBtnAd,10)};
+}
+function kulMetin(){
+  const l=kulListe(),d=new Date(l.since).toLocaleDateString('tr-TR');
+  return 'Y kullanım ('+d+' tarihinden beri, sürüm '+APP_VERSION+')\nEkranlar:\n'+l.e.map(([k,v])=>'- '+k+': '+v).join('\n')+'\nDüğmeler:\n'+l.b.map(([k,v])=>'- '+k+': '+v).join('\n');
+}
+function kulRender(){
+  const l=kulListe(),row=([k,v])=>'<li><span>'+esc(k)+'</span><b>'+esc(v)+'</b></li>';
+  $('kulSince').textContent=new Date(l.since).toLocaleDateString('tr-TR')+' tarihinden beri';
+  $('kulEkran').innerHTML=l.e.length?l.e.map(row).join(''):'<li class="mute">Henüz kayıt yok.</li>';
+  $('kulBtn').innerHTML=l.b.length?l.b.map(row).join(''):'<li class="mute">Henüz kayıt yok.</li>';
+}
+$('kulKopya').addEventListener('click',async()=>{
+  const m=$('kulMsg');
+  try{await navigator.clipboard.writeText(kulMetin());m.textContent='Kopyalandı. İstersen Claude\'a yapıştırıp gönderebilirsin.'}
+  catch(x){m.textContent='Kopyalanamadı.'}
+});
+let kulSilSor=false;
+$('kulSil').addEventListener('click',()=>{
+  if(!kulSilSor){kulSilSor=true;$('kulMsg').textContent='Sayaç sıfırlansın mı? Onaylamak için tekrar dokun.';return}
+  kulSilSor=false;try{localStorage.removeItem(KUL_KEY)}catch(x){/* kapalı */}
+  $('kulMsg').textContent='Sayaç sıfırlandı.';kulRender();
+});
 $('accReset').addEventListener('click',async()=>{
   if(!auth||!user)return;
   try{await auth.sendPasswordResetEmail(user.email);$('accMsg').textContent='Bağlantıyı '+user.email+' adresine gönderdik.'}catch(x){$('accMsg').textContent=errMsg(x)}

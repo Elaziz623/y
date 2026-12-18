@@ -16,6 +16,18 @@ module.exports = defineConfig({
   // yazı kenar yumuşatmasındaki çok küçük farklara izin verilir, gerçek bir bozulma (kayan/kaybolan öğe) bundan büyüktür.
   snapshotPathTemplate: '{testDir}/ekran-ornekleri/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.25, animations: 'disabled', caret: 'hide' } },
-  projects: [{ name: 'telefon', use: { ...devices['Pixel 7'] } }],
+  projects: [
+    { name: 'telefon', use: { ...devices['Pixel 7'] }, testIgnore: /eski-telefon\.spec/ },
+    // Eski ve zayıf Android telefon: küçük ekran, Android 10 Chrome, yavaş işlemci ve ağ (tests/eski-telefon.spec.js içinde).
+    // Gerçek telefonun yerini tutmaz ama küçük ekranda taşma, yavaşlıkta zamanlama hatası ve eski tarayıcıya özel dalları yakalar.
+    {
+      name: 'eski-android',
+      testMatch: /eski-telefon\.spec/,
+      use: {
+        viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+        userAgent: 'Mozilla/5.0 (Linux; Android 10; SM-A105F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36'
+      }
+    }
+  ],
   webServer: { command: 'python3 -m http.server 4173 --bind 127.0.0.1', url: 'http://127.0.0.1:4173', reuseExistingServer: true }
 });
