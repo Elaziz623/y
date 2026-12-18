@@ -49,8 +49,8 @@ test.describe('Beslenme günlüğü', () => {
     await expect(page.locator('#fK')).toHaveText('920 / 2.400 kcal');
     await expect(page.locator('#fKr')).toHaveText('Kalan: 1.480 kcal (hedef 2.200–2.400)');
     await expect(page.locator('#fPr')).toHaveText('Kalan: 88 g protein (hedef 150–170)');
-    await expect(page.locator('#fList li')).toHaveCount(1);
-    await expect(page.locator('#fList li')).toContainText('×2');
+    await expect(page.locator('#fList li.fe')).toHaveCount(1);
+    await expect(page.locator('#fList li.fe')).toContainText('×2');
     const d = await readCut(page);
     const log = d.log[await todayOf(page)];
     expect(log[0]).toMatchObject({ n: 'Kahvaltı', q: 2, kcal: 920, p: 62, src: 'fav' });
@@ -141,7 +141,7 @@ test.describe('Eski menü işaretleri', () => {
   test.use({ state: { user: RECEP, docs: { [DOC]: { data: JSON.stringify({ t: 1, w: [], sets: {}, kg: {}, meals: { [TODAY]: [true, false, true] } }), t: 1 } } } });
   test('eski işaretli öğünler günlükte görünür, yeni kayıtla günlüğe taşınır', async ({ page }) => {
     await page.goto('/#menu');
-    await expect(page.locator('#fList li')).toHaveCount(2);
+    await expect(page.locator('#fList li.fe')).toHaveCount(2);
     await expect(page.locator('#fK')).toHaveText('710 / 2.400 kcal');
     await expect(page.locator('#fList')).toContainText('Menü');
     await page.click('[data-add="fav"]');
@@ -320,7 +320,7 @@ test.describe('Yapay zeka', () => {
     await page.click('#aiAdd');
     await expect(page.locator('#fK')).toHaveText('670 / 2.400 kcal');
     await expect(page.locator('#fCF')).toHaveText('Karbonhidrat 64 g · Yağ 34 g');
-    await expect(page.locator('#fList li')).toHaveCount(2);
+    await expect(page.locator('#fList li.fe')).toHaveCount(2);
     await expect(page.locator('#fList')).toContainText('Yapay zeka');
     const ac = await page.evaluate(() => window.__appCheck);
     expect(ac.app).toBe('y-ai');

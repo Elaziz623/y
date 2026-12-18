@@ -47,7 +47,7 @@ function hpTodayLeft(){
 }
 function hpAddMeal(m){
   fDate=today();
-  addEntries([{n:m.n,q:1,kcal:m.kcal,p:m.p,c:m.c,f:m.f}],'plan');
+  addEntries([{n:m.n,q:1,kcal:m.kcal,p:m.p,c:m.c,f:m.f}],'plan',OGUN.indexOf(m.o));
 }
 const hpVals=m=>`${nk(m.kcal)} kcal · ${nk(m.p)} g protein${m.c!=null?' · '+nk(m.c)+' g karb.':''}${m.f!=null?' · '+nk(m.f)+' g yağ':''}`;
 function hpGoals(c){

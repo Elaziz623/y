@@ -63,7 +63,7 @@ test.describe('Parça bazlı kayıt', () => {
     await page.goto('/#menu');
     await page.click('[data-add="fav"]');
     await page.locator('#favL li', { hasText: 'Kahvaltı' }).locator('[data-fav-add]').click();
-    await expect(page.locator('#fList li')).toHaveCount(1);
+    await expect(page.locator('#fList li.fe')).toHaveCount(1);
     const t = await todayOf(page);
     const d = await docs(page);
     expect(d[DOC].w['2026-01-01']).toBe(90);
@@ -83,7 +83,7 @@ test.describe('Parça bazlı kayıt', () => {
     await page.evaluate(([m, o]) => window.__fb.put(m, { log: { [o]: JSON.stringify([{ id: 'x', n: 'Elma', q: 1, kcal: 80, p: 0, c: null, f: null, src: 'man', t: 1 }]) } }, true, false), [M, other]);
     await page.click('[data-add="fav"]');
     await page.locator('#favL li', { hasText: 'Öğle' }).locator('[data-fav-add]').click();
-    await expect(page.locator('#fList li')).toHaveCount(1);
+    await expect(page.locator('#fList li.fe')).toHaveCount(1);
     const d = await docs(page);
     expect(Object.keys(d[M].log).sort()).toEqual([other, t].sort());
   });

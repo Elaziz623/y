@@ -24,7 +24,7 @@ test.describe('Beslenme: hızlı ekleme', () => {
     await seed(page, [['yulaf', 420]]);
     await expect(page.locator('#fCopy')).toHaveText('Dünkünü ekle · 2 kayıt');
     await page.click('#fCopy');
-    await expect(page.locator('#fList li')).toHaveCount(3);
+    await expect(page.locator('#fList li.fe')).toHaveCount(3);
     await expect(page.locator('#fK')).toHaveText('1.330 / 2.400 kcal');
     const log = await page.evaluate(() => dayLog(today()));
     const tavuk = log.find(e => e.n === 'Tavuk pilav');
@@ -33,7 +33,7 @@ test.describe('Beslenme: hızlı ekleme', () => {
     // Hepsi bugünde olduğu için düğme kaybolur
     await expect(page.locator('#fCopy')).toBeHidden();
     await page.click('#undoB');
-    await expect(page.locator('#fList li')).toHaveCount(1);
+    await expect(page.locator('#fList li.fe')).toHaveCount(1);
     await expect(page.locator('#fCopy')).toBeVisible();
   });
 
@@ -43,7 +43,7 @@ test.describe('Beslenme: hızlı ekleme', () => {
     const chips = page.locator('#fRecent [data-frec] b');
     await expect(chips).toHaveText(['Kefir', 'Tavuk pilav', 'Protein bar']);
     await page.locator('#fRecent [data-frec]', { hasText: 'Tavuk pilav' }).click();
-    await expect(page.locator('#fList li', { hasText: 'Tavuk pilav' })).toContainText('×1,5');
+    await expect(page.locator('#fList li.fe', { hasText: 'Tavuk pilav' })).toContainText('×1,5');
     await expect(chips).toHaveText(['Kefir', 'Protein bar']);
   });
 

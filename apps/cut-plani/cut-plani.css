@@ -355,3 +355,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .rxp[hidden]{display:none}
 .rxp p{margin:0 0 8px}
 .swl .ghost.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+/* Beslenme günlüğü: öğün başlıkları */
+.flist li.fgh{border-bottom:0;padding:14px 0 2px}
+.flist li.fgh h4{margin:0;font-size:17px}
+.flist li.fgh .num{font-size:14px}
+.fedit #fO{flex:1;min-width:0}

@@ -1,11 +1,24 @@
 'use strict';
 /* Y Fit › Beslenme: yemek günlüğü, kendi yemeklerim, barkod (Open Food Facts), yapay zeka tahmini.
-   Veri (S içinde): log{tarih:[{id,n,q,kcal,p,c,f,src,t}]} — değerler kaydın toplamıdır (porsiyon çarpılmış);
+   Veri (S içinde): log{tarih:[{id,n,q,kcal,p,c,f,src,t,o?}]} — değerler kaydın toplamıdır (porsiyon çarpılmış);
+   o (2026-12, isteğe bağlı): öğün 0 Kahvaltı, 1 Öğle, 2 Akşam, 3 Ara öğün. Yoksa eklenme saatinden (t) tahmin edilir, o da olmazsa "Diğer".
    foods[{id,n,d,kcal,p,c,f}] — 1 porsiyon değerleri. Eski meals{tarih:[bool]} işaretleri okunurken günlüğe çevrilir. */
 
 const SRC={fav:'Yemeklerim',man:'Elle',bar:'Barkod',ai:'Yapay zeka',menu:'Menü',plan:'Haftalık plan'};
 const pnum=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?NaN:x};
 const r0=v=>Math.round(Number(v)||0);
+/* Öğünler: günlük bu sırayla gruplanır */
+const OGUN=['Kahvaltı','Öğle','Akşam','Ara öğün'];
+const ogunOfHour=h=>h<5?3:h<11?0:h<15?1:h<18?3:h<22?2:3;
+/* Yeni kaydın öğünü: bugüne ekleniyorsa şimdiki saatten; geçmiş güne ekleniyorsa yok (sonra seçilir) */
+const ogunNow=d=>d===today()?ogunOfHour(new Date().getHours()):null;
+/* Kaydın öğünü: o alanı, yoksa o günün içinde eklendiyse eklenme saatinden; bilinmiyorsa null (Diğer) */
+function ogunOf(e,d){
+  if(Number.isInteger(e.o)&&e.o>=0&&e.o<OGUN.length)return e.o;
+  if(e.t>0){const at=new Date(e.t);if(fmt(at)===d)return ogunOfHour(at.getHours())}
+  return null;
+}
+const withOgun=(e,o)=>{if(o!=null)e.o=o;return e};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let fDate=null,fPanel='',fEdit=null,fWkM='k'; /* fWkM: Son 7 gün grafiği k=kalori, p=protein */
 
@@ -29,9 +42,10 @@ function setDay(d,arr){
   if(!Array.isArray(S.foods))S.foods=foodsList();
   save();
 }
-function addEntries(list,src){
-  const d=fDate||today(),arr=dayLog(d).slice(),t=Date.now();
-  for(const e of list)arr.push({id:newId(),n:String(e.n).slice(0,60),q:e.q||1,kcal:r0(e.kcal),p:r0(e.p),c:e.c==null||isNaN(e.c)?null:r0(e.c),f:e.f==null||isNaN(e.f)?null:r0(e.f),src,t});
+/* og: öğün (isteğe bağlı, ör. haftalık planın öğünü); yoksa şimdiki saatten */
+function addEntries(list,src,og){
+  const d=fDate||today(),arr=dayLog(d).slice(),t=Date.now(),o=Number.isInteger(og)&&og>=0&&og<OGUN.length?og:ogunNow(d);
+  for(const e of list)arr.push(withOgun({id:newId(),n:String(e.n).slice(0,60),q:e.q||1,kcal:r0(e.kcal),p:r0(e.p),c:e.c==null||isNaN(e.c)?null:r0(e.c),f:e.f==null||isNaN(e.f)?null:r0(e.f),src,t},o));
   setDay(d,arr);
 }
 /* b: barkod (isteğe bağlı), a: 1 porsiyonun g/ml miktarı (isteğe bağlı). Aynı barkodlu eski kayıt yenisiyle değişir. */
@@ -78,13 +92,25 @@ function renderFood(){
   /* Kalorinin makrolara dağılımı (protein ve karbonhidrat 4, yağ 9 kcal/g); sadece karb/yağ bilgisi olan kayıtlardan */
   const pc=s.cf?fPct(sums(arr.filter(e=>e.c!=null||e.f!=null))):'';$('fPct').hidden=!pc;$('fPct').textContent=pc;
   $('fListH').textContent=fDate===today()?'Bugün yediklerin':dayLabel(fDate)+' yediklerin';
-  $('fList').innerHTML=arr.length?arr.map(e=>`<li><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>${fEdit===e.id?`<div class="fedit">${fDate<today()?`<button class="ghost" type="button" data-ftd="${esc(e.id)}">Bugüne de ekle</button>`:''}${e.src==='fav'||fHasFood(e.n)?'':`<button class="ghost" type="button" data-fsv="${esc(e.id)}">Yemeklerime kaydet</button>`}${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:''}</li>`).join('')
+  $('fList').innerHTML=arr.length?fGroups(arr,fDate).map(([o,g])=>{const k=sums(g).kcal;
+    return `<li class="fgh"><h4>${esc(o==null?'Diğer':OGUN[o])}</h4><span class="num mute">${nk(k)} kcal</span></li>`+g.map(e=>fRow(e,o)).join('')}).join('')
     :'<li class="mute fempty">Henüz bir şey eklemedin. Yukarıdaki butonlarla ekleyebilirsin.</li>';
   $('fHint').hidden=!arr.length;
   renderQuick(arr);
   $('fOner').hidden=fDate!==today();
   if(fPanel==='oner'){if(fDate===today())onerRows();else openPanel('')}
   renderWeek();
+}
+/* Günlüğü öğünlere ayır: [[öğün|null, kayıtlar]], Kahvaltı → Ara öğün, sonra Diğer; boş öğün çıkmaz */
+function fGroups(arr,d){
+  const by=new Map();
+  for(const e of arr){const o=ogunOf(e,d);if(!by.has(o))by.set(o,[]);by.get(o).push(e)}
+  return [0,1,2,3,null].filter(o=>by.has(o)).map(o=>[o,by.get(o)]);
+}
+function fRow(e,o){
+  return `<li class="fe"><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu ya da öğünü değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>`+
+    (fEdit===e.id?`<div class="fedit">${fDate<today()?`<button class="ghost" type="button" data-ftd="${esc(e.id)}">Bugüne de ekle</button>`:''}${e.src==='fav'||fHasFood(e.n)?'':`<button class="ghost" type="button" data-fsv="${esc(e.id)}">Yemeklerime kaydet</button>`}`+
+    `<select id="fO" class="fsel" aria-label="Öğün">${o==null?'<option value="" selected>Öğün seç</option>':''}${OGUN.map((n,i)=>`<option value="${i}"${i===o?' selected':''}>${n}</option>`).join('')}</select>${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:'')+'</li>';
 }
 function fPct(s){
   const p=s.p*4,c=s.c*4,f=s.f*9,t=p+c+f;if(!(t>0))return '';
@@ -142,14 +168,16 @@ function renderQuick(arr){
   $('fRecW').hidden=!fRecList.length;
   $('fQuick').hidden=!fCopyList.length&&!fRecList.length;
 }
-function addCopies(list){
-  const d=fDate||today(),t=Date.now(),add=list.map(e=>Object.assign({},e,{id:newId(),t}));
+/* keep: öğünü kopyalanan kayıttan al (Dünkünü ekle); yoksa şimdiki öğün (son yediklerin) */
+function addCopies(list,keep){
+  const d=fDate||today(),t=Date.now(),src=fShift(d,-1),now=ogunNow(d);
+  const add=list.map(e=>{const c=Object.assign({},e,{id:newId(),t});delete c.o;return withOgun(c,keep?ogunOf(e,src):now)});
   setDay(d,dayLog(d).concat(add));
   return add.map(e=>e.id);
 }
 $('fCopy').addEventListener('click',()=>{
   if(!fCopyList.length)return;
-  const d=fDate||today(),ids=new Set(addCopies(fCopyList));
+  const d=fDate||today(),ids=new Set(addCopies(fCopyList,true));
   undoBar(ids.size+' kayıt eklendi.',()=>setDay(d,dayLog(d).filter(e=>!ids.has(e.id))));
 });
 $('fRecent').addEventListener('click',e=>{
@@ -171,19 +199,21 @@ function fSaveFav(id){
 /* Geçmiş bir gündeki kaydı bugüne kopyala (geçmiş günde kalınır; geri alınabilir) */
 function fToToday(id){
   const e=dayLog(fDate).find(x=>x.id===id);if(!e)return;
-  const t=today(),c=Object.assign({},e,{id:newId(),t:Date.now()});
+  const t=today(),c=Object.assign({},e,{id:newId(),t:Date.now()});delete c.o;withOgun(c,ogunOf(e,fDate));
   setDay(t,dayLog(t).concat([c]));fEdit=null;renderFood();
   undoBar(e.n+' bugüne eklendi.',()=>setDay(t,dayLog(t).filter(x=>x.id!==c.id)));
 }
-function fScale(id,q){
+/* Porsiyon ve öğün (o: 0–3; boş bırakılırsa değişmez) */
+function fScale(id,q,o){
   const arr=dayLog(fDate).slice(),i=arr.findIndex(x=>x.id===id);if(i<0||!(q>0))return;
   const e=arr[i],k=q/(e.q||1),sc=v=>v==null?null:r0(v*k);
   arr[i]=Object.assign({},e,{q,kcal:sc(e.kcal),p:sc(e.p),c:sc(e.c),f:sc(e.f)});
+  if(Number.isInteger(o)&&o>=0&&o<OGUN.length)arr[i].o=o;
   fEdit=null;setDay(fDate,arr);
 }
 $('fList').addEventListener('keydown',e=>{const t=e.target.closest('[data-fedit]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 $('fList').addEventListener('click',e=>{
-  const q=e.target.closest('[data-fq]');if(q){fScale(q.dataset.fq,+$('fQ').value);return}
+  const q=e.target.closest('[data-fq]');if(q){const ov=$('fO')&&$('fO').value;fScale(q.dataset.fq,+$('fQ').value,ov===''||ov==null?null:+ov);return}
   const sv=e.target.closest('[data-fsv]');if(sv){fSaveFav(sv.dataset.fsv);return}
   const td=e.target.closest('[data-ftd]');if(td){fToToday(td.dataset.ftd);return}
   const ed=e.target.closest('[data-fedit]');if(ed){fEdit=fEdit===ed.dataset.fedit?null:ed.dataset.fedit;renderFood();return}
