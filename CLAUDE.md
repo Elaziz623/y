@@ -52,9 +52,11 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 2. `npm test` (ESLint + testler) geçmeden PR açma; yeni davranışa test ekle. PR'dan önce farkını `/code-review` ile incele (yoksa baştan sona oku: hata, `esc()`, bu kurallar), PR'a "İnceleme:" satırı yaz. CodeQL uyarısını düzelt ya da neden yanlış alarm olduğunu yaz. Ekran görüntüsü testi kırmızıysa: bilerek değiştirmediysen düzelt; bilerek değiştirdiysen `npm run ekran:guncelle`, görüntülere bak, PR'a ekle.
 3. Arayüzü değiştirdiysen 390 px'te ekran görüntüsü alıp bak.
 4. `APP_VERSION`'a ve `CHANGELOG.md`'ye **dokunma**; `degisiklikler/<dal-adı>.md` ekle (ilk satır `tür: büyük|özellik|düzeltme`, sonra `- ` ile Türkçe satırlar). "Sürüm" PR'ını elle **açma** (otomatik; bkz. `docs/otomasyon.md`).
-5. **Otomatik birleştirme:** veri biçimine, girişe, `firestore.rules`'a, `.github/`'a ve köprüye/yedeğe **dokunmayan** PR'larda (görüntü/hesaplama `özellik`leri ve `düzeltme`ler) Claude sormadan auto-merge açar: `gh api -X PUT repos/Elaziz623/y/pulls/<n>/ccr/auto_merge -f merge_method=merge`, ve bunu PR'da ve Recep'e söyler. Diğerleri ve `büyük` tür Recep'in birleştirmesine kalır.
+5. **Otomatik birleştirme:** girişe, `firestore.rules`'a, `.github/`'a ve köprüye/yedeğe **dokunmayan** ve mevcut veri biçimini **değiştirmeyen** PR'larda (görüntü/hesaplama `özellik`leri ve `düzeltme`ler) Claude sormadan auto-merge açar: `gh api -X PUT repos/Elaziz623/y/pulls/<n>/ccr/auto_merge -f merge_method=merge`, ve bunu PR'da ve Recep'e söyler. Diğerleri ve `büyük` tür Recep'in birleştirmesine kalır.
+   - **Yeni isteğe bağlı veri alanı** (Recep 2026-12-18): sadece yeni alan *ekleyen* PR'lar da buna dahildir; şartlar: mevcut alan silinmez, adı/anlamı değişmez, taşıma (migration) yok, alan yoksa (eski kayıt) uygulama varsayılanla çalışır ve bunun testi var. Alan için `firestore.rules` değişikliği gerekiyorsa o kısım Recep'e kalır (ayrı PR).
+   - **Otomatik geliştirmede** küçük işler bitince Claude sıradaki büyük işi kendisi seçer, kart açmaz; büyük işi tek PR'lık adımlara böler. Yukarıdaki sınırlar aynen geçerli.
 6. PR açıklaması: ne, neden, nasıl test edildi, kullanıcının yapacağı bir şey var mı.
-7. Büyük ya da geri dönüşü zor değişikliklerden önce (veri biçimi, giriş sistemi) kullanıcıya sor ve yedek dal aç. Veri biçimi değişirse eski kayıtlar okunabilmeli (bkz. `docs/veri-modeli.md`).
+7. Büyük ya da geri dönüşü zor değişikliklerden önce (mevcut veri biçimini değiştirmek, giriş sistemi) kullanıcıya sor ve yedek dal aç; 5'teki yeni isteğe bağlı alan bunun dışındadır. Veri biçimi değişirse eski kayıtlar okunabilmeli (bkz. `docs/veri-modeli.md`).
 
 ## Komutlar
 ```
