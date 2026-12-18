@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.113.0 — 2026-12-19
+- Y Anımsatıcı: kendi listelerinde, Tümü ve Bayraklı'da "Sırala" (Tarih, Öncelik, Ad, Eklenme); seçim bu telefonda hatırlanır.
+- Y Anımsatıcı: uzun liste adlarında başlık artık harf ortasından bölünmez; Paylaş/Düzenle gerekirse alt satıra geçer.
+
 ## 1.112.0 — 2026-12-19
 - Y Anımsatıcı › Ertele: "Bu akşam 19:00" (18:30'a kadar görünür) ve "Haftaya" (7 gün sonra aynı saatte) seçenekleri eklendi.
 
