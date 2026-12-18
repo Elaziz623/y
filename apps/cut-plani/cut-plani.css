@@ -344,3 +344,9 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Bütün setleri biten hareket */
 .card.ex.exok{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .card.ex.exok .exn h3::after{content:"✓";display:inline-block;margin-left:8px;color:var(--acc);font-size:.8em;vertical-align:2px}
+/* Hareket notu */
+.exn .exsw+.exsw{margin-left:14px}
+.exnt{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.ntp{display:flex;gap:8px;margin-top:8px}
+.ntp[hidden]{display:none}
+.ntp .fin{flex:1;margin:0}
