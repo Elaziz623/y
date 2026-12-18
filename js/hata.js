@@ -60,11 +60,34 @@ function hataGonder(){
     hataYaz([]);
   }catch(x){}
 }
+/* Açılış onarımı: yeni sürüm yayınlanırken telefon birkaç dakika eski index.html ile yeni betikleri (ya da tersini)
+   karıştırabiliyor; olmayan bir öğeye erişen betik yarıda kalıyor, uygulama bozuk açılıyordu (hatalar: 1.52.0, 1.88.0).
+   Açılış sırasında (main.js bitmeden) bu sitenin bir dosyasında hata olursa ve internet varsa telefondaki kopya
+   (service worker önbelleği) silinip sayfa yeniden yüklenir. Döngü olmasın diye 10 dakikada en fazla bir kez. */
+let hataAcilis=true;
+const ONARIM_KEY='y-onarim',ONARIM_ARA=600000;
+function hataOnar(){
+  try{
+    if(!hataAcilis||navigator.onLine===false)return false;
+    if(Date.now()-(+(sessionStorage.getItem(ONARIM_KEY)||0))<ONARIM_ARA)return false;
+    sessionStorage.setItem(ONARIM_KEY,String(Date.now()));
+  }catch(x){return false}
+  hataAcilis=false;
+  const yukle=()=>location.reload();
+  /* Sadece Y'nin önbellekleri (aynı adreste başka sitelerinki kalsın) */
+  const sil=window.caches?caches.keys().then(k=>Promise.all(k.filter(c=>/^y-/.test(c)).map(c=>caches.delete(c)))):Promise.resolve();
+  sil.then(yukle,yukle);
+  return true;
+}
 window.addEventListener('error',e=>{
   /* Kaynak yükleme hataları (resim, betik) da buraya gelir: onları kaydetme */
   if(!e||e.target&&e.target!==window)return;
   hataKaydet(e.error,e.message);
+  const raw=String(e.message||'');
+  if(hataAcilis&&raw&&!HATA_YOKSAY.test(raw)&&(e.error&&e.error.stack?hataYigin(e.error.stack):String(e.filename||'').startsWith(location.origin)))hataOnar();
 });
+/* main.js yarıda kalsa da açılış sayfa yüklenince biter: sonraki hatalar sayfayı yenilemez (ekrandaki iş kaybolmasın) */
+window.addEventListener('load',()=>setTimeout(()=>{hataAcilis=false},0));
 window.addEventListener('unhandledrejection',e=>hataKaydet(e&&e.reason));
 /* Uygulama arka plana geçerken ve açılırken birikmiş kayıtları göndermeyi dene */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hataGonder()});

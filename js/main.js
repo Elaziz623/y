@@ -33,3 +33,5 @@ if('serviceWorker' in navigator){
 /* Tarayıcının #adres ile sayfayı ortadan açmasını engelle: ekranlar her zaman en üstten başlar */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('load',()=>setTimeout(()=>window.scrollTo(0,0),0));
+/* Açılış bitti: bundan sonraki hatalar sayfayı yenilemez (hata.js hataOnar) */
+hataAcilis=false;
