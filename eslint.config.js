@@ -38,12 +38,18 @@ module.exports = [
     // Uygulama (tarayıcı, klasik script)
     files: ['js/**/*.js', 'apps/**/*.js'],
     languageOptions: {
-      ecmaVersion: 'latest',
+      // Eski telefonlar (Android 10, güncellenmemiş Chrome) için en fazla ES2020 sözdizimi
+      ecmaVersion: 2020,
       sourceType: 'script',
       globals: { ...globals.browser, ...shared, firebase: 'readonly', L: 'readonly' }
     },
     rules: {
       // Dosyalar arası ortak adlar bir dosyada tanımlanıp başka dosyada kullanılır: "kullanılmıyor" demesin
+      // Eski Chrome'da olmayan yeni JavaScript işlevleri: kullanılırsa uygulama o telefonlarda hata verir
+      'no-restricted-globals': ['error', { name: 'structuredClone', message: "Eski Chrome'da yok; JSON.parse(JSON.stringify(...)) kullan." }],
+      'no-restricted-properties': ['error',
+        ...['at', 'replaceAll', 'hasOwn', 'findLast', 'findLastIndex', 'toSorted', 'toReversed', 'toSpliced', 'groupBy']
+          .map(property => ({ property, message: "Eski Chrome'da (Android 10) olmayabilir; eski yöntemle yaz." }))],
       'no-unused-vars': 'off',
       // Bilerek boş bırakılan catch blokları (ör. localStorage yoksa) çok; uyarmasın
       'no-empty': ['error', { allowEmptyCatch: true }],

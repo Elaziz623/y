@@ -27,8 +27,9 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `apps/animsatici/` | Y Anımsatıcı. takvim.js yardımcılarını kullanır, ondan sonra yüklenir. |
 | `sw.js` | Çevrimdışı önbellek. Dosya ekler/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
 | `firestore.rules` | Sadece bilinen yollara yazılabilir. Testler `tests/kurallar/` (`npm run test:kurallar`, Java). main'e girince köprü en geç 1 saatte yükler. |
-| `tests/` | Playwright testleri, sahte Firebase (`firebase-stub.js`). `gorsel.spec.js` ekran görüntüsü karşılaştırması (sadece Docker; bulutta önce `sudo dockerd &`; imaj sürümü `@playwright/test` ile aynı olmalı). |
+| `tests/` | Playwright testleri, sahte Firebase (`firebase-stub.js`). `eski-telefon.spec.js` sadece `eski-android` profilinde çalışır (360 px, Android 10 Chrome, 4 kat yavaş işlemci, yavaş ağ); ESLint de uygulama kodunu ES2020'yle ve eski Chrome'da olmayan işlevler (`.at()`, `replaceAll`…) olmadan tutar. `gorsel.spec.js` ekran görüntüsü karşılaştırması (sadece Docker; bulutta önce `sudo dockerd &`; imaj sürümü `@playwright/test` ile aynı olmalı). |
 | `eslint.config.js` | ESLint; ortak adları `index.html` sırasıyla toplar, tanımsız adı yakalar. |
+| Kullanım sayacı | `js/core.js` `kulSay`: açılan ekranlar ve kimlikli düğmeler sadece cihazda (`localStorage` `y-kullanim`) sayılır, Hesap › Kullanımım'da görünür. Hiçbir yere gönderilmez; buna sunucuya gönderme ekleme. |
 | `degisiklikler/` | PR başına değişiklik notu; sürümü otomasyon verir. |
 
 ## Yeni alt uygulama eklemek
@@ -57,6 +58,13 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
    - **Otomatik geliştirmede** küçük işler bitince Claude sıradaki büyük işi kendisi seçer, kart açmaz; büyük işi tek PR'lık adımlara böler. Yukarıdaki sınırlar aynen geçerli.
 6. PR açıklaması: ne, neden, nasıl test edildi, kullanıcının yapacağı bir şey var mı.
 7. Büyük ya da geri dönüşü zor değişikliklerden önce (mevcut veri biçimini değiştirmek, giriş sistemi) kullanıcıya sor ve yedek dal aç; 5'teki yeni isteğe bağlı alan bunun dışındadır. Veri biçimi değişirse eski kayıtlar okunabilmeli (bkz. `docs/veri-modeli.md`).
+
+## Öncelikler ve tur düzeni (Recep 2026-12-18)
+Otomatik geliştirmede, günlük görevde ve her uzun işte:
+1. **Önce hata kaydı.** Tur başında `y-data/hatalar/<YYYY-AA>.json` (bu ay ve geçen ay) ile `y-data/reports/`'u oku. Son turdan beri yeni ve güncel sürüme ait bir hata varsa turun ilk işi onu düzeltmektir. (Sürümden hemen sonra çıkan "null addEventListener"/"before initialization" kayıtları eski index.html + yeni JS karışımıdır; yeni hata sayma.)
+2. **Yeni düğmeden önce cila.** Var olan ekranları sadeleştirmek, hızlandırmak, tutarlı hale getirmek, kafa karıştıran metni düzeltmek yeni özellikten önce gelir. Her 3 PR'dan en az 2'si cila ya da düzeltme olsun; yeni özellik eklemeden önce aynı işi yapan bir şey var mı diye bak.
+3. **Kullanımı esas al.** Recep Hesap › Kullanımım › Kopyala ile sayacını paylaşırsa `y-data/kullanim.md`'ye tarihle kaydet (eskisinin üstüne yaz, 4 KB altı). İş seçerken çok kullanılan ekranlara öncelik ver; hiç açılmayan ekrana yeni özellik ekleme, sadeleştirmeyi ya da kaldırmayı öner.
+4. **Tur sonu eksikler raporu.** Her turun (ve otomatik geliştirmede her PR'ın) mesajı kısa bir "Yapamadıklarım / eksikler" satırıyla biter: denenemeyen (ör. gerçek telefonda denemedim), bilinmeyen, atlanan ya da riskli kalan şey. Yoksa "Eksik yok" yaz.
 
 ## Komutlar
 ```
