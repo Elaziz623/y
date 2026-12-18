@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.90.0 — 2026-12-18
+- Y Takvim: etkinliği "Paylaş" ile gönder (gün, saat, tekrar, konum ve harita bağlantısı, not); paylaşma yoksa panoya kopyalar.
+
 ## 1.89.0 — 2026-12-18
 - Y Fit › Vücut: vücut kitle indeksi (7 günlük ortalama kilo ve "Hedeflerimi hesapla"da yazılan boydan).
 
