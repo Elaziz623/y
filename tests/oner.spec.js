@@ -50,7 +50,7 @@ test.describe('Bugün ne yesem?', () => {
     const first = await rows.first().locator('b').textContent();
     await rows.first().locator('[data-oner-add]').click();
     await expect(page.locator('#onerOk')).toContainText('Eklendi: ' + first);
-    await expect(page.locator('#fList li')).toHaveCount(2);
+    await expect(page.locator('#fList li.fe')).toHaveCount(2);
     const log = await page.evaluate(() => dayLog(today()));
     expect(log[1]).toMatchObject({ n: first, src: 'fav' });
     expect(log[1].kcal).toBeLessThanOrEqual(430);

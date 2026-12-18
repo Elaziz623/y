@@ -32,7 +32,7 @@ test.describe('İyileştirmeler', () => {
     await page.selectOption('#fQ', '1.5');
     await page.click('[data-fq]');
     await expect(page.locator('#fK')).toHaveText('300 / 2.400 kcal');
-    await expect(page.locator('#fList li').first()).toContainText('×1,5');
+    await expect(page.locator('#fList li.fe').first()).toContainText('×1,5');
     const e = await page.evaluate(() => dayLog(today())[0]);
     expect([e.q, e.kcal, e.p, e.c, e.f]).toEqual([1.5, 300, 6, 66, null]);
     await expect(page.locator('#fQ')).toHaveCount(0);

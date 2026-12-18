@@ -68,13 +68,13 @@ test.describe('Düzeltmeler', () => {
     await page.click('[data-add="fav"]');
     await page.locator('#favL li', { hasText: 'Kahvaltı' }).locator('[data-fav-add]').click();
     await page.locator('#favL li', { hasText: 'Öğle' }).locator('[data-fav-add]').click();
-    await page.locator('#fList li', { hasText: 'Kahvaltı' }).locator('[data-fdel]').click();
-    await expect(page.locator('#fList li')).toHaveCount(1);
+    await page.locator('#fList li.fe', { hasText: 'Kahvaltı' }).locator('[data-fdel]').click();
+    await expect(page.locator('#fList li.fe')).toHaveCount(1);
     await expect(page.locator('#undo')).toContainText('Kahvaltı silindi.');
     await page.click('#undoB');
     await expect(page.locator('#undo')).toBeHidden();
-    await expect(page.locator('#fList li').first()).toContainText('Kahvaltı');
-    await expect(page.locator('#fList li')).toHaveCount(2);
+    await expect(page.locator('#fList li.fe').first()).toContainText('Kahvaltı');
+    await expect(page.locator('#fList li.fe')).toHaveCount(2);
 
     await page.evaluate(() => { location.hash = 'kilo'; });
     await page.fill('#wIn', '80'); await page.click('#wForm button');
