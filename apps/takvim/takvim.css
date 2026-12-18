@@ -117,4 +117,4 @@ body.tknoscroll{overflow:hidden}
 .wtkr{display:flex;gap:10px;align-items:baseline;min-height:28px;border-left:4px solid var(--c,var(--line));padding-left:8px;margin-top:6px}
 .wtkr .tm{flex:0 0 auto;font-size:13px;color:var(--mute);min-width:60px}
 .wtkr b{font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tkanadd{margin-top:8px;padding:0 4px}
+.tkadds{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}.tkadds .link{padding:10px 2px}
