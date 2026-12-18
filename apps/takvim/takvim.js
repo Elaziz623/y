@@ -359,12 +359,14 @@ window.addEventListener('hashchange',()=>{
 });
 
 /* ---------- Liste ve arama ---------- */
+/* Liste 4 ayla (en çok 150 satır) başlar; "Daha ileri" her dokunuşta 4 ay / 150 satır ekler (aramada sadece satır sınırı) */
+let tkLstM=1;
 function tkRenderList(){
-  const q=$('tkQ').value.trim().toLocaleLowerCase('tr-TR'),t=today(),tn=tkN(t);
-  const from=q?tn-730:tn,to=q?tn+730:tn+120,out=[];let n=0;
+  const q=$('tkQ').value.trim().toLocaleLowerCase('tr-TR'),t=today(),tn=tkN(t),cap=150*tkLstM;
+  const from=q?tn-730:tn,to=q?tn+730:tn+120*tkLstM,out=[];let n=0,k=from;
   const match=e=>!q||[e.n,e.yer,e.not].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q));
   const evs=Object.entries(TK).filter(([,e])=>match(e)),anD=typeof anByDay==='function'?anByDay(q):{};
-  for(let k=from;k<=to&&n<150;k++){
+  for(;k<=to&&n<cap;k++){
     const d=tkS(k),hol=q?'':tkHolOf(d),items=[];
     /* Çok günlü etkinlik sadece başladığı gün (ya da listenin ilk günü) görünür */
     for(const [id,e] of evs){const o=tkOcc(e,d);if(o&&(o===d||k===from))items.push({id,e,o})}
@@ -377,10 +379,16 @@ function tkRenderList(){
     an.sort((p,r)=>(p[1].s||'99').localeCompare(r[1].s||'99'));
     out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}${an.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
   }
-  $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki 4 ayda etkinlik yok.'}</p>`;
-  $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki 4 ay';
+  const ay=4*tkLstM;
+  $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki '+ay+' ayda etkinlik yok.'}</p>`;
+  $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki '+ay+' ay';
+  /* Sınır dolduysa (k sona varmadı) ya da aramasızken 2 yıla kadar */
+  const more=k<=to||(!q&&tkLstM<6);
+  $('tkLstMore').hidden=!more;$('tkLstMore').textContent=q||k<=to?'Daha fazla göster':'Sonraki 4 ayı göster';
 }
-$('tkQ').addEventListener('input',tkRenderList);
+$('tkQ').addEventListener('input',()=>{tkLstM=1;tkRenderList()});
+$('tkLstMore').addEventListener('click',()=>{tkLstM++;tkRenderList()});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#tkliste'&&location.hash!=='#etkinlik')tkLstM=1});
 $('tkLst').addEventListener('click',e=>{tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'))});
 /* Listede anımsatıcı satırı: halka işaretli, saat (yoksa boş), "Anımsatıcı" (gecikmişse günüyle) */
 function tkAnBtn(id,x,t){
