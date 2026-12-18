@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.96.0 — 2026-12-18
+- Y Fit › Vücut › Uyku: son 7 gecenin çubuk grafiği (7 saatin altı soluk; dokununca o gün seçilir).
+
 ## 1.95.0 — 2026-12-18
 - Y Takvim: seçili günün altında "+ Etkinlik ekle" ve "+ Anımsatıcı ekle" bağlantıları yan yana (güne iki kez dokunmayı bilmeye gerek yok).
 
