@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.101.0 — 2026-12-18
+- Y Fit › Antrenman: bütün setleri biten hareketin kartı işaretlenir (mor kenarlık ve ✓); kalanlar bir bakışta görünür.
+
 ## 1.100.0 — 2026-12-18
 - Y Fit › Antrenman: dinlenme sayacı çalışırken telefonun ekranı kararmaz; sayaç bitince ya da Geç deyince normale döner.
 
