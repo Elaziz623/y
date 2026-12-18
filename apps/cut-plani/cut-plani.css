@@ -329,3 +329,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghtk>*{display:block;aspect-ratio:1;border-radius:4px;background:var(--soft);border:0;padding:0;min-width:0;min-height:0}
 .ghtk .l1{background:color-mix(in srgb,var(--acc) 40%,var(--soft))}.ghtk .l2{background:color-mix(in srgb,var(--acc) 70%,var(--soft))}.ghtk .l3{background:var(--acc)}
 .ghtk .fut{background:transparent}.ghtk .tdy{outline:2px solid var(--ink);outline-offset:-2px}
+.fdate .fpick{position:relative;flex:1;display:block;cursor:pointer}
+.fdate .fpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.ftoday{display:block;margin:-6px auto 8px;padding:0 8px}
+.ftoday[hidden]{display:none}

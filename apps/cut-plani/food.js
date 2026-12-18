@@ -57,6 +57,7 @@ function renderFood(){
   const c=C(),arr=dayLog(fDate),s=sums(arr);
   $('fDay').textContent=dayLabel(fDate);
   $('fNext').disabled=fDate>=today();
+  $('fPick').max=today();$('fPick').value=fDate;$('fToday').hidden=fDate>=today();
   $('fK').textContent=nk(s.kcal)+' / '+nk(c.kcalHi)+' kcal';
   $('fKb').style.width=Math.min(100,s.kcal/Math.max(1,c.kcalHi)*100)+'%';
   $('fKb').classList.toggle('over',s.kcal>c.kcalHi);
@@ -116,6 +117,9 @@ function fHit(had,c){const n=had.filter(([,s])=>s.kcal>=c.kcalLo&&s.kcal<=c.kcal
 $('fWkM').addEventListener('click',e=>{const b=e.target.closest('[data-fwm]');if(!b||b.dataset.fwm===fWkM)return;fWkM=b.dataset.fwm;renderWeek()});
 $('fWeek').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b)return;fEdit=null;fDate=b.dataset.fw;renderFood();window.scrollTo(0,0)});
 $('fPrev').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);fDate=fmt(new Date(y,m-1,d-1));renderFood()});
+/* Gün başlığına dokununca tarih seçici: geçmiş herhangi bir güne atla; geçmişteyken "Bugüne dön" */
+$('fPick').addEventListener('change',()=>{const v=$('fPick').value;if(!ISO.test(v)||v>today()){$('fPick').value=fDate||today();return}fEdit=null;fDate=v;renderFood()});
+$('fToday').addEventListener('click',()=>{fEdit=null;fDate=today();renderFood()});
 $('fNext').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);const n=fmt(new Date(y,m-1,d+1));if(n<=today()){fDate=n;renderFood()}});
 /* ---------- Hızlı ekleme: önceki günü kopyala, son yediklerin ----------
    Aynı ad (büyük/küçük harf farkı yok) aynı yemek sayılır. Seçili günde zaten olanlar tekrar önerilmez. */
