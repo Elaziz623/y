@@ -58,3 +58,4 @@
 #anSnz .anszl{flex:none;align-self:center;font-size:15px}
 #anIcsAllW{margin-top:20px}#anIcsAllW .tknote{margin-top:8px}
 .anmore{width:100%;margin-top:8px}
+.seg.anqd{grid-template-columns:repeat(4,minmax(0,1fr));margin:-4px 0 12px}
