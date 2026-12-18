@@ -45,6 +45,23 @@ test('1 saat sonra ve yarın erteler, geri alınabilir; tekrarlanan/tarihsizde e
   await expect.poll(async () => (await items(page)).a4.d).toBe('2026-12-10');
 });
 
+test('Bu akşam 19:00 ve Haftaya; akşamdan sonra "Bu akşam" görünmez', async ({ page }) => {
+  await page.clock.install({ time: T });
+  await page.goto('/#animsatici');
+  await page.locator('#anTiles [data-anl="tum"]').click();
+  await open(page, 'Fatura öde');
+  await page.click('#anSnz [data-snz="a"]');
+  expect((await items(page)).a1).toMatchObject({ d: '2026-12-10', s: '19:00' });
+  await expect(page.locator('#undoT')).toContainText('Ertelendi: Bugün 19:00');
+  await open(page, 'Toplantı');
+  await page.click('#anSnz [data-snz="w"]');
+  expect((await items(page)).a4).toMatchObject({ d: '2026-12-17', s: '15:00' });
+  await page.clock.setSystemTime(new Date('2026-12-10T18:45:00+01:00'));
+  await open(page, 'Fatura öde');
+  await expect(page.locator('#anSnz [data-snz="h"]')).toBeVisible();
+  await expect(page.locator('#anSnz [data-snz="a"]')).toBeHidden();
+});
+
 test('takvimden açılan formda Vazgeç takvime döner', async ({ page }) => {
   await page.clock.install({ time: T });
   await page.goto('/#takvim');
