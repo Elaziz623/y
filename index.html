@@ -238,7 +238,8 @@
   </div>
 </section>
 <section id="v-menu" class="view" aria-label="Beslenme">
-  <div class="fdate"><button class="round" id="fPrev" type="button" aria-label="Önceki gün"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="fDay">Bugün</h2><button class="round" id="fNext" type="button" aria-label="Sonraki gün"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="fdate"><button class="round" id="fPrev" type="button" aria-label="Önceki gün"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fpick"><h2 id="fDay">Bugün</h2><input id="fPick" type="date" aria-label="Gün seç"></div><button class="round" id="fNext" type="button" aria-label="Sonraki gün"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="link ftoday" type="button" id="fToday" hidden>Bugüne dön</button>
   <div class="card fsum">
     <div class="frow"><span>Kalori</span><b class="num" id="fK"></b></div>
     <div class="bar"><i id="fKb"></i></div>

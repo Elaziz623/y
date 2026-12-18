@@ -97,6 +97,21 @@ test.describe('Beslenme günlüğü', () => {
     await expect(page.locator('#fList')).toContainText('Henüz bir şey eklemedin');
   });
 
+  test('gün başlığından tarih seçilir; Bugüne dön', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 10, 12, 0, 0));
+    await page.goto('/#menu');
+    await expect(page.locator('#fToday')).toBeHidden();
+    await expect(page.locator('#fPick')).toHaveAttribute('max', '2026-12-10');
+    await page.locator('#fPick').fill('2026-12-01');
+    await expect(page.locator('#fDay')).toContainText('1 Ara');
+    await expect(page.locator('#fToday')).toBeVisible();
+    await page.locator('#fPick').fill('2026-12-20'); // gelecek gün yok sayılır
+    await expect(page.locator('#fDay')).toContainText('1 Ara');
+    await page.click('#fToday');
+    await expect(page.locator('#fDay')).toHaveText('Bugün');
+    await expect(page.locator('#fToday')).toBeHidden();
+  });
+
   test('önceki güne kayıt eklenir, gün değiştirilebilir', async ({ page }) => {
     await page.goto('/#menu');
     await page.click('#fPrev');
