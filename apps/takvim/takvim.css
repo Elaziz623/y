@@ -118,3 +118,8 @@ body.tknoscroll{overflow:hidden}
 .wtkr .tm{flex:0 0 auto;font-size:13px;color:var(--mute);min-width:60px}
 .wtkr b{font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkadds{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}.tkadds .link{padding:10px 2px}
+
+/* Hızlı etkinlik */
+.tkqf{margin-top:12px}
+#tkQM:empty{display:none}
+#tkQM{margin:4px 0 4px}

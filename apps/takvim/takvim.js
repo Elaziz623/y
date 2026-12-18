@@ -311,6 +311,39 @@ function tkRenderDay(){
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
 $('tkAnL').addEventListener('click',e=>tkOpenAn(e.target.closest('[data-tkan]')));
 $('tkEvAdd').addEventListener('click',()=>{tkEdit=null;location.hash='etkinlik'});
+/* Hızlı etkinlik: "cuma 18:00 dişçi", "yarın 9-10:30 toplantı", "akşam 7'de sinema". Gün ve tek saat Anımsatıcı'nın
+   anQuick'iyle okunur; "9-10:30" gibi aralık burada. Gün yazılmazsa seçili gün; saat yoksa tüm gün; bitiş yoksa 1 saat. */
+function tkQuick(text){
+  let n=' '+text+' ',s=null,b=null;
+  const rg=n.match(/\s(\d{1,2})(?:[:.](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[:.](\d{2}))?(?=\s)/u);
+  if(rg){
+    const t1=+rg[1]*60+(rg[2]?+rg[2]:0),t2=+rg[3]*60+(rg[4]?+rg[4]:0);
+    if(+rg[1]<24&&+rg[3]<24&&(!rg[2]||+rg[2]<60)&&(!rg[4]||+rg[4]<60)&&t2>t1){s=tkHM(t1);b=tkHM(t2);n=n.replace(rg[0],' ')}
+  }
+  const base=tkSel||today(),p=typeof anQuick==='function'?anQuick(n.trim(),base):{n:n.trim()};
+  const e={n:String(p.n||'').replace(/\s+/g,' ').trim().slice(0,80),d:p.d||base};
+  if(!s&&p.s){s=p.s;b=tkHM(Math.min(tkMin(s)+60,1439));if(b<=s)b=null}
+  if(s){e.s=s;if(b)e.b=b}
+  return e;
+}
+const tkQText=e=>tkLong(e.d)+(e.s?' '+e.s+(e.b?'–'+e.b:''):' · tüm gün');
+$('tkQI').addEventListener('input',()=>{
+  const q=$('tkQI').value.trim(),e=q?tkQuick(q):null;
+  $('tkQM').textContent=e&&e.n?tkQText(e)+': '+e.n:'';
+});
+$('tkQF').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const q=$('tkQI').value.trim();if(!q||!tkRef)return;
+  const e=tkQuick(q);
+  if(!e.n){$('tkQM').textContent='Bir başlık yaz.';return}
+  if(Object.keys(TK).length>=TK_MAX){$('tkQM').textContent='En fazla '+TK_MAX+' etkinlik kaydedebilirsin. Eskileri sil.';return}
+  if(tkBytes({yeni:e})>TK_BYTES){$('tkQM').textContent='Takvim dolu: eski etkinlikleri silip tekrar dene.';return}
+  const id=tkNewId();
+  $('tkQI').value='';$('tkQM').textContent='';
+  tkSel=e.d;tkMon=e.d.slice(0,7);
+  tkPut(id,e);
+  undoBar('Eklendi: '+tkQText(e),()=>tkPut(id,null));
+});
 $('tkAnAdd').addEventListener('click',()=>{if(typeof AN==='undefined')return;anEdit=null;anNewFor={l:AN_DEF,d:tkSel};location.hash='anform'});
 $('tkGrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-tkd]');if(!b)return;

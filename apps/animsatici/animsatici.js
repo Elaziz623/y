@@ -328,9 +328,9 @@ $('anQ').addEventListener('input',anRenderHome);
 
 /* Hızlı eklemede gün ve saat yazmak: "yarın", "bugün", "öbür gün", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
    "18:00", "18.30", "saat 9", "9'da", "akşam 7". Bulunan kısım başlıktan çıkar. Saat var gün yoksa: saati geçmediyse bugün, geçtiyse yarın.
-   Sadece d/s doldurur; anlaşılmazsa metin olduğu gibi kalır. */
+   Sadece d/s doldurur; anlaşılmazsa metin olduğu gibi kalır. base: saat var gün yoksa kullanılacak gün (Y Takvim'de seçili gün). */
 const AN_WD=['pazar','pazartesi','salı','çarşamba','perşembe','cuma','cumartesi'];
-function anQuick(text){
+function anQuick(text,base){
   let n=' '+text+' ',d=null,s=null;
   const cut=(m)=>{n=n.replace(m,' ')};
   const tm=[...n.matchAll(/\s(?:(sabah|öğlen|öğleden sonra|akşam|gece)\s+)?(?:(saat)\s+)?(\d{1,2})(?:[:.](\d{2}))?(['’](?:da|de|ta|te))?(?=\s)/giu)].find(m=>m[1]||m[2]||m[4]||m[5]);
@@ -345,7 +345,7 @@ function anQuick(text){
     const wm=n.match(new RegExp('\\s('+AN_WD.join('|')+')(\\s+günü)?(?=\\s)','iu'));
     if(wm&&(wm[2]||s)){const k=AN_WD.indexOf(wm[1].toLocaleLowerCase('tr-TR'));d=tkAdd(today(),(k-new Date().getDay()+7)%7);cut(wm[0])}
   }
-  if(s&&!d)d=s>anNowHM()?today():tkAdd(today(),1);
+  if(s&&!d)d=base||(s>anNowHM()?today():tkAdd(today(),1));
   n=n.replace(/\s+/g,' ').trim();
   if(!n||(!d&&!s))return {n:text};
   return Object.assign({n},d?{d}:{},s?{s}:{});
