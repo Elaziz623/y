@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.115.0 — 2026-12-19
+- Takvim: gün görünümündeki anımsatıcılar artık soldaki halkaya dokunarak tamamlanabiliyor (Anımsatıcı listesindeki gibi), "Geri al" ile geri alınır.
+
 ## 1.114.0 — 2026-12-19
 - Hesap › Kullanımım: hangi ekranı ve düğmeyi ne kadar kullandığın sadece bu telefonda sayılır, hiçbir yere gönderilmez. İstersen kopyalayıp paylaşabilir ya da sıfırlayabilirsin.
 - Testler artık eski ve yavaş bir Android telefonu da taklit ediyor (küçük ekran, Android 10, yavaş işlemci ve internet).
