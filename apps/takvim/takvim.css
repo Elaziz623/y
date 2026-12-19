@@ -52,6 +52,9 @@
 .tkfr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0;text-align:left}
 .tkfr:last-child{border-bottom:0}
 .tkfr b{font-weight:600;text-align:right;font-size:15px}
+.tkanr{justify-content:flex-start;gap:0}
+.tkanr .anck,.tkanx{flex:none;width:44px;height:44px;margin-left:-11px}
+.tkanb{flex:1;min-width:0;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;padding:6px 0;text-align:left}
 .tkanr b{text-align:left;min-width:0;overflow-wrap:anywhere}.tkanr .mute{flex:none;font-size:15px}
 #tk select,#tk .tkin,.tkrow input{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #tk .tkin{margin:0 0 12px}
