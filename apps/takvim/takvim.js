@@ -306,10 +306,15 @@ function tkRenderDay(){
   $('tkAn').hidden=!an.length;
   /* Bugün ve sonrası için o güne yeni anımsatıcı (Y Anımsatıcı yüklüyse) */
   $('tkAnAdd').hidden=typeof anOfDay!=='function'||d<t;
-  $('tkAnL').innerHTML=an.map(([id,x])=>`<button type="button" class="tkfr tkanr" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button>`).join('');
+  /* Halkaya dokununca tamamlanır (Anımsatıcı listesindeki gibi). Tekrarlananın ileriki günlerinde halka yok: o gün henüz sırası gelmedi. */
+  $('tkAnL').innerHTML=an.map(([id,x])=>`<div class="tkfr tkanr" style="--c:${anColor(anList(anLid(x)))}">${x.d===d?`<button type="button" class="anck" data-tkck="${esc(id)}" aria-label="${esc('Tamamla: '+x.n)}"></button>`:'<span class="tkanx"></span>'}<button type="button" class="tkanb" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button></div>`).join('');
 }
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
-$('tkAnL').addEventListener('click',e=>tkOpenAn(e.target.closest('[data-tkan]')));
+$('tkAnL').addEventListener('click',e=>{
+  const c=e.target.closest('[data-tkck]');
+  if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}
+  tkOpenAn(e.target.closest('[data-tkan]'));
+});
 $('tkEvAdd').addEventListener('click',()=>{tkEdit=null;location.hash='etkinlik'});
 /* Hızlı etkinlik: "cuma 18:00 dişçi", "yarın 9-10:30 toplantı", "akşam 7'de sinema", "her salı 19-21 kurs". Gün ve tek saat Anımsatıcı'nın
    anQuick'iyle okunur; "9-10:30" gibi aralık burada. Gün yazılmazsa seçili gün; saat yoksa tüm gün; bitiş yoksa 1 saat. */

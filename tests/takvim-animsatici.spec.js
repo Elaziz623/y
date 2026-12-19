@@ -1,4 +1,4 @@
-// Y Takvim gün görünümünde o günün açık anımsatıcıları (tekrarlananın sonraki günleri dahil). Sadece okur.
+// Y Takvim gün görünümünde o günün açık anımsatıcıları (tekrarlananın sonraki günleri dahil); halkadan tamamlanır.
 const { test, expect } = require('./fixtures');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
@@ -112,4 +112,32 @@ test('seçili güne etkinlik ekle bağlantısı formu o günle açar', async ({ 
   await page.click('#tkEvAdd');
   await expect(page).toHaveURL(/#etkinlik$/);
   await expect(page.locator('#tkD')).toHaveValue('2026-12-15');
+});
+
+test('gün görünümünde halkaya dokununca anımsatıcı tamamlanır, geri alınabilir; tekrarlananın ileriki gününde halka yok', async ({ page }) => {
+  await page.clock.install({ time: PERSEMBE });
+  await page.goto('/#takvim');
+  const L = page.locator('#tkAnL .tkanr');
+  await expect(L).toHaveCount(2);
+  // Fatura öde'yi tamamla: listeden kalkar, kayıtta ok var, form açılmaz
+  await L.nth(1).locator('[data-tkck]').click();
+  await expect(page).toHaveURL(/#takvim$/);
+  await expect(L).toHaveCount(1);
+  await expect(L.nth(0)).toContainText('Vitamin iç');
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.__fb.docs['users/u-recep/apps/animsatici'].r.a1).ok > 0)).toBe(true);
+  await expect(page.locator('#undo')).toContainText('Tamamlandı: Fatura öde');
+  // Geri al: satır geri gelir
+  await page.click('#undoB');
+  await expect(L).toHaveCount(2);
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.__fb.docs['users/u-recep/apps/animsatici'].r.a1).ok)).toBeUndefined();
+  // Tekrarlanan: bugün tamamlanınca yarına geçer
+  await L.nth(0).locator('[data-tkck]').click();
+  await expect(L).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.__fb.docs['users/u-recep/apps/animsatici'].r.a2).d)).toBe('2026-12-11');
+  // 12 Aralık: Vitamin iç görünür ama halka yok (sırası 11'de); satıra dokununca düzenleme açılır
+  await page.locator('#tkGrid [data-tkd="2026-12-12"]').click();
+  await expect(L).toHaveCount(1);
+  await expect(L.nth(0).locator('[data-tkck]')).toHaveCount(0);
+  await L.nth(0).click();
+  await expect(page).toHaveURL(/#anform$/);
 });
