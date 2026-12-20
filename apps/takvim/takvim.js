@@ -429,11 +429,16 @@ function tkRenderList(){
 $('tkQ').addEventListener('input',()=>{tkLstM=1;tkRenderList()});
 $('tkLstMore').addEventListener('click',()=>{tkLstM++;tkRenderList()});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#tkliste'&&location.hash!=='#etkinlik')tkLstM=1});
-$('tkLst').addEventListener('click',e=>{tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'))});
-/* Listede anımsatıcı satırı: halka işaretli, saat (yoksa boş), "Anımsatıcı" (gecikmişse günüyle) */
+$('tkLst').addEventListener('click',e=>{
+  const c=e.target.closest('[data-tkck]');
+  if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}
+  tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'));
+});
+/* Listede anımsatıcı satırı: saat (yoksa boş), halka (dokununca tamamlanır, gün görünümündeki gibi), ad ve "Anımsatıcı" (gecikmişse günüyle).
+   Listede her anımsatıcı sadece sıradaki gününde durur, o yüzden halka her satırda var. Satırın geri kalanına dokununca düzenleme açılır. */
 function tkAnBtn(id,x,t){
-  const meta=(x.d<t?'Gecikmiş · '+tkShort(x.d):'Anımsatıcı')+(x.r?' · tekrarlanır':'');
-  return `<button type="button" class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><span class="tb"><b><i class="anm"></i> ${esc(x.n)}</b><small class="mute">${esc(meta)}</small></span></button>`;
+  const meta=(x.d<t?'Gecikmiş · '+tkShort(x.d):'Anımsatıcı')+(x.r?' · tekrarlanır':''),c=typeof anColor==='function'?anColor(anList(anLid(x))):'var(--acc)';
+  return `<div class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><button type="button" class="anck" style="--c:${esc(c)}" data-tkck="${esc(id)}" aria-label="${esc('Tamamla: '+x.n)}"></button><button type="button" class="tb" data-tkan="${esc(id)}"><b>${esc(x.n)}</b><small class="mute">${esc(meta)}</small></button></div>`;
 }
 
 /* ---------- Etkinlik formu ---------- */

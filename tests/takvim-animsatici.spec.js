@@ -141,3 +141,29 @@ test('gün görünümünde halkaya dokununca anımsatıcı tamamlanır, geri al�
   await L.nth(0).click();
   await expect(page).toHaveURL(/#anform$/);
 });
+
+test('listede halkaya dokununca anımsatıcı tamamlanır, geri alınabilir; satıra dokununca form açılır', async ({ page }) => {
+  await page.clock.install({ time: PERSEMBE });
+  await page.goto('/#tkliste');
+  const A = page.locator('#tkLst .tkanev');
+  await expect(A).toHaveCount(3);
+  await expect(A.locator('[data-tkck]')).toHaveCount(3);
+  // Fatura öde: halkadan tamamla → listeden kalkar, form açılmaz
+  await A.filter({ hasText: 'Fatura öde' }).locator('[data-tkck]').click();
+  await expect(page).toHaveURL(/#tkliste$/);
+  await expect(A).toHaveCount(2);
+  await expect(page.locator('#undo')).toContainText('Tamamlandı: Fatura öde');
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.__fb.docs['users/u-recep/apps/animsatici'].r.a1).ok > 0)).toBe(true);
+  await page.click('#undoB');
+  await expect(A).toHaveCount(3);
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.__fb.docs['users/u-recep/apps/animsatici'].r.a1).ok)).toBeUndefined();
+  // Tekrarlanan Vitamin iç: sonraki güne geçer, listede yarının altında görünür
+  await A.filter({ hasText: 'Vitamin iç' }).locator('[data-tkck]').click();
+  await expect(page.locator('#undo')).toContainText('Sonraki:');
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.__fb.docs['users/u-recep/apps/animsatici'].r.a2).d)).toBe('2026-12-11');
+  await expect(A).toHaveCount(3);
+  // Saat sütununa dokunmak da formu açar
+  await A.filter({ hasText: 'Spor salonu' }).locator('.tm').click();
+  await expect(page).toHaveURL(/#anform$/);
+  await expect(page.locator('#anN')).toHaveValue('Spor salonu');
+});
