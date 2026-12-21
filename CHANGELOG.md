@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.116.1 — 2026-12-21
+- Y Takvim › Liste ve arama: aynı gündeki etkinlikler ve anımsatıcılar artık saatine göre tek sırada (önce tüm gün olanlar, sonra saatsiz anımsatıcılar, sonra saat sırası). Eskiden anımsatıcılar hep etkinliklerin altında kalıyordu.
+
 ## 1.116.0 — 2026-12-20
 - Takvim › Liste ve arama: anımsatıcının yanındaki halkaya dokununca tamamlanır (gün görünümündeki gibi), Geri al ile geri gelir.
 
