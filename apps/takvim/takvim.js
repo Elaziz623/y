@@ -412,12 +412,16 @@ function tkRenderList(){
     for(const [id,e] of evs){const o=tkOcc(e,d);if(o&&(o===d||k===from))items.push({id,e,o})}
     /* Y Anımsatıcı: o günün açık anımsatıcıları (bugünden önceki gecikmişler listenin ilk gününde) */
     /* Gecikmişler: en yeni 20 tanesi, gerisi sayı olarak */
-    const late=k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().reverse().flatMap(x=>anD[x]):[],lateMore=Math.max(0,late.length-20);
-    const an=(anD[d]||[]).concat(late.slice(0,20));
-    if(!items.length&&!hol&&!an.length)continue;
-    items.sort((p,r)=>tkCmp(p.e.s,r.e.s,p.e.n,r.e.n));n+=items.length+an.length;
-    an.sort((p,r)=>(p[1].s||'99').localeCompare(r[1].s||'99'));
-    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${items.map(x=>tkEvBtn(x,d,true)).join('')}${an.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
+    let late=k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().reverse().flatMap(x=>anD[x]):[],lateMore=Math.max(0,late.length-20);
+    const an=anD[d]||[];late=late.slice(0,20);
+    if(!items.length&&!hol&&!an.length&&!late.length)continue;
+    n+=items.length+an.length+late.length;
+    /* Etkinlik ve anımsatıcı saate göre tek sırada: önce tüm gün etkinlikler, sonra saatsiz anımsatıcılar, sonra saatliler.
+       Aynı saatte etkinlik önce. Gecikmişler (önceki günlerden) en sonda, en yeniden eskiye. */
+    const rows=items.map(x=>({k:x.e.s||'',y:0,n:x.e.n,h:tkEvBtn(x,d,true)}))
+      .concat(an.map(([id,x])=>({k:x.s||'',y:1,n:x.n,h:tkAnBtn(id,x,t)})))
+      .sort((p,r)=>p.k<r.k?-1:p.k>r.k?1:p.y-r.y||trCmp(String(p.n),String(r.n)));
+    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${rows.map(x=>x.h).join('')}${late.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
   }
   const ay=4*tkLstM;
   $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki '+ay+' ayda etkinlik yok.'}</p>`;
