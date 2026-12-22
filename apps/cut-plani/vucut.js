@@ -43,6 +43,13 @@ $('suPlus').addEventListener('click',()=>suAdd(BARDAK));
 $('suMinus').addEventListener('click',()=>suAdd(-BARDAK));
 $('suHedef').addEventListener('change',e=>{S.cfg=Object.assign({},S.cfg||{},{su:+e.target.value});save()});
 
+/* ---------- Bölüme git (Vücut sekmesinin üstü) ----------
+   Ekran uzun: Uyku, Ölçüler ve Fotoğraf kartlarına tek dokunuşla iner. Odak kartın başlığına geçer (ekran okuyucu, klavye). */
+for(const b of document.querySelectorAll('[data-vg]'))b.addEventListener('click',()=>{
+  const c=$(b.dataset.vg),h=c.querySelector('h3');
+  c.scrollIntoView({block:'start'});h.tabIndex=-1;h.focus({preventScroll:true});
+});
+
 /* ---------- Uyku ---------- */
 /* Tarih kutusu bugünü gösteriyorsa gece yarısı yeni güne geçer; elle seçilen geçmiş gün korunur */
 const vuDay={};

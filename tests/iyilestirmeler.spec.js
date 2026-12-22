@@ -38,16 +38,16 @@ test.describe('İyileştirmeler', () => {
     await expect(page.locator('#fQ')).toHaveCount(0);
   });
 
-  test('14ten fazla tartı varsa hepsi gösterilebilir', async ({ page }) => {
+  test('7den fazla tartı varsa hepsi gösterilebilir', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#kilo');
     await page.evaluate(() => { for (let i = 1; i <= 20; i++) S.w.push({ d: '2026-11-' + String(i).padStart(2, '0'), kg: 80 + i / 10 }); save(); });
-    await expect(page.locator('#wList li')).toHaveCount(14);
+    await expect(page.locator('#wList li')).toHaveCount(7);
     await expect(page.locator('#wMore')).toHaveText('Tüm tartıları göster (20)');
     await page.click('#wMore');
     await expect(page.locator('#wList li')).toHaveCount(20);
     await page.click('#wMore');
-    await expect(page.locator('#wList li')).toHaveCount(14);
+    await expect(page.locator('#wList li')).toHaveCount(7);
   });
 
   test('az tartı varken "tümünü göster" görünmez', async ({ page }) => {

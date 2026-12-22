@@ -211,7 +211,10 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .su .bar i{background:#0ea5e9}
 .surow{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px}
 .surow select{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px;font-size:15px;min-width:0}
-.vu{margin-top:14px}
+.vu{margin-top:14px;scroll-margin-top:12px}
+.vu h3:focus{outline:none}
+.vugit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.vugit .ghost{min-height:44px;padding:0 4px;font-size:15px}
 .vu h3{font-size:22px;margin:0 0 8px}
 .vuh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .vuh h3{margin:0}

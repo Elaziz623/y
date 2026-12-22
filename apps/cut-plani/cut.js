@@ -837,6 +837,7 @@ $('exList').addEventListener('change',e=>{
   if(isNaN(v))delete S.kg[n];else S.kg[n]=v;agSync(dateFor(sel),n);save();
 });
 
+const W_KISA=7; /* kapalıyken listede görünen tartı sayısı */
 let wAll=false;
 function sortedW(){return S.w.slice().sort((a,b)=>a.d<b.d?-1:1)}
 /* 7 günlük ortalama: list tarihe göre sıralı (sortedW); idx'ten geriye, son 7 gün içindekiler. Geriye taradığı için O(7), grafik ve tahminler 1 yıllık veride de hızlı. */
@@ -952,8 +953,8 @@ function renderWeight(){
   }
   const ex=wExtreme(L,m);$('wNew').hidden=!(wNew&&ex&&ex.d===wNew);
   if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?'Yeni en yüksek kilo: ':'Yeni en düşük kilo: ')+nf(ex.kg)+' kg. Tebrikler!';
-  $('wMore').hidden=L.length<=14;$('wMore').textContent=wAll?'Sadece son 14 tartıyı göster':'Tüm tartıları göster ('+L.length+')';
-  $('wList').innerHTML=(wAll?L:L.slice(-14)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span>${ex&&ex.d===p.d?`<i class="wlo">${m==='bulk'?'En yüksek':'En düşük'}</i>`:''}<b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
+  $('wMore').hidden=L.length<=W_KISA;$('wMore').textContent=wAll?'Sadece son '+W_KISA+' tartıyı göster':'Tüm tartıları göster ('+L.length+')';
+  $('wList').innerHTML=(wAll?L:L.slice(-W_KISA)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span>${ex&&ex.d===p.d?`<i class="wlo">${m==='bulk'?'En yüksek':'En düşük'}</i>`:''}<b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
   wWeeks(L,c);aoRender();
   drawChart();
 }
