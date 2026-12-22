@@ -56,6 +56,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 5. **Otomatik birleştirme:** girişe, `firestore.rules`'a, `.github/`'a ve köprüye/yedeğe **dokunmayan** ve mevcut veri biçimini **değiştirmeyen** PR'larda (görüntü/hesaplama `özellik`leri ve `düzeltme`ler) Claude sormadan auto-merge açar: `gh api -X PUT repos/Elaziz623/y/pulls/<n>/ccr/auto_merge -f merge_method=merge`, ve bunu PR'da ve Recep'e söyler. Diğerleri ve `büyük` tür Recep'in birleştirmesine kalır.
    - **Yeni isteğe bağlı veri alanı** (Recep 2026-12-18): sadece yeni alan *ekleyen* PR'lar da buna dahildir; şartlar: mevcut alan silinmez, adı/anlamı değişmez, taşıma (migration) yok, alan yoksa (eski kayıt) uygulama varsayılanla çalışır ve bunun testi var. Alan için `firestore.rules` değişikliği gerekiyorsa o kısım Recep'e kalır (ayrı PR).
    - **Otomatik geliştirmede** küçük işler bitince Claude sıradaki büyük işi kendisi seçer, kart açmaz; büyük işi tek PR'lık adımlara böler. Yukarıdaki sınırlar aynen geçerli.
+   - **Yayından sonra canlı kontrol** (Recep 2026-12-22): birleştirdiğin ya da otomatik birleşen her PR'dan sonra `node scripts/canli-kontrol.js --bekle 9` çalıştır (ayrıntı `docs/otomasyon.md`). Sorun çıkarsa ilk iş odur; sonucu mesajında tek satırla söyle, çalıştıramadıysan onu yaz.
 6. PR açıklaması: ne, neden, nasıl test edildi, kullanıcının yapacağı bir şey var mı.
 7. Büyük ya da geri dönüşü zor değişikliklerden önce (mevcut veri biçimini değiştirmek, giriş sistemi) kullanıcıya sor ve yedek dal aç; 5'teki yeni isteğe bağlı alan bunun dışındadır. Veri biçimi değişirse eski kayıtlar okunabilmeli (bkz. `docs/veri-modeli.md`).
 
@@ -72,6 +73,7 @@ npm install && npx playwright install chromium   # ilk kez
 npm test                  # ESLint + tüm testler
 npm run test:gorsel       # ekran görüntüsü testi (Docker)
 npm run ekran:guncelle    # ekran örneklerini yenile (Docker)
+node scripts/canli-kontrol.js --bekle 9   # yayından sonra canlı siteyi kontrol et
 python3 -m http.server 4173
 ```
 Yerelde gerçek Firebase'e giriş çalışmaz (API anahtarı yayın sitelerine kısıtlı); davranışı testlerle doğrula, son kontrolü kullanıcı telefonda yapar.
