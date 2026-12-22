@@ -9,7 +9,7 @@ const SIMDI = new Date('2026-12-22T10:00:00+01:00');
 const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
 const kayitlar = (page, ay) => page.evaluate(p => Object.fromEntries(Object.entries((window.__fb.docs[p] || {}).h || {}).map(([k, v]) => [k, JSON.parse(v)])), AY + ay);
 const cfg = page => page.evaluate(d => JSON.parse((window.__fb.docs[d] || {}).cfg || 'null'), DOC);
-const nb = s => new RegExp(s.replace(/[.+()]/g, '\\$&').replace(/ /g, '\\s'));
+const nb = s => new RegExp(s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replace(/ /g, '\\s'));
 
 test.beforeEach(async ({ page }) => { await page.clock.install({ time: SIMDI }); });
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
