@@ -9,7 +9,7 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'hesap'];
+  'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 const ACILAN = {
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
@@ -43,6 +43,13 @@ function ornekVeri(simdi) {
     e3: { n: 'Uzun adlı bir etkinlik: arkadaşlarla göl kenarında yürüyüş', d: gun(4), de: gun(6), c: 3 }, e4: { n: 'Halı saha', d: gun(-5), s: '20:00', r: 'h', c: 4 } }) };
   docs[kok + 'animsatici'] = { v: 1, t: 1, l: JSON.stringify([{ id: 'g', n: 'Anımsatıcılar', c: 1 }, { id: 'k1', n: 'Okul', c: 3 }]), r: J({
     a1: { n: 'Kira öde', d: gun(-1), s: '12:00', p: 3, f: 1 }, a2: { n: 'Vitamin iç', d: gun(0), s: '21:00', r: 'g' }, a3: { n: 'Market: süt, yumurta', d: gun(0), a: [['süt', 1], ['yumurta', 0]] }, a4: { n: 'Kitap al', l: 'k1' }, a5: { n: 'Eski iş', ok: 5 } }) };
+  docs[kok + 'butce'] = { v: 1, t: 1, cfg: JSON.stringify({ pb: 'BAM', lim: { t: 90000, k: { yemek: 12000, market: 30000 } } }) };
+  const bKat = ['market', 'yemek', 'ulasim', 'yemek', 'eglence', 'market', 'okul'], bNot = ['Bingo', 'Ćevapi', '', 'Kahve', 'Sinema', '', 'Uzun adlı ders kitabı ve birkaç defter'];
+  for (let i = -60; i <= 0; i++) {
+    const d = gun(i), n = i + 60, yol = kok + 'butce/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, h: {} };
+    ay.h['b' + n] = JSON.stringify({ a: 350 + (n * 137) % 2600, k: bKat[n % 7], d, ...(bNot[n % 7] && { n: bNot[n % 7] }), c: n + 1 });
+    if (d.endsWith('-01')) { ay.h['k' + n] = JSON.stringify({ a: 25000, k: 'kira', d, n: 'Yurt', c: 1 }); ay.h['g' + n] = JSON.stringify({ a: 120000, g: 1, d, n: 'Burs', c: 2 }); }
+  }
   return docs;
 }
 

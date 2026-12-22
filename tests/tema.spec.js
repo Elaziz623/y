@@ -39,14 +39,14 @@ test('durum çubuğu açık uygulamanın başlık rengini alır, koyuya geçince
   const cubuk = () => page.locator('meta[name=theme-color]').getAttribute('content');
   const bant = sel => page.locator(sel).evaluate(e => getComputedStyle(e).backgroundColor);
   const renkler = [];
-  for (const [hash, sel] of [['ana', '#home .htop'], ['bugun', '#cut header'], ['takvim', '#tk header'], ['animsatici', '#an header'], ['hesap', '#s-hesap .hd']]) {
+  for (const [hash, sel] of [['ana', '#home .htop'], ['bugun', '#cut header'], ['takvim', '#tk header'], ['animsatici', '#an header'], ['butce', '#bt header'], ['hesap', '#s-hesap .hd']]) {
     await page.goto('/#' + hash);
     await expect(page.locator(sel)).toBeVisible();
     await expect.poll(cubuk).toBe(await bant(sel));
     renkler.push(await cubuk());
   }
-  expect(new Set(renkler.slice(1, 4)).size, 'her uygulamanın rengi farklı').toBe(3);
+  expect(new Set(renkler.slice(1, 5)).size, 'her uygulamanın rengi farklı').toBe(4);
   await page.locator('#temaSeg [data-tema="dark"]').click();
-  await expect.poll(cubuk).not.toBe(renkler[4]);
+  await expect.poll(cubuk).not.toBe(renkler[5]);
   expect(await cubuk()).toBe(await bant('#s-hesap .hd'));
 });
