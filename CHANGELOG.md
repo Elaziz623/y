@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.116.3 — 2026-12-22
+- Y Fit › Vücut: ekran kısaldı. Üstteki Uyku, Ölçüler ve Fotoğraf düğmeleri o bölüme tek dokunuşla iner; tartı listesinde son 7 tartı görünür, kalanı "Tüm tartıları göster" ile açılır.
+
 ## 1.116.2 — 2026-12-22
 - Y Anımsatıcı: yeni anımsatıcı ya da yeni liste formu açılır açılmaz başka bir alana dokununca imleç artık başlığa geri atlamıyor. Eskiden not için yazılan metin başlığa karışabiliyordu.
 
