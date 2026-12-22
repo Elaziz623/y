@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Y</title>
-<meta name="theme-color" content="#7c3aed">
+<meta name="theme-color" content="#6d28d9">
 <!-- İçerik güvenlik politikası: sadece bu site ve Firebase/Google, Open Food Facts, OpenStreetMap (harita, Y Takvim) adreslerinden kod ve bağlantı. Yeni bir dış adres eklersen buraya da ekle. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com; connect-src 'self' https://nominatim.openstreetmap.org https://*.googleapis.com https://world.openfoodfacts.org https://www.google.com/recaptcha/ https://www.gstatic.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://y623-1a1c9.firebaseapp.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/tema.js"></script>
@@ -23,8 +23,8 @@
 <div id="splash" class="screen on"><svg class="ylogo" viewBox="0 0 48 48" width="96" height="96" aria-label="Y"><rect width="48" height="48" rx="12" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg></div>
 
 <section id="auth" class="screen" aria-label="Giriş">
+ <div class="hd ahero"><svg class="ylogo" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1>Y</h1><p class="mute">Uygulamaların, tek hesapta.</p></div></div>
  <div class="wrap">
-  <div class="ahero"><svg class="ylogo" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1>Y</h1><p class="mute">Uygulamaların, tek hesapta.</p></div></div>
   <div class="tabs" role="tablist"><button id="tIn" class="on" type="button" role="tab" aria-selected="true">Giriş yap</button><button id="tUp" type="button" role="tab" aria-selected="false">Hesap oluştur</button></div>
   <form id="aForm" class="card" novalidate>
    <label class="fld">E-posta<input id="aMail" type="email" autocomplete="email" inputmode="email" required></label>
@@ -53,7 +53,7 @@
 
 <section id="home" class="screen" aria-label="Ana menü">
  <div class="wrap">
-  <div class="htop"><div class="who"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1 id="hHi">Merhaba</h1><div class="mute" id="hMail" style="font-size:14px"></div></div></div><a class="round" href="#hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></div>
+  <div class="htop"><div class="who"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1 id="hHi">Merhaba</h1><div class="mute" id="hMail" style="font-size:14px"></div></div></div><a class="round" href="#hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></div>
   <div class="card htoday" id="hToday" hidden><h3>Bugün</h3><div id="hTodayL"></div></div>
   <div class="grid" id="apps"></div>
   <div class="card inst" hidden>
@@ -82,9 +82,8 @@
 </section>
 
 <section id="s-hesap" class="screen" aria-label="Hesap">
- <div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
-  <a class="round" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
-  <h2 style="font-size:40px;margin:6px 0 14px">Hesap</h2>
+ <div class="hd hdt"><a class="round" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h2>Hesap</h2></div>
+ <div class="wrap">
   <div class="card" id="gCard" hidden style="margin-bottom:14px;border-color:var(--acc)">
    <h3 style="font-size:22px">Misafir olarak kullanıyorsun</h3>
    <p style="margin:6px 0 10px;font-size:15px">Verilerin sadece bu cihazda açılır. Çıkış yaparsan, uygulamayı silersen ya da telefon değiştirirsen kaybolur. Hesap oluşturursan tüm kayıtların korunur ve her cihazdan girebilirsin.</p>

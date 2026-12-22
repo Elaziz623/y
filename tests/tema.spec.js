@@ -34,3 +34,19 @@ test('açık seçilince sistem koyu olsa da açık', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(await bg(page)).not.toBe(dark);
 });
+
+test('durum çubuğu açık uygulamanın başlık rengini alır, koyuya geçince güncellenir', async ({ page }) => {
+  const cubuk = () => page.locator('meta[name=theme-color]').getAttribute('content');
+  const bant = sel => page.locator(sel).evaluate(e => getComputedStyle(e).backgroundColor);
+  const renkler = [];
+  for (const [hash, sel] of [['ana', '#home .htop'], ['bugun', '#cut header'], ['takvim', '#tk header'], ['animsatici', '#an header'], ['hesap', '#s-hesap .hd']]) {
+    await page.goto('/#' + hash);
+    await expect(page.locator(sel)).toBeVisible();
+    await expect.poll(cubuk).toBe(await bant(sel));
+    renkler.push(await cubuk());
+  }
+  expect(new Set(renkler.slice(1, 4)).size, 'her uygulamanın rengi farklı').toBe(3);
+  await page.locator('#temaSeg [data-tema="dark"]').click();
+  await expect.poll(cubuk).not.toBe(renkler[4]);
+  expect(await cubuk()).toBe(await bant('#s-hesap .hd'));
+});
