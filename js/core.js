@@ -56,6 +56,8 @@ function route(){
 let navFrom='';
 window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slice(1)}catch(x){navFrom=''}});
 window.addEventListener('hashchange',route);
+/* Alt menüde ya da görünüm sekmesinde zaten açık olana dokununca ekranın başına çık (adres değişmediği için route çalışmaz) */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)window.scrollTo(0,0)});
 /* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
    [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur. */
 /* Ana menü selamı saate göre */

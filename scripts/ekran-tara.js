@@ -10,6 +10,12 @@ const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
   'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'hesap'];
+// Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
+const ACILAN = {
+  'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
+  'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
+  'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]']
+};
 const YUKSEKLIK = 760;
 
 const iki = n => String(n).padStart(2, '0');
@@ -79,7 +85,7 @@ const olc = () => {
 async function main() {
   const arg = ad => { const i = process.argv.indexOf('--' + ad); return i > 0 ? process.argv[i + 1] : ''; };
   const genislik = Number(arg('genislik')) || 360, koyu = process.argv.includes('--koyu');
-  const ekranlar = arg('ekran') ? arg('ekran').split(',') : EKRANLAR;
+  const ekranlar = arg('ekran') ? arg('ekran').split(',') : [...EKRANLAR, ...Object.keys(ACILAN)];
   const { chromium } = require('@playwright/test');
   const stub = fs.readFileSync(path.join(KOK, 'tests', 'firebase-stub.js'), 'utf8'), css = fontCss();
   const simdi = new Date(); simdi.setHours(19, 0, 0, 0);
@@ -101,11 +107,13 @@ async function main() {
         return r.abort();
       });
       await page.clock.install({ time: simdi });
-      await page.goto(site + '#' + ad);
+      const [ekran, dokun] = ACILAN[ad] || [ad];
+      await page.goto(site + '#' + ekran);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
+      if (dokun) { await page.locator(dokun).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
       const dosya = path.join(CIKTI, `${ad}-${genislik}${koyu ? '-koyu' : ''}.png`);
-      await page.screenshot({ path: dosya, fullPage: true });
+      await page.screenshot({ path: dosya, fullPage: !dokun });
       return { ad, hatalar, ...await page.evaluate(olc) };
     } finally { await c.close(); }
   };
