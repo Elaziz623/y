@@ -286,7 +286,8 @@ function openPanel(kind,opt={}){
       <p class="mute fsm" style="margin:8px 0 0">Yazdığın metin ve fotoğraf, tahmin için Google'ın Gemini servisine gönderilir. Sonuçlar tahmindir, kaydetmeden önce kontrol et.</p>
       <p id="aiMsg" class="ferr" role="status"></p><div id="aiRes"></div></div>`;
   }
-  P.scrollIntoView({block:'nearest'});
+  /* Panelin başı üste gelir: 'nearest' ile alt kısmı (Ekle, barkod kutusu) alt menünün arkasında kalıyordu */
+  P.scrollIntoView({block:'start'});
 }
 $('fOner').addEventListener('click',()=>openPanel(fPanel==='oner'?'':'oner'));
 document.querySelector('.fadd').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;openPanel(fPanel===b.dataset.add?'':b.dataset.add)});
