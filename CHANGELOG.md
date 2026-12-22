@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.116.9 — 2026-12-23
+- Y Fit › Vücut: hedef kilon tartılarından çok uzaktaysa kilo grafiği artık tartılarına yakınlaşır, değişim net görünür; hedef altta "Hedef 72–74 kg ↓" diye yazar. Hedefe yaklaşınca bant geri gelir. İlk ve son tarih telefonda da görünür.
+
 ## 1.116.8 — 2026-12-22
 - Alt menüde zaten açık olan sekmeye dokununca ekranın başına dönülür (ör. Vücut'ta aşağı indikten sonra Vücut'a dokun). Y Takvim'in Ay ve Liste sekmelerinde de aynı.
 
