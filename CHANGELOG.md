@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.117.0 — 2026-12-23
+- Yeni görünüm: her uygulamanın kendi rengi var (Y Fit mor, Y Takvim yeşil, Y Anımsatıcı turuncu), üstte renkli başlık bandı.
+- Ana menüde uygulama kartları dolu renkli ve daha büyük; "Yeni uygulama" boş kutusu kalktı.
+- Telefonun durum çubuğu açık olan uygulamanın rengini alıyor.
+
 ## 1.116.9 — 2026-12-23
 - Y Fit › Vücut: hedef kilon tartılarından çok uzaktaysa kilo grafiği artık tartılarına yakınlaşır, değişim net görünür; hedef altta "Hedef 72–74 kg ↓" diye yazar. Hedefe yaklaşınca bant geri gelir. İlk ve son tarih telefonda da görünür.
 
