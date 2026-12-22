@@ -159,6 +159,30 @@ test.describe('kayıtlı veri', () => {
     expect(await cfg(page)).toEqual({ pb: 'BAM', yeni: 'x', lim: { t: 50000, k: {} } });
   });
 
+  test('ayar ekranı veri gelmeden açılınca kayıtlı sınırlar sonradan dolar', async ({ page }) => {
+    await page.goto('/#btayar');
+    await expect(page.locator('#btST')).toHaveValue('500');
+    // Çevrimdışı ve telefonda kopya yokken gelen boş cevap "ayar yok" sayılmaz
+    expect(await page.evaluate(() => {
+      const f = {}, ref = { onSnapshot: (o, cb) => { f.ana = cb; return () => {}; }, collection: () => ({ onSnapshot: () => () => {} }) }, eski = db.collection;
+      db.collection = () => ({ doc: () => ({ collection: () => ({ doc: () => ref }) }) });
+      btStart('u-x'); db.collection = eski;
+      f.ana({ exists: false, data: () => undefined, metadata: { fromCache: true, hasPendingWrites: false } });
+      const once = btMainOk;
+      f.ana({ exists: true, data: () => ({ cfg: '{"lim":{"t":700}}' }), metadata: { fromCache: false, hasPendingWrites: false } });
+      return [once, btMainOk, $('btST').value];
+    })).toEqual([false, true, '7']);
+  });
+
+  test('Kaydet düğmesine çift dokununca tek kayıt olur', async ({ page }) => {
+    await page.goto('/#butce');
+    await page.click('[data-bte="b"]');
+    await expect(page.locator('#btFA')).toHaveValue('30');
+    await page.evaluate(() => { $('btForm').requestSubmit(); $('btForm').requestSubmit(); });
+    await expect(page).toHaveURL(/#butce$/);
+    await expect(page.locator('#btL .btr')).toHaveCount(4);
+  });
+
   test('başka cihazdan gelen kayıt görünür; gece yarısı yeni aya geçilir', async ({ page }) => {
     await page.goto('/#butce');
     await expect(page.locator('#btL .btr')).toHaveCount(4);
@@ -199,6 +223,8 @@ test.describe('kural henüz yüklenmemiş', () => {
     await page.fill('#btA', '5');
     await page.click('[data-btq="diger"]');
     await expect(page.locator('#btSt')).toHaveText('Kaydedilemedi');
+    await expect(page.locator('#btQM')).toContainText('Kaydedilemedi');
+    await expect(page.locator('#btA')).toHaveValue('5');
   });
 });
 

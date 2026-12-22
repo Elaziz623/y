@@ -14,7 +14,8 @@ const BT_KAT=[['market','Market','#059669'],['yemek','Yeme içme','#d97706'],['u
 /* BT: {ay:{id:kayıt}}; btRaw: aynı düzende ham metinler (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
 let BT={},btRaw={},btCfg={},btCfgRaw=null,btRef=null,btUnsub=[],btPend={main:false,mon:false},btMainOk=false,btLoaded=false,btFail=false,btErr=false;
 /* btHepsi: ayın bütün kayıtları gösterilsin mi (yoksa son günler, en az BT_ILK kayıt) */
-let btM=null,btKat='',btEdit=null,btHepsi=false;
+/* btBitti: form kaydedildi, ekran değişene kadar ikinci dokunuş yok sayılır */
+let btM=null,btKat='',btEdit=null,btHepsi=false,btBitti=false;
 
 /* ---------- Tutar ve ay yardımcıları ---------- */
 /* "12,5" "12.50" "1.250,50" "1,250.50" "1.250" → kuruş; anlaşılmazsa null. Son ayraçtan sonra 1-2 hane varsa ondalıktır, 3 hane varsa binliktir. */
@@ -78,16 +79,17 @@ function btSt(){
   const pend=btPend.main||btPend.mon;
   el.textContent=!navigator.onLine?(pend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(pend?'Kaydediliyor…':'Kaydedildi');
 }
-function btSonuc(p){p.then(()=>{if(btFail){btFail=false;btSt()}},()=>{btFail=true;btSt()});btSt()}
+/* Yazmanın sonucu: true yazıldı, false reddedildi (internet yokken bağlantı gelene kadar bekler) */
+function btSonuc(p){btSt();return p.then(()=>{if(btFail){btFail=false;btSt()}return true},()=>{btFail=true;btSt();return false})}
 /* Kaydı yaz (x) ya da sil (null). Gün başka aya taşındıysa eski aydan silinip yenisine yazılır, ikisi tek seferde. */
 function btPut(id,x){
-  if(!btRef)return;
+  if(!btRef)return Promise.resolve(false);
   const DEL=firebase.firestore.FieldValue.delete(),w={};
   for(const ay of Object.keys(BT))if(BT[ay][id]&&(!x||btAyOf(x.d)!==ay)){delete BT[ay][id];delete btRaw[ay][id];w[ay]=DEL}
   if(x){const ay=btAyOf(x.d),s=JSON.stringify(x);(BT[ay]=BT[ay]||{})[id]=x;(btRaw[ay]=btRaw[ay]||{})[id]=s;w[ay]=s}
   const b=db.batch();
   for(const [ay,v] of Object.entries(w))b.set(btRef.collection('ay').doc(ay),{t:Date.now(),h:{[id]:v}},{merge:true});
-  btRender();btSonuc(b.commit());
+  btRender();return btSonuc(b.commit());
 }
 const btNewId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const btDolu=(ay,id)=>{const h=BT[ay]||{};return !h[id]&&Object.keys(h).length>=BT_MAX};
@@ -97,8 +99,12 @@ function btStart(uid){
   const hata=()=>{btErr=true;btSt()};
   btUnsub.push(btRef.onSnapshot({includeMetadataChanges:true},s=>{
     const c=s.exists&&s.data().cfg||null;btPend.main=s.metadata.hasPendingWrites;
-    const ayni=btMainOk&&c===btCfgRaw;btMainOk=true;
+    /* İnternet yokken telefonda kopya da yoksa boş cevap gelir: ayar yok sanıp üstüne yazılmasın */
+    if(!s.exists&&s.metadata.fromCache){btSt();return}
+    const ilk=!btMainOk,ayni=!ilk&&c===btCfgRaw;btMainOk=true;
     if(!ayni){btCfgRaw=c;btCfg=btParseCfg(c);btRender()}
+    /* Ayar ekranı veri gelmeden açıldıysa boş kalan form şimdi dolar */
+    if(ilk&&location.hash==='#btayar')btOpenAyar();
     btSt();
   },hata));
   btUnsub.push(btRef.collection('ay').onSnapshot({includeMetadataChanges:true},q=>{
@@ -219,7 +225,13 @@ $('btQK').addEventListener('click',e=>{
   if(n)x.n=n.slice(0,BT_NMAX);
   $('btA').value='';$('btN').value='';m.textContent='';
   if(document.activeElement)document.activeElement.blur();
-  btPut(id,x);undoBar(`Eklendi: ${btKatOf(x)[1]} ${btTutar(a)}`,()=>btPut(id,null));
+  btPut(id,x).then(ok=>{
+    if(ok)return;
+    /* Reddedildi: yazılanlar kaybolmasın */
+    $('undo').hidden=true;m.textContent='Kaydedilemedi. Biraz sonra tekrar dene.';
+    if(!$('btA').value){$('btA').value=btYaz(a);$('btN').value=n}
+  });
+  undoBar(`Eklendi: ${btKatOf(x)[1]} ${btTutar(a)}`,()=>btPut(id,null));
 });
 $('btQF').addEventListener('submit',e=>{e.preventDefault();$('btQM').textContent=btPara($('btA').value)?'Eklemek için kategoriye dokun.':'Önce tutarı yaz.'});
 $('btA').addEventListener('input',()=>{$('btQM').textContent=''});
@@ -249,7 +261,7 @@ function btOpenForm(){
 /* Listeye dön ve geri al çubuğunu göster (çubuk adres değişince kapandığı için dönüşten sonra) */
 function btDon(text,fn){if(text)window.addEventListener('hashchange',()=>undoBar(text,fn),{once:true});navDone('butce')}
 $('btForm').addEventListener('submit',e=>{
-  e.preventDefault();if(!btRef)return;
+  e.preventDefault();if(!btRef||btBitti)return;
   const er=s=>{$('btFE').textContent=s},a=btPara($('btFA').value),d=$('btFD').value,g=btTurG();
   if(!a)return er('Geçerli bir tutar yaz. Örnek: 12,50');
   if(!tkOk(d)||!btAyOk(btAyOf(d)))return er('Geçerli bir gün seç.');
@@ -258,11 +270,11 @@ $('btForm').addEventListener('submit',e=>{
   if(g)x.g=1;
   else{const k=$('btFK').value;x.k=old&&old.k&&btKatOf(old)[0]===k?old.k:k}
   if(n)x.n=n.slice(0,BT_NMAX);
-  btM=btAyOf(d);btPut(id,x);btEdit=null;btDon();
+  btBitti=true;btM=btAyOf(d);btPut(id,x);btEdit=null;btDon();
 });
 $('btFDel').addEventListener('click',()=>{
-  const id=btEdit,x=id&&btBul(id);if(!x)return;
-  btPut(id,null);btEdit=null;btDon('Silindi: '+btTutar(x.a),()=>btPut(id,x));
+  const id=btEdit,x=id&&btBul(id);if(!x||btBitti)return;
+  btBitti=true;btPut(id,null);btEdit=null;btDon('Silindi: '+btTutar(x.a),()=>btPut(id,x));
 });
 
 /* ---------- Ayarlar ---------- */
@@ -274,14 +286,14 @@ function btOpenAyar(){
   for(const i of $('btSK').querySelectorAll('[data-btl]'))i.value=btYaz((l.k||{})[i.dataset.btl]);
 }
 $('btSet').addEventListener('submit',e=>{
-  e.preventDefault();
+  e.preventDefault();if(btBitti)return;
   if(!btRef||!btMainOk){$('btSE').textContent='Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.';return}
   /* Boş ya da 0 = sınır yok */
   let bad='';const oku=(i,ad)=>{const s=i.value.trim();if(!s||/^0+([.,]0+)?$/.test(s))return 0;const a=btPara(s);if(!a&&!bad)bad=ad;return a};
   const lim={k:Object.assign({},btLim().k)},t=oku($('btST'),'Aylık toplam');if(t)lim.t=t;
   for(const i of $('btSK').querySelectorAll('[data-btl]')){const k=i.dataset.btl,a=oku(i,btKatOf({k})[1]);if(a)lim.k[k]=a;else delete lim.k[k]}
   if(bad){$('btSE').textContent=bad+' için geçerli bir tutar yaz. Örnek: 250';return}
-  btCfg=Object.assign({},btCfg,{pb:$('btSP').value,lim});btCfgRaw=JSON.stringify(btCfg);
+  btBitti=true;btCfg=Object.assign({},btCfg,{pb:$('btSP').value,lim});btCfgRaw=JSON.stringify(btCfg);
   btSonuc(btRef.set({v:1,t:Date.now(),cfg:btCfgRaw},{merge:true}));
   btRender();navDone('butce');
 });
@@ -290,7 +302,7 @@ $('btSet').addEventListener('submit',e=>{
 $('btAdd').addEventListener('click',()=>{btEdit=null;location.hash='btform'});
 SUBS.push({screen:'bt',views:BT_VIEWS,
   open(h){
-    const ana=h==='butce';
+    const ana=h==='butce';btBitti=false;
     $('btBack').href=ana?'#ana':'#butce';$('btBack').setAttribute('aria-label',ana?'Ana menü':'Geri');
     $('btAdd').hidden=$('btGear').hidden=!ana;
     if(h==='btform')btOpenForm();
