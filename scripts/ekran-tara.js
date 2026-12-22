@@ -1,7 +1,7 @@
 // Cila adayı bulmak için: node scripts/ekran-tara.js [--genislik 360] [--koyu] [--ekran kilo,menu]
 // Bütün ekranları İKİ AYLIK ÖRNEK VERİYLE (sahte Firebase, gerçek hesap yok) açar, tam boy görüntüsünü
 // test-results/tarama/ altına yazar ve her ekran için şunları listeler: kaç ekran boyu uzun, 36 px'ten küçük
-// dokunma alanları, yana taşan öğeler, JavaScript hataları. Karar vermez, test değildir; görüntülere gözle bak.
+// dokunma alanları, üst üste binen ve yana taşan öğeler, JavaScript hataları. Karar vermez, test değildir; görüntülere gözle bak.
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -65,6 +65,13 @@ const olc = () => {
   return {
     boy: document.documentElement.scrollHeight,
     kucuk: tekil(hepsi.filter(e => e.matches('button,a[href],select,input,textarea') && (kutu(e).height < 36 || kutu(e).width < 36)).map(ad)),
+    // Aynı kutudaki komşu öğenin üstüne binen düğme/kutu (ör. düğmenin altına giren yazı)
+    binen: tekil(hepsi.filter(e => {
+      const k = e.nextElementSibling;
+      if (!e.matches('button,a,input,select,textarea') || !k || !gorunur(k) || [e, k].some(x => /absolute|fixed|sticky/.test(getComputedStyle(x).position))) return false;
+      const a = e.getBoundingClientRect(), b = k.getBoundingClientRect();
+      return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2;
+    }).map(ad)),
     tasan: tekil(hepsi.filter(e => { const r = e.getBoundingClientRect(); return (r.right > W + 1 || r.left < -1) && !kayar(e); }).map(ad))
   };
 };
@@ -106,7 +113,7 @@ async function main() {
     const sonuc = [], sira = [...ekranlar];
     await Promise.all([1, 2, 3].map(async () => { while (sira.length) sonuc.push(await tek(sira.shift())); }));
     sonuc.sort((a, b) => b.boy - a.boy);
-    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
+    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.binen.length && 'ÜST ÜSTE: ' + s.binen.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
     console.log('Görüntüler: ' + path.relative(process.cwd(), CIKTI) + '/');
   } finally { await browser.close(); srv.close(); }
 }
