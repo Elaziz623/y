@@ -9,7 +9,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+/* Yazı içindeki bağlantı uygulamanın renginde (kart/düğme görünümlü bağlantılar kendi sınıfında ezer) */
+a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card{background:var(--card);border:1px solid transparent;border-radius:20px;padding:16px;box-shadow:var(--sh)}
 /* Renkli başlık bandı (alt uygulamalar ve Hesap): geniş ekranda da kenardan kenara, içerik 640 px sütunda */
