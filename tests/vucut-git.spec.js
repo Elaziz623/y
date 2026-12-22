@@ -1,0 +1,22 @@
+// Vücut sekmesi uzun: üstteki Uyku / Ölçüler / Fotoğraf düğmeleri o karta indirir.
+const { test, expect } = require('./fixtures');
+
+const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
+const w = {};
+for (let i = 1; i <= 28; i++) w['2026-11-' + String(i).padStart(2, '0')] = 85 - i / 10;
+
+test.afterEach(async ({ page }) => { expect(page.errors, 'sayfada JavaScript hatası olmamalı').toEqual([]); });
+test.use({ state: { user: RECEP, docs: { 'users/u-recep/apps/cutplan': { v: 2, t: 1, w } } } });
+
+for (const [btn, card, baslik] of [['#vgUyku', '#uyCard', 'Uyku'], ['#vgOlcu', '#olCard', 'Ölçüler'], ['#vgFoto', '#foCard', 'İlerleme fotoğrafı']]) {
+  test(`"${baslik}" kartına tek dokunuşla inilir`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 28, 9, 0, 0));
+    await page.goto('/#kilo');
+    await expect(page.locator('#wList li')).toHaveCount(7);
+    await expect(page.locator(card)).not.toBeInViewport();
+    await page.click(btn);
+    await expect(page.locator(card + ' h3').first()).toBeInViewport();
+    await expect(page.locator(card + ' h3').first()).toBeFocused();
+    expect(new URL(page.url()).hash, 'adres değişmez, geri tuşu bozulmaz').toBe('#kilo');
+  });
+}
