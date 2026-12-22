@@ -125,6 +125,9 @@
 .fsel{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f2 .fld{margin-bottom:8px}
+#fPanel{scroll-margin-top:12px}
+/* Bir etiket iki satıra taşsa da kutular aynı hizada */
+.fpan .f2{align-items:end}
 .ck2{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
 .ck2 input{width:22px;height:22px;accent-color:var(--acc)}
 .ferr{color:var(--bad);font-size:14px;min-height:0;margin:6px 0}
