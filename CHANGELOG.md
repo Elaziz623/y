@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.116.7 — 2026-12-22
+- Y Fit › Beslenme: Yemeklerim, Yapay zeka, Barkod ve Elle gir açılınca bölüm ekranın üstüne geliyor. Eskiden "Ekle" düğmesi ya da barkod kutusu alt menünün arkasında kalabiliyordu.
+
 ## 1.116.6 — 2026-12-22
 - Y Takvim › Ayarlar: "Bildirimlere izin ver" düğmesi altındaki açıklama yazısının üstüne binmiyor.
 
