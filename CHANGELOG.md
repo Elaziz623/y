@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.116.5 — 2026-12-22
+- Y Fit › Antrenman: üstteki gün şeridinde yedi gün de kaydırmadan görünüyor ve antrenman adları (Upper A, Upper B) kesilmeden okunuyor.
+
 ## 1.116.4 — 2026-12-22
 - Y Fit › Antrenman geçmişi: dar telefonda haftalık hacim grafiğinin bazı sütunları yukarı kayıyordu; artık hepsi aynı hizada. Antrenman kartlarında tarih de tek satıra sığıyor.
 
