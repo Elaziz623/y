@@ -1,10 +1,9 @@
 /* Y Anımsatıcı stilleri: başlık, akıllı liste kutuları, listeler, anımsatıcı satırları, hızlı ekleme, form.
    Form öğeleri Y Takvim'in sınıflarını (tk2, tkrep, tkinl, tkchk, tkrow, tkbtns, tkcols, tkdel, tknote) da kullanır.
    Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
-#an{padding-bottom:40px}
-#an header{padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+#an{padding-bottom:40px;--acc:light-dark(#c2410c,#ffa270);--on:light-dark(#ffffff,#341002);--soft:light-dark(#fde6da,#47230f);--hd:light-dark(#c2410c,#8a2f0a)}
 #an header .top{display:flex;align-items:center;gap:2px}
-#an header h1{font-size:36px;flex:1}
+#an header h1{font-size:40px;flex:1}
 #an header .sub{font-size:14px;min-height:21px}
 #an .round{border:0;background:none}
 #an .round[hidden],#an [hidden]{display:none}
@@ -12,12 +11,12 @@
 .anq{margin:4px 0 12px}
 .anq input{min-height:48px}
 .ants{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ant{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit;min-height:88px}
+.ant{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:6px 10px;background:var(--card);border:1px solid transparent;border-radius:18px;box-shadow:var(--sh);padding:12px;text-decoration:none;color:inherit;min-height:88px}
 .ant .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .ant .ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ant b{font:700 30px/1 "Barlow Condensed",sans-serif;text-align:right}
 .ant>span:last-child{grid-column:1/-1;font-weight:600;color:var(--mute)}
-.anlr{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;text-decoration:none;color:inherit;font-weight:600}
+.anlr{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:var(--card);border:1px solid transparent;border-radius:14px;box-shadow:var(--sh);margin-bottom:8px;text-decoration:none;color:inherit;font-weight:600}
 .anlr span:nth-child(2){flex:1;overflow-wrap:anywhere}
 .anlr .dot{width:14px;height:14px;border-radius:50%;flex:none}
 .andone{margin-top:10px}
@@ -35,7 +34,7 @@
 .anqf input{flex:1;min-width:0;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px}
 #anQM:empty{display:none}
 #anQM{margin:4px 0 8px}
-.anr{display:flex;align-items:flex-start;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;min-height:52px}
+.anr{display:flex;align-items:flex-start;gap:4px;background:var(--card);border:1px solid transparent;border-radius:14px;box-shadow:var(--sh);margin-bottom:8px;min-height:52px}
 .anck{flex:none;width:48px;height:52px;border:0;background:none;display:grid;place-items:center;padding:0}
 .anck::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--c);box-sizing:border-box}
 .anr.done .anck::before{background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}

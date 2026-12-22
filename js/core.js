@@ -21,11 +21,11 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- Uygulama rafı: yeni uygulamalar buraya eklenir ---------- */
 const APPS=[
- {id:'cut',doc:'cutplan',subs:['ay'],read:r=>cutRead(r),name:'Y Fit',desc:'Antrenman, kilo ve menü',open:'#bugun',color:'#7c3aed',icon:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'},
- {id:'takvim',doc:'takvim',read:r=>tkRead(r),name:'Y Takvim',desc:'Etkinlikler ve Y Fit günlerin',open:'#takvim',color:'#0e7490',icon:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
- {id:'animsatici',doc:'animsatici',read:r=>anRead(r),name:'Y Anımsatıcı',desc:'Yapılacaklar ve hatırlatıcılar',open:'#animsatici',color:'#2563eb',icon:'<circle cx="6" cy="7" r="2" stroke="#fff" stroke-width="2" fill="none"/><path d="M5 17l1.2 1.2L8.5 16M11 7h9M11 17h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
+ {id:'cut',doc:'cutplan',subs:['ay'],read:r=>cutRead(r),name:'Y Fit',desc:'Antrenman, kilo ve menü',open:'#bugun',color:'#6d28d9',icon:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'},
+ {id:'takvim',doc:'takvim',read:r=>tkRead(r),name:'Y Takvim',desc:'Etkinlikler ve Y Fit günlerin',open:'#takvim',color:'#0b7269',icon:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ {id:'animsatici',doc:'animsatici',read:r=>anRead(r),name:'Y Anımsatıcı',desc:'Yapılacaklar ve hatırlatıcılar',open:'#animsatici',color:'#c2410c',icon:'<circle cx="6" cy="7" r="2" stroke="#fff" stroke-width="2" fill="none"/><path d="M5 17l1.2 1.2L8.5 16M11 7h9M11 17h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
 ];
-$('apps').innerHTML=APPS.map(a=>`<a class="tile" href="${a.open}"><span class="ic" style="background:${a.color}"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('')+'<div class="tile soon" aria-disabled="true"><span class="ic"></span><b>Yeni uygulama</b><span>Yakında</span></div>';
+$('apps').innerHTML=APPS.map(a=>`<a class="tile" style="--c:${a.color}" href="${a.open}"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('');
 
 /* ---------- Ekranlar ve yönlendirme ----------
    Her alt uygulama kendi dosyasında SUBS.push({screen, views, open(h), start(uid), stop()}) ile kaydolur:
@@ -34,7 +34,13 @@ const SUBS=[];
 const subOf=h=>SUBS.find(s=>s.views.includes(h));
 const subsStop=()=>{for(const s of SUBS)if(s.stop)s.stop()};
 let user=null,ready=false;
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);temaCubuk()}
+/* Telefonun durum çubuğu açık ekranın başlık bandıyla aynı renkte olsun */
+function temaCubuk(){
+  const b=document.querySelector('.screen.on>header,.screen.on>.hd,.screen.on .htop');
+  document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:'#6d28d9';
+}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',temaCubuk);
 let lastView='ana';
 function route(){
   if(!ready){show('splash');return}
@@ -240,7 +246,7 @@ function temaRender(){
 $('temaSeg').addEventListener('click',e=>{
   const b=e.target.closest('[data-tema]');if(!b)return;const t=b.dataset.tema;
   try{if(t)localStorage.setItem('y-tema',t);else localStorage.removeItem('y-tema')}catch(x){/* kapalı: sadece bu açılışta */}
-  temaUygula(t);temaRender();
+  temaUygula(t);temaRender();temaCubuk();
 });
 temaRender();
 /* ---------- Kullanım sayacı: hangi ekran ve düğme ne kadar kullanılıyor ----------
