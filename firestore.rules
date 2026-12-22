@@ -57,6 +57,22 @@ service cloud.firestore {
                             && request.resource.data.get('l', '').size() <= 20000;
     }
 
+    // Y Bütçe: ana belge {v, t, cfg?:"<JSON>"} (para birimi, kategoriler, aylık sınırlar).
+    match /users/{uid}/apps/butce {
+      allow create, update: if writer(uid) && under(5)
+                            && request.resource.data.get('cfg', '') is string
+                            && request.resource.data.get('cfg', '').size() <= 20000;
+    }
+    // Y Bütçe ay belgesi: {t, h:{id:"<JSON>"}}; her harcama h içinde ayrı alan, ayda en fazla 1000 kayıt.
+    // Yıl sınırı cutplan/ay ile aynı: 2020'den gelecek yıla kadar.
+    match /users/{uid}/apps/butce/ay/{ay} {
+      allow create, update: if writer(uid) && under(5)
+                            && ay.matches('20[2-9][0-9]-(0[1-9]|1[0-2])')
+                            && int(ay[0:4]) <= request.time.year() + 1
+                            && request.resource.data.get('h', {}) is map
+                            && request.resource.data.get('h', {}).size() <= 1000;
+    }
+
     match /errors/{id} {
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(['uid', 'version', 'ua', 'list', 'created'])
