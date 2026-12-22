@@ -4,6 +4,8 @@ module.exports = defineConfig({
   testDir: 'tests',
   timeout: 20000,
   retries: process.env.CI ? 1 : 0,
+  // Yerelde bütün çekirdekler (4 çekirdekte 2 dk yerine 1,2 dk); CI'da Playwright'ın varsayılanı
+  workers: process.env.CI ? undefined : '100%',
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
@@ -29,5 +31,5 @@ module.exports = defineConfig({
       }
     }
   ],
-  webServer: { command: 'python3 -m http.server 4173 --bind 127.0.0.1', url: 'http://127.0.0.1:4173', reuseExistingServer: true }
+  webServer: { command: 'python3 -m http.server 4173 --bind 127.0.0.1', url: 'http://127.0.0.1:4173', reuseExistingServer: true, stderr: 'ignore' }
 });
