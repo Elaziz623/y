@@ -63,7 +63,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 ## Öncelikler ve tur düzeni (Recep 2026-12-18)
 Otomatik geliştirmede, günlük görevde ve her uzun işte:
 1. **Önce hata kaydı.** Tur başında `y-data/hatalar/<YYYY-AA>.json` (bu ay ve geçen ay) ile `y-data/reports/`'u oku. Son turdan beri yeni ve güncel sürüme ait bir hata varsa turun ilk işi onu düzeltmektir. (Sürümden hemen sonra çıkan "null addEventListener"/"before initialization" kayıtları eski index.html + yeni JS karışımıdır; yeni hata sayma.)
-2. **Yeni düğmeden önce cila.** Var olan ekranları sadeleştirmek, hızlandırmak, tutarlı hale getirmek, kafa karıştıran metni düzeltmek yeni özellikten önce gelir. Her 3 PR'dan en az 2'si cila ya da düzeltme olsun; yeni özellik eklemeden önce aynı işi yapan bir şey var mı diye bak.
+2. **Yeni düğmeden önce cila.** Var olan ekranları sadeleştirmek, hızlandırmak, tutarlı hale getirmek, kafa karıştıran metni düzeltmek yeni özellikten önce gelir. Her 3 PR'dan en az 2'si cila ya da düzeltme olsun; yeni özellik eklemeden önce aynı işi yapan bir şey var mı diye bak. Aday bulmak için `node scripts/ekran-tara.js` çalıştır ve görüntülere bak: boş test ekranlarında görünmeyen sorunlar (çok uzun ekran, küçük düğme) dolu veride çıkar.
 3. **Kullanımı esas al.** Recep Hesap › Kullanımım › Kopyala ile sayacını paylaşırsa `y-data/kullanim.md`'ye tarihle kaydet (eskisinin üstüne yaz, 4 KB altı). İş seçerken çok kullanılan ekranlara öncelik ver; hiç açılmayan ekrana yeni özellik ekleme, sadeleştirmeyi ya da kaldırmayı öner.
 4. **Tur sonu eksikler raporu.** Her turun (ve otomatik geliştirmede her PR'ın) mesajı kısa bir "Yapamadıklarım / eksikler" satırıyla biter: denenemeyen (ör. gerçek telefonda denemedim), bilinmeyen, atlanan ya da riskli kalan şey. Yoksa "Eksik yok" yaz.
 
@@ -71,6 +71,7 @@ Otomatik geliştirmede, günlük görevde ve her uzun işte:
 ```
 npm install && npx playwright install chromium   # ilk kez
 npm test                  # ESLint + tüm testler
+node scripts/ekran-tara.js   # tüm ekranlar örnek veriyle: uzunluk, küçük düğme, taşma (cila adayı bulmak için)
 npm run test:gorsel       # ekran görüntüsü testi (Docker)
 npm run ekran:guncelle    # ekran örneklerini yenile (Docker)
 node scripts/canli-kontrol.js --bekle 9   # yayından sonra canlı siteyi kontrol et

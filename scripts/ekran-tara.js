@@ -1,0 +1,115 @@
+// Cila adayı bulmak için: node scripts/ekran-tara.js [--genislik 360] [--koyu] [--ekran kilo,menu]
+// Bütün ekranları İKİ AYLIK ÖRNEK VERİYLE (sahte Firebase, gerçek hesap yok) açar, tam boy görüntüsünü
+// test-results/tarama/ altına yazar ve her ekran için şunları listeler: kaç ekran boyu uzun, 36 px'ten küçük
+// dokunma alanları, yana taşan öğeler, JavaScript hataları. Karar vermez, test değildir; görüntülere gözle bak.
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+
+const KOK = path.join(__dirname, '..');
+const CIKTI = path.join(KOK, 'test-results', 'tarama');
+const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
+  'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'hesap'];
+const YUKSEKLIK = 760;
+
+const iki = n => String(n).padStart(2, '0');
+const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
+// Bugünden geriye 60 gün: tartı, antrenman, yemek, su, uyku, ölçü; takvim ve anımsatıcı
+function ornekVeri(simdi) {
+  const gun = n => { const d = new Date(simdi); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`; };
+  const kok = 'users/u-recep/apps/', docs = {}, w = {};
+  for (let i = -60; i <= 0; i += 2) w[gun(i)] = Math.round((84 - i * 0.06 + Math.sin(i) * 0.4) * 10) / 10;
+  docs[kok + 'cutplan'] = { v: 2, t: 1, w, kg: '{}', foods: JSON.stringify([
+    { id: 'a', n: 'Yulaf, süt, muz', d: '80 g yulaf', kcal: 520, p: 22, c: 80, f: 10 }, { id: 'b', n: 'Tavuk pilav', d: '200 g tavuk', kcal: 650, p: 50, c: 70, f: 14 }]) };
+  for (let i = -60; i <= 0; i++) {
+    const d = gun(i), yol = kok + 'cutplan/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, log: {}, sets: {}, meals: {}, body: {} };
+    const kayit = (id, n, q, kcal, p, c, f, o) => ({ id: id + (i + 60), n, q, kcal, p, c, f, src: 'fav', o });
+    ay.log[d] = JSON.stringify([kayit('k', 'Yulaf, süt, muz', 1, 520, 22, 80, 10, 0), kayit('o', 'Tavuk pilav', 2, 1300, 100, 140, 28, 1), kayit('a', 'Protein tozu', 1, 120, 24, 3, 1, 3)]);
+    const body = { su: 1500 + (-i % 3) * 250, uy: 6 + (-i % 3) * 0.5, uk: 3 };
+    if (i % 7 === 0) Object.assign(body, { bel: 90 - i * 0.05, gog: 104, kol: 36 });
+    if (i % 2 === 0) {
+      ay.sets[d] = JSON.stringify({ 'Bench press': [true, true, true], 'Barbell row': [true, true, true] });
+      Object.assign(body, { ag: { 'Bench press': 60 + Math.round((i + 60) / 10) * 2.5, 'Barbell row': 55 }, rp: { 'Bench press': [8, 8, 7], 'Barbell row': [10, 9, 9] } });
+    }
+    ay.body[d] = JSON.stringify(body);
+  }
+  docs[kok + 'takvim'] = { v: 1, t: 1, e: J({ e1: { n: 'Dişçi randevusu', d: gun(0), s: '10:00', b: '10:45', c: 1, yer: 'Sarajevo' }, e2: { n: 'Statik sınavı', d: gun(1), s: '09:00', b: '11:00', c: 2 },
+    e3: { n: 'Uzun adlı bir etkinlik: arkadaşlarla göl kenarında yürüyüş', d: gun(4), de: gun(6), c: 3 }, e4: { n: 'Halı saha', d: gun(-5), s: '20:00', r: 'h', c: 4 } }) };
+  docs[kok + 'animsatici'] = { v: 1, t: 1, l: JSON.stringify([{ id: 'g', n: 'Anımsatıcılar', c: 1 }, { id: 'k1', n: 'Okul', c: 3 }]), r: J({
+    a1: { n: 'Kira öde', d: gun(-1), s: '12:00', p: 3, f: 1 }, a2: { n: 'Vitamin iç', d: gun(0), s: '21:00', r: 'g' }, a3: { n: 'Market: süt, yumurta', d: gun(0), a: [['süt', 1], ['yumurta', 0]] }, a4: { n: 'Kitap al', l: 'k1' }, a5: { n: 'Eski iş', ok: 5 } }) };
+  return docs;
+}
+
+const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/json' };
+function sunucu() {
+  const s = http.createServer((q, r) => {
+    const yol = path.join(KOK, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+    if (!yol.startsWith(KOK + path.sep) || !fs.existsSync(yol)) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'content-type': TUR[path.extname(yol)] || 'application/octet-stream' }); r.end(fs.readFileSync(yol));
+  });
+  return new Promise(ok => s.listen(0, '127.0.0.1', () => ok(s)));
+}
+
+// Google Fonts yerine npm'deki aynı yazı tipi (internet gerekmez, ölçüler gerçeğe yakın)
+const FONT = path.join(KOK, 'node_modules', '@fontsource');
+const fontCss = () => [['barlow', [400, 500, 600]], ['barlow-condensed', [600, 700]]].flatMap(([p, ws]) => ws.map(w =>
+  fs.readFileSync(path.join(FONT, p, w + '.css'), 'utf8').replace(/url\(\.\/files\/([^)]+)\)/g, `url(https://fonts.gstatic.com/${p}/$1)`))).join('\n');
+
+const olc = () => {
+  const W = document.documentElement.clientWidth, ad = e => e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent || e.className || e.tagName).trim().slice(0, 24);
+  const gorunur = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden'; };
+  const kayar = e => { for (let p = e.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
+  const kutu = e => (e.closest('label') || e).getBoundingClientRect(); // etiketin içindeki onay kutusunda etiket de dokunulur
+  const tekil = a => [...new Set(a)].slice(0, 6);
+  const hepsi = [...document.querySelectorAll('body *')].filter(gorunur);
+  return {
+    boy: document.documentElement.scrollHeight,
+    kucuk: tekil(hepsi.filter(e => e.matches('button,a[href],select,input,textarea') && (kutu(e).height < 36 || kutu(e).width < 36)).map(ad)),
+    tasan: tekil(hepsi.filter(e => { const r = e.getBoundingClientRect(); return (r.right > W + 1 || r.left < -1) && !kayar(e); }).map(ad))
+  };
+};
+
+async function main() {
+  const arg = ad => { const i = process.argv.indexOf('--' + ad); return i > 0 ? process.argv[i + 1] : ''; };
+  const genislik = Number(arg('genislik')) || 360, koyu = process.argv.includes('--koyu');
+  const ekranlar = arg('ekran') ? arg('ekran').split(',') : EKRANLAR;
+  const { chromium } = require('@playwright/test');
+  const stub = fs.readFileSync(path.join(KOK, 'tests', 'firebase-stub.js'), 'utf8'), css = fontCss();
+  const simdi = new Date(); simdi.setHours(19, 0, 0, 0);
+  const hazir = '/opt/pw-browsers/chromium';
+  const browser = await chromium.launch(fs.existsSync(hazir) ? { executablePath: hazir } : {});
+  const srv = await sunucu(), site = `http://127.0.0.1:${srv.address().port}/`;
+  fs.mkdirSync(CIKTI, { recursive: true });
+  const tek = async ad => {
+    const c = await browser.newContext({ viewport: { width: genislik, height: YUKSEKLIK }, isMobile: true, hasTouch: true, colorScheme: koyu ? 'dark' : 'light', locale: 'tr-TR', timezoneId: 'Europe/Sarajevo', serviceWorkers: 'block' });
+    try {
+      const page = await c.newPage(), hatalar = [];
+      page.on('pageerror', e => hatalar.push(e.message));
+      await page.addInitScript(s => { window.__TEST__ = s; }, { user: { uid: 'u-recep', email: 'ornek@test.com', emailVerified: true, password: 'x' }, docs: ornekVeri(simdi) });
+      await page.route(u => u.origin + '/' !== site, r => {
+        const u = new URL(r.request().url());
+        if (u.pathname.includes('/firebasejs/')) return r.fulfill({ contentType: 'text/javascript', body: u.pathname.includes('app-compat') ? stub : '' });
+        if (u.hostname === 'fonts.googleapis.com') return r.fulfill({ contentType: 'text/css', body: css });
+        if (u.hostname === 'fonts.gstatic.com') { const [, p, f] = u.pathname.split('/'); return r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT, p, 'files', path.basename(f))) }); }
+        return r.abort();
+      });
+      await page.clock.install({ time: simdi });
+      await page.goto(site + '#' + ad);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(400);
+      const dosya = path.join(CIKTI, `${ad}-${genislik}${koyu ? '-koyu' : ''}.png`);
+      await page.screenshot({ path: dosya, fullPage: true });
+      return { ad, hatalar, ...await page.evaluate(olc) };
+    } finally { await c.close(); }
+  };
+  try {
+    const sonuc = [], sira = [...ekranlar];
+    await Promise.all([1, 2, 3].map(async () => { while (sira.length) sonuc.push(await tek(sira.shift())); }));
+    sonuc.sort((a, b) => b.boy - a.boy);
+    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
+    console.log('Görüntüler: ' + path.relative(process.cwd(), CIKTI) + '/');
+  } finally { await browser.close(); srv.close(); }
+}
+
+module.exports = { ornekVeri };
+if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode = 1; });
