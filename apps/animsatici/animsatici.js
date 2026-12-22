@@ -432,6 +432,9 @@ function anQuickDay(k,t){
 }
 $('anQD').addEventListener('click',e=>{const b=e.target.closest('[data-qd]');if(!b)return;$('anD').value=anQuickDay(b.dataset.qd,today());anFormUI()});
 $('anDX').addEventListener('click',()=>{$('anD').value='';$('anS').value='';$('anR').value='';anFormUI()});
+/* Yeni kayıt formu açılınca imleç başlığa gelir. Kullanıcı o arada formda başka bir alana dokunduysa imleç oradan alınmaz
+   (yoksa not için yazılan metin başlığa karışır). */
+function anFocus(h,id){setTimeout(()=>{const i=$(id);if(location.hash==='#'+h&&!i.form.contains(document.activeElement))i.focus()},50)}
 function anOpenForm(){
   const x=anEdit&&AN[anEdit];
   if(anEdit&&!x){anEdit=null}
@@ -452,7 +455,7 @@ function anOpenForm(){
   $('anSnz').hidden=!x||!x.d||!!x.ok||!!x.r;
   $('anSnzA').hidden=anNowHM()>='18:30';
   anFormUI();
-  if(!x)setTimeout(()=>{if(location.hash==='#anform')$('anN').focus()},50);
+  if(!x)anFocus('anform','anN');
 }
 function anFromForm(){
   const n=$('anN').value.trim();
@@ -548,7 +551,7 @@ function anOpenLForm(){
   $('anLN').value=L?L.n:'';anLCol=L?L.c:(anLists.length%TK_COL.length);anLColUI();
   $('anLErr').textContent='';
   $('anLDel').hidden=!L||L.id===AN_DEF;
-  setTimeout(()=>{if(location.hash==='#anlform'&&!L)$('anLN').focus()},50);
+  if(!L)anFocus('anlform','anLN');
 }
 $('anLAdd').addEventListener('click',()=>{anLEdit=null;location.hash='anlform'});
 $('anLEd').addEventListener('click',()=>{anLEdit=anCur;location.hash='anlform'});
