@@ -1045,15 +1045,20 @@ function drawChart(){
   if(L.length<2){s.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="currentColor" style="font-size:15px;opacity:.6">Grafik için en az 2 tartı gir</text>`;return}
   const pl=34,pr=10,pt=10,pb=24;
   const t0=+new Date(L[0].d),t1=+new Date(L[L.length-1].d);
-  const ks=L.map(p=>p.kg);const lo=Math.floor(Math.min(...ks,C().goalLo)-1),hi=Math.ceil(Math.max(...ks,C().goalHi)+1);
+  /* Hedef, kaydedilen aralıktan çok uzaksa eksene katılmaz: yoksa çizgi bir kenara sıkışır ve değişim okunmaz.
+     O zaman bant yerine alt satırda yönüyle birlikte "Hedef 72–74 kg ↓" yazar. */
+  const cg=C(),ks=L.map(p=>p.kg),mn=Math.min(...ks),mx=Math.max(...ks),uzak=Math.max(mn-cg.goalHi,cg.goalLo-mx)>Math.max(4,mx-mn);
+  const lo=Math.floor((uzak?mn:Math.min(mn,cg.goalLo))-1),hi=Math.ceil((uzak?mx:Math.max(mx,cg.goalHi))+1);
   const X=d=>pl+(new Date(d)-t0)/((t1-t0)||1)*(Wd-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
-  const cg=C();let g=`<rect x="${pl}" y="${Y(cg.goalHi)}" width="${Wd-pl-pr}" height="${Math.max(0,Y(cg.goalLo)-Y(cg.goalHi))}" fill="var(--acc)" opacity=".14"/>`;
-  const step=hi-lo>8?2:1;
+  let g=uzak?'':`<rect x="${pl}" y="${Y(cg.goalHi)}" width="${Wd-pl-pr}" height="${Math.max(0,Y(cg.goalLo)-Y(cg.goalHi))}" fill="var(--acc)" opacity=".14"/>`;
+  if($('bandW'))$('bandW').hidden=uzak;
+  const step=hi-lo>20?5:hi-lo>8?2:1;
   for(let v=lo;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${v}</text>`;
   g+=`<polyline fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 3" points="${L.map(p=>X(p.d)+','+Y(p.kg)).join(' ')}"/>`;
   g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="${L.map((p,i)=>X(p.d)+','+Y(avg7(L,i))).join(' ')}"/>`;
   g+=L.map(p=>`<circle cx="${X(p.d)}" cy="${Y(p.kg)}" r="3" fill="var(--ink)"/>`).join('');
-  if(Wd>=360){g+=`<text x="${pl}" y="${H-6}" fill="var(--mute)" style="font-size:11px">${esc(pretty(L[0].d))}</text><text x="${Wd-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${esc(pretty(L[L.length-1].d))}</text>`}
+  if(uzak)g+=`<text class="uzak" x="${(pl+Wd-pr)/2}" y="${H-6}" text-anchor="middle" fill="var(--acc)" style="font-size:12px;font-weight:600">Hedef ${esc(cg.goalLo===cg.goalHi?nk(cg.goalLo):nk(cg.goalLo)+'–'+nk(cg.goalHi))} kg ${cg.goalHi<mn?'↓':'↑'}</text>`;
+  g+=`<text x="${pl}" y="${H-6}" fill="var(--mute)" style="font-size:11px">${esc(pretty(L[0].d))}</text><text x="${Wd-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${esc(pretty(L[L.length-1].d))}</text>`;
   s.innerHTML=g;
 }
 const ro=new ResizeObserver(drawChart);ro.observe($('fig'));
