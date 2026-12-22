@@ -292,6 +292,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghlink{margin:12px 0 0;width:100%}
 .gh{margin-bottom:10px}
 .gh.on{border-color:var(--acc)}
+.gh .ghh>span{font-size:14px;white-space:nowrap}
 .ghh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .ghl{list-style:none;margin:8px 0 0;padding:0}
 .ghl li{border-top:1px solid var(--line)}
@@ -317,6 +318,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghkas{margin-bottom:12px}
 .ghkas h3{font-size:18px;margin:0 0 4px}
 .ghhac{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:130px}.ghhac .fwc{cursor:default}
+/* Dar telefonda "23 Kas" iki satıra bölünüp o haftanın sütununu yukarı kaydırmasın */
+.ghhac .fwd{font-size:11px;white-space:nowrap}
 .kasr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 /* Kilo ara hedef işaretleri */
 .wpb{position:relative}
