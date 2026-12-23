@@ -3,7 +3,10 @@ const { test, expect } = require('./fixtures');
 const { ornekVeri } = require('../scripts/ekran-tara.js');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
-test.use({ viewport: { width: 360, height: 760 }, state: { user: RECEP, docs: ornekVeri(new Date()) } });
+// Sabit antrenman günü: dinlenme gününde Bugün ekranında bu düğmeler yok, sayı güne göre değişmesin
+const GUN = new Date('2026-12-22T12:00:00+01:00');
+test.use({ viewport: { width: 360, height: 760 }, state: { user: RECEP, docs: ornekVeri(GUN) } });
+test.beforeEach(({ page }) => page.clock.setFixedTime(GUN));
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test('küçük düğmeler: en az 36 px ve ortak biçim', async ({ page }) => {

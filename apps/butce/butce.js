@@ -1,6 +1,6 @@
 'use strict';
 /* Y Bütçe — Y'nin alt uygulaması: harcama takibi. Tutarı yaz, kategoriye dokun; aylık özet, kategoriler, isteğe bağlı aylık sınırlar.
-   Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkN, tkLong, tkShort, tkDate, tkDim (takvim.js).
+   Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkN, tkLong, tkShort, tkDate, tkDim, TK_DS (takvim.js).
    Firestore: ana belge users/{uid}/apps/butce : {v:1, t, cfg?:"<JSON>"}
      cfg {pb: para birimi kodu (yoksa BAM), ab?: ayın başladığı gün 2-28 (yoksa 1; sadece gösterim, kayıtlar yine takvim ayının belgesinde), kat?:{e?:[{i: id, n: ad, c?: 0–5 renk}] eklenen kategoriler, g?:[id] gizlenenler (eski kayıtlarda adı görünür)}, lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
           tek?:[{i: ilk kaydın id'si, a: tutar, k?|g?, n?, gn: ayın günü 1-31, b: önerilecek ilk ay "YYYY-AA"}]} her ay tekrarlayanlar.
@@ -271,7 +271,8 @@ function btListeHtml(o){
   const ic=gun.map(d=>{
     /* Günün toplamı sadece birden çok harcama varsa: tek kayıtta aynı tutar iki kez yazmasın */
     const cok=by[d].filter(([,x])=>!x.g).length>1,top=by[d].reduce((s,[,x])=>x.g?s:s+x.a,0);
-    return `<h3 class="btgh"><span>${esc(btGunAd(d))}</span>${cok?`<span class="mute num">${btTutar(top)}</span>`:''}</h3>`+by[d].sort((a,b)=>(b[1].c||0)-(a[1].c||0)).map(([id,x])=>btSatir(id,x)).join('');
+    const ad=btGunAd(d),kisa=tkShort(d),[u,a]=ad.includes(' ')?[kisa,TK_DS[tkDate(d).getDay()]]:[ad,kisa];
+    return `<div class="btgn"><h3 class="btgh" aria-label="${esc(ad)}"><b>${esc(u)}</b><span>${esc(a)}</span></h3><div>`+by[d].sort((a,b)=>(b[1].c||0)-(a[1].c||0)).map(([id,x])=>btSatir(id,x)).join('')+(cok?`<p class="btgt"><span>Günün toplamı</span><span class="num">${btTutar(top)}</span></p>`:'')+'</div></div>';
   }).join('');
   return !gun.length?'':`<div class="card btlst">${ic}</div>`+(kalan?`<button class="ghost btmore" type="button" data-btmore>Ayın tümünü göster (${kalan} kayıt daha)</button>`:'');
 }

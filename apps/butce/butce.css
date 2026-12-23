@@ -35,15 +35,17 @@
 .btk[aria-pressed=true] .btkr>span:nth-child(2){color:var(--acc);font-weight:700}
 .btk small{display:block;margin-top:4px;font-size:13px}
 .btlst{padding:4px 16px 8px}
-.btgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 14px Barlow,sans-serif;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:4px 0 0}
-.btgh:first-child{border-top:0;margin-top:0}
-.btgh .num{font:500 14px Barlow,sans-serif}
+/* Kayıt listesi: solda gün, sağda o günün kayıtları */
+.btgn{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line);padding:4px 0}.btgn:first-child{border-top:0}
+.btgh{font:500 13px/18px Barlow,sans-serif;color:var(--mute);margin:0;padding:8px 0}
+.btgh b,.btgh span{display:block}.btgh b{font-size:14px;font-weight:600;color:var(--ink)}
+.btgt{display:flex;justify-content:space-between;gap:10px;margin:0;padding:2px 0 6px 24px;font-size:13px;color:var(--mute)}
 .btr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left}
 .btrt{flex:1;min-width:0}
 .btr b{font-weight:600;overflow-wrap:anywhere}
-.btr small{font-size:13px;margin-left:8px}
+.btr small{display:block;font-size:13px}
 .btt1{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}
-.btt1 .btr{flex:1;min-width:0}.btt1 .btrt b,.btt1 .btrt small{display:block;margin-left:0}
+.btt1 .btr{flex:1;min-width:0}.btt1 .btrt b{display:block}
 .bttn{margin:8px 0;font-size:14px}
 .btkm{margin:8px 0}
 .btgel{color:var(--acc)}
