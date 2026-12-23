@@ -16,6 +16,7 @@ test.describe('Hareket notu', () => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
     await expect(card(page).locator('.exnt')).toHaveCount(0);
+    await card(page).locator('button[data-op]').click();
     const btn = card(page).locator('button[data-nt]');
     await expect(btn).toHaveText('Not');
     await btn.click();
@@ -30,6 +31,7 @@ test.describe('Hareket notu', () => {
     expect((await cfg(page)).saved).toBeUndefined();
     await expect(page.locator('#sample')).toBeVisible();
     // Enter ile kaydet, boş → silinir
+    await card(page).locator('button[data-op]').click();
     await card(page).locator('button[data-nt]').click();
     await card(page).locator('.ntp input').fill('');
     await card(page).locator('.ntp input').press('Enter');

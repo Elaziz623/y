@@ -18,6 +18,7 @@ test.describe('Hareketi değiştir', () => {
   test('benzerleri gösterir, seçince planda değişir; set, tekrar ve geri alma', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
+    await card(page, 0).locator('button[data-op]').click();
     const sw = card(page, 0).locator('button[data-sw]');
     await expect(sw).toHaveText('Değiştir');
     const p = card(page, 0).locator('.swp');
@@ -43,6 +44,7 @@ test.describe('Hareketi değiştir', () => {
   test('tekrar basınca kapanır; set işaretleyince açık kalır', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
+    await card(page, 2).locator('button[data-op]').click();
     const sw = card(page, 2).locator('button[data-sw]');
     await sw.click();
     const p = card(page, 2).locator('.swp');

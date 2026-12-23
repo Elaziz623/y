@@ -314,10 +314,15 @@ function renderWorkout(){
   const h=agHist(date);
   L.dataset.key=key;
   L.innerHTML=w.x.map(([n,s,r],i)=>{
-    const a=done[n]||[];tot+=s;
-    let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
+    const a=done[n]||[],rp=rpOf(date,n);tot+=s;
+    let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<div class="st"><button type="button" class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>${rpInput(i,n,j,r,rp[j])}</div>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="lk exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}<button class="lk exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${ntOf(n)?'düzenle':'ekle'}">Not</button><button class="lk exsw" type="button" data-rx="${i}" aria-expanded="false" aria-label="${esc(n)}: dinlenme süresi">${restOf(n)!=null?esc(restLbl(restOf(n)))+' dinlenme':'Dinlenme'}</button></div><span class="num">${s} × ${esc(r)}</span></div>${ntOf(n)?`<p class="exnt">${esc(ntOf(n))}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(ntOf(n))}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div>${rxHtml(i,n)}<div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
+    const rx=restOf(n),nt=ntOf(n),op=(swOk(w,n)?`<button class="lk exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:'')
+      +`<button class="lk exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${nt?'düzenle':'ekle'}">Not</button>`
+      +`<button class="lk exsw" type="button" data-rx="${i}" aria-expanded="false" aria-label="${esc(n)}: dinlenme süresi">Dinlenme</button>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3><p class="exm"><span class="num">${s} × ${esc(r)}</span>${yerTag(w.x[i])}${rx!=null?`<span class="exrx">${rx?esc(restLbl(rx))+' dinlenme':'Dinlenme kapalı'}</span>`:''}</p></div><button class="lk exop" type="button" data-op="${i}" aria-expanded="false" aria-label="${esc(n)}: seçenekler"><i></i></button></div>`
+      +`<div class="exo" data-opp="${i}" hidden>${op}</div><div class="swp" data-swp="${i}" hidden></div>${nt?`<p class="exnt">${esc(nt)}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(nt)}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div>${rxHtml(i,n)}`
+      +`<div class="exr"><div class="exl"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span></div><div class="sets">${b}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p></div>`;
   }).join('');
   }
   /* Bütün setleri biten hareketin kartı işaretlenir (kenarlık ve ✓): kalanlar bir bakışta görünür. Sadece gösterim. */
@@ -338,6 +343,14 @@ $('exList').addEventListener('click',e=>{
   if(a[j]&&date===today())wtMark(date);
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart(n);
+});
+/* Kartın "⋯" düğmesi: Değiştir / Not / Dinlenme satırını açar; kapanınca açık kalan paneller de kapanır. */
+$('exList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-op]');if(!b)return;
+  const c=b.closest('.card.ex'),p=c.querySelector('[data-opp]'),on=p.hidden;
+  p.hidden=!on;b.setAttribute('aria-expanded',String(on));if(on)return;
+  c.querySelectorAll('.swp,.ntp,.rxp').forEach(x=>{x.hidden=true});
+  p.querySelectorAll('button').forEach(x=>x.setAttribute('aria-expanded','false'));
 });
 /* Hareket notu (cfg.notes, isteğe bağlı): {hareket adı: metin (tek satır, ≤200)}. kg gibi hareket adına bağlı, bütün antrenmanlarda aynı.
    Antrenman kartında başlığın altında görünür; "Not" ile yazılır, boş kaydedilince silinir. Plan ayarlarında ad değişince taşınır (renameHistory). */
@@ -514,11 +527,7 @@ function rpSet(date,n,j,v){
 }
 /* Hedef tekrarın alt sınırı ("8–10" → 8), kutuda ipucu olarak */
 const rpHint=r=>{const m=String(r||'').match(/\d+/);return m?m[0]:''};
-function rpInputs(i,n,s,r,date){
-  const a=rpOf(date,n),ph=rpHint(r);let x='';
-  for(let j=0;j<s;j++)x+=`<input class="rp" type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-rp="${i}" data-s="${j}" value="${a[j]>0?a[j]:''}" placeholder="${esc(ph)}" aria-label="${esc(n)} set ${j+1} ${/\bsn\b|saniye/.test(r)?'saniye':'tekrar'}">`;
-  return x;
-}
+const rpInput=(i,n,j,r,v)=>`<input class="rp" type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-rp="${i}" data-s="${j}" value="${v>0?v:''}" placeholder="${esc(rpHint(r))}" aria-label="${esc(n)} set ${j+1} ${/\bsn\b|saniye/.test(r)?'saniye':'tekrar'}">`;
 /* Bir günün hareketi için işaretli setlerin tekrarları ve hacmi (kg × tekrar), tahmini 1 tekrar maks. (Epley, en çok 12 tekrar) */
 function rpDay(date,n){
   const on=((S.sets||{})[date]||{})[n]||[],a=rpOf(date,n),ag=((S.body||{})[date]||{}).ag,kg=ag&&typeof ag[n]==='number'&&ag[n]>0?ag[n]:null;

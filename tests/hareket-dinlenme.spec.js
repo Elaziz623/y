@@ -15,6 +15,7 @@ test.describe('Hareket başına dinlenme', () => {
   test('seçilir, kaydedilir, sayaç o hareketin süresiyle başlar; varsayılana dönülür', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
+    await card(page, 0).locator('button[data-op]').click();
     const b = card(page, 0).locator('button[data-rx]');
     await expect(b).toHaveText('Dinlenme');
     await b.click();
@@ -22,7 +23,7 @@ test.describe('Hareket başına dinlenme', () => {
     await expect(p).toBeVisible();
     await expect(p.locator('button.on')).toHaveText('Varsayılan (1,5 dk)');
     await p.locator('button[data-rxv="180"]').click();
-    await expect(card(page, 0).locator('button[data-rx]')).toHaveText('3 dk dinlenme');
+    await expect(card(page, 0).locator('.exrx')).toHaveText('3 dk dinlenme');
     await expect.poll(async () => (await cfg(page) || {}).restEx).toEqual({ Squat: 180 });
     expect((await cfg(page)).saved).toBeUndefined();
     // Squat seti → 3:00, Romanian deadlift seti → genel 1:30
@@ -34,9 +35,10 @@ test.describe('Hareket başına dinlenme', () => {
     await expect(page.locator('#restN')).toHaveText('1:30');
     await page.click('#restSkip');
     // Varsayılana dön → alan silinir
+    await card(page, 0).locator('button[data-op]').click();
     await card(page, 0).locator('button[data-rx]').click();
     await card(page, 0).locator('.rxp button[data-rxv=""]').click();
-    await expect(card(page, 0).locator('button[data-rx]')).toHaveText('Dinlenme');
+    await expect(card(page, 0).locator('.exrx')).toHaveCount(0);
     await expect.poll(async () => (await cfg(page) || {}).restEx).toBeUndefined();
   });
 
@@ -45,7 +47,7 @@ test.describe('Hareket başına dinlenme', () => {
     await page.goto('/#bugun');
     await page.evaluate(() => { S.cfg = Object.assign({}, S.cfg, { restEx: { Plank: 0, Squat: 'x' } }); save(); });
     const plank = page.locator('#exList .card.ex').filter({ hasText: 'Plank' });
-    await expect(plank.locator('button[data-rx]')).toHaveText('Kapalı dinlenme');
+    await expect(plank.locator('.exrx')).toHaveText('Dinlenme kapalı');
     await plank.locator('button[data-ex]').first().click();
     await expect(page.locator('#restT')).toBeHidden();
     // Bozuk değer yok sayılır: genel süre

@@ -17,19 +17,27 @@
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 16px}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .ex{display:grid;gap:10px;margin-bottom:10px}
-.exh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.exh .num{font-size:15px;color:var(--mute)}
-.exr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.exh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.exm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 0;font-size:13px;color:var(--mute)}
+.exm .num{font-size:15px}
+.exop{flex:none;width:44px;height:40px;padding:0}
+.exop i,.exop i::before,.exop i::after{width:4px;height:4px;border-radius:50%;background:currentColor}
+.exop i{position:relative}.exop i::before,.exop i::after{content:"";position:absolute;top:0}.exop i::before{left:-7px}.exop i::after{left:7px}
+.exo{display:flex;flex-wrap:wrap;gap:8px}.exo[hidden]{display:none}
+/* Sol sütun kg ve "tekrar", sağda her set kendi tekrar kutusuyla: set sayısı ne olursa olsun hizalı, sığmayan set tekrarıyla birlikte alta geçer */
+.exr{display:flex;gap:8px;align-items:flex-start}
+.exl{flex:none;display:grid;gap:6px}
+.exl .kg{min-height:44px}
 .kg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
-.kg input{width:76px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;text-align:right}
-.sets{display:flex;gap:6px;flex-wrap:wrap}
+.kg input{width:64px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;text-align:right}
+.sets{display:flex;gap:8px 6px;flex-wrap:wrap}
+.st{display:grid;gap:6px}
 .sets button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;font-weight:600;font-size:15px}
 .sets button.done{background:var(--acc);border-color:var(--acc);color:var(--on)}
 /* Set başına tekrar kutuları, set düğmelerinin altında */
-.rpr{margin-top:-4px}
-.rpl{flex:0 0 auto;width:99px;text-align:right;font-size:13px;color:var(--mute)}
-.rps input.rp{width:44px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
-.rps input.rp::placeholder{color:var(--mute);opacity:.6}
+.rpl{line-height:40px;text-align:right;font-size:13px;color:var(--mute)}
+.st input.rp{width:44px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
+.st input.rp::placeholder{color:var(--mute);opacity:.6}
 .rest{text-align:center;padding:28px 16px}.rest h2{font-size:30px;margin-bottom:8px}
 .rest .nextw{margin:14px auto 0;display:block;max-width:100%;font-size:15px}
 .note{font-size:14px;margin:14px 0}
@@ -177,8 +185,8 @@
 .fwb em{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.5}
 .fwd{font-size:12px;color:var(--mute)}
 /* Uzun, boşluksuz adlar ekranı taşırmasın */
-.hero>div:first-child{min-width:0;flex:1}.hero h2,.exh h3,.exh .num,.hero .time{overflow-wrap:anywhere}
-.exh h3{min-width:0}.exh .num{white-space:normal;max-width:45%;text-align:right}
+.hero>div:first-child{min-width:0;flex:1}.hero h2,.exh h3,.exm .num,.hero .time{overflow-wrap:anywhere}
+.exh h3{min-width:0}
 /* Veri yüklenirken dokunuş kapalı */
 body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Çevrimdışı işareti, porsiyon düzenleme */
@@ -264,19 +272,19 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .foacts .ghost{color:#fff;background:none;border-color:rgba(255,255,255,.4);display:inline-flex;align-items:center;text-decoration:none}
 /* Hareketin yeri: Salon / Salon ya da ev / Ev */
 .exh .exn{min-width:0;flex:1}
-.yer{display:inline-block;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:999px;margin-top:4px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.yer{display:inline-block;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:999px;white-space:nowrap;background:var(--line);color:var(--mute)}
 .yer.y-se{background:var(--soft);color:var(--acc)}
 .yer.y-e{background:var(--acc);color:var(--on)}
-.pw li .yer{margin-top:0;vertical-align:1px}
+.pw li .yer{vertical-align:1px}
 .erow2{grid-column:1/-1;display:flex;gap:6px;align-items:center}
 .erow2 select{flex:1;min-width:0}
 .emv{display:flex;gap:6px}
 .emv button{flex:0 0 44px;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
 .emv button:disabled{opacity:.35;cursor:default}
 /* Hareket geçmişi: Geçen sefer · Rekor */
-.agl{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0 0;font-size:13px;color:var(--mute)}
+.agl{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0;font-size:13px;color:var(--mute)}
 .agl:empty{display:none}
-.plk{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.plk{margin:0;font-size:13px;color:var(--mute)}
 .plk:empty{display:none}
 .wu{margin:0;font-size:13px;color:var(--mute)}
 .wu[hidden]{display:none}
@@ -359,8 +367,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ftoday{display:flex;margin:-2px auto 10px}
 .uyw{height:110px}.uyw[hidden]{display:none}.fwb i.lo{opacity:.5}
 /* Antrenmanda hareketi değiştir */
-.exn .exsw{margin:6px 0 0 6px}
-.swp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.swp{padding-top:10px;border-top:1px solid var(--line)}
 .swp[hidden]{display:none}
 .swp p{margin:0 0 8px}
 .swl{display:flex;flex-wrap:wrap;gap:8px}
@@ -369,12 +376,12 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .card.ex.exok{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .card.ex.exok .exn h3::after{content:"✓";display:inline-block;margin-left:8px;color:var(--acc);font-size:.8em;vertical-align:2px}
 /* Hareket notu */
-.exnt{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-.ntp{display:flex;gap:8px;margin-top:8px}
+.exnt{margin:0;padding:6px 10px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.ntp{display:flex;gap:8px}
 .ntp[hidden]{display:none}
 .ntp .fin{flex:1;margin:0}
 /* Hareket başına dinlenme */
-.rxp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.rxp{padding-top:10px;border-top:1px solid var(--line)}
 .rxp[hidden]{display:none}
 .rxp p{margin:0 0 8px}
 .swl .ghost.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
