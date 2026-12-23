@@ -277,8 +277,50 @@ test.describe('dolu hesap', () => {
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', '2,5');
     await page.click('#drNF button');
-    await expect(page.locator('#drNL .drs b.num')).toHaveText(['BA', 'CB']);
+    await expect(page.locator('#drNL .drs b.num')).toHaveText(['BA', '2,5']);
     await expect(page.locator('#drNO .drbig')).toHaveText('3');
+    // Aynı sayılı iki harf karışmaz
+    await page.goto('/#drayar');
+    await page.fill('#drAH', 'A+=4 A=4 B=3');
+    await page.click('#drSet button[type=submit]');
+    await page.click('#drK .drk >> text=Statik');
+    await page.fill('#drNA', 'Final');
+    await page.fill('#drNP', 'A');
+    await page.click('#drNF button');
+    await expect(page.locator('#drNL .drs b.num').last()).toHaveText('A');
+    // Biten dönem kendi not sistemini korur
+    await page.goto('/#drayar');
+    await page.fill('#drBT', 'Güz');
+    await page.click('#drBit button');
+    await page.click('#drGear');
+    await page.selectOption('#drAS', { label: '0–100' });
+    await page.click('#drSet button[type=submit]');
+    await page.click('#drGec summary');
+    await page.click('#drGec .drk >> text=Matematik');
+    await expect(page.locator('#drNO')).toContainText('geçiyorsun');
+    await expect(page.locator('#drNPL')).toHaveText('Not (harf ya da sayı)');
+  });
+
+  test('takvim pazardan başlıyorsa "bu hafta var" ekrandaki haftaya göre', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+01:00')); // Pazar
+    await page.goto('/#ders');
+    await page.evaluate(() => { tkCfg.ilk = 0; drRenderAna(); });
+    await page.click('#drAdd');
+    await page.fill('#drFN', 'Lab');
+    await page.click('#drFSA');
+    await page.selectOption('.drsl [data-f="0"]', '1');
+    await page.selectOption('.drsl [data-f="5"]', '1');
+    await page.click('#drForm button[type=submit]');
+    await page.click('[data-drg="2026-12-28"]');
+    await expect(page.locator('#drL .drr')).toContainText('Lab');
+    await page.click('#drK .drk >> text=Lab');
+    await expect(page.locator('#drDS')).toContainText('bu hafta var');
+  });
+
+  test('hazır harfli seçenek ayarda seçili gelir', async ({ page }) => {
+    await page.goto('/#drayar');
+    await page.selectOption('#drAS', { label: 'Harfli: AA–FF (4 üzerinden)' });
+    await page.click('#drSet button[type=submit]');
     await page.goto('/#drayar');
     await expect(page.locator('#drAS option:checked')).toHaveText('Harfli: AA–FF (4 üzerinden)');
   });
