@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.136.0 — 2026-12-23
+- Y Bütçe › ayarlar: ayın başladığı günü seçebilirsin (ör. maaş günü 25); özet, sınırlar ve liste o günden bir sonrakine kadar sayılır
+
 ## 1.135.0 — 2026-12-23
 - Y Fit › Antrenman: geçen seferin tekrarları kutuda hazır; seti işaretleyince kendiliğinden yazılır, farklıysa üstüne yaz. kg değiştiyse boş kalır
 
