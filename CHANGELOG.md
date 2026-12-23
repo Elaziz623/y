@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.137.1 — 2026-12-23
+- Görünüm: beş uygulamada ay/hafta gezinme, "⋯" düğmesi ve form altındaki düğmeler aynı; formlarda "Kaydet"in üstündeki boşluk kalktı
+- Y Fit › Beslenme: yediklerin kart içinde; Hesap'ta "Çıkış yap" artık ana düğme gibi durmuyor
+
 ## 1.137.0 — 2026-12-23
 - Y Ders'teki ödev ve sınavlar Y Takvim'de de görünür: ayda dersin renginde, günde ve listede; ödevi oradan bitirebilirsin
 - Y Ders › ödev/sınav: "Telefon takvimine ekle" ile telefonun takvimi 1 gün önce hatırlatır
