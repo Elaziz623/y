@@ -159,6 +159,106 @@ test.describe('kayıtlı veri', () => {
     expect(await cfg(page)).toEqual({ pb: 'BAM', yeni: 'x', lim: { t: 50000, k: {} } });
   });
 
+  test('kendi kategorisi: eklenir, kullanılır, adı değişir, kullanılmışsa gizlenir; hazır kategori gizlenip geri gelir', async ({ page }) => {
+    await page.goto('/#butce');
+    await page.click('#btGear');
+    await expect(page.locator('#btST')).toHaveValue('500');
+    await page.click('#btSA');
+    await expect(page.locator('#btSE2')).toHaveText('Kategorinin adını yaz.');
+    await page.fill('#btSN', 'MARKET');
+    await page.click('#btSA');
+    await expect(page.locator('#btSE2')).toHaveText('"MARKET" zaten var.');
+    await page.fill('#btSN', 'Spor <b>x</b>');
+    await page.click('[data-btc="4"]');
+    await page.click('#btSA');
+    await expect(page.locator('.btsn')).toHaveValue('Spor <b>x</b>');
+    // Eklenmiş ama kullanılmamış kategori silinir, "Ekle"ye basılmadan yazılan da kaydedilir
+    await page.fill('#btSN', 'Geçici');
+    await page.press('#btSN', 'Enter');
+    await expect(page.locator('.btsn')).toHaveCount(2);
+    await page.locator('.btsl', { has: page.locator('.btsn') }).nth(1).locator('[data-btx]').click();
+    await page.fill('#btSN', 'Kedi');
+    await page.locator('.btsl', { has: page.locator('.btsn') }).first().locator('[data-btl]').fill('40');
+    await page.click('[data-btx="giyim"]');
+    await expect(page.locator('#btSGL')).toHaveText('+ Giyim');
+    await page.click('#btSet button[type=submit]');
+    await expect(page).toHaveURL(/#butce$/);
+    const c = await cfg(page), spor = c.kat.e[0].i;
+    expect(c.kat).toEqual({ e: [{ i: spor, n: 'Spor <b>x</b>', c: 4 }, { i: expect.any(String), n: 'Kedi' }], g: ['giyim'] });
+    expect(c.lim.k[spor]).toBe(4000);
+    await expect(page.locator('[data-btq="giyim"]')).toHaveCount(0);
+    await page.fill('#btA', '10');
+    await page.click('#btQK >> text=Spor <b>x</b>');
+    const sporlar = () => page.evaluate(k => Object.values(BT['2026-12']).filter(x => x.k === k), spor);
+    expect(await sporlar()).toHaveLength(1);
+    await expect(page.locator('#btK')).toContainText('Spor <b>x</b>');
+    // Kullanılan kategori silinmez, gizlenir: kayıt adını korur ve düzenlenince kategorisi kalır
+    await page.click('#btGear');
+    await page.locator('.btsn').first().fill('Spor');
+    await page.click(`[data-btx="${spor}"]`);
+    await page.click('#btSet button[type=submit]');
+    const c2 = await cfg(page);
+    expect([c2.kat.g, c2.lim.k[spor]]).toEqual([['giyim', spor], undefined]);
+    await expect(page.locator(`[data-btq="${spor}"]`)).toHaveCount(0);
+    await page.click('#btL .btr >> text=Spor');
+    await expect(page.locator('#btFK option:checked')).toHaveText('Spor');
+    await page.fill('#btFA', '11');
+    await page.click('#btForm button[type=submit]');
+    expect((await sporlar())[0].a).toBe(1100);
+    // Gizli kategoriye göre süzülmüşken yeni kayıt ona yazılmaz
+    await page.click(`[data-btk="${spor}"]`);
+    await page.click('#btAdd');
+    await expect(page.locator('#btFK')).toHaveValue('market');
+    await page.click('#btBack');
+    // Geri getir
+    await page.click('#btGear');
+    await page.click('[data-btac="giyim"]');
+    await page.click(`[data-btac="${spor}"]`);
+    await page.click('#btSet button[type=submit]');
+    expect((await cfg(page)).kat.g).toBeUndefined();
+    await expect(page.locator('[data-btq="giyim"]')).toHaveCount(1);
+  });
+
+  test('gizleyip geri getirince sınır kalır; boşaltılan ad gizlenince geri döner; başka cihazın kategorisi silinmez', async ({ page }) => {
+    await page.goto('/#butce');
+    const yaz = kat => page.evaluate(([d, kat]) => window.__fb.put(d, { cfg: JSON.stringify({ pb: 'BAM', lim: { t: 50000, k: { market: 30000 } }, kat }) }, true), [DOC, kat]);
+    await yaz({ e: [{ i: 'spor', n: 'Spor' }] });
+    await page.click('#btGear');
+    await page.click('[data-btx="market"]');
+    await page.click('[data-btac="market"]');
+    await expect(page.locator('[data-btl="market"]')).toHaveValue('300');
+    await page.fill('[data-btn="spor"]', '');
+    await page.click('#btSet button[type=submit]');
+    await expect(page.locator('#btSE')).toHaveText('Kategorinin adı boş olamaz.');
+    await expect(page.locator('[data-btn="spor"]')).toBeFocused();
+    await page.click('[data-btx="spor"]');
+    await expect(page.locator('#btSGL')).toHaveText('+ Spor');
+    await yaz({ e: [{ i: 'spor', n: 'Spor' }, { i: 'kedi', n: 'Kedi' }], g: ['okul'] });
+    await page.click('#btSet button[type=submit]');
+    expect((await cfg(page)).kat).toEqual({ e: [{ i: 'spor', n: 'Spor' }, { i: 'kedi', n: 'Kedi' }], g: ['okul', 'spor'] });
+    expect((await cfg(page)).lim.k).toEqual({ market: 30000 });
+    // Form açıkken gelen ayar seçeneklere yansır, seçim kalır
+    await page.click('#btAdd');
+    await page.selectOption('#btFK', 'yemek');
+    await yaz({ e: [{ i: 'yeni', n: 'Yeni' }] });
+    await expect(page.locator('#btFK option', { hasText: 'Yeni' })).toHaveCount(1);
+    await expect(page.locator('#btFK')).toHaveValue('yemek');
+    // Kayıtlı harcamada elle "Diğer" seçilince ayar gelse de eski kategoriye dönmez
+    await page.click('#btBack');
+    await page.click('[data-bte="b"]');
+    await page.selectOption('#btFK', 'diger');
+    await yaz({ e: [{ i: 'yeni', n: 'Yeni 2' }] });
+    await expect(page.locator('#btFK option', { hasText: 'Yeni 2' })).toHaveCount(1);
+    await expect(page.locator('#btFK')).toHaveValue('diger');
+  });
+
+  test('bozuk kategori ayarı yok sayılır', async ({ page }) => {
+    await page.goto('/#butce');
+    await expect(page.locator('#btL .btr')).toHaveCount(4);
+    expect(await page.evaluate(() => ['{"kat":5}', '{"kat":{"e":[{"i":"market","n":"X"},{"i":"A!","n":"Y"},{"i":"ab","n":" "},{"i":"ok1","n":"İyi","c":99}],"g":["diger","yok","kira","kira"]}}'].map(s => btParseCfg(s).kat)))
+      .toEqual([undefined, { e: [{ i: 'ok1', n: 'İyi' }], g: ['kira'] }]);
+  });
+
   test('ayar ekranı veri gelmeden açılınca kayıtlı sınırlar sonradan dolar', async ({ page }) => {
     await page.goto('/#btayar');
     await expect(page.locator('#btST')).toHaveValue('500');
