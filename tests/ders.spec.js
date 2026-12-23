@@ -35,14 +35,14 @@ test.describe('boş hesap', () => {
     await page.fill('.drsl [data-f="3"]', 'B 12');
     await expect(page.locator('.drsl [data-f="4"]')).toHaveAttribute('placeholder', '2 saat');
     await page.click('#drFSA');
-    await page.locator('.drsl').nth(1).locator('select').selectOption('2');
+    await page.locator('.drsl').nth(1).locator('[data-f="0"]').selectOption('2');
     await page.click('#drForm button[type=submit]');
     await expect(page.locator('#drFE')).toContainText('çakışıyor');
-    await page.locator('.drsl').nth(1).locator('select').selectOption('6');
+    await page.locator('.drsl').nth(1).locator('[data-f="0"]').selectOption('6');
     await page.click('#drFSA');
-    await expect(page.locator('.drsl').nth(2).locator('select')).toHaveValue('1'); // cumartesiden sonra pazartesi
+    await expect(page.locator('.drsl').nth(2).locator('[data-f="0"]')).toHaveValue('1'); // cumartesiden sonra pazartesi
     await page.locator('.drsl').nth(2).locator('[data-drsx]').click();
-    await page.locator('.drsl').nth(1).locator('select').selectOption('3');
+    await page.locator('.drsl').nth(1).locator('[data-f="0"]').selectOption('3');
     await expect(page.locator('.drsl').nth(1).locator('[data-f="1"]')).toHaveValue('11:00');
     await page.click('#drForm button[type=submit]');
     await expect(page).toHaveURL(/#ders$/);
@@ -194,6 +194,93 @@ test.describe('dolu hesap', () => {
     await page.evaluate(() => { location.hash = 'ders'; });
     await expect(page.locator('#drGO')).toContainText('7,25');
     await expect(page.locator('#drGO')).toContainText('kredisi yazılmayan ders var');
+  });
+
+  test('iki haftada bir olan ders sadece kendi haftasında görünür; iki yarım aynı saatte çakışmaz', async ({ page }) => {
+    await page.goto('/#ders');
+    await page.click('#drAdd');
+    await page.fill('#drFN', 'Laboratuvar');
+    await page.click('#drFSA');
+    await page.selectOption('.drsl [data-f="5"]', { label: 'İki haftada bir, gelecek hafta var' });
+    await page.fill('.drsl [data-f="3"]', 'L1');
+    await page.click('#drFSA');
+    await page.locator('.drsl').nth(1).locator('[data-f="0"]').selectOption('2');
+    await page.click('#drForm button[type=submit]');
+    await expect(page.locator('#drFE')).toContainText('çakışıyor');
+    await page.locator('.drsl').nth(1).locator('[data-f="5"]').selectOption({ label: 'İki haftada bir, bu hafta var' });
+    await page.locator('.drsl').nth(1).locator('[data-f="3"]').fill('L2');
+    await page.click('#drForm button[type=submit]');
+    await expect(page).toHaveURL(/#ders$/);
+    const lab = page.locator('#drL .drr', { hasText: 'Laboratuvar' });
+    await expect(lab).toContainText('L2');
+    for (const yer of ['L1', 'L2', 'L1']) { await page.click('#drNext'); await expect(lab).toHaveCount(1); await expect(lab).toContainText(yer); }
+    const d = Object.values(await oku(page, 'd')).find(x => x.n === 'Laboratuvar');
+    expect(d.s.map(x => x.length)).toEqual([6, 6]);
+    expect(d.s[0][5] + d.s[1][5]).toBe(3);
+    // Kaydedilen seçim formda aynen açılır
+    await page.click('#drK .drk >> text=Laboratuvar');
+    await expect(page.locator('#drDS')).toContainText('L1 · iki haftada bir (gelecek hafta var)');
+    await page.click('#v-drders a[href="#drform"]');
+    await expect(page.locator('.drsl').first().locator('[data-f="5"] option:checked')).toHaveText('İki haftada bir, gelecek hafta var');
+  });
+
+  test('dönem bitince dersler geçmişe taşınır, ders geri alınabilir', async ({ page }) => {
+    await page.goto('/#ders');
+    await expect(page.locator('#drGecW')).toBeHidden();
+    await page.click('#drGear');
+    await page.click('#drBit button');
+    await expect(page.locator('#drBE')).toContainText('Döneme bir ad ver');
+    await page.fill('#drBT', '2026 <b>Güz</b>');
+    await page.click('#drBit button');
+    await expect(page.locator('#drBos')).toBeVisible();
+    await expect(page.locator('#drGec summary')).toHaveText('2026 <b>Güz</b>2 ders · ortalama 6,38');
+    await page.click('#undoB');
+    await expect(page.locator('#drK .drk')).toHaveCount(2);
+    await page.click('#drGear');
+    await page.fill('#drBT', '2026 Güz');
+    await page.click('#drBit button');
+    expect((await oku(page, 'd')).mat.p).toBe('2026 Güz');
+    await page.click('#drGec summary');
+    await page.click('#drGec .drk >> text=Matematik');
+    await expect(page.locator('#drPT')).toHaveText('Geçmiş dönem: 2026 Güz');
+    // Düzenleyince dönemi kaybolmaz
+    await page.click('#v-drders a[href="#drform"]');
+    await page.fill('#drFN', 'Analiz');
+    await page.click('#drForm button[type=submit]');
+    await expect(page.locator('#drDN')).toHaveText('Analiz');
+    expect((await oku(page, 'd')).mat.p).toBe('2026 Güz');
+    await page.click('#drPB');
+    await expect(page.locator('#drPG')).toBeHidden();
+    await page.click('#drBack');
+    await expect(page.locator('#drK .drk')).toHaveCount(1);
+    await page.evaluate(() => { location.hash = 'ana'; });
+    await expect(page.locator('#hTodayL')).toContainText('Analiz');
+    await expect(page.locator('#hTodayL')).not.toContainText('+1');
+  });
+
+  test('harfli not: hazır seçenek, harfle ve sayıyla giriş, yanlış harf', async ({ page }) => {
+    await page.goto('/#drayar');
+    await page.selectOption('#drAS', { label: 'Harfli: AA–FF (4 üzerinden)' });
+    await page.fill('#drAH', 'AA=4 BA');
+    await page.click('#drSet button[type=submit]');
+    await expect(page.locator('#drAE')).toContainText('Harfleri');
+    await page.selectOption('#drAS', { label: 'Harfli: AA–FF (4 üzerinden)' });
+    await page.click('#drSet button[type=submit]');
+    await page.click('#drK .drk >> text=Matematik');
+    await page.click('#drNL .x');
+    await page.fill('#drNA', 'Vize');
+    await page.fill('#drNP', 'XX');
+    await page.click('#drNF button');
+    await expect(page.locator('#drNE')).toContainText('Not AA, BA');
+    await page.fill('#drNP', 'ba');
+    await page.click('#drNF button');
+    await page.fill('#drNA', 'Final');
+    await page.fill('#drNP', '2,5');
+    await page.click('#drNF button');
+    await expect(page.locator('#drNL .drs b.num')).toHaveText(['BA', 'CB']);
+    await expect(page.locator('#drNO .drbig')).toHaveText('3');
+    await page.goto('/#drayar');
+    await expect(page.locator('#drAS option:checked')).toHaveText('Harfli: AA–FF (4 üzerinden)');
   });
 
   test('ders ekranında sayfa yenilenirse listeye döner', async ({ page }) => {

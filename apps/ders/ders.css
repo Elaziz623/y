@@ -70,7 +70,11 @@
 .drsl input{width:100%;min-width:0;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 .drsl .x{grid-row:1;grid-column:3;align-self:center}
 .drsl input[data-f="1"]{grid-column:1}
-.drsl input[data-f="2"]{grid-column:2}
+.drsl input[data-f="2"]{grid-column:2/4}
 .drsl input[data-f="3"]{grid-column:1}
-.drsl input[data-f="4"]{grid-column:2}
+.drsl input[data-f="4"]{grid-column:2/4}
+.drsl select[data-f="5"]{grid-column:1/4}
+.drpg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:15px}
+#drGec{margin-top:0}
+#drGec .drk{box-shadow:none;border-color:var(--line)}
 .drfc{margin-top:16px}
