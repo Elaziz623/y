@@ -131,6 +131,7 @@ test.describe('Hesap silme ve dışa aktarma', () => {
     await page.goto('/#kilo');
     await expect.poll(async () => (await docs(page))[DOC].v).toBe(2);
     await page.goto('/#hesap');
+    await page.click('#dataCard summary');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#expBtn')]);
     const json = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
     expect(json.veriler.cutplan.log).toEqual(LEGACY.log);
@@ -141,6 +142,7 @@ test.describe('Hesap silme ve dışa aktarma', () => {
     await page.goto('/#kilo');
     await expect.poll(async () => (await docs(page))[DOC].v).toBe(2);
     await page.goto('/#hesap');
+    await page.click('#delCard summary');
     await page.click('#delOpen');
     await page.fill('#delPass', 'dogru123');
     await page.fill('#delWord', 'SİL');

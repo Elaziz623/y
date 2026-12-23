@@ -110,27 +110,30 @@
    <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
   </div>
   <div class="card" style="margin-top:14px">
-   <h3 style="font-size:22px">Görünüm</h3>
-   <p class="mute" style="margin:6px 0 10px;font-size:15px">Sadece bu cihazda geçerli.</p>
+   <div class="aclh"><h3>Görünüm</h3><span class="mute">Sadece bu cihazda</span></div>
    <div class="seg tema" id="temaSeg" role="group" aria-label="Görünüm"><button type="button" data-tema="" aria-pressed="true" class="on">Sistem</button><button type="button" data-tema="light" aria-pressed="false">Açık</button><button type="button" data-tema="dark" aria-pressed="false">Koyu</button></div>
   </div>
-  <div class="card" id="shareCard" style="margin-top:14px">
-   <h3 style="font-size:22px">Paylaş</h3>
-   <p style="margin:6px 0 10px;font-size:15px">Arkadaşın telefon kamerasıyla bu kodu okutsun ya da bağlantıyı gönder.</p>
-   <img class="qr" src="qr.svg" width="180" height="180" alt="Y uygulamasının adresine giden QR kod">
-   <div class="mute" style="font-size:14px;margin:8px 0 10px">elaziz623.github.io/y</div>
+  <div class="card aclk">
+   <details class="acl" id="repCard"><summary><b>Sorun bildir</b><span class="mute">Hata ya da önerini yaz</span></summary><div class="aclb">
+   <form id="repForm">
+    <label class="fld">Ne oldu? Ne bekliyordun?<textarea id="repText" rows="4" maxlength="1000" placeholder="Örn. Kilo sekmesinde Kaydet'e basınca hiçbir şey olmadı."></textarea></label>
+    <p class="mute" style="font-size:13px;margin:0 0 10px">Bildirimine sürüm numarası, telefon modeli ve son açtığın ekran otomatik eklenir. Sana dönüş yapılabilmesi için e-posta adresin de eklenir. Bildirimleri uygulamanın geliştiricisi okur.</p>
+    <button class="btn" id="repGo" type="submit">Gönder</button>
+   </form>
+   <p id="repMsg" class="mute" style="font-size:14px;margin:10px 0 0" role="status"></p>
+   </div></details>
+   <details class="acl" id="shareCard"><summary><b>Paylaş</b><span class="mute">QR kod ve bağlantı</span></summary><div class="aclb">
+   <div class="qrr"><img class="qr" src="qr.svg" width="132" height="132" alt="Y uygulamasının adresine giden QR kod"><div><p>Arkadaşın telefon kamerasıyla bu kodu okutsun ya da bağlantıyı gönder.</p><span class="mute">elaziz623.github.io/y</span></div></div>
    <button class="ghost" id="shareBtn" type="button">Bağlantıyı paylaş</button>
    <p id="shareMsg" class="mute" style="font-size:14px;margin:10px 0 0" role="status"></p>
-  </div>
-  <div class="card" style="margin-top:14px">
-   <h3 style="font-size:22px">Verilerim</h3>
-   <p style="margin:6px 0 10px;font-size:15px">Tüm uygulamalardaki kayıtlarını tek bir dosya olarak indir. Kendi yedeğin olarak saklayabilirsin.</p>
+   </div></details>
+   <details class="acl" id="dataCard"><summary><b>Verilerim</b><span class="mute">Tüm kayıtlarını dosya olarak indir</span></summary><div class="aclb">
+   <p style="margin:0 0 10px;font-size:15px">Tüm uygulamalardaki kayıtlarını tek bir dosya olarak indir. Kendi yedeğin olarak saklayabilirsin.</p>
    <button class="ghost" id="expBtn" type="button">Verilerimi indir</button>
    <p id="expMsg" class="mute" style="font-size:14px;margin:10px 0 0"></p>
-  </div>
-  <div class="card" id="kulCard" style="margin-top:14px">
-   <h3 style="font-size:22px">Kullanımım</h3>
-   <p style="margin:6px 0 4px;font-size:15px">Hangi ekranı ve düğmeyi ne kadar kullandığın sadece bu telefonda sayılır, hiçbir yere gönderilmez. İstersen kopyalayıp geliştiriciye gönderebilirsin.</p>
+   </div></details>
+   <details class="acl" id="kulCard"><summary><b>Kullanımım</b><span class="mute">En çok açtığın ekranlar, sadece bu telefonda</span></summary><div class="aclb">
+   <p style="margin:0 0 4px;font-size:15px">Hangi ekranı ve düğmeyi ne kadar kullandığın sadece bu telefonda sayılır, hiçbir yere gönderilmez. İstersen kopyalayıp geliştiriciye gönderebilirsin.</p>
    <p class="mute" id="kulSince" style="font-size:13px;margin:0 0 8px"></p>
    <div class="mute" style="font-size:14px">En çok açılan ekranlar</div>
    <ol class="kul" id="kulEkran"></ol>
@@ -138,19 +141,9 @@
    <ol class="kul" id="kulBtn"></ol>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="kulKopya" type="button">Kopyala</button><button class="ghost" id="kulSil" type="button">Sıfırla</button></div>
    <p id="kulMsg" class="mute" style="font-size:14px;margin:10px 0 0" role="status"></p>
-  </div>
-  <div class="card" id="repCard" style="margin-top:14px">
-   <h3 style="font-size:22px">Sorun bildir</h3>
-   <form id="repForm" style="margin-top:8px">
-    <label class="fld">Ne oldu? Ne bekliyordun?<textarea id="repText" rows="4" maxlength="1000" placeholder="Örn. Kilo sekmesinde Kaydet'e basınca hiçbir şey olmadı."></textarea></label>
-    <p class="mute" style="font-size:13px;margin:0 0 10px">Bildirimine sürüm numarası, telefon modeli ve son açtığın ekran otomatik eklenir. Sana dönüş yapılabilmesi için e-posta adresin de eklenir. Bildirimleri uygulamanın geliştiricisi okur.</p>
-    <button class="btn" id="repGo" type="submit">Gönder</button>
-   </form>
-   <p id="repMsg" class="mute" style="font-size:14px;margin:10px 0 0" role="status"></p>
-  </div>
-  <div class="card danger" style="margin-top:14px">
-   <h3 style="font-size:22px">Hesabı sil</h3>
-   <p style="margin:6px 0 10px;font-size:15px">Hesabın ve tüm uygulamalardaki verilerin kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+   </div></details>
+   <details class="acl" id="delCard"><summary><b>Hesabı sil</b><span class="mute">Hesabın ve verilerin kalıcı silinir</span></summary><div class="aclb">
+   <p style="margin:0 0 10px;font-size:15px">Hesabın ve tüm uygulamalardaki verilerin kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
    <button class="ghost" id="delOpen" type="button">Hesabımı silmek istiyorum</button>
    <form id="delForm" hidden>
     <label class="fld" id="delPassW">Onaylamak için şifreni yaz<input id="delPass" type="password" autocomplete="current-password"></label>
@@ -158,6 +151,7 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dbtn" id="delGo" type="submit">Hesabı ve verileri sil</button><button class="ghost" id="delCancel" type="button">Vazgeç</button></div>
    </form>
    <p id="delMsg" style="font-size:14px;margin:10px 0 0;color:var(--bad)"></p>
+   </div></details>
   </div>
   <p class="mute" style="font-size:13px;margin-top:14px">Verilerin hesabına bağlı. Hangi cihazdan ya da tarayıcıdan girersen gir aynı kayıtları görürsün.</p>
   <p class="mute" id="appVer" style="font-size:13px"></p>
