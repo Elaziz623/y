@@ -16,7 +16,7 @@ const openAndFocus = (page, hash, sel) => page.evaluate(([h, s]) => new Promise(
 }), [hash, sel]);
 
 for (const [ad, hash, baslik, baska, beklenen] of [
-  ['anımsatıcı', 'anform', 'anN', '#anNot', 'anNot'],
+  ['anımsatıcı', 'anform', 'anN', '#anD', 'anD'],
   ['liste', 'anlform', 'anLN', '#anLCols [data-anc="2"]', '2']
 ]) {
   test(`yeni ${ad} formu: imleç başlığa gelir, başka alana dokunulduysa oradan alınmaz`, async ({ page }) => {

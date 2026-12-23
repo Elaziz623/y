@@ -225,7 +225,7 @@ function anGroup(title,rows,cls,btn){return rows.length?`<h3 class="anh${cls?' '
 const anMovable=items=>{const t=today();return items.filter(([,x])=>!x.ok&&x.d&&x.d<t&&!x.r)};
 function anLateGroup(late){
   const n=anMovable(anItems(anCur)).length;
-  return anGroup('Gecikmiş',late.map(([id,x])=>anRow(id,x,true)),'late',n?` <button type="button" class="anmv" data-anmv aria-label="${n} gecikmiş anımsatıcıyı bugüne taşı">Bugüne taşı (${n})</button>`:'');
+  return anGroup('Gecikmiş',late.map(([id,x])=>anRow(id,x,true)),'late',n?` <button type="button" class="lk anmv" data-anmv aria-label="${n} gecikmiş anımsatıcıyı bugüne taşı">Bugüne taşı (${n})</button>`:'');
 }
 const AN_SORTS=['','p','n','c'];
 function anSortKey(){try{const v=localStorage.getItem('y-an-sort')||'';return AN_SORTS.includes(v)?v:''}catch(e){return ''}}
@@ -438,6 +438,12 @@ $('anDX').addEventListener('click',()=>{$('anD').value='';$('anS').value='';$('a
 /* Yeni kayıt formu açılınca imleç başlığa gelir. Kullanıcı o arada formda başka bir alana dokunduysa imleç oradan alınmaz
    (yoksa not için yazılan metin başlığa karışır). */
 function anFocus(h,id){setTimeout(()=>{const i=$(id);if(location.hash==='#'+h&&!i.form.contains(document.activeElement))i.focus()},50)}
+/* Kapalı bölümün başlığında dolu olanlar: "Not · 2 alt görev · Yüksek öncelik · Bayraklı" */
+function anDetUI(){
+  const p=+$('anP').value,l=[$('anNot').value.trim()&&'Not',anSubs.length&&anSubs.length+' alt görev',p&&['','Düşük','Orta','Yüksek'][p]+' öncelik',$('anF').checked&&'Bayraklı'].filter(Boolean);
+  $('anDetS').textContent=l.join(' · ')||'İsteğe bağlı';
+}
+$('anDet').addEventListener('toggle',anDetUI);
 function anOpenForm(){
   const x=anEdit&&AN[anEdit];
   if(anEdit&&!x){anEdit=null}
@@ -453,6 +459,8 @@ function anOpenForm(){
   $('anP').value=String(v.p||0);
   $('anF').checked=x?!!v.f:!!(anNewFor&&anNewFor.f);
   anSubs=(v.a||[]).map(s=>s.slice());anSubsUI();$('anSubN').value='';
+  /* Az kullanılan alanlar kapalı durur; biri doluysa açık gelir */
+  $('anDet').open=!!($('anNot').value||anSubs.length||v.p||$('anF').checked);anDetUI();
   $('anEditW').hidden=!x;
   $('anDone').textContent=x&&x.ok?'Tamamlanmadı say':'Tamamlandı';
   $('anSnz').hidden=!x||!x.d||!!x.ok||!!x.r;
