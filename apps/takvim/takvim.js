@@ -281,9 +281,9 @@ function tkRender(){
     h+=`<button type="button" data-tkd="${d}" class="${dt.getMonth()!==m-1?'out':''}${d===t?' now':''}${d===tkSel?' sel':''}${hol?' red':''}" aria-pressed="${d===tkSel}" aria-label="${esc(lbl)}"><span class="dn"><span class="num">${dt.getDate()}</span>${fit?'<b class="fit"></b>':''}${an?'<i class="anm"></i>':''}</span>${show.join('')}${more?`<span class="more">+${more}</span>`:''}</button>`;
   }
   $('tkGrid').innerHTML=h;
-  /* Açıklama sadece bu ayda görünen işaretler için; "Bugün" sadece başka gün seçiliyken (yeri boş kalır, başlık oynamasın) */
+  /* Açıklama sadece bu ayda görünen işaretler için; "Bugün" sadece başka gün seçiliyken */
   $('tkLegFit').hidden=!fitAny;$('tkLegAn').hidden=!anAny;$('tkLeg').hidden=!fitAny&&!anAny;
-  $('tkToday').classList.toggle('yok',tkSel===t);
+  $('tkToday').hidden=tkSel===t;
   tkRenderDay();
   if(location.hash==='#tkliste')tkRenderList();
 }

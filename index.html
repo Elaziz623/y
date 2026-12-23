@@ -101,7 +101,7 @@
   <div class="card">
    <div class="mute" style="font-size:14px" id="accMailL">E-posta</div>
    <div id="accMail" style="font-weight:600;margin-bottom:14px;overflow-wrap:anywhere"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="accReset" type="button">Şifre sıfırlama e-postası gönder</button><button class="btn" id="accOut" type="button">Çıkış yap</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="accReset" type="button">Şifre sıfırlama e-postası gönder</button><button class="ghost" id="accOut" type="button">Çıkış yap</button></div>
    <p id="accMsg" class="mute" style="font-size:14px;margin:12px 0 0"></p>
   </div>
   <div class="card inst" hidden>
@@ -287,7 +287,7 @@
     <p class="fsub mute" id="suW" hidden style="margin:8px 0 0"></p>
   </div>
   <h3 class="sh" id="fListH">Yediklerin</h3>
-  <ul class="flist" id="fList"></ul>
+  <ul class="card flist" id="fList"></ul>
   <p class="mute fsm" id="fHint" hidden>Porsiyonu ya da öğünü değiştirmek için kayda dokun.</p>
   <div class="card" id="fWeekC" style="margin-top:14px">
     <div class="vuh"><h3>Son 7 gün</h3><div class="seg sm" id="fWkM" role="group" aria-label="Grafikte gösterilen"><button type="button" data-fwm="k" class="on" aria-pressed="true">Kalori</button><button type="button" data-fwm="p" aria-pressed="false">Protein</button></div></div>
@@ -399,7 +399,7 @@
    <div class="tkbtns"><button class="ghost" type="button" id="tkAskNo">Şimdi değil</button><button class="ghost" type="button" id="tkAskOff">Bir daha sorma</button></div>
   </div>
   <p id="tkAskDone" class="card mute tkaskd" role="status" hidden>Dosya indirildi. Açınca etkinlik telefonunun takvimine eklenir; hatırlatmayı o takvim verir.</p>
-  <div class="tkm"><button class="round" id="tkPrev" type="button" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="tkMonth" aria-live="polite"></h2><button class="round" id="tkNext" type="button" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="ghost" id="tkToday" type="button">Bugün</button></div>
+  <div class="tkm"><button class="round" id="tkPrev" type="button" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="tkMonth" aria-live="polite"></h2><button class="ghost" id="tkToday" type="button" hidden>Bugün</button><button class="round" id="tkNext" type="button" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="tkwd" id="tkWd" aria-hidden="true"></div>
   <div class="tkg" id="tkGrid"></div>
   <p class="tkleg mute" id="tkLeg" hidden><span id="tkLegFit"><b></b> antrenman yapıldı</span><span id="tkLegAn"><i class="anm"></i> anımsatıcı</span></p>

@@ -21,9 +21,6 @@
 .exh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .exm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 0;font-size:13px;color:var(--mute)}
 .exm .num{font-size:15px}
-.exop{flex:none;width:44px;height:40px;padding:0}
-.exop i,.exop i::before,.exop i::after{width:4px;height:4px;border-radius:50%;background:currentColor}
-.exop i{position:relative}.exop i::before,.exop i::after{content:"";position:absolute;top:0}.exop i::before{left:-7px}.exop i::after{left:7px}
 .exo{display:flex;flex-wrap:wrap;gap:8px}.exo[hidden]{display:none}
 /* Sol sütun kg ve "tekrar", sağda her set kendi tekrar kutusuyla: set sayısı ne olursa olsun hizalı, sığmayan set tekrarıyla birlikte alta geçer */
 .exr{display:flex;gap:8px;align-items:flex-start}
@@ -62,7 +59,7 @@
 .meal .md{display:block;margin-top:2px;font-size:14px;color:var(--mute)}
 .rules{padding-left:20px;margin:8px 0}.rules li{margin-bottom:6px}
 .tg{width:100%;border-collapse:collapse;font-size:15px}
-.tg td{padding:10px 0;border-bottom:1px solid var(--line)}.tg td:last-child{text-align:right;font-weight:600}
+.tg td{padding:10px 0;border-bottom:1px solid var(--line)}.tg td:last-child{text-align:right;font-weight:600}.tg tr:last-child td{border-bottom:0}.card>.tg{margin:-8px 0}
 #cut nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);box-shadow:0 -4px 18px rgb(30 15 60/.1);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #cut nav a{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
 #cut nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -194,6 +191,7 @@
 body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Çevrimdışı işareti, porsiyon düzenleme */
 #saveSt.off{color:var(--bad);font-weight:600}
+.flist.card{padding:2px 16px}.flist li:last-child{border-bottom:0}
 .flist li{flex-wrap:wrap}.flist .fl{cursor:pointer}
 .fedit{flex:1 1 100%;display:flex;gap:8px;align-items:center;justify-content:flex-end}
 .hsex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
