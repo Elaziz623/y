@@ -25,6 +25,7 @@
 #bt #btA,#bt #btFA{font-size:22px;font-weight:600}
 .btqk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btqk button{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:600;padding:0 12px}
+.btqk .btqt{background:none;color:var(--acc)}
 .btqm{margin:10px 0 0;font-size:14px}
 .btqm:empty{display:none}
 .btlh{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -60,3 +61,5 @@
 #btSY{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .btsy{display:flex;align-items:flex-end;gap:8px}.btsy .fld{flex:1;margin:0}.btsy .ghost{min-height:48px;flex:none}#btSC{margin-top:10px}#btSG{margin-top:10px}
 #v-btayar h3{margin:8px 0}
+.btskd{border-bottom:1px solid var(--line);margin-bottom:14px}
+#btSC[hidden]{display:none}

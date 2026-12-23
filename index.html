@@ -595,12 +595,13 @@
    <label class="fld">Ay ne zaman başlasın<select id="btSB"></select></label>
    <p class="mute tknote">Maaş ya da burs gününü seçebilirsin. Özet ve sınırlar o günden bir sonrakine kadar sayılır.</p>
    <label class="fld">Aylık toplam sınır<input id="btST" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="Yok"></label>
-   <h3>Kategoriler ve aylık sınırları</h3>
+   <details class="acl btskd" id="btSKD"><summary><b>Kategoriler ve sınırları</b><span class="mute" id="btSKS"></span></summary><div class="aclb">
    <div id="btSK"></div>
    <div id="btSG" hidden><p class="mute tknote">Gizlenenler. Dokununca geri gelir:</p><div class="btsg" id="btSGL"></div></div>
    <div id="btSY"><div class="btsy"><label class="fld">Yeni kategori<input id="btSN" type="text" maxlength="24" autocomplete="off" placeholder="Örn. Spor"></label><button class="ghost" type="button" id="btSA">Ekle</button></div>
     <div class="tkcols" id="btSC" role="group" aria-label="Yeni kategorinin rengi"></div></div>
    <p id="btSE2" class="anerr" role="alert"></p>
+   </div></details>
    <p id="btSE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#butce">Vazgeç</a></div>
   </form>
