@@ -249,8 +249,10 @@ test.describe('dolu hesap', () => {
     await page.click('#drForm button[type=submit]');
     await expect(page.locator('#drDN')).toHaveText('Analiz');
     expect((await oku(page, 'd')).mat.p).toBe('2026 Güz');
-    await page.click('#drPB');
-    await expect(page.locator('#drPG')).toBeHidden();
+    await page.click('#v-drders a[href="#drform"]');
+    await page.fill('#drFP', '');
+    await page.click('#drForm button[type=submit]');
+    await expect(page.locator('#drPT')).toBeHidden();
     await page.click('#drBack');
     await expect(page.locator('#drK .drk')).toHaveCount(1);
     await page.evaluate(() => { location.hash = 'ana'; });
@@ -301,10 +303,28 @@ test.describe('dolu hesap', () => {
     await expect(page.locator('#drNO')).toContainText('geçiyorsun');
     await expect(page.locator('#drNPL')).toHaveText('Not (harf ya da sayı)');
     // Geri alınan ders eski sistemini korur, farklı sistemdeki dersle ortalaması alınmaz
-    await page.click('#drPB');
+    const tasi = async p => { await page.click('#v-drders a[href="#drform"]'); await page.fill('#drFP', p); await page.click('#drForm button[type=submit]'); await expect(page).toHaveURL(/#drders$/); };
+    await tasi('');
+    await expect(page.locator('#drPT')).toBeHidden();
     await expect(page.locator('#drNO')).toContainText('geçiyorsun');
     expect((await oku(page, 'd')).mat.ns.i).toBe(4);
+    // Notu kalmayınca şimdiki not sistemine geçer
+    await page.locator('#drNL .x').first().click();
+    await page.locator('#drNL .x').first().click();
+    await expect(page.locator('#drNPL')).toHaveText('Not (0–100)');
+    await page.fill('#drNA', 'Vize');
+    await page.fill('#drNP', '75');
+    await page.click('#drNF button');
+    await expect(page.locator('#drNPL')).toHaveText('Not (0–100)');
+    expect((await oku(page, 'd')).mat.ns).toBeUndefined();
+    // Ders geçmiş döneme elle geri konabilir
+    await tasi('Güz');
+    await expect(page.locator('#drPT')).toHaveText('Geçmiş dönem: Güz');
     // Aynı ad ikinci kez kullanılamaz
+    await page.goto('/#drayar');
+    await expect(page.locator('#drBit')).toBeHidden(); // şimdiki ders yok
+    await page.evaluate(() => drPut({ d: { yeni: { n: 'Yeni' } } }));
+    await page.goto('/#ders');
     await page.goto('/#drayar');
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
@@ -313,6 +333,7 @@ test.describe('dolu hesap', () => {
 
   test('sistem seçilmeden biten döneme not girilince sistem derse yazılır', async ({ page }) => {
     await page.goto('/#ders');
+    await expect(page.locator('#drK .drk')).toHaveCount(2);
     await page.evaluate(() => { const x = Object.assign({}, DR.d.sta, { p: 'Eski' }); drPut({ d: { sta: x } }); drAc('sta'); });
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', '9');
