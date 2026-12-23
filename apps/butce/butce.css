@@ -53,5 +53,10 @@
 .seg.btt{grid-template-columns:1fr 1fr;margin-bottom:14px}
 .btsl{display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
 .btsl span:nth-child(2){flex:1}
-.btsl input{width:120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;text-align:right}
+.btsl input{width:104px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;text-align:right}
+.btsl .btsn{flex:1;min-width:0;width:0;text-align:left}
+.btsl .btsx{width:44px;flex:none;margin-left:-6px}
+.btsg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.btsg .lk{min-height:40px}
+#btSY{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.btsy{display:flex;align-items:flex-end;gap:8px}.btsy .fld{flex:1;margin:0}.btsy .ghost{min-height:48px;flex:none}#btSC{margin-top:10px}#btSG{margin-top:10px}
 #v-btayar h3{margin:8px 0}

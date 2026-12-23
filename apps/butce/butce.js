@@ -2,7 +2,7 @@
 /* Y Bütçe — Y'nin alt uygulaması: harcama takibi. Tutarı yaz, kategoriye dokun; aylık özet, kategoriler, isteğe bağlı aylık sınırlar.
    Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkLong, tkShort, tkDate, tkDim (takvim.js).
    Firestore: ana belge users/{uid}/apps/butce : {v:1, t, cfg?:"<JSON>"}
-     cfg {pb: para birimi kodu (yoksa BAM), lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
+     cfg {pb: para birimi kodu (yoksa BAM), kat?:{e?:[{i: id, n: ad, c?: 0–5 renk}] eklenen kategoriler, g?:[id] gizlenenler (eski kayıtlarda adı görünür)}, lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
           tek?:[{i: ilk kaydın id'si, a: tutar, k?|g?, n?, gn: ayın günü 1-31, b: önerilecek ilk ay "YYYY-AA"}]} her ay tekrarlayanlar.
           Kendiliğinden kayıt açılmaz: ayda bir "Ekle" ile eklenir, eklenen kaydın id'si <i>_<YYYYAA> (iki cihaz eklese de tek kayıt).
    Ay belgeleri users/{uid}/apps/butce/ay/{YYYY-AA} : {t, h:{<id>:"<JSON>"}}
@@ -13,6 +13,10 @@ const BT_MAX=1000,BT_AMAX=1e10,BT_NMAX=100,BT_ILK=6,BT_KILK=4,BT_TMAX=50;
 const BT_PB={BAM:'KM',EUR:'€',TRY:'₺',USD:'$',GBP:'£',CHF:'CHF',RSD:'RSD'};
 const BT_KAT=[['market','Market','#059669'],['yemek','Yeme içme','#d97706'],['ulasim','Ulaşım','#2563eb'],['kira','Kira, yurt','#7c3aed'],['fatura','Fatura','#0891b2'],
   ['saglik','Sağlık','#dc2626'],['okul','Okul','#4f46e5'],['giyim','Giyim','#db2777'],['eglence','Eğlence','#9333ea'],['diger','Diğer','#64748b']];
+const BT_KMAX=20,BT_KTOP=60,BT_KN=24; /* eklenen kategori: görünen en fazla, gizlilerle en fazla, ad uzunluğu */
+/* Eklenenler "Diğer"den önce gelir. btKats: hepsi (gizliler de); btKatAcik: seçilebilenler */
+const btKats=(k=btCfg.kat)=>{const e=(k&&k.e||[]).map(x=>[x.i,x.n,TK_COL[x.c||0]]);return [...BT_KAT.slice(0,-1),...e,BT_KAT[BT_KAT.length-1]]};
+const btKatAcik=(k=btCfg.kat)=>btKats(k).filter(([i])=>!(k&&k.g||[]).includes(i));
 /* BT: {ay:{id:kayıt}}; btRaw: aynı düzende ham metinler (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
 let BT={},btRaw={},btCfg={},btCfgRaw=null,btRef=null,btUnsub=[],btPend={main:false,mon:false},btMainOk=false,btLoaded=false,btFail=false,btErr=false;
 /* btHepsi: ayın bütün kayıtları gösterilsin mi (yoksa son günler, en az BT_ILK kayıt); btKHepsi: bütün kategoriler (yoksa en çok harcanan BT_KILK) */
@@ -38,7 +42,7 @@ const btAyAdd=(m,k)=>{const [y,a]=m.split('-').map(Number),n=y*12+a-1+k;return M
 const btAyAd=m=>tkDate(m+'-01').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
 /* Kuralların izin verdiği aralık: 2020'den gelecek yılın sonuna */
 const btAyOk=m=>m>='2020-01'&&m<=(new Date().getFullYear()+1)+'-12';
-const btKatOf=x=>BT_KAT.find(k=>k[0]===x.k)||BT_KAT[BT_KAT.length-1];
+const btKatOf=x=>btKats().find(k=>k[0]===x.k)||BT_KAT[BT_KAT.length-1];
 
 /* ---------- Veri ---------- */
 /* Veritabanından gelen kaydı temizle: bozuk ya da başka aya ait kayıt atılır */
@@ -68,6 +72,13 @@ function btParseCfg(s){
   const l=o.lim&&typeof o.lim==='object'?o.lim:{},lk=l.k&&typeof l.k==='object'?l.k:{};
   o.lim={k:Object.fromEntries(Object.entries(lk).filter(([,v])=>ok(v)))};
   if(ok(l.t))o.lim.t=l.t;
+  if('kat' in o){
+    const k=o.kat&&typeof o.kat==='object'?o.kat:{},s=v=>typeof v==='string',sabit=i=>BT_KAT.some(b=>b[0]===i);
+    const e=(Array.isArray(k.e)?k.e:[]).filter((x,i,l)=>x&&s(x.i)&&/^[a-z0-9]{1,20}$/.test(x.i)&&!sabit(x.i)&&s(x.n)&&x.n.trim()&&l.findIndex(y=>y&&y.i===x.i)===i).slice(0,BT_KTOP)
+      .map(x=>Object.assign({i:x.i,n:x.n.trim().slice(0,BT_KN)},Number.isInteger(x.c)&&x.c>0&&x.c<TK_COL.length&&{c:x.c}));
+    const g=(Array.isArray(k.g)?k.g:[]).filter((i,n,l)=>i!=='diger'&&(sabit(i)||e.some(x=>x.i===i))&&l.indexOf(i)===n);
+    o.kat=Object.assign({},e.length&&{e},g.length&&{g});if(!e.length&&!g.length)delete o.kat;
+  }
   if('tek' in o){
     o.tek=(Array.isArray(o.tek)?o.tek:[]).filter((x,i,l)=>x&&typeof x.i==='string'&&/^[A-Za-z0-9-]{1,40}$/.test(x.i)&&ok(x.a)&&Number.isInteger(x.gn)&&x.gn>=1&&x.gn<=31&&
       typeof x.b==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(x.b)&&l.findIndex(y=>y&&y.i===x.i)===i).slice(0,BT_TMAX);
@@ -115,6 +126,7 @@ function btStart(uid){
     if(!ayni){btCfgRaw=c;btCfg=btParseCfg(c);btRender()}
     /* Ayar ekranı veri gelmeden açıldıysa boş kalan form şimdi dolar */
     if(ilk&&location.hash==='#btayar')btOpenAyar();
+    if(!ayni&&location.hash==='#btform')btFKUI();
     btSt();
   },hata));
   btUnsub.push(btRef.collection('ay').onSnapshot({includeMetadataChanges:true},q=>{
@@ -215,18 +227,18 @@ function btOzetHtml(o){
   return h;
 }
 function btKatHtml(o){
-  const lim=btLim().k||{},rows=BT_KAT.filter(([k])=>o.kat[k]||(lim[k]&&btM===btAyOf(today()))).sort((a,b)=>(o.kat[b[0]]||0)-(o.kat[a[0]]||0));
+  const lim=btLim().k||{},rows=btKats().filter(([k])=>o.kat[k]||(lim[k]&&btM===btAyOf(today()))).sort((a,b)=>(o.kat[b[0]]||0)-(o.kat[a[0]]||0));
   /* Sınırı aşılan ya da süzülen kategori kısa listede de görünür */
   const kisa=rows.filter(([k],i)=>i<BT_KILK||btKat===k||(lim[k]&&o.kat[k]>lim[k])),hep=btKHepsi||rows.length-kisa.length<2;
   return (hep?rows:kisa).map(([k,ad,c])=>{
     const a=o.kat[k]||0,l=lim[k];
     const sag=l?`${btSayi(a)} / ${btTutar(l)}`:btTutar(a),alt=l&&a>l?`<small class="btover">Sınırı ${btTutar(a-l)} aştın</small>`:'';
-    return `<button type="button" class="btk" data-btk="${k}" aria-pressed="${btKat===k}"><span class="btkr"><span class="dot" style="background:${c}"></span><span>${ad}</span><b class="num">${sag}</b></span>${btBar(a,l||o.top||1,c)}${alt}</button>`;
+    return `<button type="button" class="btk" data-btk="${k}" aria-pressed="${btKat===k}"><span class="btkr"><span class="dot" style="background:${c}"></span><span>${esc(ad)}</span><b class="num">${sag}</b></span>${btBar(a,l||o.top||1,c)}${alt}</button>`;
   }).join('')+(hep?'':`<button class="lk btkm" type="button" data-btkm>Tüm kategoriler (${rows.length})</button>`);
 }
 function btSatir(id,x){
   const k=btKatOf(x),ad=x.g?'Gelir':k[1],alt=[x.n&&ad,btTekOf(id)&&'her ay'].filter(Boolean).join(' · ');
-  return `<button type="button" class="btr" data-bte="${esc(id)}"><span class="dot" style="background:${x.g?'var(--acc)':k[2]}"></span><span class="btrt"><b>${esc(x.n||ad)}</b>${alt?`<small class="mute">${alt}</small>`:''}</span><b class="num${x.g?' btgel':''}">${x.g?'+':''}${btTutar(x.a)}</b></button>`;
+  return `<button type="button" class="btr" data-bte="${esc(id)}"><span class="dot" style="background:${x.g?'var(--acc)':k[2]}"></span><span class="btrt"><b>${esc(x.n||ad)}</b>${alt?`<small class="mute">${esc(alt)}</small>`:''}</span><b class="num${x.g?' btgel':''}">${x.g?'+':''}${btTutar(x.a)}</b></button>`;
 }
 function btGunAd(d){const t=today();return d===t?'Bugün':d===tkAdd(t,-1)?'Dün':tkLong(d)}
 function btListeHtml(o){
@@ -254,7 +266,7 @@ function btRender(){
   $('btMN').hidden=bu;
   $('btPrev').disabled=!btAyOk(btAyAdd(btM,-1));$('btNext').disabled=!btAyOk(btAyAdd(btM,1));
   $('btQF').hidden=!bu;$('btPbL').textContent='Tutar ('+btPb()+')';
-  $('btSum').innerHTML=btOzetHtml(o);
+  $('btSum').innerHTML=btOzetHtml(o);btQKUI();
   const tl=btBekleyen(btM);$('btTW').hidden=!tl.length;$('btTL').innerHTML=btTekHtml(tl);
   const kh=btKatHtml(o);
   $('btKW').hidden=!kh;$('btK').innerHTML=kh;
@@ -290,7 +302,13 @@ $('btTL').addEventListener('click',e=>{
 });
 
 /* ---------- Hızlı ekle: tutarı yaz, kategoriye dokun ---------- */
-$('btQK').innerHTML=BT_KAT.map(([k,ad,c])=>`<button type="button" data-btq="${k}"><span class="dot" style="background:${c}"></span>${ad}</button>`).join('');
+/* Kategoriler değişmedikçe yeniden çizilmez (dokunulan düğme odakta kalsın) */
+let btQKSon='';
+function btQKUI(){
+  const h=btKatAcik().map(([k,ad,c])=>`<button type="button" data-btq="${k}"><span class="dot" style="background:${c}"></span>${esc(ad)}</button>`).join('');
+  if(h!==btQKSon){btQKSon=h;$('btQK').innerHTML=h}
+}
+btQKUI();
 $('btQK').addEventListener('click',e=>{
   const b=e.target.closest('[data-btq]');if(!b||!btRef)return;
   const a=btPara($('btA').value),m=$('btQM');
@@ -319,7 +337,15 @@ function btTur(g){
 }
 const btTurG=()=>$('btFT').querySelector('[data-btt="1"]').classList.contains('on');
 $('btFT').addEventListener('click',e=>{const b=e.target.closest('[data-btt]');if(b)btTur(b.dataset.btt==='1')});
-$('btFK').innerHTML=BT_KAT.map(([k,ad])=>`<option value="${k}">${ad}</option>`).join('');
+let btFKSec=false; /* kullanıcı kategoriyi elle seçti */
+$('btFK').addEventListener('change',()=>{btFKSec=true});
+/* Formun kategori seçenekleri; gizli kategori sadece seçiliyse (kaydın kendi kategorisi) durur. kv yoksa ayar sonradan geldi: seçim korunur. */
+function btFKUI(kv){
+  const el=$('btFK'),x=btEdit&&btBul(btEdit);
+  if(kv)btFKSec=false;else kv=!btFKSec&&x&&x.k?btKatOf(x)[0]:el.value;
+  const ka=btKatAcik();
+  el.innerHTML=btKats().filter(k=>k[0]===kv||ka.some(a=>a[0]===k[0])).map(([k,ad])=>`<option value="${k}">${esc(ad)}</option>`).join('');el.value=kv;
+}
 function btOpenForm(){
   const x=btEdit&&btBul(btEdit),t=today(),ay=btM||btAyOf(t);
   if(!x)btEdit=null;
@@ -330,7 +356,7 @@ function btOpenForm(){
   $('btFA').value=btYaz(v.a);$('btFN').value=v.n||'';
   /* Yeni kayıtta gün: bu aydaysak bugün; geçmiş ayda o ayın son günü, gelecek ayda ilk günü */
   $('btFD').value=v.d||(ay===btAyOf(t)?t:ay<t?ay+'-'+tkDim(tkDate(ay+'-01')):ay+'-01');
-  $('btFK').value=btKatOf(v.k?v:{k:btKat||BT_KAT[0][0]})[0];
+  const ka=btKatAcik();btFKUI(btKatOf(v.k?v:{k:ka.some(k=>k[0]===btKat)?btKat:ka[0][0]})[0]);
   btTur(!!v.g);$('btFDel').hidden=!x&&!tk;$('btFDel').textContent=tk?'Tekrarı durdur':'Sil';
   btF0={gun:v.d?+v.d.slice(8):0,tek:!!(tk||x&&btTekOf(btEdit))};$('btFTek').checked=btF0.tek;
   if(!x&&!tk)setTimeout(()=>{if(location.hash==='#btform'&&!$('btForm').contains(document.activeElement))$('btFA').focus()},50);
@@ -373,21 +399,63 @@ function btCfgYaz(c){
   btCfg=c;btCfgRaw=JSON.stringify(c);btSonuc(btRef.set({v:1,t:Date.now(),cfg:btCfgRaw},{merge:true}));btRender();
 }
 $('btSP').innerHTML=Object.entries({BAM:'Konvertibl mark (KM)',EUR:'Euro (€)',TRY:'Türk lirası (₺)',USD:'ABD doları ($)',GBP:'Sterlin (£)',CHF:'İsviçre frangı (CHF)',RSD:'Sırp dinarı (RSD)'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('btSK').innerHTML=BT_KAT.map(([k,ad,c])=>`<label class="btsl"><span class="dot" style="background:${c}"></span><span>${ad}</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="15" data-btl="${k}" placeholder="Yok"></label>`).join('');
+/* Ayar ekranının taslağı, "Kaydet"e basılınca yazılır: btKD {e, g, l:{kategori: yazılan sınır}}; btKB: ekran açılırkenki {e, g}
+   (kaydederken sadece fark uygulanır, bu sırada başka cihazdan gelen kategori silinmesin) */
+let btKD={e:[],g:[],l:{}},btKB={e:[],g:[]},btKC=0;
+const btKopya=k=>({e:(k&&k.e||[]).map(x=>Object.assign({},x)),g:[...(k&&k.g||[])]});
+const btYeniMi=k=>btKD.e.some(x=>x.i===k)&&!btKB.e.some(x=>x.i===k);
+function btSKUI(){
+  $('btSK').innerHTML=btKatAcik(btKD).map(([k,ad,c])=>
+    `<div class="btsl"><span class="dot" style="background:${c}"></span>${btKD.e.some(x=>x.i===k)?`<input class="btsn" type="text" maxlength="${BT_KN}" autocomplete="off" data-btn="${k}" value="${esc(ad)}" aria-label="Kategori adı">`:`<span>${esc(ad)}</span>`}<input type="text" inputmode="decimal" autocomplete="off" maxlength="15" data-btl="${k}" value="${esc(btKD.l[k]||'')}" placeholder="Sınır yok" aria-label="${esc(ad)}: aylık sınır">${k==='diger'?'<span class="btsx"></span>':`<button type="button" class="x btsx" data-btx="${k}" aria-label="${esc(ad)} kategorisini ${btYeniMi(k)?'sil':'gizle'}">×</button>`}</div>`).join('');
+  const g=btKats(btKD).filter(([k])=>btKD.g.includes(k));
+  $('btSG').hidden=!g.length;$('btSGL').innerHTML=g.map(([k,ad])=>`<button type="button" class="lk" data-btac="${k}">+ ${esc(ad)}</button>`).join('');
+  for(const b of $('btSC').querySelectorAll('[data-btc]')){const on=+b.dataset.btc===btKC;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+}
+$('btSC').innerHTML=TK_COL.map((c,i)=>`<button type="button" data-btc="${i}" style="background:${c}" aria-label="${TK_COLN[i]}"></button>`).join('');
+$('btSC').addEventListener('click',e=>{const b=e.target.closest('[data-btc]');if(b){btKC=+b.dataset.btc;btSKUI()}});
+$('btSK').addEventListener('input',e=>{const {btn,btl}=e.target.dataset,x=btn&&btKD.e.find(y=>y.i===btn);if(x)x.n=e.target.value;if(btl)btKD.l[btl]=e.target.value});
+$('btSK').addEventListener('click',e=>{
+  const b=e.target.closest('[data-btx]');if(!b)return;const k=b.dataset.btx;
+  /* Kaydedilmiş kategori silinmez, gizlenir: eski kayıtlar adını korur. Yarım kalan ad değişikliği geri alınır. */
+  if(btYeniMi(k))btKD.e=btKD.e.filter(x=>x.i!==k);
+  else{const x=btKD.e.find(y=>y.i===k);if(x&&(!x.n.trim()||btAyniAd(x.n,k)))x.n=btKB.e.find(y=>y.i===k).n;btKD.g.push(k)}
+  btSKUI();
+});
+$('btSGL').addEventListener('click',e=>{const b=e.target.closest('[data-btac]');if(b){btKD.g=btKD.g.filter(k=>k!==b.dataset.btac);btSKUI()}});
+const btAyniAd=(a,k)=>{const b=t=>t.trim().toLocaleUpperCase('tr-TR');return btKats(btKD).some(x=>x[0]!==k&&b(x[1])===b(a))};
+/* Yeni ad kutusundaki kategoriyi taslağa ekle; hata metni ya da '' döner */
+function btKatEkle(){
+  const n=$('btSN').value.trim();if(!n)return 'Kategorinin adını yaz.';
+  if(btAyniAd(n))return `"${n}" zaten var.`;
+  if(btKD.e.filter(x=>!btKD.g.includes(x.i)).length>=BT_KMAX||btKD.e.length>=BT_KTOP)return `En fazla ${BT_KMAX} kategori eklenebilir. Kullanmadığın birini gizle ya da adını değiştir.`;
+  btKD.e.push(Object.assign({i:btNewId(),n:n.slice(0,BT_KN)},btKC&&{c:btKC}));$('btSN').value='';btKC=(btKC+1)%TK_COL.length;btSKUI();return '';
+}
+$('btSA').addEventListener('click',()=>{$('btSE2').textContent=btKatEkle()});
+$('btSN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('btSA').click()}});
 function btOpenAyar(){
   const l=btLim();
   $('btSE').textContent='';$('btSP').value=btCfg.pb||'BAM';$('btST').value=btYaz(l.t);
-  for(const i of $('btSK').querySelectorAll('[data-btl]'))i.value=btYaz((l.k||{})[i.dataset.btl]);
+  btKB=btKopya(btCfg.kat);btKD=Object.assign(btKopya(btCfg.kat),{l:Object.fromEntries(Object.entries(l.k||{}).map(([k,a])=>[k,btYaz(a)]))});btKC=btKD.e.length%TK_COL.length;
+  $('btSN').value='';$('btSE2').textContent='';btSKUI();
 }
 $('btSet').addEventListener('submit',e=>{
   e.preventDefault();if(btBitti)return;
   if(!btRef||!btMainOk){$('btSE').textContent='Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.';return}
+  /* Yazılıp "Ekle"ye basılmamış kategori de eklenir */
+  if($('btSN').value.trim()){const h=btKatEkle();$('btSE2').textContent=h;if(h){$('btSN').focus();return}}
+  for(const x of btKD.e){x.n=x.n.trim();if(!x.n||btAyniAd(x.n,x.i)){$('btSE').textContent=x.n?`"${x.n}" adında iki kategori olamaz.`:'Kategorinin adı boş olamaz.';const y=$('btSK').querySelector(`[data-btn="${x.i}"]`);if(y)y.focus();return}}
   /* Boş ya da 0 = sınır yok */
   let bad='';const oku=(i,ad)=>{const s=i.value.trim();if(!s||/^0+([.,]0+)?$/.test(s))return 0;const a=btPara(s);if(!a&&!bad)bad=ad;return a};
   const lim={k:Object.assign({},btLim().k)},t=oku($('btST'),'Aylık toplam');if(t)lim.t=t;
-  for(const i of $('btSK').querySelectorAll('[data-btl]')){const k=i.dataset.btl,a=oku(i,btKatOf({k})[1]);if(a)lim.k[k]=a;else delete lim.k[k]}
+  for(const i of $('btSK').querySelectorAll('[data-btl]')){const k=i.dataset.btl,a=oku(i,(btKats(btKD).find(x=>x[0]===k)||[])[1]);if(a)lim.k[k]=a;else delete lim.k[k]}
   if(bad){$('btSE').textContent=bad+' için geçerli bir tutar yaz. Örnek: 250';return}
-  btBitti=true;btCfgYaz(Object.assign({},btCfg,{pb:$('btSP').value,lim}));navDone('butce');
+  const son=btKopya(btCfg.kat),c=Object.assign({},btCfg,{pb:$('btSP').value,lim});
+  for(const x of btKD.e){const y=son.e.find(k=>k.i===x.i),b=btKB.e.find(k=>k.i===x.i);if(!b&&!y)son.e.push(x);else if(y&&b&&b.n!==x.n)y.n=x.n}
+  son.g=[...new Set([...son.g.filter(k=>!btKB.g.includes(k)||btKD.g.includes(k)),...btKD.g.filter(k=>!btKB.g.includes(k))])];
+  /* Gizlenen kategorinin sınırı da kalkar */
+  for(const k of son.g)delete lim.k[k];
+  c.kat=Object.assign({},son.e.length&&{e:son.e},son.g.length&&{g:son.g});if(!son.e.length&&!son.g.length)delete c.kat;
+  btBitti=true;btCfgYaz(c);navDone('butce');
 });
 
 /* ---------- Kayıt ---------- */
