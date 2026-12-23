@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.121.1 — 2026-12-23
+- Görünüm: küçük yazı düğmeleri (Not, Dinlenme, Bugüne dön, Tümünü göster, Etkinlik ekle…) bütün uygulamalarda aynı biçimde ve daha kolay dokunuluyor.
+- Silme düğmesi (×) daha belirgin ve her yerde aynı; tekrar kutuları büyüdü.
+
 ## 1.121.0 — 2026-12-23
 - Y Fit › Planımı ayarla kısaldı: Hedefler ve Haftalık program kapalı başlık oldu, kapalıyken özetleri görünüyor.
 - Antrenmanın içinde her hareket tek satır (set × tekrar); dokununca düzenleniyor.
