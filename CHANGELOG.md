@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.120.1 — 2026-12-23
+- Hesap ekranı kısaldı: Çıkış ve Görünüm üstte; Sorun bildir, Paylaş, Verilerim, Kullanımım ve Hesabı sil dokununca açılan başlıklar oldu.
+- Paylaş bölümünde QR kod ile açıklama yan yana, boşluk kalktı.
+
 ## 1.120.0 — 2026-12-23
 - Y Takvim › Liste: her hafta ya da her gün tekrarlanan etkinlik artık listeyi doldurmuyor. Önümüzdeki 7 günün hepsi, sonrasında sıradaki günleri görünür; "Tüm tekrarlar" ile hepsi açılır.
 - Aramada tekrarlanan etkinliğin son 2 ve sıradaki 2 günü önce gelir.
