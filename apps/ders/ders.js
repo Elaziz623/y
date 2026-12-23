@@ -56,7 +56,7 @@ const drNot=v=>v.h||drYaz(v.p);
 /* Şimdiki derste kendi sistemi sadece notu varken ve not aralığı ayardakinden farklıyken geçerlidir (geçme notu ayardan değişebilsin) */
 const drAralik=(a,b)=>!!a&&!!b&&a.k===b.k&&a.i===b.i;
 const drNsOf=id=>{const x=DR.d[id];return x&&x.ns&&(x.p||drOf('n',id).length&&!drAralik(x.ns,drCfg.ns))?x.ns:drCfg.ns};
-/* Dersin bütün notları bu sistemde de aynı anlama geliyor mu: sayılar aralıkta, harfler aynı sayıda */
+/* Dersin bütün notları bu sisteme yazılabilir mi: sayılar aralıkta, harfler aynı sayıda */
 const drUyar=(id,ns)=>drOf('n',id).every(([,v])=>v.p>=Math.min(ns.k,ns.i)&&v.p<=Math.max(ns.k,ns.i)&&(!v.h||(ns.h||[]).some(h=>h[0]===v.h&&h[1]===v.p)));
 
 /* ---------- Veri ---------- */
@@ -304,7 +304,7 @@ function drRenderDers(){
   $('drNL').innerHTML=n.map(([id,v])=>`<div class="drs"><span><b>${esc(v.a)}</b>${v.w?`<small class="mute">%${drYaz(v.w)}</small>`:''}</span><b class="num">${esc(drNot(v))}</b><button type="button" class="x" data-drns="${esc(id)}" aria-label="${esc(v.a)} notunu sil">×</button></div>`).join('');
   const ns=drNsOf(drId),ayri=!x.p&&ns&&drCfg.ns&&ns!==drCfg.ns;$('drNsY').hidden=!!ns;
   /* Şimdiki ders eski sisteminde kaldıysa söyle; notları ayardakine de uyuyorsa geçiş sun */
-  $('drNsE').hidden=!ayri;if(ayri){$('drNsT').textContent=`Bu ders ${drYaz(ns.k)}–${drYaz(ns.i)} not sisteminde, ayardaki ${drYaz(drCfg.ns.k)}–${drYaz(drCfg.ns.i)}.`;$('drNsB').hidden=!drUyar(drId,drCfg.ns)}
+  $('drNsE').hidden=!ayri;if(ayri){const b=drUyar(drId,drCfg.ns);$('drNsT').textContent=`Bu ders ${drYaz(ns.k)}–${drYaz(ns.i)} not sisteminde, ayardaki ${drYaz(drCfg.ns.k)}–${drYaz(drCfg.ns.i)}.`+(b?' Geçersen notlar çevrilmez, olduğu gibi kalır.':'');$('drNsB').hidden=!b}
 $('drNF').hidden=!ns;
   if(ns){$('drNPL').textContent=ns.h?'Not (harf ya da sayı)':`Not (${drYaz(ns.k)}–${drYaz(ns.i)})`;$('drNP').inputMode=ns.h?'text':'decimal'}
 }
@@ -353,6 +353,8 @@ $('drNF').addEventListener('submit',e=>{
   if(x.p&&!x.ns)ch.d={[id]:Object.assign({},x,{ns})};
   /* Şimdiki derste eski sistemden not kalmadıysa eski sistem de silinir; yoksa ilk yeni notla geri gelirdi */
   if(!x.p&&x.ns&&x.ns!==ns){const y=Object.assign({},x);delete y.ns;ch.d={[id]:y}}
+  /* Bekleyen "Geri al" not sistemini eskiye döndürebilir; yeni not ona uymayabilir */
+  $('undo').hidden=true;
   drPut(ch).then(ok=>{
     if(ok||drId!==id||location.hash!=='#drders'||$('drNA').value)return;
     $('drNA').value=n.a;$('drNP').value=drNot(n);$('drNW').value=drYaz(w);er(DR_RED);
@@ -445,10 +447,10 @@ $('drSet').addEventListener('submit',e=>{
   const h=drHarfOku($('drAH').value);
   if(!h||h.some(x=>x[1]<Math.min(k,i)||x[1]>Math.max(k,i)))return er('Harfleri "AA=4 BA=3,5" gibi, aralarında boşlukla yaz. Sayılar en kötü ve en iyi notun arasında olmalı.');
   const ns={k,i};if(g!==null)ns.g=g;if(h.length)ns.h=h;
-  /* Notu yeni sisteme uymayan ders eskisinde kalır (100 üzerinden 45, 4 üzerinden; harfli AA, 100 üzerinden sayılmasın).
+  /* Not aralığı değişince notu olan dersler eskisinde kalır: 2, 6–1'de iyi, 1–5'te kötüdür; notlar kendiliğinden çevrilemez. Kullanıcı isterse dersi tek tek geçirir (drNsB).
      Ders ve ayar tek yazmada gider: biri yazılıp öbürü kalırsa notlar yanlış okunurdu. */
   const d={};
-  for(const [id,x] of drSirali()){const e=drNsOf(id);if(e&&!drAralik(e,ns)&&!drUyar(id,ns))d[id]=Object.assign({},x,{ns:e})}
+  for(const [id,x] of drSirali()){const e=drNsOf(id);if(e&&!drAralik(e,ns)&&drOf('n',id).length)d[id]=Object.assign({},x,{ns:e})}
   drBitti=true;drCfg=Object.assign({},drCfg,{ns});drCfgRaw=JSON.stringify(drCfg);drPut({d},{cfg:drCfgRaw});
   navDone(navFrom==='drders'?'drders':'ders');
 });

@@ -332,7 +332,7 @@ test.describe('dolu hesap', () => {
     await expect(page.locator('#drBE')).toContainText('Bu adda');
   });
 
-  test('not sistemi değişince notu sığmayan ders eskisinde kalır, sığan yenisine geçer; geçme notu hepsinde değişir', async ({ page }) => {
+  test('not sistemi değişince notu olan ders eskisinde kalır, istenince geçer; geçme notu hepsinde değişir', async ({ page }) => {
     await page.goto('/#ders');
     await expect(page.locator('#drK .drk')).toHaveCount(2);
     const sec = async (k, i, g) => { await page.goto('/#drayar'); await page.fill('#drAK', k); await page.fill('#drAI', i); await page.fill('#drAG', g); await page.click('#drSet button[type=submit]'); await expect(page).toHaveURL(/#ders$/); };
@@ -341,8 +341,8 @@ test.describe('dolu hesap', () => {
     await page.click('#drK .drk >> text=Matematik');
     await expect(page.locator('#drNO')).toContainText('geçiyorsun'); // 5,5 ve geçme notu 5
     await page.goto('/#ders');
-    await sec('0', '6', '3'); // Matematik 5,5 sığar, Statik 9 sığmaz
-    expect(await page.evaluate(() => [drNsOf('mat').i, drNsOf('sta').i, DR.d.mat.ns])).toEqual([6, 10, undefined]);
+    await sec('0', '6', '3'); // notu olan ikisi de 5–10'da kalır
+    expect(await page.evaluate(() => [drNsOf('mat').i, drNsOf('sta').i, DR.d.mat.ns.k])).toEqual([10, 10, 5]);
     // Eski sisteminde kalan ders bunu söyler; notu ayardakine uyunca düğmeyle geçer
     await page.click('#drK .drk >> text=Statik');
     await expect(page.locator('#drNsT')).toHaveText('Bu ders 5–10 not sisteminde, ayardaki 0–6.');
@@ -353,13 +353,18 @@ test.describe('dolu hesap', () => {
     await page.click('#drNsB');
     await expect(page.locator('#drNsE')).toBeHidden();
     expect((await oku(page, 'd')).sta.ns).toBeUndefined();
+    // Yeni not eklenince geri alma kapanır (eski sisteme uymayabilir)
+    await expect(page.locator('#undo')).toBeVisible();
+    await page.fill('#drNA', 'Ödev');
+    await page.fill('#drNP', '2');
+    await page.click('#drNF button');
+    await expect(page.locator('#undo')).toBeHidden();
     await page.goto('/#ders');
-    await sec('0', '6', '3');
     await page.goto('/#drayar');
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
     const d = await oku(page, 'd');
-    expect([d.mat.ns.i, d.sta.ns.i]).toEqual([6, 10]);
+    expect([d.mat.ns.k, d.sta.ns.k]).toEqual([5, 0]);
   });
 
   test('harfli notu olan ders daha geniş aralığa geçince harfli sistemde kalır', async ({ page }) => {
