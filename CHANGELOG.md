@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.126.0 — 2026-12-23
+- Y Fit › Beslenme: yemek ekleme düğmeleri kalorinin hemen altında, kaydırmadan görünüyor.
+- Beslenme ekranı kısaldı: "Seçim kuralları" kapalı başlık altında, günlük satırları tek satır.
+
 ## 1.125.0 — 2026-12-23
 - Y Ders: iki haftada bir olan dersler programda sadece kendi haftasında görünür
 - Y Ders: dönemi bitirince dersler geçmiş dönemlere taşınır, program yeni döneme açılır, notlar kalır
