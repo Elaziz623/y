@@ -30,7 +30,8 @@ test('son 8 hafta hacmi, bu hafta farkı, tekrar yoksa gizli', async ({ page }) 
     save();
   });
   await expect(box).toBeVisible();
-  await expect(box).toContainText('Bu hafta şimdiye kadar 770 kg, geçen hafta 600 kg.');
+  await expect(box).toContainText('Bu hafta 770 kg, geçen hafta 600 kg');
+  await box.locator('summary').click();
   const cols = box.locator('.fwc');
   await expect(cols).toHaveCount(8);
   await expect(cols.nth(7)).toContainText('770');

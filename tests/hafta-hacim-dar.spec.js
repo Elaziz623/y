@@ -8,6 +8,7 @@ test.use({ viewport: { width: 360, height: 760 }, state: { user: { uid: 'u-recep
 test('hacim grafiğinin sütunları aynı hizada', async ({ page }) => {
   await page.clock.setFixedTime(SALI);
   await page.goto('/#gecmis');
+  await page.click('#ghHac summary');
   await expect(page.locator('.ghhac .fwc')).toHaveCount(8);
   const kutular = await page.locator('.ghhac .fwb').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }));
   expect(new Set(kutular.map(String)).size, JSON.stringify(kutular)).toBe(1);

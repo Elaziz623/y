@@ -19,20 +19,32 @@ test.describe('Antrenman geçmişi', () => {
       body: { '2026-12-02': J({ ag: { Squat: 90 } }) } }
   } } });
 
-  test('Son 12 hafta takvimi: antrenman günleri koyu, dokununca o gün seçilir', async ({ page }) => {
+  test('Ay takvimi: antrenman günleri dolu, aylar arasında gezilir, dokununca o gün listede açılır', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#gecmis');
     const tk = page.locator('#ghTk');
     await expect(tk).toBeVisible();
-    await expect(tk).toContainText('2 antrenman günü');
-    await expect(tk.locator('.ghtk > *')).toHaveCount(84);
-    await expect(tk.locator('[data-ghd]')).toHaveCount(2);
-    await expect(tk.locator('.tdy')).toHaveCount(1);
-    await expect(tk.locator('.fut')).toHaveCount(4); // Per–Paz
+    await expect(page.locator('#ghAyAd')).toHaveText('Aralık 2026');
+    await expect(tk).toContainText('1 antrenman günü');
+    await expect(tk.locator('.ghtk .num')).toHaveCount(31);
+    await expect(tk.locator('.ghtk > span:not(.num)')).toHaveCount(1); // 1 Aralık Salı
+    await expect(tk.locator('[data-ghd]')).toHaveCount(1);
+    await expect(tk.locator('.tdy')).toHaveText('9');
+    await expect(page.locator('#ghNext')).toBeDisabled();
+    await page.click('#ghPrev');
+    await expect(page.locator('#ghAyAd')).toHaveText('Kasım 2026');
+    // İlk antrenmanın ayından geriye gidilmez
+    await expect(page.locator('#ghPrev')).toBeDisabled();
+    await expect(tk.locator('.ghtk .num')).toHaveCount(30);
+    await expect(tk.locator('.tdy')).toHaveCount(0);
     const b = tk.locator('[data-ghd="2026-11-25"]');
     await expect(b).toHaveAttribute('aria-label', /: 4 set$/);
     await b.click();
     await expect(page.locator('#ghList .gh.on')).toHaveAttribute('data-gh', '2026-11-25');
+    const kutu = await b.boundingBox();
+    expect(Math.min(kutu.width, kutu.height)).toBeGreaterThanOrEqual(36);
+    await page.click('#ghNext');
+    await expect(page.locator('#ghAyAd')).toHaveText('Aralık 2026');
     // Hareket seçilince gizlenir
     await page.locator('#ghList .gh.on [data-ghx="Squat"]').click();
     await expect(tk).toBeHidden();
@@ -47,7 +59,7 @@ test.describe('Antrenman geçmişi', () => {
     const cards = page.locator('#ghList .gh');
     // Hiç seti işaretlenmemiş gün (26 Kasım) listede yok
     await expect(cards).toHaveCount(2);
-    await expect(page.locator('#ghSum')).toHaveText(/^Bu hafta: 0 \/ \d+ antrenman\. Seri: 2 hafta üst üste antrenman yaptın\. Son 4 hafta: 2 antrenman · 7 set\. Kg grafiği için antrenmanı aç, harekete dokun\.$/);
+    await expect(page.locator('#ghSum')).toHaveText(/^0 \/ \d+Bu hafta2 haftaÜst üste2 kezSon 4 hafta$/);
     const first = cards.first();
     await expect(first).toHaveAttribute('data-gh', '2026-12-02');
     await expect(first.locator('.ghh')).toContainText('2 Aralık Çarşamba');
@@ -75,10 +87,12 @@ test.describe('Antrenman geçmişi', () => {
     await page.click('[data-tkgo="gecmis"]');
     await expect(page).toHaveURL(/#gecmis$/);
     await expect(page.locator('#ghList .gh.on')).toHaveAttribute('data-gh', '2026-11-25');
-    // Ayrılınca vurgu kalkar
+    await expect(page.locator('#ghAyAd')).toHaveText('Kasım 2026');
+    // Ayrılınca vurgu kalkar, takvim bu aya döner
     await page.click('#cut nav a[data-v="bugun"]');
     await page.click('a[href="#gecmis"]');
     await expect(page.locator('#ghList .gh.on')).toHaveCount(0);
+    await expect(page.locator('#ghAyAd')).toHaveText('Aralık 2026');
   });
   test('harekete dokununca sadece o hareketin günleri ve kg grafiği; Antrenman\'daki rekor satırından da açılır', async ({ page }) => {
     await page.clock.install({ time: WED });
@@ -118,11 +132,11 @@ test.describe('Antrenman geçmişi uzun', () => {
   for (let i = 1; i <= 9; i++) { sets['2026-12-0' + i] = J({ Squat: [true, true, true] }); body['2026-12-0' + i] = J({ ag: { Squat: 80 + i } }); }
   test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, w: {}, data: '{}' }, [DOC + '/ay/2026-12']: { t: 9, sets, body } } } });
 
-  test('antrenmanlar kapalı satır; dokununca açılır, liste yeniden çizilince açık kalır; ilk 7 gün, gerisi düğmeyle', async ({ page }) => {
+  test('antrenmanlar kapalı satır; dokununca açılır, liste yeniden çizilince açık kalır; ilk 5 gün, gerisi düğmeyle', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#gecmis');
     const g = page.locator('#ghList .gh');
-    await expect(g).toHaveCount(7);
+    await expect(g).toHaveCount(5);
     // Sadece en son antrenman açık başlar
     await expect(page.locator('#ghList .gh[open]')).toHaveCount(1);
     await expect(g.first()).toHaveAttribute('open', '');
@@ -139,17 +153,6 @@ test.describe('Antrenman geçmişi uzun', () => {
     await expect(page.locator('#ghMore')).toBeHidden();
     await expect(g.nth(1).locator('.ghl')).toBeVisible();
   });
-
-  test('12 hafta takviminde antrenman gününün hemen yanına dokununca o gün açılır, uzağa dokununca bir şey olmaz', async ({ page }) => {
-    await page.clock.install({ time: WED });
-    await page.goto('/#gecmis');
-    const b = await page.locator('[data-ghd="2026-12-01"]').boundingBox(); // Salı; üstündeki Pazartesi (30 Kasım) boş
-    await page.mouse.click(b.x + b.width / 2, b.y - b.height * 6);
-    await expect(page.locator('#ghList .gh.on')).toHaveCount(0);
-    await page.mouse.click(b.x + b.width / 2, b.y - 6);
-    await expect(page.locator('#ghList .gh.on')).toHaveAttribute('data-gh', '2026-12-01');
-    await expect(page.locator('[data-gh="2026-12-01"] .ghl')).toBeVisible();
-  });
 });
 
 test.describe('Antrenman geçmişi eski gün', () => {
@@ -158,6 +161,8 @@ test.describe('Antrenman geçmişi eski gün', () => {
   test('takvimden eski bir gün açılınca "Daha eski antrenmanlar" ilk dokunuşta liste uzatır', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#gecmis');
+    await page.click('#ghPrev');
+    await page.click('#ghPrev');
     await page.click('[data-ghd="2026-10-30"]');
     await expect(page.locator('#ghList .gh')).toHaveCount(31);
     await page.click('#ghMore');
@@ -167,9 +172,16 @@ test.describe('Antrenman geçmişi eski gün', () => {
 
 test.describe('Antrenman geçmişi boş', () => {
   test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, w: {}, data: '{}' } } } });
-  test('yapılan antrenman yoksa açıklama görünür', async ({ page }) => {
-    await page.goto('/#gecmis');
+  test('yapılan antrenman yoksa açıklama ve bugünün antrenmanına giden düğme görünür', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    await page.click('#days button[data-d="5"]'); // başka bir gün seçiliyken de bugün açılır
+    await page.click('a[href="#gecmis"]');
     await expect(page.locator('#ghList')).toContainText('Henüz yapılmış antrenman yok');
     await expect(page.locator('#ghMore')).toBeHidden();
+    for (const i of ['#ghSum', '#ghTk', '#ghOz']) await expect(page.locator(i)).toBeHidden();
+    await page.click('#ghList a');
+    await expect(page.locator('#v-bugun')).toBeVisible();
+    expect(await page.evaluate(() => sel)).toBe(3);
   });
 });
