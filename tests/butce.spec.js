@@ -51,6 +51,7 @@ test.describe('boş hesap', () => {
   test('sınırlar: kaydedilir, kalan ve günlük tutar yazar, aşınca uyarır, silinebilir', async ({ page }) => {
     await page.goto('/#butce');
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await page.fill('#btST', 'yüz');
     await page.click('#btSet button[type=submit]');
     await expect(page.locator('#btSE')).toContainText('Aylık toplam');
@@ -70,6 +71,7 @@ test.describe('boş hesap', () => {
     await page.click('[data-btq="okul"]');
     await expect(page.locator('#btSum')).toHaveText(/Aylık sınırı 10\s€ aştın/);
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await expect(page.locator('#btST')).toHaveValue('100');
     await page.fill('#btST', '');
     await page.fill('[data-btl="yemek"]', '0');
@@ -155,6 +157,7 @@ test.describe('kayıtlı veri', () => {
     await expect(page).toHaveURL(/#butce$/);
     expect(await page.evaluate(p => JSON.parse(window.__fb.docs[p].h.y), AY + '2026-12')).toMatchObject({ a: 600, k: 'gelecekten' });
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await page.click('#btSet button[type=submit]');
     expect(await cfg(page)).toEqual({ pb: 'BAM', yeni: 'x', lim: { t: 50000, k: {} } });
   });
@@ -162,6 +165,7 @@ test.describe('kayıtlı veri', () => {
   test('kendi kategorisi: eklenir, kullanılır, adı değişir, kullanılmışsa gizlenir; hazır kategori gizlenip geri gelir', async ({ page }) => {
     await page.goto('/#butce');
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await expect(page.locator('#btST')).toHaveValue('500');
     await page.click('#btSA');
     await expect(page.locator('#btSE2')).toHaveText('Kategorinin adını yaz.');
@@ -194,6 +198,7 @@ test.describe('kayıtlı veri', () => {
     await expect(page.locator('#btK')).toContainText('Spor <b>x</b>');
     // Kullanılan kategori silinmez, gizlenir: kayıt adını korur ve düzenlenince kategorisi kalır
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await page.locator('.btsn').first().fill('Spor');
     await page.click(`[data-btx="${spor}"]`);
     await page.click('#btSet button[type=submit]');
@@ -212,6 +217,7 @@ test.describe('kayıtlı veri', () => {
     await page.click('#btBack');
     // Geri getir
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await page.click('[data-btac="giyim"]');
     await page.click(`[data-btac="${spor}"]`);
     await page.click('#btSet button[type=submit]');
@@ -224,6 +230,7 @@ test.describe('kayıtlı veri', () => {
     const yaz = kat => page.evaluate(([d, kat]) => window.__fb.put(d, { cfg: JSON.stringify({ pb: 'BAM', lim: { t: 50000, k: { market: 30000 } }, kat }) }, true), [DOC, kat]);
     await yaz({ e: [{ i: 'spor', n: 'Spor' }] });
     await page.click('#btGear');
+    await page.click('#btSKD summary');
     await page.click('[data-btx="market"]');
     await page.click('[data-btac="market"]');
     await expect(page.locator('[data-btl="market"]')).toHaveValue('300');
