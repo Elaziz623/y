@@ -11,9 +11,12 @@ test('ana menü: karşılama; ilk kayıttan sonra yerine Bugün kartı gelir', a
   await page.goto('/#ana');
   await expect(page.locator('#hIlk')).toContainText('Başlamak için bir uygulama seç.');
   await expect(page.locator('#hToday')).toBeHidden();
+  const aciklama = page.locator('#apps .tile').first().locator('span', { hasText: 'Antrenman, kilo ve menü' });
+  await expect(aciklama).toBeVisible();
   await page.evaluate(() => { S.w.push({ d: '2026-12-09', kg: 79.9 }); save(); });
   await expect(page.locator('#hTodayL')).toContainText('79,9 kg · bugün');
   await expect(page.locator('#hIlk')).toBeHidden();
+  await expect(aciklama).toBeHidden(); // uygulamaları tanıyor: kısa kartlar
 });
 
 test('Y Fit: programını hazırla düğmesi; boş grafikler gizli, ikinci tartıda grafik gelir', async ({ page }) => {

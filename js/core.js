@@ -79,6 +79,8 @@ function homeToday(){
   homeRows=rows;
   $('hToday').hidden=!rows.length;
   $('hIlk').hidden=!user||!!rows.length||!SUBS.every(s=>typeof s.bos!=='function'||s.bos());
+  /* Yeni kullanıcı büyük ve açıklamalı kartları görür; kayıt eklemiş olan (ya da veri yüklenirken) kısa olanları */
+  $('apps').classList.toggle('kisa',$('hIlk').hidden);
   $('hTodayL').innerHTML=rows.map((r,i)=>`<button type="button" class="htr" data-htr="${i}"><span class="mute">${esc(r.k)}</span><b>${esc(r.v)}</b></button>`).join('');
 }
 let homeRows=[];

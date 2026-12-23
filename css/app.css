@@ -77,6 +77,10 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 .tile .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgb(255 255 255/.2)}
 .tile b{font:700 26px/1.05 "Barlow Condensed",sans-serif}
 .tile span{font-size:14px}
+.grid.kisa{gap:10px}
+.kisa .tile,.kisa .tile:first-child:nth-last-child(odd){flex-direction:row;align-items:center;gap:8px;min-height:64px;padding:10px;border-radius:18px}
+.kisa .tile .ic{width:36px;height:36px;border-radius:10px;flex:none}.kisa .tile .ic svg{width:22px;height:22px}
+.kisa .tile b{font-size:21px;min-width:0}.kisa .tile .ic~span{display:none}
 
   .danger{border-color:var(--bad)}
   .dbtn{min-height:48px;border:0;border-radius:12px;background:var(--bad);color:#fff;font-weight:600;padding:0 18px}
