@@ -104,6 +104,7 @@ await t('başkasının dersine yazamaz', assertFails(setDoc(doc(B, 'users/a/apps
 await t('başkasının dersini okuyamaz', assertFails(getDoc(doc(B, 'users/a/apps/ders'))));
 await t('girişsiz ders okuyamaz', assertFails(getDoc(doc(N, 'users/a/apps/ders'))));
 await t('derste fazladan alan yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { ...dr, x: 1 })));
+await t('derste bilinmeyen alan yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, x: 1 })));
 await t('ders ayarı metin olmalı', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, cfg: {} })));
 await t('20000 karakterden uzun ders ayarı olmaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, cfg: 'x'.repeat(20001) })));
 await t('derste alt koleksiyon yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders/ay/2026-12'), { t: 1 })));
