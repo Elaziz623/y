@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.123.0 — 2026-12-23
+- Y Fit › Vücut ekranı kısaldı: haftalık ortalamalar, aylık özet ve tartı listesi kapalı başlıklar altında, özetleri açmadan görünür
+- Ölçülerden son 3 tanesi görünür, hepsi tek dokunuşla açılır
+
 ## 1.122.0 — 2026-12-23
 - Yeni uygulama Y Ders: haftalık ders programın, devamsızlığın ve sınav notların tek yerde
 - Programdaki derste "Gelmedim" düğmesi devamsızlığı kendisi sayar, hakkından kaç saat kaldığını gösterir
