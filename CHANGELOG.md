@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.128.0 — 2026-12-23
+- Y Fit › Antrenman: her setin tekrar kutusu kendi düğmesinin altında; dar ekranda 4 set de tek satıra sığıyor.
+- Y Fit › Antrenman: Değiştir, Not ve Dinlenme artık hareketin sağındaki "⋯" düğmesinde; ekran daha kısa ve sade.
+- Y Fit › Antrenman: dinlenme ve zorlanma önerileri en altta kapalı bir başlıkta.
+
 ## 1.127.1 — 2026-12-23
 - Bütün uygulamalarda başlıklar, yazı alanları ve ikincil düğmeler aynı boyda ve aynı görünümde.
 - Y Bütçe: başka cihazda silinen tekrarlı kaydı kaydetmek ikinci bir tekrar oluşturmuyor.
