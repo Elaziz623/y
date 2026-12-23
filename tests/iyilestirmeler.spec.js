@@ -44,6 +44,7 @@ test.describe('İyileştirmeler', () => {
     await page.evaluate(() => { for (let i = 1; i <= 20; i++) S.w.push({ d: '2026-11-' + String(i).padStart(2, '0'), kg: 80 + i / 10 }); save(); });
     await expect(page.locator('#wList li')).toHaveCount(7);
     await expect(page.locator('#wMore')).toHaveText('Tüm tartıları göster (20)');
+    await page.click('#wLs summary');
     await page.click('#wMore');
     await expect(page.locator('#wList li')).toHaveCount(20);
     await page.click('#wMore');

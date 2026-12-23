@@ -87,6 +87,8 @@ $('uyCard').addEventListener('click',e=>{
 /* ---------- Ölçüler ---------- */
 const OLID={bel:'olBel',gog:'olGog',kol:'olKol'};
 function olFill(){const o=bodyOf(syncDate('olDate'));for(const [k] of OLC){const v=vnum(o[k]);$(OLID[k]).value=v==null?'':String(v).replace('.',',')}}
+const OL_KISA=3; /* kapalıyken görünen ölçü sayısı */
+let olAll=false;
 function olRender(){
   syncDate('olDate');
   const days=Object.keys(S.body||{}).filter(d=>ISO.test(d)&&OLC.some(([k])=>vnum(bodyOf(d)[k])!=null)).sort();
@@ -98,7 +100,8 @@ function olRender(){
   const bs=days.filter(d=>vnum(bodyOf(d).bel)!=null),bh=bs.length?olBelBoy(bodyOf(bs[bs.length-1]).bel,olBoy()):null;
   $('olBH').hidden=bh==null;
   $('olBH').textContent=bh==null?'':'Bel / boy oranı: '+bh.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+(bh<0.5?' · 0,5’in altı, sağlıklı aralıkta.':' · Hedef 0,5’in altı (bel, boyunun yarısından az).');
-  $('olList').innerHTML=days.slice(-12).reverse().map(d=>{const o=bodyOf(d);
+  $('olMore').hidden=days.length<=OL_KISA;$('olMore').textContent=olAll?'Sadece son '+OL_KISA+' ölçüyü göster':'Tüm ölçüleri göster ('+days.length+')';
+  $('olList').innerHTML=(olAll?days:days.slice(-OL_KISA)).reverse().map(d=>{const o=bodyOf(d);
     return `<li><span><b>${esc(pretty(d))}</b><span class="mute num olv">${OLC.filter(([k])=>vnum(o[k])!=null).map(([k,l])=>esc(l)+' '+esc(cm(o[k]))).join(' · ')}</span></span><button class="x" type="button" data-oldel="${esc(d)}" aria-label="${esc(pretty(d))} ölçüsünü sil">×</button></li>`}).join('');
 }
 $('olDate').addEventListener('change',()=>{olFor=$('olDate').value+'|'+(S.t?1:0);olFill()});
@@ -114,6 +117,7 @@ $('olForm').addEventListener('submit',e=>{
   if(!any&&!OLC.some(([k])=>vnum(bodyOf(d)[k])!=null)){$('olErr').textContent='En az bir ölçü yaz.';return}
   $('olErr').textContent='';setBody(d,patch);
 });
+$('olMore').addEventListener('click',()=>{olAll=!olAll;olRender();if(!olAll)$('olSt').scrollIntoView({block:'nearest'})});
 $('olList').addEventListener('click',e=>{
   const b=e.target.closest('[data-oldel]');if(!b)return;
   const d=b.dataset.oldel,o=bodyOf(d),old={};for(const [k] of OLC)old[k]=vnum(o[k]);

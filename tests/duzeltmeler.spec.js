@@ -78,6 +78,7 @@ test.describe('Düzeltmeler', () => {
 
     await page.evaluate(() => { location.hash = 'kilo'; });
     await page.fill('#wIn', '80'); await page.click('#wForm button');
+    await page.evaluate(() => { document.getElementById('wLs').open = true; });
     await page.click('#wList [data-del]');
     await expect(page.locator('#wList li')).toHaveCount(0);
     await page.click('#undoB');
@@ -88,6 +89,7 @@ test.describe('Düzeltmeler', () => {
     await page.clock.install({ time: WED });
     await page.goto('/#kilo');
     await page.fill('#wIn', '80'); await page.click('#wForm button');
+    await page.evaluate(() => { document.getElementById('wLs').open = true; });
     await page.click('#wList [data-del]');
     await expect(page.locator('#undo')).toBeVisible();
     await page.clock.runFor(7000);

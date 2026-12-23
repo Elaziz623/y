@@ -346,8 +346,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .tarl .tq{width:72px;flex:none;text-align:center}
 .tarl li[hidden]{display:none}
 /* Vücut › Aylık özet */
-.aonav{display:flex;align-items:center;gap:6px;font-size:14px}
-.aonav .ghost{min-height:36px;min-width:36px;padding:0 10px}
+.aonav{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px}
+.aonav .ghost{min-height:44px;min-width:44px;padding:0 10px}
 .aonav b{min-width:110px;text-align:center}
 .aor{display:flex;flex-direction:column;gap:2px;padding:6px 0;font-size:14px}
 .fedit{flex-wrap:wrap}.fedit [data-fsv],.fedit [data-ftd]{order:2;flex:1 1 100%;min-height:44px}
@@ -386,3 +386,6 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .flist li.fgh h4{flex:1}
 .fgadd{min-height:36px;padding:0 10px;font-size:14px}
 .fedit #fO{flex:1;min-width:0}
+/* Vücut › geçmiş kartı: kapalı başlıklar (.acl, css/app.css) */
+#wGec .wl{margin:0}
+.wlb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

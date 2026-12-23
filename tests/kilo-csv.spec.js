@@ -15,6 +15,7 @@ test('tartı yokken düğme gizli; varken CSV iner', async ({ page }) => {
     S.body = { '2026-12-09': { bel: 86.5, su: 500 }, '2026-12-10': { kol: 35 } };
     save();
   });
+  await page.click('#wLs summary');
   await expect(page.locator('#wCsv')).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wCsv')]);
   expect(dl.suggestedFilename()).toBe('y-kilo-2026-12-10.csv');
