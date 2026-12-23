@@ -34,7 +34,7 @@ function suRender(){
   /* Son 7 gün (bugün dahil): su yazılan günlerin ortalaması ve hedefe ulaşılan gün; en az 2 gün yazılmışsa */
   const L=[];for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()-i);const v=vnum(bodyOf(fmt(x)).su)||0;if(v>0)L.push(v)}
   $('suW').hidden=L.length<2;
-  $('suW').textContent=L.length<2?'':'Son 7 gün: ortalama '+nf0(Math.round(L.reduce((a,b)=>a+b,0)/L.length/100)/10)+' L · hedefe ulaştığın gün '+L.filter(v=>v>=h).length+' / '+L.length+'.';
+  $('suW').textContent=L.length<2?'':'Son 7 gün: ortalama '+nf0(Math.round(L.reduce((a,b)=>a+b,0)/L.length/100)/10)+' L · hedefte '+L.filter(v=>v>=h).length+' / '+L.length+' gün';
 }
 const suAdd=n=>{const d=(typeof fDate!=='undefined'&&fDate)||today(),ml=Math.max(0,Math.min(10000,(vnum(bodyOf(d).su)||0)+n));setBody(d,{su:ml||null})};
 /* Beslenme'de gün değişince (food.js) su da o güne geçer */

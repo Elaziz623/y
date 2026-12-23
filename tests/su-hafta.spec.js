@@ -17,7 +17,7 @@ test('en az 2 gün yazılınca ortalama ve hedef günü', async ({ page }) => {
   await expect(w).toBeHidden();
   // 7 günden eski sayılmaz; hedef 2,5 L
   await page.evaluate(() => { S.body = { '2026-12-08': { su: 2500 }, '2026-12-05': { su: 1500 }, '2026-12-01': { su: 3000 } }; save(); });
-  await expect(w).toHaveText('Son 7 gün: ortalama 2 L · hedefe ulaştığın gün 1 / 2.');
+  await expect(w).toHaveText('Son 7 gün: ortalama 2 L · hedefte 1 / 2 gün');
   await page.locator('#suPlus').click(); // bugün 250 ml
-  await expect(w).toHaveText('Son 7 gün: ortalama 1,4 L · hedefe ulaştığın gün 1 / 3.');
+  await expect(w).toHaveText('Son 7 gün: ortalama 1,4 L · hedefte 1 / 3 gün');
 });
