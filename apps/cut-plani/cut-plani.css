@@ -28,7 +28,7 @@
 /* Set başına tekrar kutuları, set düğmelerinin altında */
 .rpr{margin-top:-4px}
 .rpl{flex:0 0 auto;width:99px;text-align:right;font-size:13px;color:var(--mute)}
-.rps input.rp{width:44px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
+.rps input.rp{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
 .rps input.rp::placeholder{color:var(--mute);opacity:.6}
 .rest{text-align:center;padding:28px 16px}.rest h2{font-size:36px;margin-bottom:8px}
 .rest .nextw{margin:14px auto 0;display:block;max-width:100%;font-size:15px}
@@ -43,7 +43,6 @@
 .fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .wl{list-style:none;padding:0;margin:14px 0 0}
 .wl li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
-.x{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:20px}
 .tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 14px}
 .tot b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
 .meal{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
@@ -110,6 +109,7 @@
 #cErr{flex:1 0 100%;margin:0;color:var(--bad);font-size:14px}#cErr:empty{display:none}
 
 /* ---------- Beslenme ---------- */
+.lk.ftoday[hidden]{display:none}
 .fdate{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
 .fdate h2{font-size:32px;text-align:center;flex:1}
 .fdate button{border:0;background:transparent;cursor:pointer}
@@ -151,7 +151,6 @@
 .fl b{overflow-wrap:anywhere}
 .favc{display:flex;gap:6px;align-items:center}
 .favc .btn{min-height:44px;padding:0 14px}
-.x.sure{color:var(--bad);font-size:14px;font-weight:600;width:auto;padding:0 8px}
 .fempty{display:block!important;border:0!important;font-size:14px}
 .fcam video{width:100%;max-height:260px;border-radius:12px;background:#000;object-fit:cover;margin-top:10px}
 .fres{margin-top:10px}
@@ -193,8 +192,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .hwarn{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--bad);color:var(--ink);font-size:14px}
 .hmode{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr)}
 .pair[hidden]{display:none}
-#fMacGo{display:inline-block;margin-top:8px;color:var(--acc);font-weight:600}
-#fMacGo[hidden]{display:none}
+#fMacGo{margin-top:8px}
 /* Haftalık plan */
 .flink{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 .hpg{font-size:15px;margin:14px 0 0;color:var(--mute)}
@@ -318,7 +316,6 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghx{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .ghl li.on .ghx>span:first-child{color:var(--acc);font-weight:600}
 .ghex{margin-bottom:12px;border-color:var(--acc)}
-.ghall{min-height:36px;padding:0 12px;font-size:13px}
 .ghchart{display:block;width:100%;height:auto;margin-top:8px}
 .agl{cursor:pointer}
 .ghl li:first-child{border-top:0}
@@ -358,13 +355,12 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghtk>*{display:block;aspect-ratio:1;border-radius:4px;background:var(--soft);border:0;padding:0;min-width:0;min-height:0}
 .ghtk .l1{background:color-mix(in srgb,var(--acc) 40%,var(--soft))}.ghtk .l2{background:color-mix(in srgb,var(--acc) 70%,var(--soft))}.ghtk .l3{background:var(--acc)}
 .ghtk .fut{background:transparent}.ghtk .tdy{outline:2px solid var(--ink);outline-offset:-2px}
-.fdate .fpick{position:relative;flex:1;display:block;cursor:pointer}
+.fdate .fpick{position:relative;flex:1;display:grid;align-items:center;min-height:44px;cursor:pointer}
 .fdate .fpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
-.ftoday{display:block;margin:-6px auto 8px;padding:0 8px}
-.ftoday[hidden]{display:none}
+.ftoday{display:flex;margin:-2px auto 10px}
 .uyw{height:110px}.uyw[hidden]{display:none}.fwb i.lo{opacity:.5}
 /* Antrenmanda hareketi değiştir */
-.exn .exsw{min-height:32px;padding:2px 0;margin-left:10px;font-size:14px;vertical-align:1px}
+.exn .exsw{margin:6px 0 0 6px}
 .swp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .swp[hidden]{display:none}
 .swp p{margin:0 0 8px}
@@ -374,7 +370,6 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .card.ex.exok{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .card.ex.exok .exn h3::after{content:"✓";display:inline-block;margin-left:8px;color:var(--acc);font-size:.8em;vertical-align:2px}
 /* Hareket notu */
-.exn .exsw+.exsw{margin-left:14px}
 .exnt{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:var(--soft);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .ntp{display:flex;gap:8px;margin-top:8px}
 .ntp[hidden]{display:none}

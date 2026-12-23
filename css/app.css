@@ -41,6 +41,16 @@ a.ghost{color:inherit}
 .fld input{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px}
 #aErr{color:var(--bad);font-size:14px;min-height:20px;margin:4px 0 10px}
 #aMsg{font-size:14px;margin:12px 0 0}
+/* Küçük yazı düğmesi (bütün uygulamalarda aynı): kart içindeki ikincil işler */
+.lk{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--soft);color:var(--acc);font-size:14px;font-weight:600;line-height:1.2;text-decoration:none}
+.lk[hidden]{display:none}
+/* Silme/kapatma düğmesi (×): 44 px dokunma alanı, çizilmiş çarpı. .sure: "Sil?" diye soran hali */
+.x{flex:none;vertical-align:middle;position:relative;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:0;padding:0}
+.x::before,.x::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;border-radius:1px;background:currentColor;transform:rotate(45deg)}
+.x::after{transform:rotate(-45deg)}
+.x:active{background:var(--soft)}
+.x.sure{color:var(--bad);font-size:14px;font-weight:600;width:auto;padding:0 8px}
+.x.sure::before,.x.sure::after{display:none}
 .link{background:none;border:0;color:var(--acc);font-weight:600;padding:12px 0;min-height:44px}
 
 #home{padding:0 0 40px}

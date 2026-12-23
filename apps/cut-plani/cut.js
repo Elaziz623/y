@@ -317,7 +317,7 @@ function renderWorkout(){
     const a=done[n]||[];tot+=s;
     let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<button class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="link exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}<button class="link exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${ntOf(n)?'düzenle':'ekle'}">Not</button><button class="link exsw" type="button" data-rx="${i}" aria-expanded="false" aria-label="${esc(n)}: dinlenme süresi">${restOf(n)!=null?esc(restLbl(restOf(n)))+' dinlenme':'Dinlenme'}</button></div><span class="num">${s} × ${esc(r)}</span></div>${ntOf(n)?`<p class="exnt">${esc(ntOf(n))}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(ntOf(n))}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div>${rxHtml(i,n)}<div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3>${yerTag(w.x[i])}${swOk(w,n)?`<button class="lk exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:''}<button class="lk exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${ntOf(n)?'düzenle':'ekle'}">Not</button><button class="lk exsw" type="button" data-rx="${i}" aria-expanded="false" aria-label="${esc(n)}: dinlenme süresi">${restOf(n)!=null?esc(restLbl(restOf(n)))+' dinlenme':'Dinlenme'}</button></div><span class="num">${s} × ${esc(r)}</span></div>${ntOf(n)?`<p class="exnt">${esc(ntOf(n))}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(ntOf(n))}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div>${rxHtml(i,n)}<div class="exr"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><div class="sets">${b}</div></div><div class="exr rpr"><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span><div class="sets rps">${rpInputs(i,n,s,r,date)}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p><div class="swp" data-swp="${i}" hidden></div></div>`;
   }).join('');
   }
   /* Bütün setleri biten hareketin kartı işaretlenir (kenarlık ve ✓): kalanlar bir bakışta görünür. Sadece gösterim. */
@@ -695,7 +695,7 @@ function ghRenderRek(t){
   box.innerHTML='<h3>Rekorlarım</h3><ul class="ghl">'+show.map(r=>{
     const yr=(r.d.slice(0,4)!==y&&r.y?` · bu yıl ${agKg(r.y)}`:'')+(r.e1?` · 1RM ~${agKg(r.e1)}`:'');
     return `<li><button type="button" class="ghx" data-ghx="${esc(r.n)}" aria-label="${esc(r.n)} geçmişi"><span>${esc(r.n)}</span><span class="num mute"><b>${esc(agKg(r.kg))}</b> · ${esc(agDay(r.d))}${r.d.slice(0,4)!==y?' '+esc(r.d.slice(0,4)):''}${esc(yr)}</span></button></li>`;
-  }).join('')+'</ul>'+(L.length>5?`<button type="button" class="ghost ghall" id="ghRekT" style="margin-top:6px">${ghRekAll?'Daha az göster':'Tümünü göster ('+L.length+')'}</button>`:'');
+  }).join('')+'</ul>'+(L.length>5?`<button type="button" class="lk" id="ghRekT" style="margin-top:6px">${ghRekAll?'Daha az göster':'Tümünü göster ('+L.length+')'}</button>`:'');
 }
 /* Seçili hareketin kg geçmişi: ag kayıtlarından çizgi grafik, ilk/son/rekor */
 function ghExHist(n){
@@ -735,7 +735,7 @@ function ghRenderEx(){
     const e1=ghE1(ghEx);
     body=`<p class="fsm" style="margin:6px 0 0">${esc(txt)}</p>${e1?`<p class="fsm" style="margin:4px 0 0">${esc(e1)}</p>`:''}${svg}`;
   }
-  box.innerHTML=`<div class="ghh"><b>${esc(ghEx)}</b><button type="button" class="ghost ghall" id="ghAll">Tüm antrenmanlar</button></div>${body}`;
+  box.innerHTML=`<div class="ghh"><b>${esc(ghEx)}</b><button type="button" class="lk" id="ghAll">Tüm antrenmanlar</button></div>${body}`;
 }
 function openGecmis(){
   if(ghFocus)ghOpen=new Set([ghFocus]);else if(ghEx)ghOpen=new Set();
