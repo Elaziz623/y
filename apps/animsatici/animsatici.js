@@ -248,7 +248,7 @@ function anRenderList(){
     const t=today(),late=items.filter(([,x])=>x.d<t),by={};
     for(const it of items)if(it[1].d>=t)(by[it[1].d]=by[it[1].d]||[]).push(it);
     h=anLateGroup(late);
-    for(const [d,arr] of Object.entries(by))h+=anGroup(tkLong(d)+(d===t?' · bugün':d===tkAdd(t,1)?' · yarın':''),arr.map(([id,x])=>anRow(id,x,true)));
+    for(const [d,arr] of Object.entries(by))h+=anGroup(tkLongY(d)+(d===t?' · bugün':d===tkAdd(t,1)?' · yarın':''),arr.map(([id,x])=>anRow(id,x,true)));
   }else if(key==='tum'){
     for(const Lx of anLists)h+=anGroup(Lx.n,items.filter(([,x])=>anLid(x)===Lx.id).map(([id,x])=>anRow(id,x,false)));
   }else if(key==='bugun'&&items.some(([,x])=>x.d<today())){
@@ -259,7 +259,7 @@ function anRenderList(){
     /* Tamamlanan: tamamlandığı güne göre başlıklar (Bugün, Dün, tarih) */
     const t=today(),y=tkAdd(t,-1),by={};
     for(const it of items){const d=fmt(new Date(it[1].ok));(by[d]=by[d]||[]).push(it)}
-    for(const [d,arr] of Object.entries(by))h+=anGroup(d===t?'Bugün':d===y?'Dün':tkLong(d),arr.map(([id,x])=>anRow(id,x,true)));
+    for(const [d,arr] of Object.entries(by))h+=anGroup(d===t?'Bugün':d===y?'Dün':tkLongY(d),arr.map(([id,x])=>anRow(id,x,true)));
   }else h=items.map(([id,x])=>anRow(id,x,!!smart)).join('');
   if(all>items.length)h+=`<button class="ghost anmore" type="button" data-anmore>Daha fazla göster (${all-items.length})</button>`;
   if(!items.length)h=`<p class="mute anempty">${key==='bitti'?'Tamamlanan anımsatıcı yok.':key==='bugun'?'Bugün için anımsatıcı yok.':'Burada anımsatıcı yok. Yukarıdan ekle.'}</p>`;
