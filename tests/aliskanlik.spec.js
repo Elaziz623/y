@@ -200,6 +200,29 @@ test.describe('dolu veri', () => {
     });
   });
 
+  test('hatırlatma: telefon takvimine tekrarlı etkinlik', async ({ page }) => {
+    const { readFileSync } = require('fs');
+    const indir = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.click('#alHB')]); return readFileSync(await d.path(), 'utf8'); };
+    await page.goto('/#aliskanlik');
+    await satir(page, 'Ders çalış').locator('.alb').click();
+    await page.click('#alHD summary');
+    await page.fill('#alHS', '09:00'); // bugün (çarşamba) geçti: cumadan başlar
+    let t = await indir();
+    expect(t).toContain('DTSTART:20261225T090000');
+    expect(t).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR');
+    expect(t).toContain('BEGIN:VALARM');
+    await expect(page.locator('#alHM')).toContainText('Pzt, Çar, Cum günleri 09:00');
+    await page.click('#alBack');
+    await satir(page, 'Kitap oku').locator('.alb').click();
+    await expect(page.locator('#alHB')).toBeHidden();
+    await page.click('#alHD summary');
+    await expect(page.locator('#alHM')).toContainText('Y kapalıyken');
+    await page.fill('#alHS', '21:30');
+    t = await indir();
+    expect(t).toContain('DTSTART:20261223T213000');
+    expect(t).toContain('RRULE:FREQ=DAILY');
+  });
+
   test('ana menü satırı; gece yarısı yeni gün', async ({ page }) => {
     await page.goto('/#ana');
     await expect(page.locator('#hTodayL')).toContainText('0 / 4 · sıradaki Su iç');
