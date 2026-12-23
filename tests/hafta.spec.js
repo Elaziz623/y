@@ -29,11 +29,15 @@ test.describe('Haftalık plan', () => {
     await page.selectOption('#hpOg', '5');
     await page.fill('#hpNot', 'balık sevmem');
     // Yaşam koşulları: yurtta, mutfak yok
+    await expect(page.locator('#hpKosS')).toHaveText('Tam mutfak · buzdolabı var · 20 dk · bütçe orta');
+    await expect(page.locator('#hpMt')).toBeHidden();
+    await page.click('#hpKos summary');
     await page.selectOption('#hpMt', 'yok');
     await expect(page.locator('#hpSrW')).toBeHidden();
     await page.selectOption('#hpBz', 'kucuk');
     await page.check('[data-hpdis="Öğle"]');
     await page.selectOption('#hpBt', 'dusuk');
+    await expect(page.locator('#hpKosS')).toHaveText('Mutfak yok · küçük buzdolabı · dışarıda: öğle · bütçe düşük');
     await page.fill('#hpSev', 'mantar');
     await page.click('#hpGo');
     await expect(page.locator('#hpMeals li')).toHaveCount(4);

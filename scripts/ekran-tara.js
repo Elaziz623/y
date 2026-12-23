@@ -17,7 +17,7 @@ const ACILAN = {
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
   'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
-  'ders+ders': ['ders', '#drK .drk'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'btayar+kategori': ['btayar', '#btSKD summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA']
+  'ders+ders': ['ders', '#drK .drk'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'hafta+form': ['hafta', '#hpRedo'], 'btayar+kategori': ['btayar', '#btSKD summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA']
 };
 const YUKSEKLIK = 760;
 
@@ -30,6 +30,11 @@ function ornekVeri(simdi) {
   for (let i = -60; i <= 0; i += 2) w[gun(i)] = Math.round((84 - i * 0.06 + Math.sin(i) * 0.4) * 10) / 10;
   docs[kok + 'cutplan'] = { v: 2, t: 1, w, kg: JSON.stringify({ Squat: 80, 'Leg press': 120, 'Barbell row': 55 }), foods: JSON.stringify([
     { id: 'a', n: 'Yulaf, süt, muz', d: '80 g yulaf', kcal: 520, p: 22, c: 80, f: 10 }, { id: 'b', n: 'Tavuk pilav', d: '200 g tavuk', kcal: 650, p: 50, c: 70, f: 14 }]) };
+  // Dolu haftalık plan: 7 gün, 5 öğün, market listesi
+  const ogun = [['Kahvaltı', 'Yulaf lapası, muz ve yoğurt', '80 g yulaf, 1 muz, 150 g yoğurt', 560, 28, 84, 11], ['Öğle', 'Tavuklu pilav ve mevsim salatası', '180 g tavuk göğsü, 90 g pirinç, salata', 690, 52, 78, 15, 1], ['Akşam', 'Fırında somon, patates ve brokoli', '160 g somon, 250 g patates, 150 g brokoli', 640, 44, 52, 26], ['Ara öğün', 'Lor peyniri ve elma', '200 g lor, 1 elma', 260, 27, 28, 4]];
+  const liste = [['Tavuk göğsü', 'Et ve balık', '900 g', 'Pileća prsa'], ['Somon', 'Et ve balık', '480 g', 'Losos'], ['Lor peyniri', 'Süt ve yumurta', '1 kg', 'Svježi sir'], ['Yoğurt', 'Süt ve yumurta', '1 kg', 'Jogurt'], ['Yulaf', 'Ekmek ve tahıl', '560 g', 'Zobene pahuljice'], ['Pirinç', 'Ekmek ve tahıl', '630 g', 'Riža'], ['Muz', 'Sebze ve meyve', '7 adet', 'Banane'], ['Elma', 'Sebze ve meyve', '7 adet', 'Jabuke'], ['Patates', 'Sebze ve meyve', '1,5 kg', 'Krompir'], ['Brokoli', 'Sebze ve meyve', '900 g', 'Brokula'], ['Zeytinyağı', 'Diğer', '250 ml', 'Maslinovo ulje']];
+  docs[kok + 'cutplan'].hplan = JSON.stringify({ d: gun(-2), t: 1, n: 1, u: 'BA', og: 4, g: [0, 1, 2, 3, 4, 5, 6].map(() => ogun.map(([o, n, i, kcal, p, c, f, x]) => ({ o, n, i, kcal, p, c, f, ...(x && { x }) }))),
+    l: liste.map(([n, g, m, bs], i) => ({ n, g, m, bs, ...(i < 3 && { a: 1 }) })), not: 'Tavuğu iki seferde pişirip buzdolabında saklayabilirsin.' });
   for (let i = -60; i <= 0; i++) {
     const d = gun(i), yol = kok + 'cutplan/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, log: {}, sets: {}, meals: {}, body: {} };
     const kayit = (id, n, q, kcal, p, c, f, o) => ({ id: id + (i + 60), n, q, kcal, p, c, f, src: 'fav', o });

@@ -27,7 +27,10 @@ const HP_DIS=['Kahvaltı','Öğle','Akşam'];
 const HP_O0={mt:'tam',bz:'var',dis:[],bt:'orta',sr:20,sev:''};
 const hpLbl=(L,v)=>{const x=L.find(k=>k[0]===v);return x?x[1]:''};
 const hpSelH=(id,label,L,v)=>`<label class="fld">${label}<select id="${id}" class="fsel" style="display:block;width:100%;margin-top:4px">${L.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
-let hpSel=0,hpForm=false,hpBusy=false,hpMsg='',hpDraft=null;
+/* Kapalı "Yaşam koşulların" başlığının özeti */
+const hpKosTxt=O=>[({tam:'Tam mutfak',mikro:'Mikrodalga ya da su ısıtıcısı',yok:'Mutfak yok'})[O.mt],({var:'buzdolabı var',kucuk:'küçük buzdolabı',yok:'buzdolabı yok'})[O.bz],O.mt==='yok'?'':O.sr+' dk',O.dis.length?'dışarıda: '+O.dis.join(', ').toLocaleLowerCase('tr-TR'):'','bütçe '+hpLbl(HP_BT,O.bt).toLocaleLowerCase('tr-TR')].filter(Boolean).join(' · ');
+/* hpSel: seçili gün 0–6; null = bugün (sayfa açılırken plan henüz gelmemiş olabilir) */
+let hpSel=null,hpForm=false,hpBusy=false,hpMsg='',hpDraft=null;
 
 const hpAdd=(d,n)=>{const [y,m,x]=d.split('-').map(Number);return fmt(new Date(y,m-1,x+n))};
 const hpDays=(a,b)=>{const p=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
@@ -76,7 +79,7 @@ function hpInfo(c,start,og,fav,note,ul,O){
   return o;
 }
 
-function openHafta(){hpForm=false;hpMsg='';hpDraft=null;const i=hpIdx();hpSel=i<0?0:i;renderHafta()}
+function openHafta(){hpForm=false;hpMsg='';hpDraft=null;hpSel=null;renderHafta()}
 function renderHafta(){
   const el=$('hpBody');if(!el||!$('v-hafta').classList.contains('on'))return;
   /* Form açıkken kayıt/yenileme olursa yazılanlar kaybolmasın */
@@ -94,14 +97,15 @@ function renderHafta(){
       <a class="lk" href="#ayarlar">Hedefleri değiştir</a>
       <label class="fld" style="margin-top:12px">Hangi ülkede alışveriş yapıyorsun?<select id="hpUl" class="fsel" style="display:block;width:100%;margin-top:4px">${HP_UL.map(([k,l])=>`<option value="${k}"${k===d.ul?' selected':''}>${l}</option>`).join('')}<option value="x"${HP_UL.some(u=>u[0]===d.ul)?'':' selected'}>Başka ülke…</option></select></label>
       <label class="fld" id="hpUlX"${HP_UL.some(u=>u[0]===d.ul)?' hidden':''}>Ülke adı<input id="hpUlT" maxlength="40" autocomplete="off" value="${HP_UL.some(u=>u[0]===d.ul)?'':esc(d.ul)}" placeholder="Örn. İsviçre"></label>
-      <h4 class="hpg" style="margin:4px 0 8px">Yaşam koşulların</h4>
+      <label class="fld">Yemediğin ya da alerjin olanlar (isteğe bağlı)<input id="hpSev" maxlength="150" autocomplete="off" value="${esc(O.sev)}" placeholder="Örn. balık, mantar, laktoz"></label>
+      <label class="fld">Günde kaç öğün?<select id="hpOg" class="fsel" style="display:block;width:100%;margin-top:4px">${HP_OG.map(([v,l])=>`<option value="${v}"${v===d.og?' selected':''}>${l}</option>`).join('')}</select></label>
+      <details class="acl hpkos" id="hpKos"${d.ac?' open':''}><summary><b>Yaşam koşulların</b><span class="mute" id="hpKosS">${esc(hpKosTxt(O))}</span></summary><div class="aclb">
       ${hpSelH('hpMt','Mutfağın nasıl?',HP_MT,O.mt)}
       ${hpSelH('hpBz','Buzdolabın var mı?',HP_BZ,O.bz)}
       <div id="hpSrW"${O.mt==='yok'?' hidden':''}>${hpSelH('hpSr','Bir öğünü hazırlamaya ne kadar ayırabilirsin?',HP_SR,O.sr)}</div>
       <div class="fld">Dışarıda yediğin öğünler <span class="mute">(yemekhane, kantin, restoran)</span><div class="hpdis">${HP_DIS.map(m=>`<label class="ck2"><input type="checkbox" data-hpdis="${m}"${O.dis.includes(m)?' checked':''}> ${m}</label>`).join('')}</div></div>
       ${hpSelH('hpBt','Bütçen',HP_BT,O.bt)}
-      <label class="fld">Yemediğin ya da alerjin olanlar (isteğe bağlı)<input id="hpSev" maxlength="150" autocomplete="off" value="${esc(O.sev)}" placeholder="Örn. balık, mantar, laktoz"></label>
-      <label class="fld">Günde kaç öğün?<select id="hpOg" class="fsel" style="display:block;width:100%;margin-top:4px">${HP_OG.map(([v,l])=>`<option value="${v}"${v===d.og?' selected':''}>${l}</option>`).join('')}</select></label>
+      </div></details>
       ${hasFav?`<label class="ck2" style="margin-bottom:8px"><input type="checkbox" id="hpFav"${d.fav?' checked':''}> <span>Yemeklerimden uygun olanları plana kat<br><span class="mute fsm">Hedefine uyanlardan birkaçı seçilir.</span></span></label>`:''}
       <label class="fld">Not (isteğe bağlı)<textarea id="hpNot" rows="3" maxlength="300" placeholder="Örn. sabahları çok aç olmam, akşam antrenmandan sonra yerim">${esc(d.nt)}</textarea></label>
       <div class="${redo?'f2':''}"><button class="btn" type="button" style="width:100%" id="hpGo"${hpBusy?' disabled':''}>${hpBusy?'Hazırlanıyor…':'Planı hazırla'}</button>${redo?'<button class="ghost" type="button" id="hpCancel">Vazgeç</button>':''}</div>
@@ -110,7 +114,7 @@ function renderHafta(){
     </div>`+back;
     return;
   }
-  hpSel=Math.min(6,Math.max(0,hpSel));
+  hpSel=Math.min(6,Math.max(0,hpSel==null?i:hpSel));
   const day=P.g[hpSel]||[],wd=hpWd(P.d,hpSel),s=sums(day);
   const done=new Set(dayLog(today()).filter(e=>e.src==='plan').map(e=>e.n));
   const chips=P.g.slice(0,7).map((_,k)=>{const dd=hpAdd(P.d,k);return `<button type="button" class="pday${k===hpSel?' on':''}" data-hpd="${k}" aria-pressed="${k===hpSel}"><b>${SHORT[hpWd(P.d,k)]}</b>${k===i?'Bugün':+dd.slice(8)}</button>`}).join('');
@@ -166,12 +170,13 @@ $('hpBody').addEventListener('click',async e=>{
 });
 /* Seçili ülke: kod (BA, TR…) ya da "Başka ülke" için yazılan ad */
 function hpFormVals(){
-  return {ul:hpUlVal(),og:+$('hpOg').value||4,fav:$('hpFav')?$('hpFav').checked:false,nt:$('hpNot').value,
+  return {ul:hpUlVal(),og:+$('hpOg').value||4,fav:$('hpFav')?$('hpFav').checked:false,ac:$('hpKos').open,nt:$('hpNot').value,
     o:{mt:$('hpMt').value,bz:$('hpBz').value,sr:+$('hpSr').value||20,bt:$('hpBt').value,sev:$('hpSev').value.trim().slice(0,150),
       dis:HP_DIS.filter(m=>{const c=document.querySelector(`[data-hpdis="${m}"]`);return c&&c.checked})}};
 }
 function hpUlVal(){const v=$('hpUl')?$('hpUl').value:'';return v==='x'?String($('hpUlT').value||'').trim().slice(0,40):v}
 $('hpBody').addEventListener('change',e=>{
+  if(e.target.closest('#hpKos'))$('hpKosS').textContent=hpKosTxt(hpFormVals().o);
   if(e.target.id==='hpMt'){$('hpSrW').hidden=e.target.value==='yok';return}
   if(e.target.id==='hpUl'){$('hpUlX').hidden=e.target.value!=='x';if(e.target.value==='x')$('hpUlT').focus();return}
   const c=e.target.closest('[data-hpl]');if(!c||!S.hplan||!Array.isArray(S.hplan.l))return;
