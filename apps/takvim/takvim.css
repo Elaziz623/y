@@ -32,8 +32,10 @@
 .tkg .ch.hol{background:transparent;color:var(--bad);padding:0}
 .tkg .more{font-size:10px;color:var(--mute);text-align:left;padding-left:2px}
 .tkg b.fit,.tkleg b{display:inline-block;width:6px;height:6px;border-radius:1px;background:var(--ink)}
-.tkev.tkanev{border-left-width:1px;padding-left:17px}
-.tkanev{cursor:pointer}.tkanev .anck{width:44px;height:44px;margin:-6px -10px -6px -12px;align-self:center}
+.tkev.tkanev{border-left-width:1px;border-left-color:transparent;padding-left:17px}
+/* İşaret saat sütununda, saat sağda: başlıklar etkinliklerle aynı hizada başlar */
+.tkev.tkanev .tm{order:1;width:auto}.tkanev .tm:empty{display:none}
+.tkanev{cursor:pointer}.tkanev .anck{width:44px;height:44px;margin:-6px 25px -6px -11px;align-self:center}
 .tkanev button.tb{border:0;background:none;padding:0;margin:0;text-align:left;color:inherit;font:inherit;min-width:0}
 .tkg i.anm,.tkleg i.anm{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--acc);box-sizing:border-box}
 .tkleg{display:flex;align-items:center;gap:4px 14px;font-size:12px;margin:8px 0 0}
