@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.139.1 — 2026-12-23
+- Y Fit: Plan ekranı yarıya indi; düzenleme düğmeleri üstte, kas grubu setleri ve kurallar kapalı başlık altında
+- Y Fit: örnek plan kullanılıyorsa Plan ekranı bunu söyler ve "Yeni program" öne çıkar
+
 ## 1.139.0 — 2026-12-23
 - Y Alışkanlık: "Hatırlatma" ile saat seç, alışkanlık telefonunun takvimine tekrarlı ve alarmlı eklensin
 
