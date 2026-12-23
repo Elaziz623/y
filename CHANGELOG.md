@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.138.3 — 2026-12-23
+- Y Bütçe: hızlı eklemede en çok kullandığın 6 kategori önde, gerisi "Tümü" altında
+- Y Bütçe: ayarlarda kategoriler kapalı başlık altında, ekran yarıya indi
+
 ## 1.138.2 — 2026-12-23
 - Y Ders: dersler tek kartta kısa satırlar; devamsızlık çubuğu hakkın yarısı dolunca çıkar, genel ortalama aynı kartta
 
