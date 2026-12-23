@@ -74,3 +74,28 @@
 #drGec .drk{box-shadow:none;border-color:var(--line)}
 .drfc{margin-top:16px}
 .drnse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0;font-size:15px}
+.droh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 8px}
+.droh .sh{margin:0}
+#drOAdd{min-height:40px}
+.dro{display:flex;align-items:center;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:2px 12px 2px 0;margin-bottom:8px}
+#v-drders .dro{box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding-right:0}
+.drok{flex:none;width:48px;height:52px;border:0;background:none;display:grid;place-items:center;padding:0}
+#v-drders .drok{width:40px;justify-items:start}
+.drok::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--c);box-sizing:border-box}
+.drsnv::before{border:0;width:14px;height:14px;border-radius:4px;background:var(--c);transform:rotate(45deg);margin-left:4px}
+#v-drders .drsnv::before{margin-left:4px}
+.dro.bitti .drok:not(.drsnv)::before{background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.dro.bitti .drob b{text-decoration:line-through;color:var(--mute)}
+.drob{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:52px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0}
+.drob b{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+#dr .drob small{margin-top:2px;font-size:13px;overflow-wrap:anywhere}
+.drbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.drbt .lk{min-height:40px}
+.seg.drtur{grid-template-columns:1fr 1fr;margin:0 0 14px}
+.drr{flex-wrap:wrap}
+.drr .drrb{flex:1 1 0}
+.drmn{flex:none;width:40px;height:44px;margin:0 -8px 0 -4px;border:0;background:none;color:var(--mute);font-size:22px;line-height:1}
+.drmnl{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 8px 12px}
+.drr .drmnl .lk{min-height:40px}
+.drr.yok .drrb{color:var(--mute)}
+.drr.yok .drrs,.drr.yok .drrt>b{text-decoration:line-through}
