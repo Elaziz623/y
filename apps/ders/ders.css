@@ -1,0 +1,76 @@
+/* Y Ders stilleri: gün şeridi, ders satırları, ders kartları, devamsızlık ve not listeleri, form.
+   Form öğeleri Y Takvim'in (tk2, tkbtns, tkcols, tkdel, tknote) ve Y Anımsatıcı'nın (anerr) sınıflarını da kullanır.
+   Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
+#dr{padding-bottom:40px;--acc:light-dark(#be185d,#ff9ec4);--on:light-dark(#ffffff,#4a0a26);--soft:light-dark(#fce4ee,#4d1c33);--hd:light-dark(#be185d,#831843)}
+#dr header .top{display:flex;align-items:center;gap:2px}
+#dr header h1{font-size:40px;flex:1}
+#dr header .sub{font-size:14px;min-height:21px}
+#dr .round{border:0;background:none}
+#dr [hidden]{display:none}
+#dr select{display:block;width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+#dr .fld select{margin-top:4px}
+#dr .dot{width:12px;height:12px;border-radius:50%;flex:none}
+#dr a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#v-drform h2,#v-drayar h2{font-size:30px;margin-bottom:12px}
+#v-drform h3{font-size:20px;margin:4px 0 8px}
+.drbos{text-align:center}
+.drbos p{margin:0 0 14px}
+.drh{display:flex;align-items:center;gap:4px;margin:0 0 8px}
+.drh h2{flex:1;font-size:26px;text-align:center}
+.drgun{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.drgun button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border:1px solid transparent;border-radius:14px;background:var(--card);box-shadow:var(--sh);padding:8px 0;font-size:13px;color:var(--ink)}
+.drgun b{font-size:18px;font-weight:600}
+.drgun i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.drgun i.yok{visibility:hidden}
+.drgun .bu{border-color:var(--acc)}
+.drgun .on{background:var(--acc);color:var(--on)}
+.drgun .on i{background:var(--on)}
+.drb{font-size:22px;margin:20px 0 8px}
+.drempty{margin:8px 0;font-size:15px}
+.drr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);border-left:5px solid var(--c);padding:4px 12px 4px 0;margin-bottom:8px}
+.drr.gecti .drrb{color:var(--mute)}
+.drrb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0 4px 12px}
+.drrs{display:flex;flex-direction:column;font-size:14px;flex:none}
+.drrs b{font-size:16px;font-weight:600}
+.drrt{min-width:0;display:flex;flex-direction:column}
+.drrt b{font-weight:600;overflow-wrap:anywhere}
+.drrt small{font-size:13px;overflow-wrap:anywhere}
+.drsu{color:var(--acc);font-weight:700}
+.drr .lk{flex:none;min-height:44px}
+.drr .dry{background:var(--bad);color:var(--card)}
+.drk{display:block;width:100%;background:var(--card);border:1px solid transparent;border-radius:14px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:8px;text-align:left;color:var(--ink);min-height:52px}
+.drkr{display:flex;align-items:center;gap:10px}
+.drkr b{flex:1;font-weight:600;overflow-wrap:anywhere}
+.drort{font-size:18px;font-weight:600}
+.drk small{display:block;margin-top:4px;font-size:13px}
+.drbar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.drbar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.drbar.over i{background:var(--bad)}
+.drover{color:var(--bad);font-weight:600}
+.drgo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-weight:600}
+.drgo small{display:block;font-weight:400;font-size:13px}
+.drgo b{font-size:26px}
+.drdh{display:flex;align-items:center;gap:10px}
+.drdh h2{flex:1;min-width:0;font-size:28px;overflow-wrap:anywhere}
+.drds p{margin:6px 0 0;font-size:15px}
+.drkart{margin-top:12px}
+.drkart h3{font-size:22px;margin-bottom:4px}
+.drkart p{margin:8px 0;font-size:15px}
+.drkart small{display:block;font-size:14px;margin-top:4px}
+.drkart form{margin-top:12px}
+.drkart>.lk{margin-top:10px}
+.drkart .btn{width:100%}
+.drbig{display:block;font:700 46px/1.05 "Barlow Condensed",sans-serif}
+.drs{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
+.drs>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.drs b{font-weight:600}
+.drs small{font-size:13px;margin-top:2px}
+.drsl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:12px}
+.drsl select{grid-column:1/3}
+.drsl input{width:100%;min-width:0;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+.drsl .x{grid-row:1;grid-column:3;align-self:center}
+.drsl input[data-f="1"]{grid-column:1}
+.drsl input[data-f="2"]{grid-column:2}
+.drsl input[data-f="3"]{grid-column:1}
+.drsl input[data-f="4"]{grid-column:2}
+.drfc{margin-top:16px}

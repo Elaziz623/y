@@ -1,6 +1,6 @@
 /* Y uygulaması stilleri. Bölümler: genel, giriş, ana menü, hesap, Y Fit, ayarlar, alt menü. */
 /* VOICE: kısa, net, kişisel bir alet çantası. IDEA: kişisel uygulama rafı; Y kapağı açılır, içinden uygulamalar seçilir.
-   PICTURE: üstte dolu renkli başlık bandı; ana ekranda dolu renkli uygulama kartları. COLOUR: her uygulamanın kendi rengi var: Y Fit ve çekirdek mor, Y Takvim yeşil, Y Anımsatıcı turuncu, Y Bütçe mavi.
+   PICTURE: üstte dolu renkli başlık bandı; ana ekranda dolu renkli uygulama kartları. COLOUR: her uygulamanın kendi rengi var: Y Fit ve çekirdek mor, Y Takvim yeşil, Y Anımsatıcı turuncu, Y Bütçe mavi, Y Ders pembe.
    Renk değişkenleri: --hd başlık bandı (üstünde beyaz yazı), --acc vurgu, --on vurgunun üstündeki yazı, --soft açık vurgu zemini; alt uygulama kendi #ekran'ında ezer (js/core.js APPS color = açık temadaki --hd).
    TYPE: Barlow Condensed başlık + Barlow metin. LAYOUT: tek sütun telefon uygulaması, uygulama içinde alt sekme çubuğu. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f2f6,#121015);--card:light-dark(#ffffff,#1f1c24);--ink:light-dark(#17141c,#f3f0f7);--mute:light-dark(#5f5968,#aaa3b5);--line:light-dark(#e1dde8,#37323f);--acc:light-dark(#6d28d9,#b79cff);--on:light-dark(#ffffff,#1c0b3d);--soft:light-dark(#ece4fc,#30244f);--bad:light-dark(#c2273b,#ff7a88);--hd:light-dark(#6d28d9,#4c1d95);--sh:0 1px 2px rgb(30 15 60/.07),0 4px 14px rgb(30 15 60/.06)}
@@ -15,8 +15,8 @@ a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card{background:var(--card);border:1px solid transparent;border-radius:20px;padding:16px;box-shadow:var(--sh)}
 /* Renkli başlık bandı (alt uygulamalar ve Hesap): geniş ekranda da kenardan kenara, içerik 640 px sütunda */
-.hd,#cut header,#tk header,#an header,#bt header{max-width:none;background:var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
-.hd .mute,.hd .round,#cut header .mute,#cut header .round,#tk header .mute,#tk header .round,#an header .mute,#an header .round,#bt header .mute,#bt header .round{color:#fff}
+.hd,#cut header,#tk header,#an header,#bt header,#dr header{max-width:none;background:var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
+.hd .mute,.hd .round,#cut header .mute,#cut header .round,#tk header .mute,#tk header .round,#an header .mute,#an header .round,#bt header .mute,#bt header .round,#dr header .mute,#dr header .round{color:#fff}
 .hd :focus-visible,header :focus-visible,.htop :focus-visible{outline-color:#fff}
 .mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600;padding:0 18px}

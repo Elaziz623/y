@@ -18,7 +18,7 @@ const SABIT = new Date(2026, 5, 17, 10, 0, 0); // 17 Haziran 2026 Çarşamba 10:
 const SCREENS = [
   ['ana', '#home'], ['bugun', '#v-bugun'], ['kilo', '#v-kilo'], ['menu', '#v-menu'], ['plan', '#v-plan'],
   ['ayarlar', '#v-ayarlar'], ['program', '#v-program'], ['hedef', '#v-hedef'], ['hafta', '#v-hafta'], ['gecmis', '#v-gecmis'],
-  ['takvim', '#v-takvim'], ['etkinlik', '#v-etkinlik'], ['tkliste', '#v-tkliste'], ['tkayar', '#v-tkayar'], ['animsatici', '#v-animsatici'], ['anliste', '#v-anliste'], ['anform', '#v-anform'], ['butce', '#v-butce'], ['btform', '#v-btform'], ['btayar', '#v-btayar'], ['hesap', '#s-hesap']
+  ['takvim', '#v-takvim'], ['etkinlik', '#v-etkinlik'], ['tkliste', '#v-tkliste'], ['tkayar', '#v-tkayar'], ['animsatici', '#v-animsatici'], ['anliste', '#v-anliste'], ['anform', '#v-anform'], ['butce', '#v-butce'], ['btform', '#v-btform'], ['btayar', '#v-btayar'], ['ders', '#v-ders'], ['drform', '#v-drform'], ['drayar', '#v-drayar'], ['hesap', '#s-hesap']
 ];
 
 // Google Fonts yerine aynı yazı tipinin npm paketindeki kopyası (her makinede aynı)

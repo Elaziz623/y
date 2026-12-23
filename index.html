@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="apps/takvim/takvim.css">
 <link rel="stylesheet" href="apps/animsatici/animsatici.css">
 <link rel="stylesheet" href="apps/butce/butce.css">
+<link rel="stylesheet" href="apps/ders/ders.css">
 </head>
 <body>
 
@@ -580,6 +581,70 @@
 </section>
 </main>
 </div>
+<!-- ===== Y Ders (apps/ders) ===== -->
+<div id="dr" class="screen">
+<header>
+ <div class="top"><a class="round" id="drBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Ders</h1><a class="round" id="drGear" href="#drayar" aria-label="Ders ayarları"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a><button class="round" id="drAdd" type="button" aria-label="Ders ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="sub mute"><span id="drSt"></span></div>
+</header>
+<main class="wrap">
+<section id="v-ders" class="view" aria-label="Ders programı">
+  <div class="card drbos" id="drBos"><p id="drBosT"></p><button class="btn" type="button" id="drIlk">İlk dersini ekle</button></div>
+  <div id="drDolu" hidden>
+   <div class="drh"><button class="round" type="button" id="drPrev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="drHT"></h2><button class="lk" type="button" id="drBu" hidden>Bugün</button><button class="round" type="button" id="drNext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   <div class="drgun" id="drGun" role="group" aria-label="Günler"></div>
+   <h3 class="drb" id="drGT"></h3>
+   <div id="drL"></div>
+   <h3 class="drb">Derslerim</h3>
+   <div id="drK"></div>
+   <div class="card drgo" id="drGO" hidden></div>
+  </div>
+</section>
+<section id="v-drders" class="view" aria-label="Ders">
+  <div class="card"><div class="drdh"><span class="dot" id="drDC"></span><h2 id="drDN"></h2><a class="lk" href="#drform">Düzenle</a></div><div class="drds" id="drDS"></div></div>
+  <div class="card drkart"><h3>Devamsızlık</h3><div id="drYO"></div><div id="drYL"></div>
+   <button class="lk" type="button" id="drYAc">+ Devamsızlık ekle</button>
+   <form id="drYF" novalidate hidden>
+    <div class="tk2"><label class="fld">Gün<input id="drYG" type="date"></label><label class="fld">Ders saati<input id="drYK" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>
+    <label class="fld">Not (isteğe bağlı)<input id="drYN" type="text" maxlength="100" autocomplete="off"></label>
+    <p id="drYE" class="anerr" role="alert"></p><button class="btn" type="submit">Ekle</button>
+   </form></div>
+  <div class="card drkart"><h3>Notlar</h3><div id="drNO"></div><div id="drNL"></div>
+   <div id="drNsY"><p>Not eklemek için önce okulunun not sistemini seç.</p><a class="btn" href="#drayar">Not sistemini seç</a></div>
+   <form id="drNF" novalidate>
+    <label class="fld">Sınav<input id="drNA" type="text" maxlength="60" autocomplete="off" placeholder="Vize"></label>
+    <div class="tk2"><label class="fld"><span id="drNPL">Not</span><input id="drNP" type="text" inputmode="decimal" maxlength="8" autocomplete="off"></label><label class="fld">Etkisi % (isteğe bağlı)<input id="drNW" type="text" inputmode="decimal" maxlength="5" autocomplete="off"></label></div>
+    <p id="drNE" class="anerr" role="alert"></p><button class="btn" type="submit">Notu ekle</button>
+   </form></div>
+</section>
+<section id="v-drform" class="view" aria-label="Ders formu">
+  <form id="drForm" class="card" novalidate>
+   <h2 id="drFH">Yeni ders</h2>
+   <label class="fld">Dersin adı<input id="drFN" type="text" maxlength="60" autocomplete="off"></label>
+   <h3>Gün ve saatler</h3>
+   <div id="drFS"></div>
+   <button class="lk" type="button" id="drFSA">+ Gün ve saat ekle</button>
+   <div class="fld drfc">Renk<div class="tkcols" id="drFC"></div></div>
+   <label class="fld">Öğretmen (isteğe bağlı)<input id="drFO" type="text" maxlength="60" autocomplete="off"></label>
+   <div class="tk2"><label class="fld">Devamsızlık hakkı (saat)<input id="drFHk" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Yok"></label><label class="fld">Kredi<input id="drFK" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="Yok"></label></div>
+   <p id="drFE" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="drFVaz" href="#ders">Vazgeç</a></div>
+   <div class="tkbtns"><button class="ghost tkdel" type="button" id="drFDel" hidden>Dersi sil</button></div>
+  </form>
+</section>
+<section id="v-drayar" class="view" aria-label="Ders ayarları">
+  <form id="drSet" class="card" novalidate>
+   <h2>Not sistemi</h2>
+   <label class="fld">Hazır seçenekler<select id="drAS"></select></label>
+   <div class="tk2"><label class="fld">En kötü not<input id="drAK" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label><label class="fld">En iyi not<input id="drAI" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label></div>
+   <label class="fld">Geçme notu (isteğe bağlı)<input id="drAG" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+   <p class="mute tknote">Okulunun geçme notu farklıysa değiştir. Girdiğin notlar çevrilmez.</p>
+   <p id="drAE" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="drAVaz" href="#ders">Vazgeç</a></div>
+  </form>
+</section>
+</main>
+</div>
 <div id="tkMapW" class="tkmapw" role="dialog" aria-modal="true" aria-labelledby="tkMapH" hidden>
  <div class="tkmaph"><button class="round" id="tkMapX" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="tkMapH">Konum seç</h2></div>
  <form id="tkMapF" class="tkmaps" role="search"><input id="tkMapQ" type="search" autocomplete="off" placeholder="Yer ya da adres ara" aria-label="Yer ya da adres ara"><button class="btn" id="tkMapGo" type="submit">Ara</button></form>
@@ -606,6 +671,7 @@
 <script src="apps/takvim/takvim.js"></script>
 <script src="apps/animsatici/animsatici.js"></script>
 <script src="apps/butce/butce.js"></script>
+<script src="apps/ders/ders.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
