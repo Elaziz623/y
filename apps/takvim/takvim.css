@@ -47,7 +47,6 @@
 .tklg{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:16px 0 6px}
 .tklg .tkhol{margin:0;text-align:right}
 .tklg.bos{margin:0;padding:8px 0;flex-wrap:nowrap}.tklg.bos .tklh{flex:none;font-family:inherit;font-size:15px;font-weight:500;line-height:1.3}
-.tkbos{margin-top:10px;text-align:center}.tkbos p{margin:0 0 12px}
 .tklh::first-letter{text-transform:uppercase}
 .tklh.past{color:var(--mute)}
 .tklt{display:flex;justify-content:space-between;align-items:center;gap:10px}

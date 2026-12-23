@@ -485,6 +485,7 @@ SUBS.push({screen:'dr',views:DR_VIEWS,
     else{drId=null;drRender()}
   },
   /* Ana menüdeki "Bugün" kartı: süren ya da sıradaki ders */
+  bos:()=>drLoaded&&!Object.keys(DR.d).length,
   today(){
     const su=drSimdi(),l=drGunDers(today()).filter(p=>p.s[2]>su);if(!l.length)return [];
     const p=l[0],s=p.s[1]<=su;

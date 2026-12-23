@@ -232,7 +232,7 @@ function tkFit(d){
   if(tkCfg.fit===false||typeof S!=='object'||!S)return out;
   const st=S.sets&&S.sets[d];
   if(st&&typeof st==='object')for(const v of Object.values(st))if(Array.isArray(v))out.sets+=v.filter(Boolean).length;
-  const p=PLAN_OF(tkDate(d).getDay());if(p)out.plan=WK()[p];
+  const p=cpPlanVar()&&PLAN_OF(tkDate(d).getDay());if(p)out.plan=WK()[p];
   const w=(S.w||[]).find(x=>x.d===d);if(w)out.kg=w.kg;
   const l=dayLog(d);if(l.length)out.food=sums(l);
   return out;
@@ -445,7 +445,7 @@ function tkRenderList(){
   }
   const ay=4*tkLstM;
   /* Hiç kayıt yoksa (tatiller olsa da) söyle ve ekleme düğmesi göster */
-  $('tkLst').innerHTML=(n?'':q?'<p class="mute tkempty">Eşleşen etkinlik yok.</p>':`<div class="card tkbos"><p>Önümüzdeki ${ay} ayda etkinlik yok.</p><button class="btn" type="button" id="tkLstAdd">Etkinlik ekle</button></div>`)+out.join('');
+  $('tkLst').innerHTML=(n?'':!tkLoaded?'<p class="mute tkempty">Yükleniyor…</p>':q?'<p class="mute tkempty">Eşleşen etkinlik yok.</p>':`<div class="card bosk"><p>Önümüzdeki ${ay} ayda etkinlik yok.</p><button class="btn" type="button" id="tkLstAdd">Etkinlik ekle</button></div>`)+out.join('');
   $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki '+ay+' ay';
   $('tkLstR').hidden=!gizli;$('tkLstR').textContent=tkLstAll?'Tekrarları kısalt':'Tüm tekrarlar';
   /* Sınır dolduysa (k sona varmadı) ya da aramasızken 2 yıla kadar */
@@ -997,8 +997,9 @@ SUBS.push({screen:'tk',views:TK_VIEWS,
     tkRemTick();
   },
   /* Ana menüdeki "Bugün" kartı: bugünün etkinlikleri ve sıradaki */
+  bos:()=>tkLoaded&&!Object.keys(TK).length,
   today(){
-    if(!tkLoaded)return [];
+    if(!tkLoaded||!Object.keys(TK).length)return [];
     const t=today(),ev=tkDay(t),hol=tkHolOf(t),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
     let v,go=t;
     const nx=ev.find(x=>x.o===t&&x.e.s&&x.e.s>=hm);

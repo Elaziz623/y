@@ -57,6 +57,7 @@
  <div class="wrap">
   <div class="htop"><div class="who"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1 id="hHi">Merhaba</h1><div class="mute" id="hMail" style="font-size:14px"></div></div></div><a class="round" href="#hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></div>
   <div class="card htoday" id="hToday" hidden><h3>Bugün</h3><div id="hTodayL"></div></div>
+  <div class="card htoday" id="hIlk" hidden><h3>Hoş geldin</h3><p>Başlamak için bir uygulama seç. Kayıt ekledikçe günün özeti burada görünür.</p></div>
   <div class="grid" id="apps"></div>
   <div class="card inst" hidden>
    <h3>Uygulamayı yükle</h3>
@@ -167,7 +168,7 @@
 </header>
 <main class="wrap">
 <section id="v-bugun" class="view" aria-label="Antrenman">
-  <a id="sample" class="card" href="#program" style="display:none;text-decoration:none;color:inherit;background:var(--soft);border-color:var(--acc);margin-bottom:12px"><b>Bu örnek bir plan.</b> <span class="mute">Birkaç soruya cevap ver, sana özel antrenman programı hazırlayalım. Başlamak için dokun.</span></a>
+  <a id="sample" class="card" href="#program" style="display:none;text-decoration:none;color:inherit;background:var(--soft);border-color:var(--acc);margin-bottom:12px"><b>Bu örnek bir plan.</b> <span class="mute">Birkaç soruya cevap ver, sana özel program hazırlayalım.</span><span class="btn smpb">Programımı hazırla</span></a>
   <div class="days" id="days"></div>
   <div class="hero"><div><div class="mute" id="dayName"></div><h2 id="wName"></h2></div><div class="time mute" id="wTime"></div></div>
   <a id="wTk" class="card wtk" href="#takvim" hidden aria-label="Bu günün takvimi"><span class="mute fsm">Takvim</span><div id="wTkL"></div></a>
@@ -184,12 +185,13 @@
   <h2 class="pt">Kilo takibi</h2>
   <form class="wform" id="wForm"><input id="wDate" type="date" aria-label="Tarih"><input id="wIn" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Kilo"><button class="btn" type="submit">Kaydet</button></form>
   <p id="wErr" class="ferr" role="alert"></p>
-  <div class="stats"><div><b class="num" id="stLast">–</b><span>Son tartı</span></div><div><b class="num" id="stAvg">–</b><span>7 gün ort.</span></div><div><b class="num" id="stLeft">–</b><span id="stLeftL">Hedefe</span></div></div>
+  <p class="mute" id="wBos" hidden style="margin:0 0 14px"></p>
+  <div class="stats" id="wStats"><div><b class="num" id="stLast">–</b><span>Son tartı</span></div><div><b class="num" id="stAvg">–</b><span>7 gün ort.</span></div><div><b class="num" id="stLeft">–</b><span id="stLeftL">Hedefe</span></div></div>
   <p class="wnew" id="wNew" role="status" hidden></p>
   <div id="wProg" class="wprog" hidden><p class="fsm" id="wProgT" style="margin:0"></p><div class="bar wpb" id="wProgB"><i id="wProgI" style="width:0"></i><span id="wProgK"></span></div><p class="fsm" id="wProgM" hidden style="margin:6px 0 0;font-weight:600"></p></div>
   <p class="mute fsm" id="wEta" hidden style="margin:-4px 0 14px"></p>
   <p class="mute fsm" id="wBmi" hidden style="margin:-4px 0 14px"></p>
-  <div class="card"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW">, açık bant <span id="bandL"></span> hedef</span>.</p></div>
+  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW">, açık bant <span id="bandL"></span> hedef</span>.</p></div>
   <div class="card vu" id="kkCard" hidden>
     <h3>Kalori kontrolü</h3>
     <p class="fsm" id="kkTxt" style="margin:0"></p>
@@ -287,7 +289,7 @@
   <h3 class="sh" id="fListH">Yediklerin</h3>
   <ul class="flist" id="fList"></ul>
   <p class="mute fsm" id="fHint" hidden>Porsiyonu ya da öğünü değiştirmek için kayda dokun.</p>
-  <div class="card" style="margin-top:14px">
+  <div class="card" id="fWeekC" style="margin-top:14px">
     <div class="vuh"><h3>Son 7 gün</h3><div class="seg sm" id="fWkM" role="group" aria-label="Grafikte gösterilen"><button type="button" data-fwm="k" class="on" aria-pressed="true">Kalori</button><button type="button" data-fwm="p" aria-pressed="false">Protein</button></div></div>
     <div class="fweek" id="fWeek"></div>
     <p class="mute" id="fWeekT" style="font-size:14px;margin:8px 0 0"></p>
@@ -474,7 +476,8 @@
 </header>
 <main class="wrap">
 <section id="v-animsatici" class="view" aria-label="Anımsatıcı listeleri">
-  <label class="fld anq">Ara<input id="anQ" type="search" autocomplete="off" placeholder="Başlık, not ya da alt görev"></label>
+  <div class="card bosk" id="anBos" hidden><p>Yapılacaklarını yaz; gününü ve saatini de seçebilirsin.</p><button class="btn" type="button" id="anIlk">Anımsatıcı ekle</button></div>
+  <label class="fld anq" id="anQL">Ara<input id="anQ" type="search" autocomplete="off" placeholder="Başlık, not ya da alt görev"></label>
   <div id="anRes" hidden></div>
   <div id="anHome">
    <div class="ants" id="anTiles"></div>
@@ -596,7 +599,7 @@
 </header>
 <main class="wrap">
 <section id="v-ders" class="view" aria-label="Ders programı">
-  <div class="card drbos" id="drBos"><p id="drBosT"></p><button class="btn" type="button" id="drIlk">İlk dersini ekle</button></div>
+  <div class="card bosk" id="drBos"><p id="drBosT"></p><button class="btn" type="button" id="drIlk">İlk dersini ekle</button></div>
   <div id="drDolu" hidden>
    <div class="drh"><button class="round" type="button" id="drPrev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="drHT"></h2><button class="lk" type="button" id="drBu" hidden>Bugün</button><button class="round" type="button" id="drNext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
    <div class="drgun" id="drGun" role="group" aria-label="Günler"></div>
