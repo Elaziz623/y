@@ -1,0 +1,37 @@
+/* Y Alışkanlık stilleri: gün listesi, işaret düğmesi, ayrıntı (seri kutuları, ay), form.
+   Hafta şeridi Y Ders'in (drh, drgun), form öğeleri Y Takvim'in (tkbtns, tkcols, tkdel, tkwdays) ve Y Anımsatıcı'nın (anerr) sınıflarını kullanır.
+   Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
+#al{padding-bottom:40px;--acc:light-dark(#4d7c0f,#b8dc6e);--on:light-dark(#ffffff,#1c2a05);--soft:light-dark(#f5faea,#2c3c12);--hd:light-dark(#4d7c0f,#365314)}
+#al header .top{display:flex;align-items:center;gap:2px}
+#al header h1{font-size:40px;flex:1}
+#al header .sub{font-size:14px;min-height:21px}
+#al .round{border:0;background:none}
+#al .round:disabled,#al .drgun :disabled{opacity:.4}
+#al [hidden]{display:none}
+#al select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+#al .dot{width:12px;height:12px;border-radius:50%;flex:none}
+#al .drgun .yari{opacity:.45}
+.alorn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}.alorn .lk{min-height:44px}
+.algb{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.alr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);border-left:5px solid var(--c);padding:4px 8px 4px 0;margin-bottom:8px}
+.alb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:56px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0 4px 12px}
+.alb b{font-weight:600;overflow-wrap:anywhere}
+.alb small{font-size:13px}
+.alr.ok .alb b{color:var(--mute)}
+.alc{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:none;display:grid;place-items:center;padding:0;color:var(--ink)}
+.alc span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:radial-gradient(var(--card) 0 16px,transparent 16.5px),conic-gradient(var(--c) var(--p),var(--line) 0)}
+.alc[aria-pressed=true] span{background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/26px no-repeat}
+.alar{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;padding:4px 0}.alar:first-child{border-top:0}
+.alar b{font-weight:600;overflow-wrap:anywhere}
+.aldh{display:flex;align-items:flex-start;gap:10px}.aldh h2{flex:1;margin-bottom:4px;overflow-wrap:anywhere}
+.aldo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.alo{padding:12px}.alo b{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif}.alo small{font-size:13px}
+.aldw,.aldg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.aldw{font-size:12px;color:var(--mute);margin-bottom:4px}
+.aldg button{min-height:42px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-size:15px;padding:0}
+.aldg .dis{border-color:transparent}
+.aldg .yari{background:color-mix(in srgb,var(--c) 25%,transparent)}
+.aldg .ok{background:color-mix(in srgb,var(--c) 85%,#000);border-color:transparent;color:#fff;font-weight:600}
+.aldg .bu{outline:2px solid var(--acc);outline-offset:1px}
+.aldg :disabled{color:var(--mute);opacity:.5}
+.seg.als{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 12px}
