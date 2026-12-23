@@ -248,10 +248,13 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .olf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
 .olf input{min-height:48px;min-width:0;font-size:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 .olf .btn{grid-column:1/-1}
-#olSt{margin:10px 0 0}
-#olList li{padding:6px 0}
-#olList .olv{display:block;font-size:14px;white-space:normal}
-#olSt .oldf{display:block}
+#olSt{grid-column:1/-1;display:grid;grid-template-columns:inherit;gap:8px;font-size:13px;color:var(--mute)}
+#olSt[hidden]{display:none}
+#olSt b{display:block;color:var(--ink);font-weight:600}
+.ses{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#olHd,#olList li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px) 44px;gap:4px;align-items:center;font-size:15px}
+#olHd{font-size:13px;color:var(--mute);margin-top:12px}#olHd[hidden]{display:none}
+#olList{margin-top:0}#olList li{padding:0;min-height:44px}#olList b{font-weight:600}
 .fow{margin:0 0 12px}
 .fow>b{display:block;font-size:14px;margin:0 0 6px}
 .fopair{display:grid;grid-template-columns:1fr 1fr;gap:8px}

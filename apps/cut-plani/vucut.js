@@ -95,19 +95,19 @@ let olAll=false;
 function olRender(){
   syncDate('olDate');
   const days=Object.keys(S.body||{}).filter(d=>ISO.test(d)&&OLC.some(([k])=>vnum(bodyOf(d)[k])!=null)).sort();
-  const st=OLC.map(([k,l])=>{const xs=days.filter(d=>vnum(bodyOf(d)[k])!=null);if(!xs.length)return '';
+  const st=OLC.map(([k,l])=>{const xs=days.filter(d=>vnum(bodyOf(d)[k])!=null);if(!xs.length)return '<span></span>';
     const last=bodyOf(xs[xs.length-1])[k],diff=last-bodyOf(xs[0])[k];
-    return `<div><b class="num">${esc(cm(last))}</b><span>${esc(l)} (cm)</span>${xs.length>1?`<span class="num oldf">${esc(signed(diff))} cm</span>`:''}</div>`}).filter(Boolean);
+    return `<span class="num"><span class="ses">${esc(l)}: </span>Son ${esc(cm(last))}${xs.length>1?`<b>${esc(signed(diff))} cm</b>`:''}</span>`});
   const sg=days[days.length-1],sn=sg&&bodyOf(sg);
   $('olS').textContent=sg?pretty(sg)+': '+OLC.filter(([k])=>vnum(sn[k])!=null).map(([k,l])=>l+' '+cm(sn[k])).join(' · ')+' cm':'Bel, göğüs ve kol ölçünü yaz';
-  $('olSt').hidden=!st.length;$('olSt').innerHTML=st.join('');
+  $('olSt').hidden=$('olHd').hidden=!days.length;$('olIlk').hidden=!OLC.some(([k])=>days.filter(d=>vnum(bodyOf(d)[k])!=null).length>1);$('olSt').innerHTML=st.join('');
   /* Bel / boy oranı: son bel ölçüsü ve "Hedeflerimi hesapla"da bu cihazda yazılan boy (yoksa gösterilmez) */
   const bs=days.filter(d=>vnum(bodyOf(d).bel)!=null),bh=bs.length?olBelBoy(bodyOf(bs[bs.length-1]).bel,olBoy()):null;
   $('olBH').hidden=bh==null;
   $('olBH').textContent=bh==null?'':'Bel / boy oranı: '+bh.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+(bh<0.5?' · 0,5’in altı, sağlıklı aralıkta.':' · Hedef 0,5’in altı (bel, boyunun yarısından az).');
   $('olMore').hidden=days.length<=OL_KISA;$('olMore').textContent=olAll?'Sadece son '+OL_KISA+' ölçüyü göster':'Tüm ölçüleri göster ('+days.length+')';
   $('olList').innerHTML=(olAll?days:days.slice(-OL_KISA)).reverse().map(d=>{const o=bodyOf(d);
-    return `<li><span><b>${esc(pretty(d))}</b><span class="mute num olv">${OLC.filter(([k])=>vnum(o[k])!=null).map(([k,l])=>esc(l)+' '+esc(cm(o[k]))).join(' · ')}</span></span><button class="x" type="button" data-oldel="${esc(d)}" aria-label="${esc(pretty(d))} ölçüsünü sil">×</button></li>`}).join('');
+    return `<li><b>${esc(pretty(d))}</b>${OLC.map(([k,l])=>`<span class="num"><span class="ses">${esc(l)} </span>${vnum(o[k])==null?'–':esc(cm(o[k]))}</span>`).join('')}<button class="x" type="button" data-oldel="${esc(d)}" aria-label="${esc(pretty(d))} ölçüsünü sil">×</button></li>`}).join('');
 }
 $('olDate').addEventListener('change',()=>{olFor=$('olDate').value+'|'+(S.t?1:0);olFill()});
 $('olForm').addEventListener('submit',e=>{
@@ -122,7 +122,7 @@ $('olForm').addEventListener('submit',e=>{
   if(!any&&!OLC.some(([k])=>vnum(bodyOf(d)[k])!=null)){$('olErr').textContent='En az bir ölçü yaz.';return}
   $('olErr').textContent='';setBody(d,patch);
 });
-$('olMore').addEventListener('click',()=>{olAll=!olAll;olRender();if(!olAll)$('olSt').scrollIntoView({block:'nearest'})});
+$('olMore').addEventListener('click',()=>{olAll=!olAll;olRender();if(!olAll)$('olHd').scrollIntoView({block:'nearest'})});
 $('olList').addEventListener('click',e=>{
   const b=e.target.closest('[data-oldel]');if(!b)return;
   const d=b.dataset.oldel,o=bodyOf(d),old={};for(const [k] of OLC)old[k]=vnum(o[k]);

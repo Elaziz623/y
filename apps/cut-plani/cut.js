@@ -1022,7 +1022,7 @@ function renderWeight(){
   $('wCsv').hidden=$('wLs').hidden=!L.length;
   /* Boş kutu ve boş grafik yerine tek cümle: 0 tartıda sayılar, 2'den az tartıda grafik gizli */
   $('wStats').hidden=!L.length;$('wChC').hidden=L.length<2;$('wBos').hidden=L.length>=2;
-  $('wBos').textContent=!cpHazir()?'Yükleniyor…':L.length?'Bir gün daha tartıl, grafiğin burada çıksın.':'Kilonu yaz; ikinci tartıdan sonra grafiğin burada çıkar.';
+  $('wBos').textContent=!cpHazir()?'Yükleniyor…':L.length?'Bir gün daha tartıl, grafiğin burada çıksın.':'Kilonu yaz; ikinci tartıdan sonra grafiğin burada çıkar. En doğrusu sabah, tuvaletten sonra, aç karnına.';
   if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
