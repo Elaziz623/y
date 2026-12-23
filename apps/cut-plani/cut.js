@@ -699,7 +699,9 @@ function ghRenderRek(t){
   if(!L.length){box.hidden=true;$('ghRekB').innerHTML='';return}
   const y=t.slice(0,4),show=ghRekAll?L:L.slice(0,5);
   box.hidden=false;
-  $('ghRekS').textContent='Son rekor: '+L[0].n+' '+agKg(L[0].kg)+', '+agDay(L[0].d)+(L[0].d.slice(0,4)!==y?' '+L[0].d.slice(0,4):'');
+  /* İlk kayıt rekor sayılmaz (listedeki "Rekor" etiketiyle aynı); geçilmiş rekor yoksa sadece hareket sayısı */
+  const prs=ghRecords(),son=L.find(r=>(prs[r.d]||{})[r.n]);
+  $('ghRekS').textContent=son?'Son rekor: '+son.n+' '+agKg(son.kg)+', '+agDay(son.d)+(son.d.slice(0,4)!==y?' '+son.d.slice(0,4):''):L.length+' hareketin en yüksek kg kaydı';
   $('ghRekB').innerHTML='<ul class="ghl">'+show.map(r=>{
     const yr=(r.d.slice(0,4)!==y&&r.y?` · bu yıl ${agKg(r.y)}`:'')+(r.e1?` · 1RM ~${agKg(r.e1)}`:'');
     return `<li><button type="button" class="ghx" data-ghx="${esc(r.n)}" aria-label="${esc(r.n)} geçmişi"><span>${esc(r.n)}</span><span class="num mute"><b>${esc(agKg(r.kg))}</b> · ${esc(agDay(r.d))}${r.d.slice(0,4)!==y?' '+esc(r.d.slice(0,4)):''}${esc(yr)}</span></button></li>`;
@@ -756,6 +758,7 @@ $('ghMore').addEventListener('click',()=>{ghN=$('ghList').querySelectorAll('.gh'
 /* Hareket seçilince günler kapalı başlar; satırda zaten o hareketin setleri yazar */
 function ghPick(n){ghEx=n;ghFocus=null;ghOpen=new Set();renderGecmis();window.scrollTo(0,0)}
 $('ghList').addEventListener('click',e=>{
+  if(e.target.closest('.ghgit')){sel=new Date().getDay();renderWorkout();return}
   const b=e.target.closest('[data-ghx]');if(b){ghPick(b.dataset.ghx);return}
   /* Açık/kapalı durumu hatırla: veri gelince liste yeniden çizilir */
   const s=e.target.closest('summary');if(!s)return;

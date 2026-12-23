@@ -172,12 +172,16 @@ test.describe('Antrenman geçmişi eski gün', () => {
 
 test.describe('Antrenman geçmişi boş', () => {
   test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, w: {}, data: '{}' } } } });
-  test('yapılan antrenman yoksa açıklama görünür', async ({ page }) => {
-    await page.goto('/#gecmis');
+  test('yapılan antrenman yoksa açıklama ve bugünün antrenmanına giden düğme görünür', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    await page.click('#days button[data-d="5"]'); // başka bir gün seçiliyken de bugün açılır
+    await page.click('a[href="#gecmis"]');
     await expect(page.locator('#ghList')).toContainText('Henüz yapılmış antrenman yok');
     await expect(page.locator('#ghMore')).toBeHidden();
     for (const i of ['#ghSum', '#ghTk', '#ghOz']) await expect(page.locator(i)).toBeHidden();
     await page.click('#ghList a');
     await expect(page.locator('#v-bugun')).toBeVisible();
+    expect(await page.evaluate(() => sel)).toBe(3);
   });
 });
