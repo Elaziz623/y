@@ -422,7 +422,7 @@ $('btSK').addEventListener('click',e=>{
   btSKUI();
 });
 $('btSGL').addEventListener('click',e=>{const b=e.target.closest('[data-btac]');if(b){btKD.g=btKD.g.filter(k=>k!==b.dataset.btac);btSKUI()}});
-const btAyniAd=(a,k)=>{const b=t=>t.trim().toLocaleUpperCase('tr-TR');return btKats(btKD).some(x=>x[0]!==k&&b(x[1])===b(a))};
+const btAyniAd=(a,k,acik)=>{const b=t=>t.trim().toLocaleUpperCase('tr-TR');return btKats(btKD).some(x=>x[0]!==k&&!(acik&&btKD.g.includes(x[0]))&&b(x[1])===b(a))};
 /* Yeni ad kutusundaki kategoriyi taslağa ekle; hata metni ya da '' döner */
 function btKatEkle(){
   const n=$('btSN').value.trim();if(!n)return 'Kategorinin adını yaz.';
@@ -443,7 +443,8 @@ $('btSet').addEventListener('submit',e=>{
   if(!btRef||!btMainOk){$('btSE').textContent='Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.';return}
   /* Yazılıp "Ekle"ye basılmamış kategori de eklenir */
   if($('btSN').value.trim()){const h=btKatEkle();$('btSE2').textContent=h;if(h){$('btSN').focus();return}}
-  for(const x of btKD.e){x.n=x.n.trim();if(!x.n||btAyniAd(x.n,x.i)){$('btSE').textContent=x.n?`"${x.n}" adında iki kategori olamaz.`:'Kategorinin adı boş olamaz.';const y=$('btSK').querySelector(`[data-btn="${x.i}"]`);if(y)y.focus();return}}
+  /* Gizli kategoriler denetlenmez: listede yoklar, aynı adlı gizli bir kategori (iki cihazda eklenmiş) kaydetmeyi durdurmasın */
+  for(const x of btKD.e){if(btKD.g.includes(x.i))continue;x.n=x.n.trim();if(!x.n||btAyniAd(x.n,x.i,true)){$('btSE').textContent=x.n?`"${x.n}" adında iki kategori olamaz.`:'Kategorinin adı boş olamaz.';const y=$('btSK').querySelector(`[data-btn="${x.i}"]`);if(y)y.focus();return}}
   /* Boş ya da 0 = sınır yok */
   let bad='';const oku=(i,ad)=>{const s=i.value.trim();if(!s||/^0+([.,]0+)?$/.test(s))return 0;const a=btPara(s);if(!a&&!bad)bad=ad;return a};
   const lim={k:Object.assign({},btLim().k)},t=oku($('btST'),'Aylık toplam');if(t)lim.t=t;
