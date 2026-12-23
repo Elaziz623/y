@@ -210,10 +210,29 @@ test.describe('çok kayıt', () => {
   test.use({ state: { user: RECEP, docs: { [AY + '2026-12']: { t: 1, h: J(h) } } } });
   test('önce son günler, düğmeyle ayın tümü', async ({ page }) => {
     await page.goto('/#butce');
-    await expect(page.locator('#btL .btr')).toHaveCount(12);
+    await expect(page.locator('#btL .btr')).toHaveCount(6);
     await page.click('[data-btmore]');
     await expect(page.locator('#btL .btr')).toHaveCount(22);
     await expect(page.locator('[data-btmore]')).toHaveCount(0);
+  });
+});
+
+test.describe('çok kategori', () => {
+  const kat = ['market', 'yemek', 'ulasim', 'kira', 'fatura', 'saglik', 'okul'], h = {};
+  kat.forEach((k, i) => { h['k' + i] = { a: 1000 - i * 100, d: '2026-12-10', k, c: i }; });
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: JSON.stringify({ lim: { k: { okul: 100 } } }) }, [AY + '2026-12']: { t: 1, h: J(h) } } } });
+  test('en çok harcanan dördü ve sınırı aşan görünür, gerisi düğmeyle', async ({ page }) => {
+    await page.goto('/#butce');
+    await expect(page.locator('#btK .btk')).toHaveCount(5);
+    await expect(page.locator('#btK .btk').last()).toContainText('Sınırı');
+    await expect(page.locator('[data-btkm]')).toHaveText('Tüm kategoriler (7)');
+    await page.click('[data-btkm]');
+    await expect(page.locator('#btK .btk')).toHaveCount(7);
+    // Tek günde birden çok harcama: günün toplamı başlıkta
+    await expect(page.locator('#btL .btgh')).toContainText('49');
+    await page.click('#btPrev');
+    await page.click('#btNext');
+    await expect(page.locator('#btK .btk')).toHaveCount(5);
   });
 });
 
