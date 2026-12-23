@@ -611,6 +611,8 @@
    <div class="drgun" id="drGun" role="group" aria-label="Günler"></div>
    <h3 class="sh" id="drGT"></h3>
    <div id="drL"></div>
+   <div class="droh"><h3 class="sh">Ödev ve sınavlar</h3><button class="lk" type="button" id="drOAdd">+ Ekle</button></div>
+   <div id="drO"></div>
    <h3 class="sh">Derslerim</h3>
    <div id="drK"></div>
    <div class="card drgo" id="drGO" hidden></div>
@@ -619,6 +621,8 @@
 </section>
 <section id="v-drders" class="view" aria-label="Ders">
   <div class="card"><div class="drdh"><span class="dot" id="drDC"></span><h2 id="drDN"></h2><a class="lk" href="#drform">Düzenle</a></div><div class="drds" id="drDS"></div><p class="mute drpt" id="drPT" hidden></p></div>
+  <div class="card drkart"><h3>Ödev ve sınavlar</h3><div id="drOL"></div>
+   <div class="drbt"><button class="lk" type="button" id="drOAdd2">+ Ödev ya da sınav ekle</button><button class="lk" type="button" id="drOE" aria-controls="drOEL" hidden></button></div><div id="drOEL"></div></div>
   <div class="card drkart"><h3>Devamsızlık</h3><div id="drYO"></div><div id="drYL"></div>
    <button class="lk" type="button" id="drYAc">+ Devamsızlık ekle</button>
    <form id="drYF" novalidate hidden>
@@ -649,6 +653,19 @@
    <p id="drFE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="drFVaz" href="#ders">Vazgeç</a></div>
    <div class="tkbtns"><button class="ghost tkdel" type="button" id="drFDel" hidden>Dersi sil</button></div>
+  </form>
+</section>
+<section id="v-drodev" class="view" aria-label="Ödev ve sınav formu">
+  <form id="drOF" class="card" novalidate>
+   <h2 class="pt" id="drOH">Ödev ya da sınav ekle</h2>
+   <div class="seg drtur" id="drOK" role="group" aria-label="Tür"><button type="button" data-drok="0">Ödev</button><button type="button" data-drok="1">Sınav</button></div>
+   <label class="fld">Ders<select id="drOD"></select></label>
+   <label class="fld">Ad<input id="drOA" type="text" maxlength="60" autocomplete="off"></label>
+   <div class="tk2"><label class="fld">Gün<input id="drOG" type="date"></label><label class="fld">Saat (isteğe bağlı)<input id="drOS" type="time"></label></div>
+   <label class="fld">Not (isteğe bağlı)<input id="drON" type="text" maxlength="200" autocomplete="off"></label>
+   <p id="drOEr" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="drOVaz" href="#ders">Vazgeç</a></div>
+   <div class="tkbtns"><button class="ghost tkdel" type="button" id="drODel" hidden>Sil</button></div>
   </form>
 </section>
 <section id="v-drayar" class="view" aria-label="Ders ayarları">
