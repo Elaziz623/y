@@ -132,7 +132,8 @@
 .fadd button{min-height:52px;border:1px solid transparent;box-shadow:var(--sh);border-radius:12px;background:var(--card);font-weight:600;font-size:14px;line-height:1.15;padding:4px}
 .fadd button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
 @media(max-width:360px){.fadd{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fpan{margin-bottom:6px}
+.fpan{margin-bottom:6px}.fpan>.btn,#manF>.btn{width:100%}
+#v-menu.pan :is(#suCard,#fWeekC,.cfgk){display:none}
 .foner{width:100%;margin:0 0 12px}
 .fikili{display:flex;gap:8px;margin:0 0 12px}.fikili .foner{flex:1;margin:0;min-width:0;padding-left:8px;padding-right:8px}
 .foner.on{background:var(--acc);border-color:var(--acc);color:var(--on)}

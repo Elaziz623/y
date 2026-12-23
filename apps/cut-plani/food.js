@@ -242,12 +242,14 @@ function openPanel(kind,opt={}){
   for(const b of document.querySelectorAll('.fadd button'))b.classList.toggle('on',b.dataset.add===kind);
   $('fOner').classList.toggle('on',kind==='oner');$('fOner').setAttribute('aria-expanded',String(kind==='oner'));
   if(kind!=='oner')onerMsg='';
+  /* Panel açıkken su, haftalık grafik ve kurallar gizli: altında sadece o günün yedikleri kalır */
+  $('v-menu').classList.toggle('pan',!!kind);
   if(!kind){P.innerHTML='';return}
   if(kind==='oner'){
     P.innerHTML=`<div class="card fpan">${panelHead('Bugün ne yesem?')}<div id="onerB" aria-live="polite"></div></div>`;
     onerRows();
   }else if(kind==='fav'){
-    P.innerHTML=`<div class="card fpan">${panelHead('Yemeklerim')}<input class="fin" id="favQ" type="search" placeholder="Ara" aria-label="Yemeklerimde ara"><ul class="favl" id="favL"></ul><div class="f2" style="margin-top:8px"><button class="ghost" type="button" id="favNew">+ Yeni yemek kaydet</button><button class="ghost" type="button" id="favTarif">+ Tarif oluştur</button></div></div>`;
+    P.innerHTML=`<div class="card fpan">${panelHead('Yemeklerim')}<input class="fin" id="favQ" type="search" placeholder="Ara" aria-label="Yemeklerimde ara"><ul class="favl" id="favL"></ul><div class="f2" style="margin-top:8px"><button class="ghost" type="button" id="favNew">+ Yeni yemek</button><button class="ghost" type="button" id="favTarif">+ Tarif oluştur</button></div></div>`;
     favRows();
   }else if(kind==='tarif'){
     const list=foodsList();
@@ -265,8 +267,8 @@ function openPanel(kind,opt={}){
      <form id="manF" novalidate>
       <label class="fld">Ne yedin?<input id="mN" autocomplete="off" value="${esc(opt.n||'')}" placeholder="Örn. Tavuk döner"></label>
       <div class="f2"><label class="fld">Kalori (kcal)<input id="mK" inputmode="decimal" autocomplete="off"></label><label class="fld">Protein (g)<input id="mP" inputmode="decimal" autocomplete="off"></label></div>
-      <div class="f2"><label class="fld">Karbonhidrat (g) <span class="mute">isteğe bağlı</span><input id="mC" inputmode="decimal" autocomplete="off"></label><label class="fld">Yağ (g) <span class="mute">isteğe bağlı</span><input id="mF" inputmode="decimal" autocomplete="off"></label></div>
-      <p class="mute fsm" style="margin:0 0 8px">Değerleri 1 porsiyon için yaz.</p>
+      <div class="f2"><label class="fld">Karbonhidrat (g)<input id="mC" inputmode="decimal" autocomplete="off"></label><label class="fld">Yağ (g)<input id="mF" inputmode="decimal" autocomplete="off"></label></div>
+      <p class="mute fsm" style="margin:0 0 8px">1 porsiyonun değerleri. Karbonhidrat ve yağ boş kalabilir.</p>
       ${opt.saveOnly?'':`<div class="f2" style="align-items:center">${qSelect('mQ')}<label class="ck2"><input type="checkbox" id="mS"${opt.b?' checked':''}> ${opt.b?'Yemeklerime kaydet (barkod tanınsın)':'Yemeklerime de kaydet'}</label></div>`}
       <p id="mErr" class="ferr" role="alert"></p>
       <button class="btn" type="submit">${opt.saveOnly?'Listeme kaydet':'Ekle'}</button>
