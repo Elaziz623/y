@@ -94,6 +94,25 @@ const btCok = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['h' +
 await t('ayda 1000 kayıt yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/butce/ay/2026-11'), { t: 1, h: btCok(1000) })));
 await t('ayda 1000 kayıttan fazlası yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/butce/ay/2026-11'), { t: 1, h: btCok(1001) })));
 await t('bütçede başka alt koleksiyon yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/butce/x/1'), { x: 1 })));
+const dr = { v: 1, t: 1, cfg: '{}', d: { m: '{"n":"Matematik"}' }, y: { a: '{"d":"m"}' }, n: { b: '{"d":"m"}' } };
+await t('ders belgesi yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/ders'), dr)));
+await t('ders merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/ders'), { t: 2, d: { m: deleteField() }, y: { a: deleteField() } }, { merge: true })));
+await t('sadece ders yazılır', assertSucceeds(setDoc(doc(B, 'users/b/apps/ders'), { v: 1, t: 1, d: { m: '{}' } }, { merge: true })));
+await t('misafir ders yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/ders'), dr)));
+await t('doğrulanmamış ders yazamaz', assertFails(setDoc(doc(U, 'users/u/apps/ders'), dr)));
+await t('başkasının dersine yazamaz', assertFails(setDoc(doc(B, 'users/a/apps/ders'), dr)));
+await t('başkasının dersini okuyamaz', assertFails(getDoc(doc(B, 'users/a/apps/ders'))));
+await t('girişsiz ders okuyamaz', assertFails(getDoc(doc(N, 'users/a/apps/ders'))));
+await t('derste fazladan alan yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { ...dr, x: 1 })));
+await t('derste bilinmeyen alan yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, x: 1 })));
+await t('ders ayarı metin olmalı', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, cfg: {} })));
+await t('20000 karakterden uzun ders ayarı olmaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, cfg: 'x'.repeat(20001) })));
+await t('derste alt koleksiyon yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders/ay/2026-12'), { t: 1 })));
+for (const [k, en] of [['d', 200], ['y', 3000], ['n', 2000]]) {
+  await t(`derste ${k} liste olamaz`, assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, [k]: [] })));
+  await t(`derste ${k} en fazla ${en}`, assertSucceeds(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, [k]: btCok(en) })));
+  await t(`derste ${k} ${en} sınırı aşılamaz`, assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, [k]: btCok(en + 1) })));
+}
 const now = Date.now(), rep = c => ({ uid: 'a', email: 'a@x.com', text: 'merhaba', version: '1.13.1', view: 'bugun', ua: 'x', screen: '390x844', created: c });
 const rid = c => 'a_' + Math.floor(c / 600000);
 await t('bildirim yazılır', assertSucceeds(setDoc(doc(A, 'reports/' + rid(now)), rep(now))));
