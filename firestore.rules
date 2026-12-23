@@ -73,6 +73,19 @@ service cloud.firestore {
                             && request.resource.data.get('h', {}).size() <= 1000;
     }
 
+    // Y Ders: {v, t, cfg?:"<JSON>", d:{id:"<JSON>"}, y:{…}, n:{…}}; ders, devamsızlık ve not kayıtları ayrı alanlar.
+    match /users/{uid}/apps/ders {
+      allow create, update: if writer(uid) && under(6)
+                            && request.resource.data.get('cfg', '') is string
+                            && request.resource.data.get('cfg', '').size() <= 20000
+                            && request.resource.data.get('d', {}) is map
+                            && request.resource.data.get('d', {}).size() <= 200
+                            && request.resource.data.get('y', {}) is map
+                            && request.resource.data.get('y', {}).size() <= 3000
+                            && request.resource.data.get('n', {}) is map
+                            && request.resource.data.get('n', {}).size() <= 2000;
+    }
+
     match /errors/{id} {
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(['uid', 'version', 'ua', 'list', 'created'])
