@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.132.0 — 2026-12-23
+- Y Fit › Vücut kısaldı: Uyku, Ölçüler ve İlerleme fotoğrafı kapalı başlıklar altında; son değer açmadan görünüyor.
+- Üstteki Uyku, Ölçüler ve Fotoğraf düğmeleri o bölümü açıp oraya götürüyor.
+
 ## 1.131.0 — 2026-12-23
 - Y Fit › Antrenman geçmişi: 12 haftalık küçük kareler yerine ay takvimi; günler büyük, önceki aylara gidilebiliyor.
 - Y Fit › Antrenman geçmişi kısaldı: bu hafta, seri ve son 4 hafta üstte üç kutuda; kas grupları, haftalık hacim ve rekorlar kapalı başlıklar altında, özetleri açmadan görünür.
