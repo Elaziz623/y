@@ -220,6 +220,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .restt button{min-height:44px;padding:0 12px}
 .restt.end{background:var(--acc);color:var(--on)}.restt.end .mute{color:var(--on)}.restt.end b{visibility:hidden}
 #v-bugun:has(.restt:not([hidden])){padding-bottom:72px}
+.hpkos{border-bottom:1px solid var(--line);margin-bottom:12px}.hpkos .fld:last-child{margin-bottom:0}
 .hpdis{display:flex;flex-wrap:wrap;gap:0 16px;color:var(--ink)}
 /* Su, uyku, ölçüler, ilerleme fotoğrafı (vucut.js) */
 .su{margin:12px 0 0}
