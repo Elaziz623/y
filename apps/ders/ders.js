@@ -31,7 +31,7 @@ let drFG=null; /* formun açıldığı gün: "bu hafta" ona göre */
 let drOTaslak=null,drOId=null,drOUid='',drOK=0,drOGeri='ders',drOTum=false,drOEski=false;
 /* drMenu: "⋯" ile açılan ders satırı "id|başlangıç" */
 let drMenu='';
-let drG=null,drId=null,drSlot=[],drRenk=0,drBitti=false,drTumu=false,drTaslak=null;
+let drG=null,drId=null,drSlot=[],drRenk=0,drBitti=false,drTumu=false,drNAcik=false,drTaslak=null;
 const DR_RED='Kaydedilemedi. Biraz sonra tekrar dene.';
 
 /* ---------- Yardımcılar ---------- */
@@ -402,11 +402,11 @@ function drRenderDers(){
   const ns=drNsOf(drId),ayri=!x.p&&ns&&drCfg.ns&&ns!==drCfg.ns;$('drNsY').hidden=!!ns;
   /* Şimdiki ders eski sisteminde kaldıysa söyle; notları ayardakine de uyuyorsa geçiş sun */
   $('drNsE').hidden=!ayri;if(ayri){const b=drUyar(drId,drCfg.ns);$('drNsT').textContent=`Bu ders ${drYaz(ns.k)}–${drYaz(ns.i)} not sisteminde, ayardaki ${drYaz(drCfg.ns.k)}–${drYaz(drCfg.ns.i)}.`+(b?' Geçersen notlar çevrilmez, olduğu gibi kalır.':'');$('drNsB').hidden=!b}
-$('drNF').hidden=!ns;
+  $('drNF').hidden=!ns||!drNAcik;$('drNAc').hidden=!ns||drNAcik;
   if(ns){$('drNPL').textContent=ns.h?'Not (harf ya da sayı)':`Not (${drYaz(ns.k)}–${drYaz(ns.i)})`;$('drNP').inputMode=ns.h?'text':'decimal'}
 }
 function drOpenDers(){
-  drTumu=drOEski=false;$('drYE').textContent='';$('drNE').textContent='';
+  drTumu=drOEski=drNAcik=false;$('drYE').textContent='';$('drNE').textContent='';
   $('drYF').hidden=true;$('drYAc').hidden=false;$('drYF').reset();$('drNF').reset();
   if(drLoaded||!drRef)drRenderDers();else location.replace('#ders');
 }
@@ -434,6 +434,7 @@ $('drYL').addEventListener('click',e=>{
   const b=e.target.closest('[data-drys]'),id=b&&b.dataset.drys,y=id&&DR.y[id];if(!y)return;
   drPut({y:{[id]:null}});undoBar('Devamsızlık silindi',()=>drPut({y:{[id]:y}}));
 });
+$('drNAc').addEventListener('click',()=>{drNAcik=true;drRenderDers();$('drNA').focus()});
 $('drNsB').addEventListener('click',()=>{
   const id=drId,x=DR.d[id];if(!drRef||!x)return;
   const y=Object.assign({},x);delete y.ns;drPut({d:{[id]:y}});undoBar('Not sistemi değişti: '+x.n,()=>drPut({d:{[id]:x}}));
@@ -446,7 +447,7 @@ $('drNF').addEventListener('submit',e=>{
   if(w!==null&&!(w>0&&w<=100))return er('Yüzde 1 ile 100 arasında olmalı ya da boş kalmalı.');
   const d=drDolu('n');if(d)return er(d);
   const n={d:drId,a:a.slice(0,60),p,c:Date.now()};if(w)n.w=w;if(harf)n.h=harf[0];
-  er('');$('drNF').reset();if(document.activeElement)document.activeElement.blur();
+  er('');$('drNF').reset();drNAcik=false;if(document.activeElement)document.activeElement.blur();
   const id=drId,x=DR.d[id],ch={n:{[tkNewId()]:n}};
   /* Biten dönemin dersinde not sistemi yoksa (dönem sistem seçilmeden bitti) şimdi saklanır */
   if(x.p&&!x.ns)ch.d={[id]:Object.assign({},x,{ns})};
@@ -456,6 +457,7 @@ $('drNF').addEventListener('submit',e=>{
   $('undo').hidden=true;
   drPut(ch).then(ok=>{
     if(ok||drId!==id||location.hash!=='#drders'||$('drNA').value)return;
+    drNAcik=true;drRenderDers();
     $('drNA').value=n.a;$('drNP').value=drNot(n);$('drNW').value=drYaz(w);er(DR_RED);
   });
 });
@@ -597,7 +599,7 @@ function drHazir(){
   const v=['drAK','drAI'].map(i=>drSayi($(i).value)),h=drHarfYaz(drHarfOku($('drAH').value)),i=DR_NS.findIndex(s=>s[1]===v[0]&&s[2]===v[1]&&(s[4]||'')===h);
   $('drAS').value=i<0?'':String(i);
 }
-function drOpenAyar(){const n=drCfg.ns||{};$('drAE').textContent='';$('drAK').value=drYaz(n.k);$('drAI').value=drYaz(n.i);$('drAG').value=drYaz(n.g);$('drAH').value=drHarfYaz(n.h);drHazir();$('drBE').textContent='';$('drBT').value='';$('drBit').hidden=!drSirali().length}
+function drOpenAyar(){const n=drCfg.ns||{};$('drAE').textContent='';$('drAK').value=drYaz(n.k);$('drAI').value=drYaz(n.i);$('drAG').value=drYaz(n.g);$('drAH').value=drHarfYaz(n.h);drHazir();$('drBE').textContent='';$('drBitD').open=false;$('drBT').value='';$('drBit').hidden=!drSirali().length}
 $('drAS').addEventListener('change',()=>{const s=DR_NS[+$('drAS').value];if($('drAS').value===''||!s)return;['drAK','drAI','drAG'].forEach((id,i)=>{$(id).value=drYaz(s[i+1])});$('drAH').value=s[4]||''});
 for(const id of ['drAK','drAI','drAH'])$(id).addEventListener('input',drHazir);
 $('drSet').addEventListener('submit',e=>{

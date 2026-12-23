@@ -77,6 +77,7 @@ test.describe('boş hesap', () => {
     await page.click('#drSet button[type=submit]');
     await expect(page).toHaveURL(/#drders$/);
     await expect(page.locator('#drNPL')).toHaveText('Not (6–1)');
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Sınav');
     await page.fill('#drNP', '7');
     await page.click('#drNF button');
@@ -228,6 +229,7 @@ test.describe('dolu hesap', () => {
     await page.goto('/#ders');
     await expect(page.locator('#drGecW')).toBeHidden();
     await page.click('#drGear');
+    await page.click('#drBitD summary');
     await page.click('#drBit button');
     await expect(page.locator('#drBE')).toContainText('Döneme bir ad ver');
     await page.fill('#drBT', '2026 <b>Güz</b>');
@@ -237,6 +239,7 @@ test.describe('dolu hesap', () => {
     await page.click('#undoB');
     await expect(page.locator('#drK .drk')).toHaveCount(2);
     await page.click('#drGear');
+    await page.click('#drBitD summary');
     await page.fill('#drBT', '2026 Güz');
     await page.click('#drBit button');
     expect((await oku(page, 'd')).mat.p).toBe('2026 Güz');
@@ -270,12 +273,14 @@ test.describe('dolu hesap', () => {
     await page.click('#drSet button[type=submit]');
     await page.click('#drK .drk >> text=Matematik');
     await page.click('#drNL .x');
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Vize');
     await page.fill('#drNP', 'XX');
     await page.click('#drNF button');
     await expect(page.locator('#drNE')).toContainText('Not AA, BA');
     await page.fill('#drNP', 'ba');
     await page.click('#drNF button');
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', '2,5');
     await page.click('#drNF button');
@@ -287,6 +292,7 @@ test.describe('dolu hesap', () => {
     await page.click('#drSet button[type=submit]');
     await page.goto('/#ders');
     await page.click('#drK .drk >> text=Matematik');
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', 'A');
     await page.click('#drNF button');
@@ -294,6 +300,7 @@ test.describe('dolu hesap', () => {
     await page.locator('#drNL .x').last().click();
     // Biten dönem kendi not sistemini korur
     await page.goto('/#drayar');
+    await page.click('#drBitD summary');
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
     await page.click('#drGear');
@@ -313,6 +320,7 @@ test.describe('dolu hesap', () => {
     await page.locator('#drNL .x').first().click();
     await page.locator('#drNL .x').first().click();
     await expect(page.locator('#drNPL')).toHaveText('Not (0–100)');
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Vize');
     await page.fill('#drNP', '75');
     await page.click('#drNF button');
@@ -327,6 +335,7 @@ test.describe('dolu hesap', () => {
     await page.evaluate(() => drPut({ d: { yeni: { n: 'Yeni' } } }));
     await page.goto('/#ders');
     await page.goto('/#drayar');
+    await page.click('#drBitD summary');
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
     await expect(page.locator('#drBE')).toContainText('Bu adda');
@@ -355,12 +364,14 @@ test.describe('dolu hesap', () => {
     expect((await oku(page, 'd')).sta.ns).toBeUndefined();
     // Yeni not eklenince geri alma kapanır (eski sisteme uymayabilir)
     await expect(page.locator('#undo')).toBeVisible();
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Ödev');
     await page.fill('#drNP', '2');
     await page.click('#drNF button');
     await expect(page.locator('#undo')).toBeHidden();
     await page.goto('/#ders');
     await page.goto('/#drayar');
+    await page.click('#drBitD summary');
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
     const d = await oku(page, 'd');
@@ -387,6 +398,7 @@ test.describe('dolu hesap', () => {
     await page.goto('/#ders');
     await expect(page.locator('#drK .drk')).toHaveCount(2);
     await page.evaluate(() => { const x = Object.assign({}, DR.d.sta, { p: 'Eski' }); drPut({ d: { sta: x } }); drAc('sta'); });
+    await page.click('#drNAc');
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', '9');
     await page.click('#drNF button');
