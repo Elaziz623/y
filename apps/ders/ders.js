@@ -27,7 +27,8 @@ let DR=drBos(),drRaw=drBos(),drCfg={},drCfgRaw=null,drRef=null,drUnsub=null,drPe
 let drFG=null; /* formun açıldığı gün: "bu hafta" ona göre */
 /* drOId: düzenlenen ödev/sınav (yoksa yeni); drOGeri: formun döndüğü ekran */
 /* drOTaslak: kaydı reddedilen ödev/sınav [id (yeniyse null), kayıt]; aynı form bir sonraki açılışta onunla dolu gelir */
-let drOTaslak=null,drOId=null,drOK=0,drOGeri='ders',drOTum=false,drOEski=false;
+/* drOUid: formdaki kaydın id'si (yenide form açılırken üretilir): önce telefon takvimine eklenip sonra kaydedilen kayıt aynı id'yi taşır */
+let drOTaslak=null,drOId=null,drOUid='',drOK=0,drOGeri='ders',drOTum=false,drOEski=false;
 /* drMenu: "⋯" ile açılan ders satırı "id|başlangıç" */
 let drMenu='';
 let drG=null,drId=null,drSlot=[],drRenk=0,drBitti=false,drTumu=false,drTaslak=null;
@@ -154,7 +155,7 @@ function drSt(){
 function drYolla(o){
   if(!drRef)return Promise.resolve(false);
   const p=drRef.set(Object.assign({v:1,t:Date.now()},o),{merge:true});drSt();
-  return p.then(()=>{if(drFail){drFail=false;drSt()}return true},()=>{drFail=true;drSt();return false});
+  return p.then(()=>{if(drFail){drFail=false;drSt();tkSt()}return true},()=>{drFail=true;drSt();tkSt();return false});
 }
 /* Kayıtları yaz (x) ya da sil (null): ch = {d:{id:x|null}, y:{…}, n:{…}}, hepsi tek seferde; ek = aynı yazmaya giren başka alan (cfg) */
 function drPut(ch,ek){
@@ -251,6 +252,18 @@ function drNeZaman(g,t=today()){
   const n=tkN(g)-tkN(t),w=DR_GK[tkDate(g).getDay()];
   return n===0?'Bugün':n===1?'Yarın':n===-1?'Dün':n>1&&n<7?`${w} · ${n} gün sonra`:tkShort(g)+(g.slice(0,4)===t.slice(0,4)?'':' '+g.slice(0,4))+' '+w;
 }
+/* Y Takvim için: şimdiki derslerin bitmemiş ödevleri ve sınavları (geçmiş sınavlar da) {gün:[[id,o]]}; q: ad, ders ya da notta aranır. Sadece okur. */
+function drByDay(q){
+  const r={};if(!drLoaded)return r;
+  for(const [id,o] of Object.entries(DR.o)){
+    const x=DR.d[o.d];if(!x||x.p||o.b)continue;
+    if(q&&![o.a,x.n,o.n].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)))continue;
+    (r[o.g]=r[o.g]||[]).push([id,o]);
+  }
+  for(const l of Object.values(r))l.sort(drOSira);
+  return r;
+}
+const drOAd=o=>(DR.d[o.d]?DR.d[o.d].n+': ':'')+o.a;
 function drOSatir([id,o],dersli){
   const x=DR.d[o.d],gec=!o.k&&!o.b&&o.g<today();
   return `<div class="dro${o.b?' bitti':''}" style="--c:${drRenkOf(x)}">${o.k?'<span class="drok drsnv" aria-hidden="true"></span>':`<button type="button" class="drok" data-drob="${esc(id)}" aria-pressed="${!!o.b}" aria-label="${esc((o.b?'Bitmedi say: ':'Bitti: ')+o.a)}"></button>`}<button type="button" class="drob" data-dro="${esc(id)}"><b>${esc(o.a)}</b><small class="${gec?'drover':'mute'}">${o.k?'Sınav · ':''}${dersli?esc(x.n)+' · ':''}${drNeZaman(o.g)}${o.s?' '+o.s:''}${gec?' · gecikti':''}</small>${o.n&&!dersli?`<small class="mute">${esc(o.n)}</small>`:''}</button></div>`;
@@ -258,13 +271,13 @@ function drOSatir([id,o],dersli){
 /* Ödev/sınav satırlarına dokunma (ana ekran ve ders ekranı): daire bitti yapar, satır formu açar */
 function drODokun(e){
   const b=e.target.closest('[data-drob]'),a=e.target.closest('[data-dro]');
-  if(a&&DR.o[a.dataset.dro]){drOAc(a.dataset.dro);return true}
+  if(!b&&a&&DR.o[a.dataset.dro]){drOAc(a.dataset.dro);return true}
   const id=b&&b.dataset.drob,o=id&&DR.o[id];if(!o||!drRef)return false;
   const y=Object.assign({},o);if(o.b)delete y.b;else y.b=1;
   drPut({o:{[id]:y}});undoBar((o.b?'Bitmedi sayıldı: ':'Bitti: ')+o.a,()=>{if(DR.d[o.d])drPut({o:{[id]:o}})});
   return true;
 }
-function drOAc(id){drOId=id;drOGeri=location.hash==='#drders'?'drders':'ders';location.hash='drodev'}
+function drOAc(id){drOId=id;const h=location.hash.slice(1);drOGeri=['drders','takvim','tkliste'].includes(h)?h:'ders';location.hash='drodev'}
 
 /* ---------- Ana ekran: hafta ve dersler ---------- */
 function drHafta(){const f=tkFirst(),w=tkDate(drG).getDay(),b=tkAdd(drG,-((w-f+7)%7));return [0,1,2,3,4,5,6].map(i=>tkAdd(b,i))}
@@ -314,6 +327,7 @@ function drRenderGec(){
 }
 function drRender(){
   homeToday();
+  if($('tk').classList.contains('on'))tkRender(); /* ödev ve sınavlar takvimde de görünür */
   if(!$('dr').classList.contains('on'))return;
   if(location.hash==='#ders')drRenderAna();
   else if(location.hash==='#drders')drRenderDers();
@@ -463,6 +477,7 @@ function drOpenOdev(){
   $('drOF').hidden=!!drRef&&!drLoaded;
   const tas=drOTaslak&&drOTaslak[0]===(drOId||null)&&drOTaslak;drOTaslak=null;
   const o=drOId&&DR.o[drOId],v=tas?tas[1]:o,ders=v?v.d:drOGeri==='drders'&&DR.d[drId]?drId:'';if(!o)drOId=null;
+  drOUid=o?drOId:tas&&tas[2]||tkNewId();
   $('drOH').textContent=o?(o.k?'Sınavı düzenle':'Ödevi düzenle'):'Ödev ya da sınav ekle';$('drOEr').textContent=tas?DR_RED:drLoaded&&!Object.keys(DR.d).length?'Önce bir ders ekle.':'';
   const p=DR.d[ders]&&DR.d[ders].p,l=drSirali(p);
   $('drOD').innerHTML=(l.length>1&&!ders?'<option value="">Ders seç</option>':'')+l.map(([id,x])=>`<option value="${esc(id)}">${esc(x.n)}</option>`).join('');
@@ -470,22 +485,34 @@ function drOpenOdev(){
   drOK=v&&v.k?1:0;drOKUI();
   $('drOA').value=v?v.a:'';$('drOS').value=v&&v.s||'';$('drON').value=v&&v.n||'';
   $('drOG').value=v?v.g:$('drOD').value?drSonraki($('drOD').value):'';drOElle=!!v;
-  $('drODel').hidden=!o;$('drOVaz').href='#'+drOGeri;
+  $('drOIcsM').textContent='';$('drODel').hidden=!o;$('drOVaz').href='#'+drOGeri;
 }
 /* Gün elle seçilmediyse ders değişince o dersin sonraki gününe geçer */
 let drOElle=false;
 $('drOG').addEventListener('change',()=>{drOElle=true});
 $('drOD').addEventListener('change',()=>{if(!drOElle&&$('drOD').value)$('drOG').value=drSonraki($('drOD').value)});
-$('drOF').addEventListener('submit',e=>{
-  e.preventDefault();if(!drRef||drBitti)return;
-  const er=s=>{$('drOEr').textContent=s},d=$('drOD').value,a=$('drOA').value.trim(),g=$('drOG').value,s=$('drOS').value,eski=drOId&&DR.o[drOId];
+/* Formdaki kayıt; eksikse hatayı yazar ve null döner */
+function drOForm(eski){
+  const er=s=>{$('drOEr').textContent=s;return null},d=$('drOD').value,a=$('drOA').value.trim(),g=$('drOG').value,s=$('drOS').value;
   if(!DR.d[d])return er($('drOD').options.length?'Dersi seç.':'Önce bir ders ekle.');
   if(!a)return er(drOK?'Sınavın adını yaz. Örnek: Vize':'Ödevin ne olduğunu yaz.');
   if(!tkOk(g))return er('Geçerli bir gün seç.');
-  const dolu=eski?'':drDolu('o');if(dolu)return er(dolu);
-  const x=drClean.o({d,a,g,s,k:drOK,b:eski&&!drOK?eski.b:0,n:$('drON').value});
-  const id=eski?drOId:tkNewId();
-  drBitti=true;drPut({o:{[id]:x}}).then(ok=>{if(!ok&&drRef)drOTaslak=[eski?id:null,x]});navDone(drOGeri);
+  return drClean.o({d,a,g,s,k:drOK,b:eski&&!drOK?eski.b:0,n:$('drON').value});
+}
+/* Telefon takvimine ekle: 1 gün önce hatırlatan etkinlik (saat yoksa 09:00'da). Kaydetmez. */
+$('drOIcs').addEventListener('click',()=>{
+  $('drOEr').textContent='';const x=drOForm(null);if(!x)return;
+  /* 1 gün öncesi geçtiyse 1 saat önce, o da geçtiyse o an; hepsi geçtiyse hatırlatma yazılmaz */
+  const an=tkDate(x.g).getTime()+(x.s?tkMin(x.s):540)*6e4,h=(x.s?[1440,60,0]:[1440,0]).find(m=>an-m*6e4>Date.now());
+  tkIcsOne(drOUid+'-dr',Object.assign({n:drOAd(x),d:x.g},h!=null&&{h},x.s&&{s:x.s},x.n&&{not:x.n}));
+  $('drOIcsM').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; '+(h==null?'günü geldiği için hatırlatma yok.':(h===1440?'1 gün önce':h?'1 saat önce':x.s?'başladığında':'o gün 09:00’da')+' o takvim hatırlatır.');
+});
+$('drOF').addEventListener('submit',e=>{
+  e.preventDefault();if(!drRef||drBitti)return;
+  const eski=drOId&&DR.o[drOId],x=drOForm(eski);if(!x)return;
+  const dolu=eski?'':drDolu('o');if(dolu){$('drOEr').textContent=dolu;return}
+  const id=drOUid;
+  drBitti=true;drPut({o:{[id]:x}}).then(ok=>{if(!ok&&drRef)drOTaslak=[eski?id:null,x,id]});navDone(drOGeri);
 });
 $('drODel').addEventListener('click',()=>{
   const id=drOId,o=id&&DR.o[id];if(!o||drBitti)return;
