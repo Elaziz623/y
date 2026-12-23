@@ -214,16 +214,16 @@
     </div></details>
   </div>
   <p class="note mute">Her sabah tuvaletten sonra, aç karnına tartıl. Karar tek güne değil, haftalık ortalamaya göre.</p>
-  <div class="card vu" id="uyCard">
-    <div class="vuh"><h3>Uyku</h3><input id="uyDate" type="date" aria-label="Uyku tarihi"></div>
-    <p class="mute fsm" style="margin:0 0 8px">Bu sabah biten gece. Kaç saat uyudun, nasıldı?</p>
+  <div class="card aclk" id="vuCard">
+  <details class="acl vu" id="uyCard"><summary><b>Uyku</b><span class="mute" id="uyS"></span></summary><div class="aclb">
+    <div class="vuh"><p class="mute fsm">Bu sabah biten gece. Kaç saat uyudun, nasıldı?</p><input id="uyDate" type="date" aria-label="Uyku tarihi"></div>
     <div class="uyrow"><div class="step"><button type="button" data-uy="-0.5" aria-label="Yarım saat azalt">−</button><b id="uyH" class="num">–</b><button type="button" data-uy="0.5" aria-label="Yarım saat artır">+</button></div><span class="mute">saat</span></div>
     <div class="seg" id="uyQ" role="group" aria-label="Uyku kalitesi"></div>
     <p class="mute fsm" id="uySum" style="margin:8px 0 0"></p>
     <div class="fweek uyw" id="uyW" hidden aria-label="Son 7 gecenin uykusu"></div>
-  </div>
-  <div class="card vu" id="olCard">
-    <div class="vuh"><h3>Ölçüler</h3><input id="olDate" type="date" aria-label="Ölçü tarihi"></div>
+  </div></details>
+  <details class="acl vu" id="olCard"><summary><b>Ölçüler</b><span class="mute" id="olS"></span></summary><div class="aclb">
+    <div class="vuh"><p class="mute fsm">Haftada bir, sabah aç karnına ölç.</p><input id="olDate" type="date" aria-label="Ölçü tarihi"></div>
     <form id="olForm" class="olf" novalidate>
       <label>Bel<input id="olBel" type="text" inputmode="decimal" autocomplete="off" placeholder="cm"></label>
       <label>Göğüs<input id="olGog" type="text" inputmode="decimal" autocomplete="off" placeholder="cm"></label>
@@ -235,15 +235,15 @@
     <p class="mute fsm" id="olBH" hidden></p>
     <ul class="wl" id="olList"></ul>
     <button class="lk" type="button" id="olMore" hidden style="margin-top:10px"></button>
-    <p class="mute fsm" style="margin:10px 0 0">Haftada bir, sabah aç karnına ölç. Bel: göbek hizasından, nefes verince. Kol: en kalın yerinden, kasmadan.</p>
-  </div>
-  <div class="card vu" id="foCard">
-    <h3>İlerleme fotoğrafı</h3>
+    <p class="mute fsm" style="margin:10px 0 0">Bel: göbek hizasından, nefes verince. Kol: en kalın yerinden, kasmadan.</p>
+  </div></details>
+  <details class="acl vu" id="foCard"><summary><b>İlerleme fotoğrafı</b><span class="mute" id="foS"></span></summary><div class="aclb">
     <p class="mute fsm" style="margin:0 0 10px">Haftada bir, aynı ışıkta ve aynı yerde: önden ve yandan.</p>
     <div id="foBody"></div>
     <input id="foIn" type="file" accept="image/*" hidden>
     <p class="mute fsm" id="foErr" role="alert" style="margin:8px 0 0"></p>
     <p class="mute fsm" style="margin:10px 0 0">Fotoğraflar sadece bu telefonda saklanır: yedeklenmez, başka cihazda görünmez. Telefonu değiştirmeden ya da uygulamayı silmeden önce fotoğrafa dokunup indir.</p>
+  </div></details>
   </div>
   <div class="foview" id="foView" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf">
     <img id="foImg" alt="">

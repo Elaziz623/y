@@ -45,6 +45,8 @@ test.describe('Su, uyku, ölçü', () => {
   test('uyku saati ve kalitesi kaydedilir, 7 günlük özet çıkar', async ({ page }) => {
     await page.clock.setFixedTime(CARSAMBA);
     await page.goto('/#kilo');
+    await expect(page.locator('#uyS')).toHaveText('Dün gece yazılmadı');
+    await page.click('#uyCard summary');
     await expect(page.locator('#uyH')).toHaveText('–');
     await page.click('#uyCard [data-uy="0.5"]'); // ilk dokunuş 7 saat
     await expect(page.locator('#uyH')).toHaveText('7');
@@ -54,6 +56,7 @@ test.describe('Su, uyku, ölçü', () => {
     await expect(page.locator('#uyQ [data-uq="4"]')).toHaveClass(/on/);
     expect(await body(page, '2026-12-09')).toEqual({ uy: 7.5, uk: 4 });
     await expect(page.locator('#uySum')).toContainText('ortalama 7,5 saat, çoğunlukla iyi');
+    await expect(page.locator('#uyS')).toHaveText('Dün gece 7,5 saat · iyi');
     // Dün gece için: önceki kayıttan başlar
     await page.fill('#uyDate', '2026-12-08'); await page.dispatchEvent('#uyDate', 'change');
     await expect(page.locator('#uyH')).toHaveText('–');
@@ -62,6 +65,7 @@ test.describe('Su, uyku, ölçü', () => {
     await page.click('#uyCard [data-uy="-0.5"]');
     expect(await body(page, '2026-12-08')).toEqual({ uy: 7 });
     await expect(page.locator('#uySum')).toContainText('ortalama 7,3 saat');
+    await expect(page.locator('#uyS')).toHaveText('Dün gece 7,5 saat · iyi · 7 gün ort. 7,3');
     // Son 7 gece çubukları: 2 gece yazılınca çıkar, 7'nin altı soluk; dokununca o gün seçilir
     const W = page.locator('#uyW');
     await expect(W).toBeVisible();
@@ -80,6 +84,8 @@ test.describe('Su, uyku, ölçü', () => {
   test('ölçüler kaydedilir, değişim gösterilir, silinip geri alınır; eski veri bozulmaz', async ({ page }) => {
     await page.clock.setFixedTime(CARSAMBA);
     await page.goto('/#kilo');
+    await expect(page.locator('#olS')).toHaveText('Bel, göğüs ve kol ölçünü yaz');
+    await page.click('#olCard summary');
     await page.click('#olForm .btn');
     await expect(page.locator('#olErr')).toHaveText('En az bir ölçü yaz.');
     await page.fill('#olDate', '2026-12-01'); await page.dispatchEvent('#olDate', 'change');
@@ -97,6 +103,7 @@ test.describe('Su, uyku, ölçü', () => {
     await expect(page.locator('#olSt')).toContainText('86');
     await expect(page.locator('#olSt')).toContainText('−2,5 cm');
     await expect(page.locator('#olList li')).toHaveCount(2);
+    await expect(page.locator('#olS')).toHaveText('9 Ara Çar: Bel 86 · Göğüs 101 cm');
     // Aynı günün suyu korunur
     await page.goto('/#menu'); await page.click('#suPlus');
     await page.goto('/#kilo');
@@ -113,6 +120,7 @@ test.describe('Su, uyku, ölçü', () => {
   test('bel / boy oranı: boy bu cihazda biliniyorsa son bel ölçüsünden', async ({ page }) => {
     await page.clock.setFixedTime(CARSAMBA);
     await page.goto('/#kilo');
+    await page.click('#olCard summary');
     await page.fill('#olBel', '86'); await page.click('#olForm button[type=submit]');
     await expect(page.locator('#olSt')).toBeVisible();
     await expect(page.locator('#olBH')).toBeHidden(); // boy bilinmiyor
@@ -164,6 +172,8 @@ test.describe('İlerleme fotoğrafı', () => {
       await fotoOpen();
     });
     await expect(page.locator('#foBody .fow')).toHaveCount(2);
+    await expect(page.locator('#foS')).toHaveText('Bu hafta çekilmedi · 1 hafta');
+    await page.click('#foCard summary');
     const chooser = page.waitForEvent('filechooser');
     await page.click('[data-foadd="on"]');
     await (await chooser).setFiles({ name: 'on.png', mimeType: 'image/png', buffer: img });
