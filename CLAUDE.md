@@ -5,17 +5,17 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 - `docs/otomasyon.md`: GitHub Actions, sürüm verme, kural yayını, PR önizleme. **`.github/`'a dokunmadan önce.**
 
 ## Proje
-- **Y**: Recep'in (GitHub: Elaziz623) geliştirdiği, telefona kurulan bir PWA uygulama rafı. **Hedef: herkese açık bir uygulama** (Recep 2026-12-23); işi Recep'in kendi kullanımına göre değil, uygulamayı ilk kez açan biri dahil genel kullanıcıya göre seç. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Alt uygulamalar: **Y Fit** (kodda `cut-plani`/`cutplan`), **Y Takvim**, **Y Anımsatıcı**, **Y Bütçe**.
+- **Y**: Recep'in (GitHub: Elaziz623) geliştirdiği, telefona kurulan bir PWA uygulama rafı. **Hedef: herkese açık bir uygulama** (Recep 2026-12-23); işi Recep'in kendi kullanımına göre değil, uygulamayı ilk kez açan biri dahil genel kullanıcıya göre seç. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Alt uygulamalar: **Y Fit** (kodda `cut-plani`/`cutplan`), **Y Takvim**, **Y Anımsatıcı**, **Y Bütçe**, **Y Ders**.
 - Depolar: `Elaziz623/y` (bu depo, herkese açık) ve `Elaziz623/y-data` (özel: köprü, yedekler, bildirimler).
 - Yayın: https://elaziz623.github.io/y/ (`main`'e giren her şey birkaç dakikada herkesin telefonuna gider). Her PR https://elaziz623.github.io/y/onizleme/pr-<numara>/ adresinde yayınlanır; **gerçek hesap ve veriyle** çalışır. PR açıklamasına önizleme adresini ve telefonda neyin denenmesi gerektiğini yaz.
 - Kullanıcı Türkçe konuşur. Arayüz metinleri Türkçe, sade ve kısa.
 
 ## Dosyalar
-Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
+Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
 
 | Dosya | Ne yapar |
 | --- | --- |
-| `index.html` | Tüm ekranların HTML'i (`#home`, `#s-hesap`, `#cut`, `#tk`, `#an`, `#bt`…; görünümler `#v-<ad>`), CSP. |
+| `index.html` | Tüm ekranların HTML'i (`#home`, `#s-hesap`, `#cut`, `#tk`, `#an`, `#bt`, `#dr`…; görünümler `#v-<ad>`), CSP. |
 | `css/app.css` | Çekirdek stiller; renkler `:root`'ta. Açık ve koyu tema birlikte çalışmalı. |
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, `$`/`esc`, `APPS` rafı, `SUBS` kaydı, `route`, giriş/kayıt, hesap silme, ana menü "Bugün" kartı. |
 | `js/hata.js` | Uygulama içi hata kaydı → `errors/`. Core'dan önce yüklenir. |
@@ -26,6 +26,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `apps/takvim/` | Y Takvim. Harita Leaflet + OpenStreetMap; Nominatim araması sadece düğmeyle, en fazla saniyede 1. |
 | `apps/animsatici/` | Y Anımsatıcı. takvim.js yardımcılarını kullanır, ondan sonra yüklenir. |
 | `apps/butce/` | Y Bütçe: harcama, kategori, aylık sınır. Tutarlar kuruş (tam sayı); aylar ayrı belgede. takvim.js yardımcılarını kullanır. |
+| `apps/ders/` | Y Ders: haftalık program, devamsızlık, sınav notları ve ortalama. Tek belge; not sistemi varsayılmaz, kullanıcı seçer (1 en iyi olabilir). takvim.js yardımcılarını kullanır. |
 | `sw.js` | Çevrimdışı önbellek. Dosya ekler/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
 | `firestore.rules` | Sadece bilinen yollara yazılabilir. Testler `tests/kurallar/` (`npm run test:kurallar`, Java). main'e girince köprü en geç 1 saatte yükler. |
 | `tests/` | Playwright testleri, sahte Firebase (`firebase-stub.js`). `eski-telefon.spec.js` sadece `eski-android` profilinde çalışır (360 px, Android 10 Chrome, 4 kat yavaş işlemci, yavaş ağ); ESLint de uygulama kodunu ES2020'yle ve eski Chrome'da olmayan işlevler (`.at()`, `replaceAll`…) olmadan tutar. `gorsel.spec.js` ekran görüntüsü karşılaştırması (sadece Docker; bulutta önce `sudo dockerd &`; imaj sürümü `@playwright/test` ile aynı olmalı). |
