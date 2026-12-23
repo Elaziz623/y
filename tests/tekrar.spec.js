@@ -58,3 +58,93 @@ test.describe('Set başına tekrar', () => {
     expect(r).toEqual({ ag: { 'Back squat': 75 }, rp: { 'Back squat': [6, 6, 5, 9] } });
   });
 });
+
+test.describe('Geçen seferin tekrarları hazır gelir', () => {
+  test.use({ state: { user: RECEP, docs: {
+    [DOC]: { v: 2, t: 9, kg: J({ Squat: 75 }), w: {}, data: '{}' },
+    [DOC + '/ay/2026-12']: { t: 9,
+      sets: { '2026-12-02': J({ Squat: [true, true, false, true], 'Leg press': [true] }) },
+      body: { '2026-12-02': J({ ag: { Squat: 75 }, rp: { Squat: [6, 7, 5], 'Leg press': [12] } }) } }
+  } } });
+
+  test('set işaretlenince geçen seferki yazılır; işaret kalkınca silinir; elle yazılan korunur', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const rp = squat(page).locator('input.rp'), set = squat(page).locator('button[data-ex]');
+    await expect(rp.nth(0)).toHaveAttribute('placeholder', '6');
+    await expect(rp.nth(1)).toHaveAttribute('placeholder', '7');
+    // İşaretsiz ya da tekrarı yazılmamış set: hedefin alt sınırı, işaretlenince boş kalır
+    await expect(rp.nth(2)).toHaveAttribute('placeholder', '5');
+    await expect(rp.nth(3)).toHaveAttribute('placeholder', '5');
+    await set.nth(1).click();
+    await expect(rp.nth(1)).toHaveValue('7');
+    await set.nth(3).click();
+    await expect(rp.nth(3)).toHaveValue('');
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ ag: { Squat: 75 }, rp: { Squat: [0, 7] } });
+    await set.nth(1).click();
+    await expect(rp.nth(1)).toHaveValue('');
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ ag: { Squat: 75 } });
+    // Elle yazılan tekrar değişmez, işaret kalkınca da durur
+    await rp.nth(0).fill('4'); await rp.nth(0).press('Tab');
+    await expect(set.nth(0)).toHaveClass(/done/);
+    await page.clock.runFor(1000);
+    await set.nth(0).click();
+    await expect(set.nth(0)).not.toHaveClass(/done/);
+    await expect(rp.nth(0)).toHaveValue('4');
+    // kg'sı olmayan hareket de çalışır
+    const lp = page.locator('#exList .card.ex', { has: page.locator('h3', { hasText: /^Leg press$/ }) });
+    await lp.locator('button[data-ex]').first().click();
+    await expect(lp.locator('input.rp').first()).toHaveValue('12');
+  });
+
+  test('kg değişince geçen seferki tekrar kullanılmaz', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const c = squat(page);
+    await c.locator('input[data-kg]').fill('80'); await c.locator('input[data-kg]').press('Tab');
+    await expect(c.locator('input.rp').first()).toHaveAttribute('placeholder', '5');
+    await c.locator('button[data-ex]').first().click();
+    await expect(c.locator('button[data-ex]').first()).toHaveClass(/done/);
+    await expect(c.locator('input.rp').first()).toHaveValue('');
+  });
+
+  test('set işaretlendikten sonra kg değişirse kendiliğinden yazılan silinir, elle yazılan kalır', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const c = squat(page), rp = c.locator('input.rp'), set = c.locator('button[data-ex]');
+    await set.nth(0).click();
+    await expect(rp.nth(0)).toHaveValue('6');
+    await rp.nth(1).fill('7'); await rp.nth(1).press('Tab');
+    await c.locator('input[data-kg]').fill('80'); await c.locator('input[data-kg]').press('Tab');
+    await expect(rp.nth(0)).toHaveValue('');
+    await expect(rp.nth(1)).toHaveValue('7');
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ ag: { Squat: 80 }, rp: { Squat: [0, 7] } });
+  });
+
+  test('tekrar yazıp hemen set düğmesine basınca set işaretli kalır', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const c = squat(page), rp = c.locator('input.rp'), set = c.locator('button[data-ex]');
+    await rp.nth(1).fill('7');
+    await set.nth(1).click();
+    await expect(set.nth(1)).toHaveClass(/done/);
+    await expect(rp.nth(1)).toHaveValue('7');
+    await expect(page.locator('#restT')).toBeVisible(); // dinlenme sayacı da başlar
+    // Elle yazılan, geçen seferkiyle aynı olsa da işaret kalkınca silinmez
+    await page.clock.runFor(1000);
+    await set.nth(1).click();
+    await expect(set.nth(1)).not.toHaveClass(/done/);
+    await expect(rp.nth(1)).toHaveValue('7');
+  });
+
+  test('kutu odaktayken set düğmesi (iOS odağı bırakmaz): değer kutuda da görünür', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const c = squat(page), rp = c.locator('input.rp');
+    await rp.nth(0).focus();
+    await c.locator('button[data-ex]').first().evaluate(b => b.click());
+    await expect(rp.nth(0)).toHaveValue('6');
+    await c.locator('button[data-ex]').first().evaluate(b => b.click());
+    await expect(rp.nth(0)).toHaveValue('');
+  });
+});

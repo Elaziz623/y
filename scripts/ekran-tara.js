@@ -28,7 +28,7 @@ function ornekVeri(simdi) {
   const gun = n => { const d = new Date(simdi); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`; };
   const kok = 'users/u-recep/apps/', docs = {}, w = {};
   for (let i = -60; i <= 0; i += 2) w[gun(i)] = Math.round((84 - i * 0.06 + Math.sin(i) * 0.4) * 10) / 10;
-  docs[kok + 'cutplan'] = { v: 2, t: 1, w, kg: '{}', foods: JSON.stringify([
+  docs[kok + 'cutplan'] = { v: 2, t: 1, w, kg: JSON.stringify({ Squat: 80, 'Leg press': 120, 'Barbell row': 55 }), foods: JSON.stringify([
     { id: 'a', n: 'Yulaf, süt, muz', d: '80 g yulaf', kcal: 520, p: 22, c: 80, f: 10 }, { id: 'b', n: 'Tavuk pilav', d: '200 g tavuk', kcal: 650, p: 50, c: 70, f: 14 }]) };
   for (let i = -60; i <= 0; i++) {
     const d = gun(i), yol = kok + 'cutplan/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, log: {}, sets: {}, meals: {}, body: {} };
@@ -37,8 +37,8 @@ function ornekVeri(simdi) {
     const body = { su: 1500 + (-i % 3) * 250, uy: 6 + (-i % 3) * 0.5, uk: 3 };
     if (i % 7 === 0) Object.assign(body, { bel: 90 - i * 0.05, gog: 104, kol: 36 });
     if (i % 2 === 0) {
-      ay.sets[d] = JSON.stringify({ 'Bench press': [true, true, true], 'Barbell row': [true, true, true] });
-      Object.assign(body, { ag: { 'Bench press': 60 + Math.round((i + 60) / 10) * 2.5, 'Barbell row': 55 }, rp: { 'Bench press': [8, 8, 7], 'Barbell row': [10, 9, 9] } });
+      ay.sets[d] = JSON.stringify({ 'Bench press': [true, true, true], 'Barbell row': [true, true, true], Squat: [true, true, true, true], 'Leg press': [true, true, true] });
+      Object.assign(body, { ag: { 'Bench press': 60 + Math.round((i + 60) / 10) * 2.5, 'Barbell row': 55, Squat: 80, 'Leg press': 120 }, rp: { Squat: [6, 6, 6, 5], 'Leg press': [12, 11, 10], 'Bench press': [8, 8, 7], 'Barbell row': [10, 9, 9] } });
     }
     ay.body[d] = JSON.stringify(body);
   }
