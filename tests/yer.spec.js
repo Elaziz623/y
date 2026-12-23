@@ -21,8 +21,10 @@ test.describe('Hareketin yeri', () => {
     await page.clock.install({ time: WED });
     await page.goto('/#ayarlar');
     const la = page.locator('.wk', { has: page.locator('input[data-wf="n"][value="Lower A"]') });
-    await la.locator('summary').click();
+    await la.locator('> summary').click();
     const rows = la.locator('.erow');
+    await rows.first().locator('summary').click();
+    await rows.nth(1).locator('summary').click();
     await expect(rows.first().locator('select[data-ef="3"]')).toHaveValue('s');
     await rows.first().locator('select[data-ef="3"]').selectOption('e');
     // Ad değişince elle seçilmemiş yer güncellenir
@@ -37,7 +39,7 @@ test.describe('Hareketin yeri', () => {
     await expect(page.locator('#exList .card.ex').nth(1).locator('.yer')).toHaveText('Salon ya da ev');
     // Tekrar açınca seçim korunur
     await page.evaluate(() => { location.hash = 'ayarlar'; });
-    await la.locator('summary').click();
+    await la.locator('> summary').click();
     await expect(rows.first().locator('select[data-ef="3"]')).toHaveValue('e');
   });
 

@@ -45,6 +45,7 @@ test.describe('Hedef hesabı', () => {
 
   test('ayarlardan açılır, sorular cevaplanır, öneri düzenlenip kaydedilir ve geri alınabilir', async ({ page }) => {
     await page.goto('/#ayarlar');
+    await page.click('#cHd > summary');
     await page.click('#v-ayarlar a[href="#hedef"]');
     await expect(page.locator('#v-hedef')).toBeVisible();
     await page.click('[data-hnext]');
@@ -69,6 +70,7 @@ test.describe('Hedef hesabı', () => {
     await page.fill('#hKHi', '2450');
     await page.click('#hUse');
     await expect(page).toHaveURL(/#ayarlar$/);
+    await expect(page.locator('#cKLo')).toBeVisible(); // hedef hesabından dönünce Hedefler açık
     await expect(page.locator('#cKLo')).toHaveValue('2300');
     await expect(page.locator('#cGHi')).toHaveValue('78.5');
     await expect(page.locator('#undo')).toBeVisible();
@@ -134,12 +136,18 @@ test.describe('Ayarlarda hedef türü ve makrolar', () => {
 
   test('hedef türü değişince haftalık satır değişir; yağ/karb boş bırakılabilir; bilinmeyen alanlar korunur', async ({ page }) => {
     await page.goto('/#ayarlar');
+    // Kapalıyken özet; değer değişince özet de değişir
+    await expect(page.locator('#cHdS')).toHaveText('Yağ vermek · 72–74 kg · 2200–2400 kcal');
+    await expect(page.locator('#cPrS')).toHaveText('4 gün: Sal, Çar, Cum, Cmt');
+    await expect(page.locator('#cMode')).toBeHidden();
+    await page.click('#cHd > summary');
     await expect(page.locator('#cMode')).toHaveValue('cut');            // eski kayıt: mode yok → yağ verme
     await expect(page.locator('#cLLbl')).toHaveText('Haftalık kayıp (kg)');
     await expect(page.locator('#cFLo')).toHaveValue('');
     await page.selectOption('#cMode', 'koru');
     await expect(page.locator('#cLRow')).toBeHidden();
     await page.selectOption('#cMode', 'bulk');
+    await expect(page.locator('#cHdS')).toContainText('Kas kazanmak');
     await expect(page.locator('#cLRow')).toBeVisible();
     await expect(page.locator('#cLLbl')).toHaveText('Haftalık artış (kg)');
     await page.selectOption('#cMode', 'cut');
@@ -158,6 +166,7 @@ test.describe('Ayarlarda hedef türü ve makrolar', () => {
     await expect(page.locator('[data-macr="fat"]')).toHaveText('Kalan: 60 g (hedef 60–80)');
     await expect(page.locator('#fMacGo')).toBeHidden();
     await page.evaluate(() => { location.hash = 'ayarlar'; });
+    await page.click('#cHd > summary');
     await page.fill('#cFLo', ''); await page.fill('#cFHi', '');
     await page.click('#cfgForm button[type=submit]');
     const c2 = await page.evaluate(() => S.cfg);

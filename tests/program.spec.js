@@ -119,15 +119,19 @@ test.describe('Program oluştur', () => {
   test('ayarlarda antrenmanlar kapalı kart; set +/− ile değişir, hareket önerileri var', async ({ page }) => {
     await page.goto('/#ayarlar');
     const w = page.locator('.wk').first();
-    await expect(w.locator('summary')).toContainText('Upper A');
-    await expect(w.locator('summary')).toContainText('6 hareket · Sal');
+    await expect(w.locator('> summary')).toContainText('Upper A');
+    await expect(w.locator('> summary')).toContainText('6 hareket · Sal');
     await expect(w.locator('input[data-wf="n"]')).toBeHidden();
-    await w.locator('summary').click();
+    await w.locator('> summary').click();
     const row = w.locator('.erow').first();
+    await expect(row.locator('summary')).toContainText('4 × 5–6');
+    await expect(row.locator('.erb')).toBeHidden();
+    await row.locator('summary').click();
     await expect(row.locator('input[data-ef="1"]')).toHaveValue('4');
     await row.locator('[data-sm="1"]').click();
     await row.locator('[data-sm="1"]').click();
     await expect(row.locator('input[data-ef="1"]')).toHaveValue('6');
+    await expect(row.locator('summary')).toContainText('6 × 5–6');
     expect(await page.locator('#exLib option').count()).toBeGreaterThan(40);
     await expect(row.locator('input[data-ef="0"]')).toHaveAttribute('list', 'exLib');
     await page.click('#cfgForm button[type=submit]');

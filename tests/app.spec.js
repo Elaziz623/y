@@ -128,6 +128,7 @@ test.describe('Giriş yapılmışken', () => {
 
   test('plan ayarları: yeni antrenman eklenip güne atanır ve kaydedilir', async ({ page }) => {
     await page.goto('/#ayarlar');
+    await page.click('#cHd > summary');
     await page.fill('#cGLo', '65');
     await page.fill('#cGHi', '68');
     await page.click('#cAddWk');
@@ -135,6 +136,7 @@ test.describe('Giriş yapılmışken', () => {
     await wk.locator('input[data-wf="n"]').fill('Full Body');
     await wk.locator('input[data-wf="n"]').dispatchEvent('change');
     await wk.locator('.erow input[data-ef="0"]').first().fill('Goblet squat');
+    await page.click('#cPr > summary');
     await page.selectOption('select[data-day="1"]', { label: 'Full Body' });
     await page.click('#cfgForm button[type=submit]');
     await expect(page.locator('#v-bugun')).toBeVisible();
@@ -148,10 +150,17 @@ test.describe('Giriş yapılmışken', () => {
 
   test('plan ayarları hatalı değeri kabul etmez', async ({ page }) => {
     await page.goto('/#ayarlar');
+    await page.click('#cHd > summary');
     await page.fill('#cGLo', '80');
     await page.fill('#cGHi', '70');
     await page.click('#cfgForm button[type=submit]');
     await expect(page.locator('#cErr')).toContainText('Hedef kilo');
+    // Hedefler kapalıyken de: bölüm açılır, mesaj ekranda kalır
+    await page.click('#cHd > summary');
+    await expect(page.locator('#cGLo')).toBeHidden();
+    await page.click('#cfgForm button[type=submit]');
+    await expect(page.locator('#cErr')).toBeInViewport();
+    await expect(page.locator('#cGLo')).toBeVisible();
     await expect(page.locator('#v-ayarlar')).toBeVisible();
   });
 

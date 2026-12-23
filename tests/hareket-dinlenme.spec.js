@@ -59,7 +59,8 @@ test.describe('Hareket başına dinlenme', () => {
     await page.evaluate(() => { S.cfg = Object.assign({}, S.cfg, { restEx: { Squat: 240 } }); save(); });
     await page.goto('/#ayarlar');
     const la = page.locator('.wk', { has: page.locator('input[data-wf="n"][value="Lower A"]') });
-    await la.locator('summary').click();
+    await la.locator('> summary').click();
+    await la.locator('.erow').first().locator('summary').click();
     await la.locator('.erow').first().locator('input[data-ef="0"]').fill('Front squat');
     await page.locator('#cfgForm button[type="submit"]').click();
     await expect.poll(async () => (await cfg(page) || {}).restEx).toEqual({ 'Front squat': 240 });

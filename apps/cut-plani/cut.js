@@ -1163,14 +1163,14 @@ function renderAll(){renderLabels();renderWorkout();renderWeight();if(typeof ren
 let draftW={};
 const wkOpts=()=>[['','Dinlenme']].concat(Object.keys(draftW).map(id=>[id,draftW[id].n||'Adsız antrenman']));
 /* Antrenmanlar kapalı kart olarak listelenir; dokununca açılır. Açık kartlar yeniden çizimde açık kalır. */
-let wkOpen=new Set();
+let wkOpen=new Set(),erOpen=new Set(); /* erOpen: açık hareketler (taslak satırın kendisi; sıra değişince de açık kalır) */
+const erSum=e=>`<b>${esc(String(e[0]).trim()||'Yeni hareket')}</b><span class="mute num">${esc(e[1])} × ${esc(e[2]||'—')}</span>`;
 const wkSum=(id,w)=>{const ds=[1,2,3,4,5,6,0].filter(d=>{const el=$('cDays').querySelector(`select[data-day="${d}"]`);return el&&el.value===id}).map(d=>SHORT[d]);
   return `<b>${esc(w.n||'Adsız antrenman')}</b><span class="mute">${w.x.length} hareket${ds.length?' · '+ds.join(', '):''}</span>`};
 function wkRows(){
   $('cWk').innerHTML=Object.keys(draftW).map(id=>{const w=draftW[id];return `<details class="wk" data-w="${esc(id)}"${wkOpen.has(id)?' open':''}><summary>${wkSum(id,w)}</summary><div class="wkb">
    <div class="wh"><input data-wf="n" value="${esc(w.n)}" placeholder="Antrenman adı" aria-label="Antrenman adı"><input data-wf="s" value="${esc(w.s||'')}" placeholder="Odak (örn. Güç)" aria-label="Odak"></div>
-   <div class="ehead"><span>Hareket</span><span>Set</span><span>Tekrar</span><span></span></div>
-   ${w.x.map((e,i)=>`<div class="erow" data-e="${i}"><input data-ef="0" value="${esc(e[0])}" placeholder="Hareket adı (yaz ya da seç)" aria-label="Hareket adı" list="exLib" autocomplete="off"><div class="step"><button type="button" data-sm="-1" aria-label="Seti azalt">−</button><input data-ef="1" type="number" inputmode="numeric" min="1" max="10" value="${esc(e[1])}" placeholder="Set" aria-label="Set sayısı"><button type="button" data-sm="1" aria-label="Seti artır">+</button></div><input data-ef="2" value="${esc(e[2])}" placeholder="Tekrar (8–10)" aria-label="Tekrar" list="repLib" autocomplete="off"><button class="x" type="button" data-erm="${i}" aria-label="Hareketi sil">×</button><div class="erow2"><select data-ef="3" aria-label="Nerede yapılır">${Object.entries(YER).map(([k,l])=>`<option value="${k}"${(e[3]||yerDef(e[0]))===k?' selected':''}>${l}</option>`).join('')}</select><div class="emv"><button type="button" data-emv="-1" aria-label="Hareketi yukarı taşı"${i?'':' disabled'}>↑</button><button type="button" data-emv="1" aria-label="Hareketi aşağı taşı"${i<w.x.length-1?'':' disabled'}>↓</button></div></div></div>`).join('')}
+   ${w.x.map((e,i)=>`<details class="erow" data-e="${i}"${erOpen.has(e)?' open':''}><summary>${erSum(e)}</summary><div class="erb"><input data-ef="0" value="${esc(e[0])}" placeholder="Hareket adı (yaz ya da seç)" aria-label="Hareket adı" list="exLib" autocomplete="off"><div class="step"><button type="button" data-sm="-1" aria-label="Seti azalt">−</button><input data-ef="1" type="number" inputmode="numeric" min="1" max="10" value="${esc(e[1])}" placeholder="Set" aria-label="Set sayısı"><button type="button" data-sm="1" aria-label="Seti artır">+</button></div><input data-ef="2" value="${esc(e[2])}" placeholder="Tekrar (8–10)" aria-label="Tekrar" list="repLib" autocomplete="off"><div class="erow2"><select data-ef="3" aria-label="Nerede yapılır">${Object.entries(YER).map(([k,l])=>`<option value="${k}"${(e[3]||yerDef(e[0]))===k?' selected':''}>${l}</option>`).join('')}</select><div class="emv"><button type="button" data-emv="-1" aria-label="Hareketi yukarı taşı"${i?'':' disabled'}>↑</button><button type="button" data-emv="1" aria-label="Hareketi aşağı taşı"${i<w.x.length-1?'':' disabled'}>↓</button></div><button class="x" type="button" data-erm="${i}" aria-label="Hareketi sil">×</button></div></div></details>`).join('')}
    <div class="acts"><button class="ghost" type="button" data-eadd>+ Hareket ekle</button><button class="ghost" type="button" data-wrm style="color:var(--bad)">Antrenmanı sil</button></div>
   </div></details>`}).join('')||'<p class="mute" style="margin:0">Henüz antrenman yok.</p>';
 }
@@ -1179,30 +1179,33 @@ function dayRows(c){
   const cur={};for(const el of $('cDays').querySelectorAll('select'))cur[el.dataset.day]=el.value;
   const tim={};for(const el of $('cDays').querySelectorAll('input'))tim[el.dataset.time]=el.value;
   $('cDays').innerHTML=[1,2,3,4,5,6,0].map(d=>{const v=d in cur?cur[d]:(c.days[d]||''),t=d in tim?tim[d]:(c.times[d]||'');return `<div class="drow"><b>${SHORT[d]}</b><select data-day="${d}" aria-label="${FULL[d]} antrenmanı">${wkOpts().map(([id,l])=>`<option value="${esc(id)}"${(draftW[v]||!v?v:'')===id?' selected':''}>${esc(l)}</option>`).join('')}</select><input data-time="${d}" value="${esc(t)}" placeholder="Saat" aria-label="${FULL[d]} saati"></div>`}).join('');
+  cfgSum();
 }
 $('cWk').addEventListener('input',e=>{
   const card=e.target.closest('.wk');if(!card)return;const w=draftW[card.dataset.w];
   if(e.target.dataset.wf){w[e.target.dataset.wf]=e.target.value;if(e.target.dataset.wf==='n')wkSums();return}
-  const r=e.target.closest('.erow');if(!r)return;const x=w.x[+r.dataset.e];x[+e.target.dataset.ef]=e.target.value;
+  const r=e.target.closest('.erow');if(!r)return;const x=w.x[+r.dataset.e];x[+e.target.dataset.ef]=e.target.value;r.querySelector('summary').innerHTML=erSum(x);
   /* Yer elle seçilmediyse hareket adına göre güncellenir */
   if(e.target.dataset.ef==='0'&&!x[3])r.querySelector('select[data-ef="3"]').value=yerDef(x[0]);
 });
 $('cWk').addEventListener('change',e=>{if(e.target.dataset.wf==='n'){dayRows(C());wkSums()}});
-$('cWk').addEventListener('toggle',e=>{const id=e.target.dataset&&e.target.dataset.w;if(!id)return;if(e.target.open)wkOpen.add(id);else wkOpen.delete(id)},true);
-$('cDays').addEventListener('change',wkSums);
+$('cWk').addEventListener('toggle',e=>{
+  const r=e.target.closest('.erow');if(r){const w=draftW[r.closest('.wk').dataset.w],x=w&&w.x[+r.dataset.e];if(x)erOpen[r.open?'add':'delete'](x);return}
+  const id=e.target.dataset&&e.target.dataset.w;if(!id)return;if(e.target.open)wkOpen.add(id);else wkOpen.delete(id)},true);
+$('cDays').addEventListener('change',()=>{wkSums();cfgSum()});
 $('cWk').addEventListener('click',e=>{
   const card=e.target.closest('.wk');if(!card)return;const id=card.dataset.w,w=draftW[id];
   const sm=e.target.closest('[data-sm]');
-  if(sm){const r=sm.closest('.erow'),i=+r.dataset.e,v=Math.min(10,Math.max(1,(Math.round(+w.x[i][1])||1)+(+sm.dataset.sm)));w.x[i][1]=v;r.querySelector('input[data-ef="1"]').value=v;return}
+  if(sm){const r=sm.closest('.erow'),i=+r.dataset.e,v=Math.min(10,Math.max(1,(Math.round(+w.x[i][1])||1)+(+sm.dataset.sm)));w.x[i][1]=v;r.querySelector('input[data-ef="1"]').value=v;r.querySelector('summary').innerHTML=erSum(w.x[i]);return}
   /* Hareketin sırasını değiştir (antrenman kartında bu sırayla görünür); ad geçmişi satırla birlikte taşınır */
   const mv=e.target.closest('[data-emv]');
   if(mv){const i=+mv.closest('.erow').dataset.e,j=i+(+mv.dataset.emv);if(j<0||j>=w.x.length)return;[w.x[i],w.x[j]]=[w.x[j],w.x[i]];wkRows();
     const b=$('cWk').querySelector(`.wk[data-w="${CSS.escape(id)}"] .erow[data-e="${j}"] [data-emv="${mv.dataset.emv}"]`);if(b&&!b.disabled)b.focus();return}
   if(e.target.closest('[data-erm]')){w.x.splice(+e.target.closest('[data-erm]').dataset.erm,1);wkRows();wkSums()}
-  else if(e.target.closest('[data-eadd]')){w.x.push(['',3,'8–12']);wkRows();wkSums();const rs=$('cWk').querySelectorAll(`.wk[data-w="${CSS.escape(id)}"] .erow input[data-ef="0"]`);if(rs.length)rs[rs.length-1].focus()}
+  else if(e.target.closest('[data-eadd]')){const y=['',3,'8–12'];w.x.push(y);erOpen.add(y);wkRows();wkSums();const rs=$('cWk').querySelectorAll(`.wk[data-w="${CSS.escape(id)}"] .erow input[data-ef="0"]`);if(rs.length)rs[rs.length-1].focus()}
   else if(e.target.closest('[data-wrm]')){delete draftW[id];wkRows();dayRows(C());wkSums()}
 });
-$('cAddWk').addEventListener('click',()=>{const id='W'+Date.now().toString(36);draftW[id]={n:'',s:'',x:[['',3,'8–12']]};wkOpen.add(id);wkRows();dayRows(C());wkSums();const ins=$('cWk').querySelectorAll('.wk input[data-wf="n"]');if(ins.length)ins[ins.length-1].focus()});
+$('cAddWk').addEventListener('click',()=>{const id='W'+Date.now().toString(36);const y=['',3,'8–12'];draftW[id]={n:'',s:'',x:[y]};wkOpen.add(id);erOpen.add(y);wkRows();dayRows(C());wkSums();const ins=$('cWk').querySelectorAll('.wk input[data-wf="n"]');if(ins.length)ins[ins.length-1].focus()});
 /* Hareket adı değişince kg ve set geçmişi yeni ada geçer. Eski ad başka bir antrenmanda hâlâ varsa kopyalanır, silinmez. */
 function renameHistory(pairs,workouts){
   const used=new Set(Object.values(workouts).flatMap(w=>w.x.map(e=>e[0])));
@@ -1242,10 +1245,20 @@ function fillCfg(){
   $('cRest').value=String(REST());if(!$('cRest').value){const o=document.createElement('option');o.value=o.textContent=String(REST());$('cRest').appendChild(o);$('cRest').value=o.value}
   /* Taslakta her satır [ad, set, tekrar, yer ('' = otomatik), kayıtlı ad]. Kayıtlı ad: kaydederken ad değiştiyse geçmiş (kg, setler) yeni ada taşınır */
   draftW=JSON.parse(JSON.stringify(WK()));for(const w of Object.values(draftW))for(const e of w.x){e[4]=e[0];if(!YER[e[3]])e[3]=''}
-  wkOpen=new Set();$('cDays').innerHTML='';wkRows();dayRows(c);wkSums();
+  wkOpen=new Set();erOpen=new Set();$('cDays').innerHTML='';wkRows();dayRows(c);wkSums();
+  /* Hedefler: "Hedefleri değiştir" ya da "Hedeflerimi hesapla"dan gelince açık, yoksa özet satırı */
+  $('cHd').open=navFrom==='hafta'||navFrom==='hedef';$('cPr').open=false;
   if(!$('exLib').options.length&&typeof EX_NAMES!=='undefined')$('exLib').innerHTML=EX_NAMES.map(n=>`<option value="${esc(n)}">`).join('');
   $('cErr').textContent='';
 }
+/* Kapalı başlıkların özeti: hedefler (formdaki değerler) ve antrenman günleri */
+function cfgSum(){
+  const v=id=>String($(id).value).trim().replace('.',','),r=(a,b,u)=>v(a)&&v(b)?(v(a)===v(b)?v(a):v(a)+'–'+v(b))+' '+u:'';
+  $('cHdS').textContent=[$('cMode').selectedOptions[0].textContent,r('cGLo','cGHi','kg'),r('cKLo','cKHi','kcal')].filter(Boolean).join(' · ');
+  const g=[1,2,3,4,5,6,0].filter(d=>{const el=$('cDays').querySelector(`select[data-day="${d}"]`);return el&&el.value}).map(d=>SHORT[d]);
+  $('cPrS').textContent=g.length?g.length+' gün: '+g.join(', '):'Antrenman günü yok';
+}
+$('cHd').addEventListener('input',cfgSum);
 /* Haftalık değişim satırı hedef türüne göre: yağ vermede kayıp, kas kazanmada artış, korumada gizli */
 function cfgMode(){
   const m=$('cMode').value,c=C(),row=$('cLRow');
@@ -1272,7 +1285,7 @@ $('cfgForm').addEventListener('submit',e=>{
   const v={goalLo:num('cGLo'),goalHi:num('cGHi'),kcalLo:num('cKLo'),kcalHi:num('cKHi'),protLo:num('cPLo'),protHi:num('cPHi'),fatLo:num('cFLo'),fatHi:num('cFHi'),carbLo:num('cCLo'),carbHi:num('cCHi')};
   const ch=mode==='koru'?[]:[[mode==='bulk'?'gainLo':'lossLo',mode==='bulk'?'gainHi':'lossHi',mode==='bulk'?'Haftalık artış':'Haftalık kayıp']];
   if(ch.length){v[ch[0][0]]=num('cLLo');v[ch[0][1]]=num('cLHi')}
-  const err=cfgCheck(v,CFG_RANGES.concat(ch),['fatLo','carbLo']);if(err){$('cErr').textContent=err;return}
+  const err=cfgCheck(v,CFG_RANGES.concat(ch),['fatLo','carbLo']);if(err){$('cHd').open=true;$('cErr').textContent=err;return}
   if(mode!=='cut'){v.lossLo=0;v.lossHi=0}
   v.mode=mode;v.rest=+$('cRest').value||0;
   const workouts={};
