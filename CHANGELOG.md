@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.135.0 — 2026-12-23
+- Y Fit › Antrenman: geçen seferin tekrarları kutuda hazır; seti işaretleyince kendiliğinden yazılır, farklıysa üstüne yaz. kg değiştiyse boş kalır
+
 ## 1.134.1 — 2026-12-23
 - Y Takvim › Ay: tatil ve etkinlik adları hücrede satıra bölünür, artık ilk satırda yarıda kesilmez
 - Y Takvim › Ay: alttaki işaret açıklaması sadece o ayda işaret varsa görünür; "Bugün" düğmesi sadece başka bir gün seçiliyken çıkar
