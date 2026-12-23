@@ -178,7 +178,7 @@ function tkSt(){
   const el=$('tkSt');if(!tkRef){el.textContent='';return}
   if(!tkLoaded){el.textContent=navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…';return}
   const pend=tkMeta&&tkMeta.hasPendingWrites;
-  if(tkFail){el.textContent='Kaydedilemedi';return}
+  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent='Kaydedilemedi';return}
   el.textContent=!navigator.onLine?(pend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(pend?'Kaydediliyor…':'Kaydedildi');
 }
 function tkWrite(o){
@@ -269,13 +269,15 @@ function tkRender(){
   let h='',anAny=false,fitAny=false;
   /* Y Anımsatıcı: açık anımsatıcının günü (tekrarlananın sadece sıradaki günü) küçük halkayla */
   const anD=typeof anDates==='function'?anDates():new Set();
+  /* Y Ders: ödev ve sınavlar, dersin renginde etkinlik gibi */
+  const drD=typeof drByDay==='function'?drByDay():{};
   for(let i=0;i<cells;i++){
-    const dt=new Date(y,m-1,1-off+i),d=fmt(dt),ev=tkDay(d),fit=tkFit(d).sets>0,hol=tkHolOf(d),an=anD.has(d);if(an)anAny=true;if(fit)fitAny=true;
+    const dt=new Date(y,m-1,1-off+i),d=fmt(dt),ev=tkDay(d),fit=tkFit(d).sets>0,hol=tkHolOf(d),an=anD.has(d),dr=drD[d]||[];if(an)anAny=true;if(fit)fitAny=true;
     /* Hücrede 3 satır yer var: günde tek yazı varsa 3, iki yazı varsa ilki 2 satıra bölünür; ad yarıda kalmasın */
-    const nc=ev.length+(hol?1:0),w=nc===1?' w3':nc===2?' w2':'';
-    const chips=(hol?[`<span class="ch hol${w}">${esc(hol)}</span>`]:[]).concat(ev.map((x,j)=>`<span class="ch${j||hol?'':w}" style="--c:${tkC(x.e)}">${esc(x.e.n)}</span>`));
+    const nc=ev.length+dr.length+(hol?1:0),w=nc===1?' w3':nc===2?' w2':'';
+    const chips=(hol?[`<span class="ch hol${w}">${esc(hol)}</span>`]:[]).concat(ev.map((x,j)=>`<span class="ch${j||hol?'':w}" style="--c:${tkC(x.e)}">${esc(x.e.n)}</span>`),dr.map(([,o],j)=>`<span class="ch${j||ev.length||hol?'':w}" style="--c:${drRenkOf(DR.d[o.d])}">${esc(drOAd(o))}</span>`));
     const more=chips.length>3?chips.length-2:0,show=more?chips.slice(0,2):chips;
-    const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?', '+ev.length+' etkinlik':'')+(fit?', antrenman yapıldı':'')+(an?', anımsatıcı var':'');
+    const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?', '+ev.length+' etkinlik':'')+(dr.length?', '+dr.length+' ödev ya da sınav':'')+(fit?', antrenman yapıldı':'')+(an?', anımsatıcı var':'');
     h+=`<button type="button" data-tkd="${d}" class="${dt.getMonth()!==m-1?'out':''}${d===t?' now':''}${d===tkSel?' sel':''}${hol?' red':''}" aria-pressed="${d===tkSel}" aria-label="${esc(lbl)}"><span class="dn"><span class="num">${dt.getDate()}</span>${fit?'<b class="fit"></b>':''}${an?'<i class="anm"></i>':''}</span>${show.join('')}${more?`<span class="more">+${more}</span>`:''}</button>`;
   }
   $('tkGrid').innerHTML=h;
@@ -308,6 +310,7 @@ function tkRenderDay(){
   if(f.food)rows.push(['Beslenme',nk(Math.round(f.food.kcal))+' kcal · '+nk(Math.round(f.food.p))+' g protein','menu']);
   $('tkFit').hidden=!rows.length;
   $('tkFitL').innerHTML=rows.map(([k,v,go])=>`<button type="button" class="tkfr" data-tkgo="${go}"><span class="mute">${k}</span><b>${esc(v)}</b></button>`).join('');
+  tkRenderDr(d);
   /* Y Anımsatıcı: o güne düşen açık anımsatıcılar; dokununca düzenleme açılır */
   const an=typeof anOfDay==='function'?anOfDay(d):[];
   $('tkAn').hidden=!an.length;
@@ -316,6 +319,11 @@ function tkRenderDay(){
   /* Halkaya dokununca tamamlanır (Anımsatıcı listesindeki gibi). Tekrarlananın ileriki günlerinde halka yok: o gün henüz sırası gelmedi. */
   $('tkAnL').innerHTML=an.map(([id,x])=>`<div class="tkfr tkanr" style="--c:${anColor(anList(anLid(x)))}">${x.d===d?`<button type="button" class="anck" data-tkck="${esc(id)}" aria-label="${esc('Tamamla: '+x.n)}"></button>`:'<span class="tkanx"></span>'}<button type="button" class="tkanb" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button></div>`).join('');
 }
+function tkRenderDr(d){
+  const l=typeof drByDay==='function'?drByDay()[d]||[]:[];
+  $('tkDr').hidden=!l.length;$('tkDrL').innerHTML=l.map(x=>drOSatir(x,true)).join('');
+}
+$('tkDrL').addEventListener('click',e=>drODokun(e));
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
 $('tkAnL').addEventListener('click',e=>{
   const c=e.target.closest('[data-tkck]');
@@ -425,7 +433,7 @@ function tkRenderList(){
   const q=$('tkQ').value.trim().toLocaleLowerCase('tr-TR'),t=today(),tn=tkN(t),cap=150*tkLstM;
   const from=q?tn-730:tn,to=q?tn+730:tn+120*tkLstM,out=[];let n=0,k=from,gizli=false;
   const match=e=>!q||[e.n,e.yer,e.not].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q));
-  const evs=Object.entries(TK).filter(([,e])=>match(e)).map(([id,e])=>[id,e,tkLstPick(e,t,!!q)]),anD=typeof anByDay==='function'?anByDay(q):{};
+  const evs=Object.entries(TK).filter(([,e])=>match(e)).map(([id,e])=>[id,e,tkLstPick(e,t,!!q)]),anD=typeof anByDay==='function'?anByDay(q):{},drD=typeof drByDay==='function'?drByDay(q):{};
   for(;k<=to&&n<cap;k++){
     const d=tkS(k),hol=q?'':tkHolOf(d),items=[];
     /* Çok günlü etkinlik sadece başladığı gün (ya da listenin ilk günü) görünür */
@@ -436,17 +444,23 @@ function tkRenderList(){
     }
     /* Y Anımsatıcı: o günün açık anımsatıcıları (bugünden önceki gecikmişler listenin ilk gününde) */
     /* Gecikmişler: en yeni 20 tanesi, gerisi sayı olarak */
-    let late=k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().reverse().flatMap(x=>anD[x]):[],lateMore=Math.max(0,late.length-20);
-    const an=anD[d]||[];late=late.slice(0,20);
-    if(!items.length&&!hol&&!an.length&&!late.length)continue;
-    n+=items.length+an.length+late.length;
+    let late=[];
+    if(k===tn&&!q){
+      for(const x of Object.keys(anD))if(x<t)for(const [id,a] of anD[x])late.push([x,tkAnBtn(id,a,t)]);
+      for(const x of Object.keys(drD))if(x<t)for(const [id,o] of drD[x])if(!o.k)late.push([x,tkDrBtn(id,o,t)]);
+      late.sort((p,r)=>p[0]<r[0]?1:p[0]>r[0]?-1:0);
+    }
+    const lateMore=Math.max(0,late.length-20);
+    const an=anD[d]||[],dr=drD[d]||[];late=late.slice(0,20);
+    if(!items.length&&!hol&&!an.length&&!dr.length&&!late.length)continue;
+    n+=items.length+an.length+dr.length+late.length;
     /* Etkinlik ve anımsatıcı saate göre tek sırada: önce tüm gün etkinlikler, sonra saatsiz anımsatıcılar, sonra saatliler.
        Aynı saatte etkinlik önce. Gecikmişler (önceki günlerden) en sonda, en yeniden eskiye. */
     const rows=items.map(x=>({k:x.e.s||'',y:0,n:x.e.n,h:tkEvBtn(x,d,true)}))
-      .concat(an.map(([id,x])=>({k:x.s||'',y:1,n:x.n,h:tkAnBtn(id,x,t)})))
+      .concat(an.map(([id,x])=>({k:x.s||'',y:1,n:x.n,h:tkAnBtn(id,x,t)})),dr.map(([id,o])=>({k:o.s||'',y:2,n:o.a,h:tkDrBtn(id,o,t)})))
       .sort((p,r)=>p.k<r.k?-1:p.k>r.k?1:p.y-r.y||trCmp(String(p.n),String(r.n)));
     /* Tatil, günün adıyla aynı satırda; o gün başka bir şey yoksa satır küçük (.bos) */
-    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.map(x=>x.h).join('')}${late.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
+    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.map(x=>x.h).join('')}${late.map(x=>x[1]).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş daha (Y Anımsatıcı ve Y Ders’te)</p>`:''}`);
   }
   const ay=4*tkLstM;
   /* Hiç kayıt yoksa (tatiller olsa da) söyle ve ekleme düğmesi göster */
@@ -460,11 +474,12 @@ function tkRenderList(){
 $('tkQ').addEventListener('input',()=>{tkLstM=1;tkRenderList()});
 $('tkLstR').addEventListener('click',()=>{tkLstAll=!tkLstAll;tkRenderList()});
 $('tkLstMore').addEventListener('click',()=>{tkLstM++;tkRenderList()});
-window.addEventListener('hashchange',()=>{if(location.hash!=='#tkliste'&&location.hash!=='#etkinlik'){tkLstM=1;tkLstAll=false}});
+window.addEventListener('hashchange',()=>{if(!['#tkliste','#etkinlik','#anform','#drodev'].includes(location.hash)){tkLstM=1;tkLstAll=false}});
 $('tkLst').addEventListener('click',e=>{
   if(e.target.closest('#tkLstAdd')){$('tkAdd').click();return}
   const c=e.target.closest('[data-tkck]');
   if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}
+  if(e.target.closest('[data-dro],[data-drob]')){drODokun(e);return}
   tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'));
 });
 /* Listede anımsatıcı satırı: saat (yoksa boş), halka (dokununca tamamlanır, gün görünümündeki gibi), ad ve "Anımsatıcı" (gecikmişse günüyle).
@@ -472,6 +487,12 @@ $('tkLst').addEventListener('click',e=>{
 function tkAnBtn(id,x,t){
   const meta=(x.d<t?'Gecikmiş · '+tkShort(x.d):'Anımsatıcı')+(x.r?' · tekrarlanır':''),c=typeof anColor==='function'?anColor(anList(anLid(x))):'var(--acc)';
   return `<div class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><button type="button" class="anck" style="--c:${esc(c)}" data-tkck="${esc(id)}" aria-label="${esc('Tamamla: '+x.n)}"></button><button type="button" class="tb" data-tkan="${esc(id)}"><b>${esc(x.n)}</b><small class="mute">${esc(meta)}</small></button></div>`;
+}
+
+/* Listede ödev/sınav satırı (Y Ders): ödevde halka (bitti), sınavda dersin renginde baklava; dokununca Y Ders'in formu açılır */
+function tkDrBtn(id,o,t){
+  const x=DR.d[o.d],gec=!o.k&&o.g<t;
+  return `<div class="tkev tkanev" data-dro="${esc(id)}" style="--c:${drRenkOf(x)}"><span class="tm num">${o.s?esc(o.s):''}</span>${o.k?'<span class="anck drsnv" aria-hidden="true"></span>':`<button type="button" class="anck" data-drob="${esc(id)}" aria-label="${esc('Bitti: '+o.a)}"></button>`}<button type="button" class="tb" data-dro="${esc(id)}"><b>${esc(o.a)}</b><small class="mute">${gec?'Gecikmiş · '+tkShort(o.g)+' · ':''}${o.k?'Sınav':'Ödev'} · ${esc(x.n)}</small></button></div>`;
 }
 
 /* ---------- Etkinlik formu ---------- */

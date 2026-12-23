@@ -38,7 +38,7 @@ test.describe('gecikmiş anımsatıcı sınırı', () => {
     await page.clock.install({ time: new Date('2026-12-10T08:00:00+01:00') });
     await page.goto('/#tkliste');
     await expect(page.locator('#tkLst .tkanev')).toHaveCount(20);
-    await expect(page.locator('#tkLst')).toContainText('+5 gecikmiş anımsatıcı daha');
+    await expect(page.locator('#tkLst')).toContainText('+5 gecikmiş daha');
     await expect(page.locator('#tkLst .tkanev').filter({ hasText: 'Eski 24' })).toHaveCount(1);
     await expect(page.locator('#tkLst .tkanev').filter({ hasText: 'Eski 0' })).toHaveCount(0);
   });
