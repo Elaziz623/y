@@ -98,6 +98,10 @@ const dr = { v: 1, t: 1, cfg: '{}', d: { m: '{"n":"Matematik"}' }, y: { a: '{"d"
 await t('ders belgesi yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/ders'), dr)));
 await t('ders merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/ders'), { t: 2, d: { m: deleteField() }, y: { a: deleteField() } }, { merge: true })));
 await t('sadece ders yazılır', assertSucceeds(setDoc(doc(B, 'users/b/apps/ders'), { v: 1, t: 1, d: { m: '{}' } }, { merge: true })));
+await t('eski sürümün ders belgesine ödev ve iptal eklenir', assertSucceeds(setDoc(doc(B, 'users/b/apps/ders'), { t: 2, o: { x: '{}' }, i: { z: '{}' } }, { merge: true })));
+await t('ödevi olan belgeye eski sürüm yazar', assertSucceeds(setDoc(doc(B, 'users/b/apps/ders'), { v: 1, t: 3, cfg: '{}', n: { a: '{}' } }, { merge: true })));
+await t('ödev ve iptal merge ile silinir', assertSucceeds(setDoc(doc(B, 'users/b/apps/ders'), { t: 4, o: { x: deleteField() }, i: { z: deleteField() } }, { merge: true })));
+await t('başkasının ödevine yazamaz', assertFails(setDoc(doc(A, 'users/b/apps/ders'), { t: 5, o: { x: '{}' } }, { merge: true })));
 await t('misafir ders yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/ders'), dr)));
 await t('doğrulanmamış ders yazamaz', assertFails(setDoc(doc(U, 'users/u/apps/ders'), dr)));
 await t('başkasının dersine yazamaz', assertFails(setDoc(doc(B, 'users/a/apps/ders'), dr)));
@@ -108,7 +112,7 @@ await t('derste bilinmeyen alan yazılamaz', assertFails(setDoc(doc(A, 'users/a/
 await t('ders ayarı metin olmalı', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, cfg: {} })));
 await t('20000 karakterden uzun ders ayarı olmaz', assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, cfg: 'x'.repeat(20001) })));
 await t('derste alt koleksiyon yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/ders/ay/2026-12'), { t: 1 })));
-for (const [k, en] of [['d', 200], ['y', 3000], ['n', 2000]]) {
+for (const [k, en] of [['d', 200], ['y', 3000], ['n', 2000], ['o', 2000], ['i', 1000]]) {
   await t(`derste ${k} liste olamaz`, assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, [k]: [] })));
   await t(`derste ${k} en fazla ${en}`, assertSucceeds(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, [k]: btCok(en) })));
   await t(`derste ${k} ${en} sınırı aşılamaz`, assertFails(setDoc(doc(A, 'users/a/apps/ders'), { v: 1, [k]: btCok(en + 1) })));

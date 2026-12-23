@@ -73,9 +73,10 @@ service cloud.firestore {
                             && request.resource.data.get('h', {}).size() <= 1000;
     }
 
-    // Y Ders: {v, t, cfg?:"<JSON>", d:{id:"<JSON>"}, y:{…}, n:{…}}; ders, devamsızlık ve not kayıtları ayrı alanlar.
+    // Y Ders: {v, t, cfg?:"<JSON>", d:{id:"<JSON>"}, y:{…}, n:{…}, o?:{…}, i?:{…}};
+    // ders, devamsızlık, not, ödev/sınav tarihi (o) ve tek günlük iptal (i) kayıtları ayrı alanlar.
     match /users/{uid}/apps/ders {
-      allow create, update: if writer(uid) && request.resource.data.keys().hasOnly(['v', 't', 'cfg', 'd', 'y', 'n'])
+      allow create, update: if writer(uid) && request.resource.data.keys().hasOnly(['v', 't', 'cfg', 'd', 'y', 'n', 'o', 'i'])
                             && request.resource.data.get('cfg', '') is string
                             && request.resource.data.get('cfg', '').size() <= 20000
                             && request.resource.data.get('d', {}) is map
@@ -83,7 +84,11 @@ service cloud.firestore {
                             && request.resource.data.get('y', {}) is map
                             && request.resource.data.get('y', {}).size() <= 3000
                             && request.resource.data.get('n', {}) is map
-                            && request.resource.data.get('n', {}).size() <= 2000;
+                            && request.resource.data.get('n', {}).size() <= 2000
+                            && request.resource.data.get('o', {}) is map
+                            && request.resource.data.get('o', {}).size() <= 2000
+                            && request.resource.data.get('i', {}) is map
+                            && request.resource.data.get('i', {}).size() <= 1000;
     }
 
     match /errors/{id} {
