@@ -99,7 +99,7 @@ test.describe('kayıtlı veri', () => {
     await expect(page.locator('#btSum .btbig')).toHaveText(nb('55 KM'));
     await expect(page.locator('#btSum')).toHaveText(/Gelir 800\sKMKalan 745\sKM/);
     await expect(page.locator('#btL .btr')).toHaveCount(4);
-    await expect(page.locator('#btL .btgh span:first-child')).toHaveText(['Bugün', 'Dün', '20 Aralık Pazar', '1 Aralık Salı']);
+    await expect(page.locator('#btL .btgh')).toHaveText([/^Bugün/, /^Dün/, '20 AraPaz', '1 AraSal']);
     await expect(page.locator('[data-btk="diger"]')).toContainText('5');
   });
 
@@ -335,8 +335,8 @@ test.describe('çok kategori', () => {
     await expect(page.locator('[data-btkm]')).toHaveText('Tüm kategoriler (7)');
     await page.click('[data-btkm]');
     await expect(page.locator('#btK .btk')).toHaveCount(7);
-    // Tek günde birden çok harcama: günün toplamı başlıkta
-    await expect(page.locator('#btL .btgh')).toContainText('49');
+    // Tek günde birden çok harcama: günün toplamı en altta
+    await expect(page.locator('#btL .btgt')).toContainText('49');
     await page.click('#btPrev');
     await page.click('#btNext');
     await expect(page.locator('#btK .btk')).toHaveCount(5);
