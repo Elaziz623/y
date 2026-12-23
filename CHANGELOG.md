@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.137.0 — 2026-12-23
+- Y Ders'teki ödev ve sınavlar Y Takvim'de de görünür: ayda dersin renginde, günde ve listede; ödevi oradan bitirebilirsin
+- Y Ders › ödev/sınav: "Telefon takvimine ekle" ile telefonun takvimi 1 gün önce hatırlatır
+
 ## 1.136.0 — 2026-12-23
 - Y Bütçe › ayarlar: ayın başladığı günü seçebilirsin (ör. maaş günü 25); özet, sınırlar ve liste o günden bir sonrakine kadar sayılır
 
