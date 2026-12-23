@@ -38,7 +38,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 1. `apps/<ad>/<ad>.js` + `.css`. `js/core.js` `APPS`'e `{id, doc, name, desc, open, color, icon}` (alt koleksiyon varsa `subs`, `read`).
 2. `firestore.rules`'a yazma kuralı + `tests/kurallar/` testi (önce ayrı PR; yüklenmesi 1 saati bulur, bkz. Çalışma şekli 5).
 3. `index.html`'e (core ile main arası) ve `sw.js` `SHELL`'e ekle, `C`'yi artır.
-4. Uygulamanın kendi rengi: `APPS` `color` ve kendi `.css`'inde `#ekran{--acc;--on;--soft;--hd}` (açık + koyu; örnek `apps/takvim/takvim.css`); başlık bandı için seçiciyi `css/app.css`'teki `#cut header,#tk header…` listesine ekle. Kendi `.screen`'i altında `#v-<ad>` görünümleri; `SUBS.push({screen, views, open(h), start(uid), stop(), day?, today?})`.
+4. Uygulamanın kendi rengi: `APPS` `color` ve kendi `.css`'inde `#ekran{--acc;--on;--soft;--hd}` (açık + koyu; örnek `apps/takvim/takvim.css`); başlık bandı için seçiciyi `css/app.css`'teki `#cut header,#tk header…` listesine ekle. Kendi `.screen`'i altında `#v-<ad>` görünümleri; `SUBS.push({screen, views, open(h), start(uid), stop(), day?, today?, bos?})`; `bos()` hiç kayıt yoksa true (ana menüdeki "Hoş geldin" kartı).
 5. Testleri `tests/` altına.
 
 ## Güvenlik — kesin kurallar

@@ -53,13 +53,16 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
     if(h==='gecmis')openGecmis();
   },
   /* Ana menüdeki "Bugün" kartı: bugünün antrenmanı, beslenme, su, son tartı */
+  bos:()=>cpBos(),
   today(){
+    if(!cpHazir()||cpYok())return [];
     const t=today(),dow=new Date().getDay(),k=PLAN_OF(dow),rows=[];
-    if(k){
+    const plan=cpPlanVar();
+    if(plan&&k){
       const w=WK()[k],done=S.sets[t]||{};let tot=0,ok=0;
       for(const [n,sc] of w.x){tot+=+sc||0;ok+=((done[n]||[]).slice(0,+sc||0)).filter(Boolean).length}
       rows.push({k:'Antrenman',v:w.n+' · '+ok+' / '+tot+' set',go:'bugun',on:()=>{sel=dow;renderWorkout()}});
-    }else{const n=nextW(dow);rows.push({k:'Antrenman',v:'Dinlenme günü'+(n?' · sonraki '+n.lbl:''),go:'bugun',on:()=>{sel=dow;renderWorkout()}})}
+    }else if(plan){const n=nextW(dow);rows.push({k:'Antrenman',v:'Dinlenme günü'+(n?' · sonraki '+n.lbl:''),go:'bugun',on:()=>{sel=dow;renderWorkout()}})}
     const c=C(),f=typeof sums==='function'?sums(dayLog(t)):null;
     if(f)rows.push({k:'Beslenme',v:nk(Math.round(f.kcal))+' / '+nk(c.kcalHi)+' kcal · '+nk(Math.round(f.p))+' g protein',go:'menu',on:()=>{fDate=null;renderAll()}});
     if(typeof SU_HEDEF==='function'){const ml=vnum(bodyOf(t).su)||0;rows.push({k:'Su',v:nf0(ml/1000)+' / '+nf0(SU_HEDEF()/1000)+' L',go:'menu',on:()=>{fDate=null;renderAll()}})}
@@ -167,6 +170,17 @@ async function cutRead(r){
 }
 
 const cpSame=(a,b)=>{const ka=Object.keys(a);if(ka.length!==Object.keys(b).length)return false;for(const k of ka)if(a[k]!==b[k])return false;return true};
+/* Y Fit verisi yüklendi mi */
+const cpHazir=()=>!!ref&&cpMain!==undefined&&cpMon!==undefined;
+/* En az bir seti işaretli gün var mı (yanlışlıkla dokunup geri alınan set sayılmaz) */
+const cpSetVar=()=>Object.values(S.sets||{}).some(d=>Object.values(d||{}).some(a=>Array.isArray(a)&&a.some(Boolean)));
+/* Y Fit'te hiç kayıt ya da ayar yok */
+const cpYok=()=>cpHazir()&&!S.cfg&&!S.hplan&&!(S.w||[]).length&&!(S.foods||[]).length&&!cpSetVar()&&!['log','kg','meals','body'].some(k=>Object.keys(S[k]||{}).length);
+/* Yeni kullanıcı: kayıt yok ve sunucu bunu bu oturumda onayladı (cpSrv). Çevrimdışı boş önbellek yetmez. */
+let cpSrv=false;
+const cpBos=()=>cpSrv&&cpYok();
+/* Program kullanıcının mı: kaydetti ya da set işaretledi. Değilse örnek plan ana menüde ve takvimde onun planı gibi görünmez. */
+const cpPlanVar=()=>!!(S.cfg&&S.cfg.saved)||cpSetVar();
 let cpMain,cpMon,cpBase={},cpMeta={main:{},mon:{}},cpFail=false;
 /* Kayıt durumu: bekleyen yazma ve internet durumuna göre. Çevrimdışıyken başlık yanında her zaman görünür. */
 function stNow(){
@@ -201,7 +215,7 @@ function save(){
 function listen(uid){
   if(unsub)unsub();
   ref=db.collection('users').doc(uid).collection('apps').doc('cutplan');mref=ref.collection('ay');
-  cpMain=undefined;cpMon=undefined;cpBase={};cpFail=false;cpWait(true);
+  cpMain=undefined;cpMon=undefined;cpBase={};cpFail=false;cpSrv=false;cpWait(true);
   let srvMain=false,srvMon=false,lsDone=false,migrating=false,drawn=false,cleaned=false;
   const upd=()=>{
     if(cpMain===undefined||cpMon===undefined)return;
@@ -211,9 +225,9 @@ function listen(uid){
     const nS=cpJoin(cpMain,Object.values(cpMon)),nb=cpFlat(nS),same=drawn&&cpSame(cpBase,nb);
     if(same)S.t=Math.max(S.t||0,nS.t||0);else S=nS;
     cpBase=nb;
-    const both=srvMain&&srvMon;
-    if(both&&!lsDone){
-      lsDone=true;
+    const both=srvMain&&srvMon,ilk=both&&!lsDone;
+    if(ilk){
+      lsDone=true;cpSrv=true;
       /* Eski sürümden (bu cihazda kalan) kayıtları bir kez taşı */
       if(cpMain===null&&!Object.keys(cpMon).length){
         try{const old=JSON.parse(localStorage.getItem('cutplan-v1')||'null');if(old&&old.t&&!localStorage.getItem('y-migrated')){localStorage.setItem('y-migrated','1');S=Object.assign(blank(),old);save();return}}catch(e){}
@@ -229,7 +243,7 @@ function listen(uid){
       ref.set({eski:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{cleaned=false});
     }
     stNow();
-    if(same)return;
+    if(same){if(ilk)homeToday();return}
     drawn=true;renderAll();
   };
   const err=()=>st('Veriler okunamadı');
@@ -974,6 +988,9 @@ function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
   $('wCsv').hidden=$('wLs').hidden=!L.length;
+  /* Boş kutu ve boş grafik yerine tek cümle: 0 tartıda sayılar, 2'den az tartıda grafik gizli */
+  $('wStats').hidden=!L.length;$('wChC').hidden=L.length<2;$('wBos').hidden=L.length>=2;
+  $('wBos').textContent=!cpHazir()?'Yükleniyor…':L.length?'Bir gün daha tartıl, grafiğin burada çıksın.':'Kilonu yaz; ikinci tartıdan sonra grafiğin burada çıkar.';
   if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
@@ -1083,7 +1100,7 @@ window.addEventListener('hashchange',()=>{wNew=null;$('wNew').hidden=true});
 function drawChart(){
   const s=$('chart'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
   const L=sortedW();
-  if(L.length<2){s.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="currentColor" style="font-size:15px;opacity:.6">Grafik için en az 2 tartı gir</text>`;return}
+  if(L.length<2){s.innerHTML='';return}
   const pl=34,pr=10,pt=10,pb=24;
   const t0=+new Date(L[0].d),t1=+new Date(L[L.length-1].d);
   /* Hedef, kaydedilen aralıktan çok uzaksa eksene katılmaz: yoksa çizgi bir kenara sıkışır ve değişim okunmaz.

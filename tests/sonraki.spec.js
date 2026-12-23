@@ -7,7 +7,7 @@ const MON = new Date('2026-12-14T10:00:00+01:00'); // Pazartesi (dinlenme), erte
 const SUN = new Date('2026-12-20T10:00:00+01:00'); // Pazar (dinlenme), sonraki Salı gelecek haftada
 
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
-test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, kg: '{}', w: {}, data: '{}' } } } });
+test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, kg: '{}', w: {}, data: '{}' }, [DOC + '/ay/2026-12']: { t: 9, sets: { '2026-12-01': '{"Plank":[true]}' } } } } });
 
 test('dinlenme gününde sonraki antrenman yazar, dokununca o güne geçer', async ({ page }) => {
   await page.clock.install({ time: MON });

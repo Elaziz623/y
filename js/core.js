@@ -67,7 +67,8 @@ window.addEventListener('hashchange',route);
 /* Alt menüde ya da görünüm sekmesinde zaten açık olana dokununca ekranın başına çık (adres değişmediği için route çalışmaz) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)window.scrollTo(0,0)});
 /* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
-   [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur. */
+   [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur.
+   bos() isteğe bağlı: veri yüklendi ve o uygulamada hiç kayıt yok. Hepsi boşsa kartın yerine "Hoş geldin" görünür. */
 /* Ana menü selamı saate göre */
 const hiText=h=>h>=5&&h<11?'Günaydın':h>=11&&h<18?'İyi günler':h>=18&&h<22?'İyi akşamlar':'İyi geceler';
 function homeToday(){
@@ -76,6 +77,7 @@ function homeToday(){
   const rows=user?SUBS.flatMap(s=>typeof s.today==='function'?(s.today()||[]):[]):[];
   homeRows=rows;
   $('hToday').hidden=!rows.length;
+  $('hIlk').hidden=!user||!!rows.length||!SUBS.every(s=>typeof s.bos!=='function'||s.bos());
   $('hTodayL').innerHTML=rows.map((r,i)=>`<button type="button" class="htr" data-htr="${i}"><span class="mute">${esc(r.k)}</span><b>${esc(r.v)}</b></button>`).join('');
 }
 let homeRows=[];
