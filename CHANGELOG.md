@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.120.0 — 2026-12-23
+- Y Takvim › Liste: her hafta ya da her gün tekrarlanan etkinlik artık listeyi doldurmuyor. Önümüzdeki 7 günün hepsi, sonrasında sıradaki günleri görünür; "Tüm tekrarlar" ile hepsi açılır.
+- Aramada tekrarlanan etkinliğin son 2 ve sıradaki 2 günü önce gelir.
+
 ## 1.119.0 — 2026-12-23
 - Y Fit › Antrenman geçmişi kısaldı: antrenmanlar kapalı satır, dokununca hareketler açılıyor. İlk 7 antrenman görünüyor, gerisi "Daha eski antrenmanlar" ile.
 - Antrenman listesi 12 hafta takviminin hemen altında; rekor kırılan gün kapalıyken de belli oluyor.
