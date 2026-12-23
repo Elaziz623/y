@@ -149,6 +149,18 @@ test.describe('kayıtlı tekrar', () => {
     expect((await cfg(page)).tek).toEqual([{ i: 'kira1', a: 30000, k: 'kira', n: 'Yurt', gn: 31, b: '2027-01' }]);
   });
 
+  test('formdayken başka cihazda silinen kayıt kaydedilince ikinci seri açılmaz', async ({ page }) => {
+    await page.goto('/#butce');
+    await page.click('#btPrev'); await page.click('#btPrev');
+    await page.click('[data-bte="kira1"]');
+    await expect(page.locator('#btFTek')).toBeChecked();
+    await page.evaluate(() => { delete BT['2026-10'].kira1; delete btRaw['2026-10'].kira1; });
+    await page.click('#btForm button[type=submit]');
+    await expect(page.locator('#btL .btr')).toHaveCount(1);
+    expect(Object.keys(await kayitlar(page, '2026-10'))).toEqual(['kira1']);
+    expect(await page.evaluate(() => btTekler().map(t => t.i))).toEqual(['kira1']);
+  });
+
   test('ayarları kaydetmek tekrarları silmez', async ({ page }) => {
     await page.goto('/#butce');
     await expect(page.locator('#btTL .btt1')).toHaveCount(1);

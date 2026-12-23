@@ -21,12 +21,12 @@
 .anlr .dot{width:14px;height:14px;border-radius:50%;flex:none}
 .andone{margin-top:10px}
 .anladd{width:100%}
-.anh{font-size:20px;margin:16px 0 8px}
+.anh{margin:16px 0 8px}
 .anh::first-letter{text-transform:uppercase}
 .anh.late{color:var(--bad);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .anmv{font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
 .anlt{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap;justify-content:flex-end}
-.anlt h2{flex:1 1 auto;font-size:32px;color:light-dark(color-mix(in srgb,var(--c,var(--ink)) 80%,#000),color-mix(in srgb,var(--c,var(--ink)) 50%,#fff));overflow-wrap:anywhere}
+.anlt h2{flex:1 1 auto;font-size:30px;color:light-dark(color-mix(in srgb,var(--c,var(--ink)) 80%,#000),color-mix(in srgb,var(--c,var(--ink)) 50%,#fff));overflow-wrap:anywhere}
 .anltb{display:flex;gap:10px;margin-left:auto}
 .anltb:not(:has(:not([hidden]))){display:none}
 .anlt .ghost{min-height:40px;padding:0 12px;font-size:15px}
@@ -54,9 +54,9 @@
 .anerr{color:var(--bad);font-size:14px;min-height:20px;margin:0 0 8px}
 .ansub{display:flex;align-items:center;gap:8px;margin-top:6px}
 .ansub input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
-.ansub input[type=text]{flex:1;min-width:0;margin:0;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+.ansub input[type=text]{flex:1;min-width:0;margin:0;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #anSubF{margin-top:8px}
-#anSubF input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+#anSubF input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #anSnz{flex-wrap:wrap}
 #anSnz>button{flex:1 1 40%}
 #anSnz>[hidden]{display:none}

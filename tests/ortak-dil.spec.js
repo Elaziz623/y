@@ -30,3 +30,30 @@ test("Plan'daki düğmeler tek satır ve ortalı", async ({ page }) => {
     expect(Math.abs(sol - sag), ad).toBeLessThan(2);
   }
 });
+
+test('sayfa başlıkları ve bölüm başlıkları bütün uygulamalarda aynı boyda', async ({ page }) => {
+  await page.goto('/#ana');
+  // Her görünümün başlığı: sayfa/form 30 px, ay ve gün gezinme 28 px, bölüm ve kart 22 px (css/app.css "Yazı ölçüsü")
+  const farkli = await page.evaluate(() => [...document.querySelectorAll('.view h2, .view h3')]
+    .filter(e => !e.closest('.hero,.rest,.drdh,.anlt') && !e.matches('.btgh'))
+    .map(e => [e, getComputedStyle(e).fontSize, e.matches('h3') ? '22px' : e.matches('.gz') ? '28px' : '30px'])
+    .filter(([, var_, olmali]) => var_ !== olmali).map(([e, v]) => (e.id || e.textContent) + ' ' + v));
+  expect(farkli).toEqual([]);
+});
+
+test('kart dışındaki ikincil düğmeler kartlarla aynı zeminde (soluk, kapalı gibi görünmez)', async ({ page }) => {
+  await page.goto('/#plan');
+  const renk = s => page.locator(s).first().evaluate(e => getComputedStyle(e).backgroundColor);
+  expect(await renk('#planShare')).toBe(await renk('#v-plan .card'));
+});
+
+test('yazı alanları ve seçim kutuları bütün uygulamalarda aynı zeminde ve köşede', async ({ page }) => {
+  await page.goto('/#ana');
+  const farkli = await page.evaluate(() => {
+    const o = getComputedStyle(document.querySelector('.view .fld input'));
+    return [...document.querySelectorAll('.view input:not([type=checkbox]):not([type=file]), .view select, .view textarea')]
+      .filter(e => !e.closest('.fpick'))
+      .filter(e => getComputedStyle(e).backgroundColor !== o.backgroundColor || getComputedStyle(e).borderRadius !== o.borderRadius).map(e => (e.id || e.outerHTML.slice(0, 60)) + ' ' + getComputedStyle(e).borderRadius);
+  });
+  expect(farkli).toEqual([]);
+});

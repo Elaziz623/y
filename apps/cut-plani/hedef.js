@@ -74,7 +74,7 @@ function hedefRender(){
   const el=$('hBody');
   if(hStep>hSteps()){hedefResult();return}
   const q=HQ[hStep-1],n=hSteps();
-  const head=`<div class="mute fsm">Soru ${hStep} / ${n}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${hStep/n*100}%"></i></div><h3 style="font-size:22px;margin:0 0 10px">${esc(q.q)}</h3>`;
+  const head=`<div class="mute fsm">Soru ${hStep} / ${n}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${hStep/n*100}%"></i></div><h3 style="margin:0 0 10px">${esc(q.q)}</h3>`;
   if(q.form){
     el.innerHTML=`<div class="pq">${head}
       <div class="hsex" role="group" aria-label="Cinsiyet">${HSEX.map(([v,l])=>`<button type="button" class="card popt${hAns.sex===v?' on':''}" data-hsex="${v}" aria-pressed="${hAns.sex===v}"><b>${l}</b></button>`).join('')}</div>
@@ -99,7 +99,7 @@ function hedefResult(){
   const what=hAns.goal==='cut'?`Haftada ${f(v.lossLo)}–${f(v.lossHi)} kg vererek hedefe yaklaşık ${R.weeks} haftada ulaşırsın.`
     :hAns.goal==='bulk'?`Haftada ${f(v.gainLo)}–${f(v.gainHi)} kg almayı hedefle. Daha hızlı alıyorsan kaloriyi biraz azalt.`
     :'Kilon 2 hafta boyunca aynı kalmıyorsa kaloriyi 100–150 kcal ayarla.';
-  $('hBody').innerHTML=`<h3 style="font-size:22px;margin:0 0 4px">Önerilen hedeflerin</h3>
+  $('hBody').innerHTML=`<h3 style="margin:0 0 4px">Önerilen hedeflerin</h3>
     <p class="mute" style="margin:0 0 10px">Dinlenirken yaktığın: ~${nk(R.bmr)} kcal · Günlük harcaman: ~${nk(R.tdee)} kcal</p>
     <div class="card"><div class="pair"><span></span><span>En az</span><span>En çok</span></div>${rows}
       <p class="mute fsm" style="margin:6px 0 0">${esc(what)}</p>

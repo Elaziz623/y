@@ -342,7 +342,7 @@ $('btForm').addEventListener('submit',e=>{
   const er=s=>{$('btFE').textContent=s},a=btPara($('btFA').value),d=$('btFD').value,g=btTurG();
   if(!a)return er('Geçerli bir tutar yaz. Örnek: 12,50');
   if(!tkOk(d)||!btAyOk(btAyOf(d)))return er('Geçerli bir gün seç.');
-  const old=btEdit&&btBul(btEdit),id=old?btEdit:btTk?btTk.i+'_'+btTk.ay.replace('-',''):btNewId(),on=$('btFTek').checked,n=$('btFN').value.trim(),x={a,d,c:old&&old.c||Date.now()};
+  const old=btEdit&&btBul(btEdit),id=btEdit?btEdit:btTk?btTk.i+'_'+btTk.ay.replace('-',''):btNewId(),on=$('btFTek').checked,n=$('btFN').value.trim(),x={a,d,c:old&&old.c||Date.now()};
   if(btDolu(btAyOf(d),id))return er(`Bir ayda en fazla ${BT_MAX} kayıt olabilir.`);
   if(g)x.g=1;
   else{const k=$('btFK').value;x.k=old&&old.k&&btKatOf(old)[0]===k?old.k:k}
