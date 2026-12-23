@@ -23,6 +23,8 @@ test('rekorlar en yeniden eskiye, bu yılın en iyisi, ilk 5 ve tümü, dokununc
   });
   const box = page.locator('#ghRek');
   await expect(box).toBeVisible();
+  await expect(page.locator('#ghRekS')).toHaveText('Son rekor: A <b> 10 kg, 8 Ara');
+  await box.locator('summary').click();
   const rows = box.locator('.ghx');
   await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText('A <b>');

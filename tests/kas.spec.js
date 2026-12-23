@@ -21,6 +21,8 @@ test('son 7 günün kas grupları, bilinmeyen ad tahmini ve 7 günden eskiler ha
   });
   const box = page.locator('#ghKas');
   await expect(box).toBeVisible();
+  await expect(page.locator('#ghKasS')).toHaveText('3 grup çalıştın, 5 grup eksik');
+  await box.locator('summary').click();
   const row = g => box.locator('.kasr').filter({ hasText: g });
   await expect(row('Göğüs')).toContainText('6 set · bugün');
   await expect(row('Sırt')).toContainText('3 set · 2 gün önce');

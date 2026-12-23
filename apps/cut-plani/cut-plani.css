@@ -308,7 +308,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 /* Antrenman geçmişi */
 .ghlink{margin:12px 0 0;width:100%}
 .gh{border-top:1px solid var(--line)}
-.ghkas h3+.gh{border-top:0}
+.ghkas h3+.gh,.ghkas h3+p+.gh{border-top:0}
 .gh.on{border-radius:10px;box-shadow:0 0 0 2px var(--acc);padding:0 8px;margin:4px -8px}
 .gh>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:0;position:relative;min-height:56px;padding:6px 24px 6px 0;justify-content:center}
 .gh>summary::-webkit-details-marker{display:none}
@@ -356,12 +356,18 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .aonav{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px}
 .aonav .ghost{min-height:44px;min-width:44px;padding:0 10px}
 .aonav b{min-width:110px;text-align:center}
+.aonav button:disabled{opacity:.35;cursor:default}
 .aor{display:flex;flex-direction:column;gap:2px;padding:6px 0;font-size:14px}
 .fedit{flex-wrap:wrap}.fedit [data-fsv],.fedit [data-ftd]{order:2;flex:1 1 100%;min-height:44px}
-.ghtk{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:10px}
-.ghtk>*{display:block;aspect-ratio:1;border-radius:4px;background:var(--soft);border:0;padding:0;min-width:0;min-height:0}
-.ghtk .l1{background:color-mix(in srgb,var(--acc) 40%,var(--soft))}.ghtk .l2{background:color-mix(in srgb,var(--acc) 70%,var(--soft))}.ghtk .l3{background:var(--acc)}
-.ghtk .fut{background:transparent}.ghtk .tdy{outline:2px solid var(--ink);outline-offset:-2px}
+.ghst{display:flex;gap:8px;margin:0 0 12px}.ghst[hidden]{display:none}
+.ghst>div{flex:1;min-width:0;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.ghst b,.ghst span{display:block}.ghst b{font-size:15px;white-space:nowrap}.ghst span{font-size:13px}
+.ghgit{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ghtk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px}
+.ghtk>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:40px;border:0;border-radius:10px;padding:0;background:none;color:var(--ink);font:inherit;font-size:15px}
+.ghtk>i{min-height:24px;font-style:normal;font-size:12px;color:var(--mute)}
+.ghtk>button{background:var(--acc);color:var(--on);font-weight:700}
+.ghtk .fut:not(button){color:var(--mute)}.ghtk .tdy{outline:2px solid var(--ink);outline-offset:-2px}
 .fdate .fpick{position:relative;flex:1;display:grid;align-items:center;min-height:44px;cursor:pointer}
 .fdate .fpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .ftoday{display:flex;margin:-2px auto 10px}
