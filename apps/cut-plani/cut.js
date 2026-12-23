@@ -529,7 +529,9 @@ function rpDay(date,n){
 /* ---------- Antrenman geçmişi (#gecmis, sadece okur, veri biçimi değişmez) ----------
    S.sets'te en az bir seti işaretli günler, yeniden eskiye. Antrenmanın adı o günün hareketleriyle en çok örtüşen
    güncel antrenmandan tahmin edilir (plan sonradan değiştiyse boş kalabilir). kg: o günün ag kaydı (1.31+). */
-let ghN=20,ghFocus=null,ghEx=null,ghRekAll=false; /* ghEx: seçili hareket (sadece onun günleri ve kg grafiği) */
+const GH_N=7;
+let ghN=GH_N,ghFocus=null,ghEx=null,ghRekAll=false; /* ghEx: seçili hareket (sadece onun günleri ve kg grafiği) */
+let ghOpen=null; /* açık antrenmanların günleri (Set); null = sadece en son antrenman açık */
 function ghDays(){
   const out=[];
   for(const d of Object.keys(S.sets||{})){
@@ -567,25 +569,28 @@ function renderGecmis(){
   let days=ghDays();const L=$('ghList'),t=today();
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
   const wk=ghWeek(days),sr=ghSeri(days,t);
-  $('ghSum').textContent=days.length?`${wk?wk+' ':''}${sr>=2?'Seri: '+sr+' hafta üst üste antrenman yaptın. ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için harekete dokun.`:'';
+  $('ghSum').textContent=days.length?`${wk?wk+' ':''}${sr>=2?'Seri: '+sr+' hafta üst üste antrenman yaptın. ':''}Son 4 hafta: ${rec.length} antrenman · ${rec.reduce((a,x)=>a+x.n,0)} set. Kg grafiği için antrenmanı aç, harekete dokun.`:'';
   ghRenderEx();ghRenderTk(days,t);ghRenderKas(days,t);ghRenderHac(days,t);ghRenderRek(t);
   if(ghEx)days=days.filter(x=>x.ex.some(([nm])=>nm===ghEx));
   if(!days.length){L.innerHTML=ghEx?'<p class="mute">Bu hareketle yapılmış antrenman yok.</p>':'<p class="mute">Henüz yapılmış antrenman yok. Antrenman sekmesinde setleri işaretledikçe burada görünür.</p>';$('ghMore').hidden=true;return}
   let n=ghN;if(ghFocus){const i=days.findIndex(x=>x.d===ghFocus);if(i>=n)n=i+1}
-  const prs=ghRecords();
-  L.innerHTML=days.slice(0,n).map(x=>{
+  const prs=ghRecords(),opn=ghOpen||new Set([days[0].d]);
+  L.innerHTML='<div class="card ghkas"><h3>Antrenmanlar</h3>'+days.slice(0,n).map(x=>{
     const w=ghWorkout(x.ex),ord=w?w.x.map(e=>e[0]):[],ag=((S.body||{})[x.d]||{}).ag||{},pr=prs[x.d]||{};
     const ex=x.ex.slice().sort((a,b)=>{const i=ord.indexOf(a[0]),j=ord.indexOf(b[0]);return (i<0?999:i)-(j<0?999:j)});
     const [y,m,dd]=x.d.split('-').map(Number),dt=new Date(y,m-1,dd);
     const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',year:y===new Date().getFullYear()?undefined:'numeric'})+(x.d===t?' · bugün':'');
-    let vol=0;
+    let vol=0,exTxt='';
     const rows=ex.map(([nm,k])=>{
       const rd=rpDay(x.d,nm);vol+=rd.vol;
       const kg=(typeof ag[nm]==='number'&&isFinite(ag[nm])?' · '+agKg(ag[nm]):'')+(rd.reps.length?(typeof ag[nm]==='number'?' × ':' · ')+rd.reps.join(', '):'');
+      if(nm===ghEx)exTxt=k+' set'+kg;
       return `<li${nm===ghEx?' class="on"':''}><button type="button" class="ghx" data-ghx="${esc(nm)}" aria-label="${esc(nm)} geçmişi"><span>${esc(nm)}</span><span class="num mute">${k} set${esc(kg)}${pr[nm]?' <b class="pr">Rekor</b>':''}</span></button></li>`;
     }).join('');
-    return `<div class="card gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"><div class="ghh"><b>${esc(lbl)}</b><span class="num mute">${x.n} set${vol?' · '+esc(nk(Math.round(vol)))+' kg hacim':''}</span></div>${w?`<div class="mute fsm">${esc(w.n)}</div>`:''}<ul class="ghl">${rows}</ul></div>`;
-  }).join('');
+    /* Kapalı satır: gün; altında antrenman adı ve toplam (hareket seçiliyse o hareketin o günkü setleri) */
+    const alt=exTxt||[w&&w.n,x.n+' set',vol&&nk(Math.round(vol))+' kg hacim'].filter(Boolean).join(' · '),rek=ghEx?pr[ghEx]:Object.keys(pr).length;
+    return `<details class="gh${x.d===ghFocus?' on':''}" data-gh="${x.d}"${opn.has(x.d)?' open':''}><summary class="ghh"><b>${esc(lbl)}${rek?' <span class="pr">Rekor</span>':''}</b><span class="mute">${esc(alt)}</span></summary><ul class="ghl">${rows}</ul></details>`;
+  }).join('')+'</div>';
   $('ghMore').hidden=days.length<=n;
 }
 /* Haftalık seri: en az bir antrenman yapılan art arda hafta sayısı (Pazartesi başlar). Bu hafta henüz yoksa geçen haftadan sayılır. */
@@ -640,8 +645,18 @@ function ghRenderTk(days,t){
     return `<button type="button" class="l${x.n>=15?3:x.n>=8?2:1}${x.d===t?' tdy':''}" data-ghd="${x.d}" aria-label="${esc(pretty(x.d)+': '+x.n+' set')}"></button>`;
   }).join('')+'</div>';
 }
+/* Kareler telefonda ~24 px: boş kareye ya da araya denk gelen dokunuş en yakındaki (en fazla bir kare ötedeki) antrenman gününü açar */
+function ghTkNear(e){
+  const g=e.target.closest('.ghtk');if(!g)return null;
+  let best=null,bd=Infinity;
+  for(const c of g.querySelectorAll('[data-ghd]')){
+    const r=c.getBoundingClientRect(),dd=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+    if(dd<bd&&dd<=r.width*1.3){bd=dd;best=c}
+  }
+  return best;
+}
 $('ghTk').addEventListener('click',e=>{
-  const b=e.target.closest('[data-ghd]');if(!b)return;ghFocus=b.dataset.ghd;renderGecmis();
+  const b=e.target.closest('[data-ghd]')||ghTkNear(e);if(!b)return;ghFocus=b.dataset.ghd;ghOpen=new Set([ghFocus]);renderGecmis();
   const f=$('ghList').querySelector(`[data-gh="${ghFocus}"]`);if(f)f.scrollIntoView({block:'center'});
 });
 function ghRenderHac(days,t){
@@ -723,18 +738,27 @@ function ghRenderEx(){
   box.innerHTML=`<div class="ghh"><b>${esc(ghEx)}</b><button type="button" class="ghost ghall" id="ghAll">Tüm antrenmanlar</button></div>${body}`;
 }
 function openGecmis(){
+  if(ghFocus)ghOpen=new Set([ghFocus]);else if(ghEx)ghOpen=new Set();
   renderGecmis();
   const f=ghFocus&&$('ghList').querySelector(`[data-gh="${ghFocus}"]`);
   if(f)requestAnimationFrame(()=>f.scrollIntoView({block:'center'}));else window.scrollTo(0,0);
 }
-$('ghMore').addEventListener('click',()=>{ghN+=20;renderGecmis()});
-$('ghList').addEventListener('click',e=>{const b=e.target.closest('[data-ghx]');if(!b)return;ghEx=b.dataset.ghx;ghFocus=null;renderGecmis();window.scrollTo(0,0)});
-$('ghEx').addEventListener('click',e=>{if(!e.target.closest('#ghAll'))return;ghEx=null;renderGecmis()});
+$('ghMore').addEventListener('click',()=>{ghN=$('ghList').querySelectorAll('.gh').length+20;renderGecmis()});
+/* Hareket seçilince günler kapalı başlar; satırda zaten o hareketin setleri yazar */
+function ghPick(n){ghEx=n;ghFocus=null;ghOpen=new Set();renderGecmis();window.scrollTo(0,0)}
+$('ghList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ghx]');if(b){ghPick(b.dataset.ghx);return}
+  /* Açık/kapalı durumu hatırla: veri gelince liste yeniden çizilir */
+  const s=e.target.closest('summary');if(!s)return;
+  const g=s.parentElement;if(!ghOpen)ghOpen=new Set([...$('ghList').querySelectorAll('.gh[open]')].map(x=>x.dataset.gh));
+  if(g.open)ghOpen.delete(g.dataset.gh);else ghOpen.add(g.dataset.gh);
+});
+$('ghEx').addEventListener('click',e=>{if(!e.target.closest('#ghAll'))return;ghEx=null;ghOpen=null;renderGecmis()});
 $('ghRek').addEventListener('click',e=>{
   if(e.target.closest('#ghRekT')){ghRekAll=!ghRekAll;renderGecmis();return}
-  const b=e.target.closest('[data-ghx]');if(!b)return;ghEx=b.dataset.ghx;ghFocus=null;renderGecmis();window.scrollTo(0,0);
+  const b=e.target.closest('[data-ghx]');if(b)ghPick(b.dataset.ghx);
 });
-window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghEx=null;ghN=20;ghRekAll=false}});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#gecmis'){ghFocus=null;ghEx=null;ghOpen=null;ghN=GH_N;ghRekAll=false}});
 /* Antrenman'da "Geçen sefer / Rekor" satırına dokununca o hareketin geçmişi açılır */
 $('exList').addEventListener('click',e=>{
   const p=e.target.closest('[data-ag]');if(!p||!p.textContent)return;

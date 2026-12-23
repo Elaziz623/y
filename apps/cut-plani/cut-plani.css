@@ -293,9 +293,16 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 #fQuick[hidden],#fQuick [hidden]{display:none}
 /* Antrenman geçmişi */
 .ghlink{margin:12px 0 0;width:100%}
-.gh{margin-bottom:10px}
-.gh.on{border-color:var(--acc)}
-.gh .ghh>span{font-size:14px;white-space:nowrap}
+.gh{border-top:1px solid var(--line)}
+.ghkas h3+.gh{border-top:0}
+.gh.on{border-radius:10px;box-shadow:0 0 0 2px var(--acc);padding:0 8px;margin:4px -8px}
+.gh>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:0;position:relative;min-height:56px;padding:6px 24px 6px 0;justify-content:center}
+.gh>summary::-webkit-details-marker{display:none}
+.gh>summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg)}
+.gh[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.gh>summary>span{font-size:14px}
+.gh>summary .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px;font-size:12px;margin-left:4px;white-space:nowrap}
+.gh .ghl{margin:0 0 8px;padding-left:12px;border-left:3px solid var(--soft)}
 .ghh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .ghl{list-style:none;margin:8px 0 0;padding:0}
 .ghl li{border-top:1px solid var(--line)}
