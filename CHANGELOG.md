@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.132.1 — 2026-12-23
+- Y Fit › Beslenme: yemek eklerken su, haftalık grafik ve kurallar gizleniyor; altında sadece o günün yedikleri kalıyor.
+- "Elle gir", "Yapay zeka" ve "Tarif oluştur" düğmeleri tam genişlikte, etiketler daha kısa.
+
 ## 1.132.0 — 2026-12-23
 - Y Fit › Vücut kısaldı: Uyku, Ölçüler ve İlerleme fotoğrafı kapalı başlıklar altında; son değer açmadan görünüyor.
 - Üstteki Uyku, Ölçüler ve Fotoğraf düğmeleri o bölümü açıp oraya götürüyor.
