@@ -29,7 +29,7 @@ test('listede etkinlik ve anımsatıcı saate göre karışık; gecikmiş bugün
   const names = await page.evaluate(() => {
     const out = []; let on = false;
     for (const el of document.querySelectorAll('#tkLst > *')) {
-      if (el.tagName === 'H3') { on = el.textContent.includes('11 Aralık'); continue; }
+      if (el.classList.contains('tklg')) { on = el.textContent.includes('11 Aralık'); continue; }
       if (on && el.classList.contains('tkev')) out.push(el.querySelector('b').textContent);
     }
     return out;

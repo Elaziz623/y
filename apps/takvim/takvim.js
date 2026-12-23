@@ -39,6 +39,8 @@ const tkDim=dt=>new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
 const tkMin=t=>+t.slice(0,2)*60+ +t.slice(3);
 const tkHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const tkLong=d=>tkDate(d).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+/* Uzun listelerde: bu yıldan başka yıldaki gün yılıyla yazılır */
+const tkLongY=d=>d.slice(0,4)===today().slice(0,4)?tkLong(d):tkDate(d).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const tkShort=d=>tkDate(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
 const tkC=e=>TK_COL[Number.isInteger(e.c)&&e.c>=0&&e.c<TK_COL.length?e.c:0];
 const tkFirst=()=>tkCfg.ilk===0?0:1;
@@ -438,10 +440,12 @@ function tkRenderList(){
     const rows=items.map(x=>({k:x.e.s||'',y:0,n:x.e.n,h:tkEvBtn(x,d,true)}))
       .concat(an.map(([id,x])=>({k:x.s||'',y:1,n:x.n,h:tkAnBtn(id,x,t)})))
       .sort((p,r)=>p.k<r.k?-1:p.k>r.k?1:p.y-r.y||trCmp(String(p.n),String(r.n)));
-    out.push(`<h3 class="tklh${d<t?' past':''}">${esc(tkLong(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}${rows.map(x=>x.h).join('')}${late.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
+    /* Tatil, günün adıyla aynı satırda; o gün başka bir şey yoksa satır küçük (.bos) */
+    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.map(x=>x.h).join('')}${late.map(([id,x])=>tkAnBtn(id,x,t)).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş anımsatıcı daha (Y Anımsatıcı › Planlı)</p>`:''}`);
   }
   const ay=4*tkLstM;
-  $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki '+ay+' ayda etkinlik yok.'}</p>`;
+  /* Hiç kayıt yoksa (tatiller olsa da) söyle ve ekleme düğmesi göster */
+  $('tkLst').innerHTML=(n?'':q?'<p class="mute tkempty">Eşleşen etkinlik yok.</p>':`<div class="card tkbos"><p>Önümüzdeki ${ay} ayda etkinlik yok.</p><button class="btn" type="button" id="tkLstAdd">Etkinlik ekle</button></div>`)+out.join('');
   $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki '+ay+' ay';
   $('tkLstR').hidden=!gizli;$('tkLstR').textContent=tkLstAll?'Tekrarları kısalt':'Tüm tekrarlar';
   /* Sınır dolduysa (k sona varmadı) ya da aramasızken 2 yıla kadar */
@@ -453,6 +457,7 @@ $('tkLstR').addEventListener('click',()=>{tkLstAll=!tkLstAll;tkRenderList()});
 $('tkLstMore').addEventListener('click',()=>{tkLstM++;tkRenderList()});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#tkliste'&&location.hash!=='#etkinlik'){tkLstM=1;tkLstAll=false}});
 $('tkLst').addEventListener('click',e=>{
+  if(e.target.closest('#tkLstAdd')){$('tkAdd').click();return}
   const c=e.target.closest('[data-tkck]');
   if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}
   tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'));
