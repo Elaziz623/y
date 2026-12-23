@@ -1,12 +1,11 @@
 /* Y Alışkanlık stilleri: gün listesi, işaret düğmesi, ayrıntı (seri kutuları, ay), form.
-   Hafta şeridi Y Ders'in (drh, drgun), form öğeleri Y Takvim'in (tkbtns, tkcols, tkdel, tkwdays) ve Y Anımsatıcı'nın (anerr) sınıflarını kullanır.
+   Hafta şeridi Y Ders'in (drgun), form öğeleri Y Takvim'in (tkbtns, tkcols, tkdel, tkwdays) ve Y Anımsatıcı'nın (anerr) sınıflarını kullanır.
    Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
 #al{padding-bottom:40px;--acc:light-dark(#4d7c0f,#b8dc6e);--on:light-dark(#ffffff,#1c2a05);--soft:light-dark(#f5faea,#2c3c12);--hd:light-dark(#4d7c0f,#365314)}
 #al header .top{display:flex;align-items:center;gap:2px}
 #al header h1{font-size:40px;flex:1}
 #al header .sub{font-size:14px;min-height:21px}
-#al .round{border:0;background:none}
-#al .round:disabled,#al .drgun :disabled{opacity:.4}
+#al .drgun :disabled{opacity:.4}
 #al [hidden]{display:none}
 #al select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #al .dot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -24,16 +23,10 @@
 .alar{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;padding:4px 0}.alar:first-child{border-top:0}
 .alar b{font-weight:600;overflow-wrap:anywhere}
 .aldh{display:flex;align-items:flex-start;gap:10px}.aldh h2{flex:1;margin-bottom:4px;overflow-wrap:anywhere}
-.aldo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-.alo{padding:12px}.alo b{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif}.alo small{font-size:13px}
-.aldw,.aldg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.aldw{font-size:12px;color:var(--mute);margin-bottom:4px}
-.aldg button{min-height:42px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-size:15px;padding:0}
-.aldg .dis{border-color:transparent}
-.aldg .yari{background:color-mix(in srgb,var(--c) 25%,transparent)}
-.aldg .ok{background:color-mix(in srgb,var(--c) 85%,#000);border-color:transparent;color:#fff;font-weight:600}
-.aldg .bu{outline:2px solid var(--acc);outline-offset:1px}
-.aldg :disabled{color:var(--mute);opacity:.5}
+/* Ay takvimi (.ayt, css/app.css): işaretin durumu */
+#alDG .dis{color:var(--mute)}#alDG :disabled{opacity:.5}
+#alDG .yari{background:color-mix(in srgb,var(--c) 25%,transparent)}
+#alDG .ok{background:color-mix(in srgb,var(--c) 85%,#000);color:#fff;font-weight:600}
 .seg.als{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 12px}
 .alhr{display:flex;align-items:flex-end;gap:8px}.alhr .fld{flex:1;margin:0}.alhr .ghost{flex:none;min-height:48px}
 #alHM{margin:10px 0 0}

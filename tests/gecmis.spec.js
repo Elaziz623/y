@@ -26,17 +26,17 @@ test.describe('Antrenman geçmişi', () => {
     await expect(tk).toBeVisible();
     await expect(page.locator('#ghAyAd')).toHaveText('Aralık 2026');
     await expect(tk).toContainText('1 antrenman günü');
-    await expect(tk.locator('.ghtk .num')).toHaveCount(31);
-    await expect(tk.locator('.ghtk > span:not(.num)')).toHaveCount(1); // 1 Aralık Salı
+    await expect(tk.locator('.ayt .num')).toHaveCount(31);
+    await expect(tk.locator('.ayt > span:not(.num)')).toHaveCount(1); // 1 Aralık Salı
     await expect(tk.locator('[data-ghd]')).toHaveCount(1);
-    await expect(tk.locator('.tdy')).toHaveText('9');
+    await expect(tk.locator('.bu')).toHaveText('9');
     await expect(page.locator('#ghNext')).toBeDisabled();
     await page.click('#ghPrev');
     await expect(page.locator('#ghAyAd')).toHaveText('Kasım 2026');
     // İlk antrenmanın ayından geriye gidilmez
     await expect(page.locator('#ghPrev')).toBeDisabled();
-    await expect(tk.locator('.ghtk .num')).toHaveCount(30);
-    await expect(tk.locator('.tdy')).toHaveCount(0);
+    await expect(tk.locator('.ayt .num')).toHaveCount(30);
+    await expect(tk.locator('.bu')).toHaveCount(0);
     const b = tk.locator('[data-ghd="2026-11-25"]');
     await expect(b).toHaveAttribute('aria-label', /: 4 set$/);
     await b.click();

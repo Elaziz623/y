@@ -206,7 +206,7 @@
       <p class="mute fsm" id="wWkT" style="margin:8px 0 0"></p>
     </div></details>
     <details class="acl" id="aoCard" hidden><summary><b>Aylık özet</b><span class="mute" id="aoS"></span></summary><div class="aclb">
-      <div class="aonav"><button class="ghost" type="button" id="aoPrev" aria-label="Önceki ay">‹</button><b id="aoAy"></b><button class="ghost" type="button" id="aoNext" aria-label="Sonraki ay">›</button></div>
+      <div class="drh"><button class="round" type="button" id="aoPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="aoAy" aria-live="polite"></h2><button class="round" type="button" id="aoNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <ul class="ghl" id="aoL"></ul>
     </div></details>
     <details class="acl" id="wLs" hidden><summary><b>Tartılar</b><span class="mute" id="wLsS"></span></summary><div class="aclb">
@@ -319,11 +319,11 @@
 </section>
 <section id="v-gecmis" class="view" aria-label="Antrenman geçmişi">
   <div class="top"><h2 class="pt">Antrenman geçmişi</h2></div>
-  <div id="ghSum" class="ghst" hidden></div>
+  <div id="ghSum" class="stats" hidden></div>
   <div id="ghEx" class="card ghex" hidden></div>
   <div id="ghTk" class="card ghkas" hidden>
-   <div class="aonav"><button class="ghost" type="button" id="ghPrev" aria-label="Önceki ay">‹</button><b id="ghAyAd" aria-live="polite"></b><button class="ghost" type="button" id="ghNext" aria-label="Sonraki ay">›</button></div>
-   <div id="ghAyG" class="ghtk"></div>
+   <div class="drh"><button class="round" type="button" id="ghPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="ghAyAd" aria-live="polite"></h2><button class="round" type="button" id="ghNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   <div id="ghAyG" class="ayt"></div>
    <p class="mute fsm" id="ghAyS" style="margin:8px 0 0"></p>
   </div>
   <div id="ghList"></div>
@@ -722,9 +722,9 @@
   <p class="mute drempty" id="alDY"></p>
   <div id="alDK" hidden>
    <div class="card"><div class="aldh"><h2 class="pt" id="alDN"></h2><button class="lk" type="button" id="alDE">Düzenle</button></div><p class="mute" id="alDS" style="margin:0"></p></div>
-   <div class="aldo" id="alDO"></div>
+   <div class="stats" id="alDO"></div>
    <div class="card"><div class="drh"><button class="round" type="button" id="alDPv" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="alDM"></h2><button class="round" type="button" id="alDNx" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    <div class="aldw" id="alDW" aria-hidden="true"></div><div class="aldg" id="alDG"></div>
+    <div class="ayt" id="alDG"></div>
     <p class="mute fsm" style="margin:12px 0 0">Unuttuğun günü işaretlemek için güne dokun.</p></div>
    <div class="card aclk" id="alHW"><details class="acl" id="alHD"><summary><b>Hatırlatma</b><span class="mute">Telefonunun takvimi hatırlatsın</span></summary><div class="aclb">
     <div class="alhr"><label class="fld">Saat<input id="alHS" type="time" value="20:00"></label><button class="ghost" type="button" id="alHB">Takvime ekle</button></div>

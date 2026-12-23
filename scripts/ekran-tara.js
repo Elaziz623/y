@@ -13,7 +13,7 @@ const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 
   'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 const ACILAN = {
-  'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],
+  'kilo+ay': ['kilo', '#aoCard summary'], 'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
   'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],

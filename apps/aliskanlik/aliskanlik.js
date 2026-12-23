@@ -216,11 +216,10 @@ function alRenderDet(){
   /* Son 30 gün: başlamadan önceki günler beklenen sayılmaz */
   const bas=alIlk(alId);let yap=0,bek=0;
   for(let i=0;i<30;i++){const g=tkAdd(t,-i);if(g<bas)break;const ok=alTam(alId,g);if(ok)yap++;if(!x.hf&&(ok||alVar(x,g)&&g!==t))bek++}
-  $('alDO').innerHTML=[[s.simdi,'Şimdi ('+alBirim(x)+')'],[s.en,'En uzun ('+alBirim(x)+')'],[x.hf?yap:yap+' / '+bek,'Son 30 gün']].map(([v,l])=>`<div class="card alo"><b class="num">${v}</b><small class="mute">${l}</small></div>`).join('');
+  $('alDO').innerHTML=[[s.simdi,'Şimdi ('+alBirim(x)+')'],[s.en,'En uzun ('+alBirim(x)+')'],[x.hf?yap:yap+' / '+bek,'Son 30 gün']].map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('');
   $('alDM').textContent=tkDate(ilk).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});$('alDNx').disabled=ay>=t.slice(0,7);$('alDPv').disabled=ay<='2020-01';
   const bos=(tkDate(ilk).getDay()-tkFirst()+7)%7;
-  $('alDW').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${TK_DS[(i+tkFirst())%7]}</span>`).join('');
-  $('alDG').innerHTML='<span></span>'.repeat(bos)+Array.from({length:son},(_,i)=>{
+  $('alDG').innerHTML=[0,1,2,3,4,5,6].map(i=>`<i aria-hidden="true">${TK_DS[(i+tkFirst())%7]}</i>`).join('')+'<span></span>'.repeat(bos)+Array.from({length:son},(_,i)=>{
     const g=ay+'-'+String(i+1).padStart(2,'0'),n=alSay(alId,g),ok=alTam(alId,g);
     return `<button type="button" data-alt="${g}" class="${ok?'ok':n?'yari':''}${g===t?' bu':''}${alVar(x,g)?'':' dis'}" aria-pressed="${ok}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}: ${ok?'yapıldı':n?n+' / '+alHedef(x,g).k:'yapılmadı'}">${i+1}</button>`}).join('');
 }
