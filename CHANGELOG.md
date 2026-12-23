@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.121.0 — 2026-12-23
+- Y Fit › Planımı ayarla kısaldı: Hedefler ve Haftalık program kapalı başlık oldu, kapalıyken özetleri görünüyor.
+- Antrenmanın içinde her hareket tek satır (set × tekrar); dokununca düzenleniyor.
+- Set sayısı alanı ve +/− düğmeleri büyüdü.
+
 ## 1.120.1 — 2026-12-23
 - Hesap ekranı kısaldı: Çıkış ve Görünüm üstte; Sorun bildir, Paylaş, Verilerim, Kullanımım ve Hesabı sil dokununca açılan başlıklar oldu.
 - Paylaş bölümünde QR kod ile açıklama yan yana, boşluk kalktı.
