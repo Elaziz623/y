@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.139.0 — 2026-12-23
+- Y Alışkanlık: "Hatırlatma" ile saat seç, alışkanlık telefonunun takvimine tekrarlı ve alarmlı eklensin
+
 ## 1.138.5 — 2026-12-23
 - Haftalık plan: form kısaldı, yaşam koşulların kapalı başlık altında özetiyle görünür
 - Haftalık plan: sayfa yenilenince pazartesi yerine bugün seçili gelir
