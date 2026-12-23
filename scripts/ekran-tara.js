@@ -10,14 +10,14 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'hesap'];
+  'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 const ACILAN = {
   'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
   'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
-  'ders+ders': ['ders', '#drK .drk'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'drform+saat': ['drform', '#drFSA']
+  'ders+ders': ['ders', '#drK .drk'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA']
 };
 const YUKSEKLIK = 760;
 
@@ -60,6 +60,12 @@ function ornekVeri(simdi) {
     n: J({ n1: { d: 'd1', a: 'Vize', p: 7.5, w: 40, c: 1 }, n2: { d: 'd1', a: 'Ödev', p: 9, w: 10, c: 2 }, n3: { d: 'd3', a: 'Vize', p: 5.5, w: 40, c: 3 }, n4: { d: 'd2', a: 'Kısa sınav', p: 8, c: 4 }, n5: { d: 'd5', a: 'Final', p: 8, c: 5 }, n6: { d: 'd6', a: 'Final', p: 7, c: 6 } }),
     o: J({ o1: { d: 'd1', a: 'Sayfa 40, 1–5. sorular', g: gun(-1) }, o2: { d: 'd3', a: 'Vize', g: gun(1), s: '10:00', k: 1 }, o3: { d: 'd2', a: 'Laboratuvar raporu: beton basınç deneyi sonuçları', g: gun(4), n: 'PDF olarak yükle' }, o4: { d: 'd1', a: 'Final', g: gun(25), s: '09:00', k: 1 }, o5: { d: 'd1', a: 'Eski ödev', g: gun(-10), b: 1 } }),
     i: J({ i1: { d: 'd4', g: gun(0), s: '12:00' } }) };
+  docs[kok + 'aliskanlik'] = { v: 1, t: 1, h: J({ a1: { n: 'Su iç', c: 1, k: 8, b: gun(-60), t: 1 }, a2: { n: 'Kitap oku', b: gun(-60), t: 2 }, a3: { n: 'Uzun adlı bir alışkanlık: yatmadan önce ertesi günün çantasını hazırla', c: 4, w: [1, 2, 3, 4, 5], b: gun(-60), t: 3 },
+    a4: { n: 'Koşu', c: 2, hf: 3, b: gun(-60), t: 4 }, a5: { n: 'Haftalık temizlik', c: 3, w: [6], b: gun(-60), t: 5 }, a6: { n: 'Şekersiz ay', c: 5, b: gun(-90), t: 6, ar: 1 } }) };
+  for (let i = -60; i <= 0; i++) {
+    const d = gun(i), yol = kok + 'aliskanlik/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, k: {} }, g = '_' + d.slice(8);
+    ay.k['a1' + g] = i ? 5 + (-i % 4) : 3; if (i % 9 && i) ay.k['a2' + g] = 1; if (i % 11) ay.k['a3' + g] = 1; if (i % 2) ay.k['a4' + g] = 1;
+  }
   return docs;
 }
 

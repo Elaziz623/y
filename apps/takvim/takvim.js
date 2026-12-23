@@ -211,7 +211,9 @@ function tkStart(uid){
     if(tkLoaded&&tkSameRaw(m)){tkMeta=snap.metadata;tkSt();return}
     tkRaw={e:Object.assign({},(m&&m.e)||{}),cfg:(m&&m.cfg)||null};
     TK=tkParse(m);let c=null;try{c=JSON.parse((m&&m.cfg)||'null')}catch(e){}
-    tkCfg=c&&typeof c==='object'?c:{};
+    const ilk=tkFirst();tkCfg=c&&typeof c==='object'?c:{};
+    /* Haftanın ilk günü değişti: haftayı gösteren diğer uygulamalar yeniden çizilsin */
+    if(ilk!==tkFirst())for(const s of SUBS)if(s.hafta)s.hafta();
     tkMeta=snap.metadata;tkLoaded=true;tkSt();tkRender();tkRemTick();
     if(location.hash==='#tkayar')tkFillCfg();
   },()=>{$('tkSt').textContent='Veriler okunamadı'});

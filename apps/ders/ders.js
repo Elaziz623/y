@@ -646,6 +646,7 @@ SUBS.push({screen:'dr',views:DR_VIEWS,
     else if(h==='drders')drOpenDers();
     else{drId=null;drOTum=false;drMenu='';drRender()}
   },
+  hafta(){drRender()},
   /* Ana menüdeki "Bugün" kartı: süren ya da sıradaki ders */
   bos:()=>drLoaded&&!Object.keys(DR.d).length,
   today(){

@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="apps/animsatici/animsatici.css">
 <link rel="stylesheet" href="apps/butce/butce.css">
 <link rel="stylesheet" href="apps/ders/ders.css">
+<link rel="stylesheet" href="apps/aliskanlik/aliskanlik.css">
 </head>
 <body>
 
@@ -699,6 +700,51 @@
 </section>
 </main>
 </div>
+<!-- ===== Y Alışkanlık (apps/aliskanlik) ===== -->
+<div id="al" class="screen">
+<header>
+ <div class="top"><a class="round" id="alBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Alışkanlık</h1><button class="round" id="alAdd" type="button" aria-label="Alışkanlık ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="sub mute"><span id="alSt"></span></div>
+</header>
+<main class="wrap">
+<section id="v-aliskanlik" class="view" aria-label="Alışkanlıklar">
+  <div class="card bosk" id="alBos"><p id="alBosT"></p><div class="alorn" id="alOrn"></div><button class="btn" type="button" id="alIlkB">Kendi alışkanlığını ekle</button></div>
+  <div id="alDolu" hidden>
+   <div class="drh"><button class="round" type="button" id="alPrev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="alHT"></h2><button class="lk" type="button" id="alBu" hidden>Bugün</button><button class="round" type="button" id="alNext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   <div class="drgun" id="alGun" role="group" aria-label="Günler"></div>
+   <div class="algb"><h3 class="sh" id="alGT"></h3><span class="mute" id="alSay"></span></div>
+   <div id="alL"></div>
+   <div id="alDigW" hidden><h3 class="sh">Diğerleri</h3><div id="alDig"></div></div>
+  </div>
+  <div class="card aclk" id="alArW" hidden><details class="acl"><summary><b>Bitirilenler</b><span class="mute" id="alArS"></span></summary><div class="aclb" id="alArL"></div></details></div>
+</section>
+<section id="v-aldetay" class="view" aria-label="Alışkanlık">
+  <p class="mute drempty" id="alDY"></p>
+  <div id="alDK" hidden>
+   <div class="card"><div class="aldh"><h2 class="pt" id="alDN"></h2><button class="lk" type="button" id="alDE">Düzenle</button></div><p class="mute" id="alDS" style="margin:0"></p></div>
+   <div class="aldo" id="alDO"></div>
+   <div class="card"><div class="drh"><button class="round" type="button" id="alDPv" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="alDM"></h2><button class="round" type="button" id="alDNx" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="aldw" id="alDW" aria-hidden="true"></div><div class="aldg" id="alDG"></div>
+    <p class="mute fsm" style="margin:12px 0 0">Unuttuğun günü işaretlemek için güne dokun.</p></div>
+  </div>
+</section>
+<section id="v-alform" class="view" aria-label="Alışkanlık formu">
+  <form id="alF" class="card" novalidate>
+   <h2 class="pt" id="alFT">Yeni alışkanlık</h2>
+   <label class="fld">Ad<input id="alFN" type="text" maxlength="60" autocomplete="off" placeholder="Kitap oku"></label>
+   <div class="fld">Ne sıklıkta<div class="seg als" id="alFS" role="group" aria-label="Ne sıklıkta"><button type="button" data-als="g">Her gün</button><button type="button" data-als="w">Seçili günler</button><button type="button" data-als="h">Haftada kaç</button></div></div>
+   <div class="tkwdays" id="alFW" role="group" aria-label="Günler" hidden></div>
+   <div id="alFHW" hidden><label class="fld">Haftada kaç gün<select id="alFH"></select></label></div>
+   <label class="fld">Günde kaç kez<select id="alFK"></select></label>
+   <div class="fld">Renk<div class="tkcols" id="alFC" role="group" aria-label="Renk"></div></div>
+   <p id="alFE" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="alFVaz" href="#aliskanlik">Vazgeç</a></div>
+   <div id="alFX" hidden><div class="tkbtns"><button class="ghost" type="button" id="alFAr">Bitir</button><button class="ghost tkdel" type="button" id="alFDel">Sil</button></div>
+    <p class="mute tknote" style="margin:10px 0 0">Bitirince listeden kalkar, geçmişi durur. Silince işaretleri de silinir.</p></div>
+  </form>
+</section>
+</main>
+</div>
 <div id="tkMapW" class="tkmapw" role="dialog" aria-modal="true" aria-labelledby="tkMapH" hidden>
  <div class="tkmaph"><button class="round" id="tkMapX" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="tkMapH">Konum seç</h2></div>
  <form id="tkMapF" class="tkmaps" role="search"><input id="tkMapQ" type="search" autocomplete="off" placeholder="Yer ya da adres ara" aria-label="Yer ya da adres ara"><button class="btn" id="tkMapGo" type="submit">Ara</button></form>
@@ -726,6 +772,7 @@
 <script src="apps/animsatici/animsatici.js"></script>
 <script src="apps/butce/butce.js"></script>
 <script src="apps/ders/ders.js"></script>
+<script src="apps/aliskanlik/aliskanlik.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
