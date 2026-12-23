@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.119.0 — 2026-12-23
+- Y Fit › Antrenman geçmişi kısaldı: antrenmanlar kapalı satır, dokununca hareketler açılıyor. İlk 7 antrenman görünüyor, gerisi "Daha eski antrenmanlar" ile.
+- Antrenman listesi 12 hafta takviminin hemen altında; rekor kırılan gün kapalıyken de belli oluyor.
+- 12 hafta takviminde karenin biraz yanına dokunmak da o günü açıyor.
+
 ## 1.118.0 — 2026-12-23
 - Yeni uygulama: Y Bütçe. Tutarı yazıp kategoriye dokununca harcama eklenir; ay ay toplam, kategoriler ve günlere göre liste görünür.
 - Y Bütçe: aylık toplam ve kategori başına sınır koyabilirsin; kalan para ve günde ne kadar harcayabileceğin yazar. Gelir de eklenebilir.
