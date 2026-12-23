@@ -33,8 +33,16 @@ test.describe('boş hesap', () => {
     await expect(page.locator('#drFE')).toContainText('bitişi başlangıçtan sonra');
     await page.fill('.drsl [data-f="2"]', '12:30');
     await page.fill('.drsl [data-f="3"]', 'B 12');
+    await expect(page.locator('.drsl [data-f="4"]')).toHaveAttribute('placeholder', '2 saat');
     await page.click('#drFSA');
-    await expect(page.locator('.drsl').nth(1).locator('select')).toHaveValue('3');
+    await page.locator('.drsl').nth(1).locator('select').selectOption('2');
+    await page.click('#drForm button[type=submit]');
+    await expect(page.locator('#drFE')).toContainText('çakışıyor');
+    await page.locator('.drsl').nth(1).locator('select').selectOption('6');
+    await page.click('#drFSA');
+    await expect(page.locator('.drsl').nth(2).locator('select')).toHaveValue('1'); // cumartesiden sonra pazartesi
+    await page.locator('.drsl').nth(2).locator('[data-drsx]').click();
+    await page.locator('.drsl').nth(1).locator('select').selectOption('3');
     await expect(page.locator('.drsl').nth(1).locator('[data-f="1"]')).toHaveValue('11:00');
     await page.click('#drForm button[type=submit]');
     await expect(page).toHaveURL(/#ders$/);
@@ -145,6 +153,43 @@ test.describe('dolu hesap', () => {
     expect((await oku(page, 'n')).n1.p).toBe(5.5);
   });
 
+  test('saati değişen ya da elle eklenen devamsızlık iki kez sayılmaz; ders saati yazılınca o sayılır', async ({ page }) => {
+    await page.goto('/#ders');
+    await page.click('#drL [data-dry="mat"]');
+    await page.click('#drK .drk');
+    await page.click('#v-drders a[href="#drform"]');
+    await page.locator('.drsl').first().locator('[data-f="1"]').fill('09:15');
+    await page.locator('.drsl').first().locator('[data-f="4"]').fill('3');
+    await page.click('#drForm button[type=submit]');
+    await page.click('#drBack');
+    await expect(page.locator('#drL [data-dry="mat"]')).toHaveText('Gelmedin');
+    await page.click('#drL [data-dry="mat"]');
+    await page.click('#drL [data-dry="mat"]');
+    await expect(page.locator('#drK .drk').first()).toContainText('Devamsızlık 5 / 4 saat');
+    await page.click('#drL [data-dry="mat"]');
+    await page.click('#drK .drk');
+    await page.click('#drYAc');
+    await expect(page.locator('#drYK')).toHaveValue('3');
+    await page.fill('#drYG', '2026-12-17');
+    await page.locator('#drYG').dispatchEvent('change');
+    await expect(page.locator('#drYK')).toHaveValue('2');
+    await page.fill('#drYG', '2026-12-22');
+    await page.click('#drYF button');
+    await page.click('#drBack');
+    await expect(page.locator('#drL [data-dry="mat"]')).toHaveText('Gelmedin');
+  });
+
+  test('ders bitince ana menü satırı kendiliğinden sıradakine geçer; kredisi eksik ders ortalamayı gizlemez', async ({ page }) => {
+    await page.goto('/#ana');
+    await expect(page.locator('#hTodayL')).toContainText('Şimdi Matematik');
+    await page.clock.runFor(50 * 60000);
+    await expect(page.locator('#hTodayL')).toContainText('12:00 Statik');
+    await page.evaluate(() => { const x = Object.assign({}, DR.d.sta); delete x.kr; drPut({ d: { sta: x } }); });
+    await page.evaluate(() => { location.hash = 'ders'; });
+    await expect(page.locator('#drGO')).toContainText('7,25');
+    await expect(page.locator('#drGO')).toContainText('kredisi yazılmayan ders var');
+  });
+
   test('ders ekranında sayfa yenilenirse listeye döner', async ({ page }) => {
     await page.goto('/#drders');
     await expect(page).toHaveURL(/#ders$/);
@@ -170,6 +215,9 @@ test.describe('kural henüz yüklenmemiş', () => {
     await page.fill('#drFN', 'Kimya');
     await page.click('#drForm button[type=submit]');
     await expect(page.locator('#drSt')).toHaveText('Kaydedilemedi');
+    await page.click('#drAdd');
+    await expect(page.locator('#drFN')).toHaveValue('Kimya');
+    await expect(page.locator('#drFE')).toContainText('Kaydedilemedi');
   });
 });
 
