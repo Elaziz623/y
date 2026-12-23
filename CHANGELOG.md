@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.134.1 — 2026-12-23
+- Y Takvim › Ay: tatil ve etkinlik adları hücrede satıra bölünür, artık ilk satırda yarıda kesilmez
+- Y Takvim › Ay: alttaki işaret açıklaması sadece o ayda işaret varsa görünür; "Bugün" düğmesi sadece başka bir gün seçiliyken çıkar
+- Y Bütçe: gizli kategoriyle aynı adda bir kategori varken ayarlar kaydedilemiyordu, düzeltildi
+
 ## 1.134.0 — 2026-12-23
 - Y Bütçe: ayarlardan kendi kategorini ekleyebiliyorsun (ad, renk ve istersen aylık sınır), kullanmadığın kategorileri gizleyebiliyorsun. Eski kayıtlar olduğu gibi kalır.
 
