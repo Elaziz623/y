@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.130.0 — 2026-12-23
+- İlk açılış: hiç kayıt yokken ana menüde "Hoş geldin" kartı; "Bugün" kartında sadece kullandığın uygulamaların satırları var.
+- Y Fit: örnek planda "Programımı hazırla" düğmesi; boş kilo ve kalori grafikleri kayıt girilene kadar gizli.
+- Y Anımsatıcı: hiç kayıt yokken "Anımsatıcı ekle" düğmesi. Y Takvim'de örnek antrenman planı artık görünmüyor.
+
 ## 1.129.0 — 2026-12-23
 - Y Takvim › Liste: tatil, günün adıyla aynı satırda; o gün başka kayıt yoksa tek küçük satır.
 - Y Takvim › Liste: hiç etkinlik yoksa bunu söylüyor ve "Etkinlik ekle" düğmesi gösteriyor.
