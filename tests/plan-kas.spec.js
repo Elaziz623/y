@@ -12,6 +12,12 @@ test('örnek planda kas grubu setleri, az/çok etiketi, planda olmayan grup', as
   await page.goto('/#plan');
   const box = page.locator('#planKas');
   await expect(box).toBeVisible();
+  // Kapalı başlıkta az olanlar yazar; dokununca liste açılır
+  await expect(page.locator('#planKasS')).toContainText('Az: ');
+  await expect(page.locator('#planKasS')).toContainText('Baldır');
+  await expect(page.locator('#planKasB')).toBeHidden();
+  await box.locator('summary').click();
+  await expect(page.locator('#planKasB')).toBeVisible();
   const row = g => box.locator('.kasr').filter({ has: page.locator('span:text-is("' + g + '")') });
   // Örnek plan: Upper A + Upper B → göğüs: bench 4 + incline 4 + dips 3 = 11
   await expect(row('Göğüs')).toContainText('11 set');
@@ -28,4 +34,17 @@ test('örnek planda kas grubu setleri, az/çok etiketi, planda olmayan grup', as
   // Hiç antrenman günü yoksa kart gizli
   await page.evaluate(() => { S.cfg = Object.assign({}, S.cfg, { days: { 0: '', 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' } }); save(); });
   await expect(box).toBeHidden();
+});
+
+test('örnek planda "Yeni program", kendi planında "Planımı düzenle" öne çıkar', async ({ page }) => {
+  await page.goto('/#plan');
+  await expect(page.locator('#planOr')).toBeVisible();
+  await expect(page.locator('#planYeni')).toHaveClass(/\bbtn\b/);
+  await page.evaluate(() => { S.cfg = Object.assign({}, S.cfg, { saved: 1 }); save(); });
+  await expect(page.locator('#planOr')).toBeHidden();
+  await expect(page.locator('#planEd')).toHaveClass(/\bbtn\b/);
+  await expect(page.locator('#planYeni')).not.toHaveClass(/\bbtn\b/);
+  await expect(page.locator('#planR')).toBeHidden();
+  await page.click('#planRD summary');
+  await expect(page.locator('#planR')).toBeVisible();
 });
