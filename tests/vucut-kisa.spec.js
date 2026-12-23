@@ -23,6 +23,8 @@ test.describe('dolu hesap', () => {
     await page.locator('#wList [data-del]').first().click();
     await expect(page.locator('#wLsS')).toContainText('21 tartı');
     await expect(page.locator('#wList')).toBeVisible();
+    await expect(page.locator('#olForm')).toBeHidden();
+    await page.click('#olCard summary');
     await expect(page.locator('#olList li')).toHaveCount(3);
     await page.click('#olMore');
     await expect(page.locator('#olList li')).toHaveCount(5);

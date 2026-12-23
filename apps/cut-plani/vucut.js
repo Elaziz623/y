@@ -44,10 +44,10 @@ $('suMinus').addEventListener('click',()=>suAdd(-BARDAK));
 $('suHedef').addEventListener('change',e=>{S.cfg=Object.assign({},S.cfg||{},{su:+e.target.value});save()});
 
 /* ---------- Bölüme git (Vücut sekmesinin üstü) ----------
-   Ekran uzun: Uyku, Ölçüler ve Fotoğraf kartlarına tek dokunuşla iner. Odak kartın başlığına geçer (ekran okuyucu, klavye). */
+   Uyku, Ölçüler ve Fotoğraf kapalı başlıklar altında: düğme o bölümü açar ve oraya iner. Odak başlığa geçer (ekran okuyucu, klavye). */
 for(const b of document.querySelectorAll('[data-vg]'))b.addEventListener('click',()=>{
-  const c=$(b.dataset.vg),h=c.querySelector('h3');
-  c.scrollIntoView({block:'start'});h.tabIndex=-1;h.focus({preventScroll:true});
+  const c=$(b.dataset.vg);c.open=true;
+  c.scrollIntoView({block:'start'});c.querySelector('summary').focus({preventScroll:true});
 });
 
 /* ---------- Uyku ---------- */
@@ -62,6 +62,9 @@ function uyRender(){
   for(let i=0;i<7;i++){const x=bodyOf(addDays(t,-i));if(vnum(x.uy)!=null)hs.push(x.uy);if(vnum(x.uk)!=null)qs.push(x.uk)}
   const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
   $('uySum').textContent=hs.length||qs.length?'Son 7 gün: '+[hs.length?'ortalama '+nf0(Math.round(avg(hs)*10)/10)+' saat':'',qs.length?'çoğunlukla '+UYQ[Math.round(avg(qs))-1].toLocaleLowerCase('tr-TR'):''].filter(Boolean).join(', ')+'. Hedef 7–9 saat.':'Hedef: her gece 7–9 saat. Az uyku açlığı artırır, toparlanmayı yavaşlatır.';
+  /* Kapalı başlığın özeti her zaman son geceyi söyler (tarih kutusunda geçmiş gün seçili olsa da) */
+  const b=bodyOf(t),bh=vnum(b.uy),bq=vnum(b.uk);
+  $('uyS').textContent=[bh!=null?'Dün gece '+nf0(bh)+' saat':bq!=null?'Dün gece':'Dün gece yazılmadı',bq!=null&&UYQ[bq-1]?UYQ[bq-1].toLocaleLowerCase('tr-TR'):'',hs.length>1?'7 gün ort. '+nf0(Math.round(avg(hs)*10)/10):''].filter(Boolean).join(' · ');
   /* Son 7 gece çubukları (en az 2 gece yazıldıysa): kesikli çizgi 7 saat; 7'nin altı soluk. Dokununca o gün seçilir. */
   const ds=[];for(let i=6;i>=0;i--)ds.push(addDays(t,-i));
   const vs=ds.map(x=>vnum(bodyOf(x).uy)),n=vs.filter(v=>v!=null).length,mx=Math.max(10,...vs.filter(v=>v!=null));
@@ -95,6 +98,8 @@ function olRender(){
   const st=OLC.map(([k,l])=>{const xs=days.filter(d=>vnum(bodyOf(d)[k])!=null);if(!xs.length)return '';
     const last=bodyOf(xs[xs.length-1])[k],diff=last-bodyOf(xs[0])[k];
     return `<div><b class="num">${esc(cm(last))}</b><span>${esc(l)} (cm)</span>${xs.length>1?`<span class="num oldf">${esc(signed(diff))} cm</span>`:''}</div>`}).filter(Boolean);
+  const sg=days[days.length-1],sn=sg&&bodyOf(sg);
+  $('olS').textContent=sg?pretty(sg)+': '+OLC.filter(([k])=>vnum(sn[k])!=null).map(([k,l])=>l+' '+cm(sn[k])).join(' · ')+' cm':'Bel, göğüs ve kol ölçünü yaz';
   $('olSt').hidden=!st.length;$('olSt').innerHTML=st.join('');
   /* Bel / boy oranı: son bel ölçüsü ve "Hedeflerimi hesapla"da bu cihazda yazılan boy (yoksa gösterilmez) */
   const bs=days.filter(d=>vnum(bodyOf(d).bel)!=null),bh=bs.length?olBelBoy(bodyOf(bs[bs.length-1]).bel,olBoy()):null;
@@ -180,6 +185,8 @@ function foRender(){
   }
   if(weeks.length)h+=weeks.map(w=>`<div class="fow"><b>${esc(weekLbl(w))}</b><div class="fopair">${slot(by[w].on,w,'on')}${slot(by[w].yan,w,'yan')}</div></div>`).join('');
   $('foBody').innerHTML=h;
+  const bu=Object.keys(by[wNow]||{}).length;
+  $('foS').textContent=!all.length?'Haftada bir, önden ve yandan':(bu===2?'Bu hafta çekildi':bu?'Bu hafta 1 / 2 çekildi':'Bu hafta çekilmedi')+' · '+all.length+' hafta';
 }
 /* Fotoğraf küçültülür (uzun kenar en fazla 1280 px, JPEG): telefonda az yer kaplar */
 function foShrink(file,max,q){
