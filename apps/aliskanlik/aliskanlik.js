@@ -185,7 +185,7 @@ function alOdak(kok,sel){const y=$(kok).querySelector(sel);if(y)y.focus({prevent
 $('v-aliskanlik').addEventListener('click',e=>{
   const k=e.target.closest('[data-alk]'),d=e.target.closest('[data-ald]'),g=e.target.closest('[data-alg]');
   if(k){alDokun(k.dataset.alk,alG);alOdak('v-aliskanlik',`[data-alk="${k.dataset.alk}"]`)}
-  else if(d){alId=d.dataset.ald;alAy=null;alGeri='aliskanlik';alSakla();location.hash='aldetay'}
+  else if(d){alId=d.dataset.ald;$('alHD').open=false;$('alHM').textContent=AL_HM;alAy=null;alGeri='aliskanlik';alSakla();location.hash='aldetay'}
   else if(g){alG=g.dataset.alg;alRenderAna();alOdak('alGun','.on')}
 });
 $('alPrev').addEventListener('click',()=>{alG=tkAdd(alG,-7);alRenderAna()});
@@ -212,6 +212,7 @@ function alRenderDet(){
   const t=today(),s=alSeri(alId,true),ay=alAy=alAy||t.slice(0,7),ilk=ay+'-01',son=tkDim(tkDate(ilk));
   $('alDK').style.setProperty('--c',alRenkOf(x));
   $('alDN').textContent=x.n;$('alDS').textContent=alSikYaz(x)+(x.ar?' · bitirildi':'');
+  $('alHW').hidden=!!x.ar;
   /* Son 30 gün: başlamadan önceki günler beklenen sayılmaz */
   const bas=alIlk(alId);let yap=0,bek=0;
   for(let i=0;i<30;i++){const g=tkAdd(t,-i);if(g<bas)break;const ok=alTam(alId,g);if(ok)yap++;if(!x.hf&&(ok||alVar(x,g)&&g!==t))bek++}
@@ -228,6 +229,18 @@ function alAyGit(k){const [y,m]=alAy.split('-').map(Number),n=y*12+m-1+k;alAy=Ma
 $('alDPv').addEventListener('click',()=>alAyGit(-1));
 $('alDNx').addEventListener('click',()=>alAyGit(1));
 $('alDE').addEventListener('click',()=>{alGeri='aldetay';alSakla();location.hash='alform'});
+
+/* Telefon takvimine tekrarlı, alarmlı etkinlik: ilk uygun günden başlar. Seçili günlerde haftalık, diğerlerinde her gün. */
+const AL_HM=$('alHM').textContent;
+$('alHB').addEventListener('click',()=>{
+  const x=AL[alId],s=$('alHS').value;if(!x)return;
+  if(!TK_HM.test(s)){$('alHM').textContent='Saat seç.';$('alHS').focus();return}
+  const simdi=new Date();let d=today();
+  if(tkMin(s)<=simdi.getHours()*60+simdi.getMinutes())d=tkAdd(d,1);
+  while(x.w&&!x.w.includes(tkDate(d).getDay()))d=tkAdd(d,1);
+  tkIcsOne(alId+'-al',Object.assign({n:x.n,d,s,b:tkHM(Math.min(tkMin(s)+15,1439)),h:0,r:x.w?'h':'g'},x.w&&{w:x.w}));
+  $('alHM').textContent=`Dosya indirildi. Açınca telefonunun takvimine eklenir; ${x.w?alSikYaz({w:x.w})+' günleri':'her gün'} ${s} için hatırlatır. Bırakınca etkinliği o takvimden sil.`;
+});
 
 /* ---------- Form ---------- */
 $('alFC').innerHTML=TK_COL.map((c,i)=>`<button type="button" data-alc="${i}" style="background:${c}" aria-label="${TK_COLN[i]}"></button>`).join('');

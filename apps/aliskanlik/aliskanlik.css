@@ -35,3 +35,5 @@
 .aldg .bu{outline:2px solid var(--acc);outline-offset:1px}
 .aldg :disabled{color:var(--mute);opacity:.5}
 .seg.als{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 12px}
+.alhr{display:flex;align-items:flex-end;gap:8px}.alhr .fld{flex:1;margin:0}.alhr .ghost{flex:none;min-height:48px}
+#alHM{margin:10px 0 0}
