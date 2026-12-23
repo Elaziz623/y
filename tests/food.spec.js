@@ -143,7 +143,7 @@ test.describe('Eski menü işaretleri', () => {
     await page.goto('/#menu');
     await expect(page.locator('#fList li.fe')).toHaveCount(2);
     await expect(page.locator('#fK')).toHaveText('710 / 2.400 kcal');
-    await expect(page.locator('#fList')).toContainText('Menü');
+    await expect(page.locator('#fList')).not.toContainText('Menü');
     await page.click('[data-add="fav"]');
     await page.locator('#favL li', { hasText: 'Gece' }).locator('[data-fav-add]').click();
     await expect(page.locator('#fK')).toHaveText('960 / 2.400 kcal');
@@ -179,7 +179,7 @@ test.describe('Barkod', () => {
     await page.check('#barSave');
     await page.click('#barAdd');
     await expect(page.locator('#fK')).toHaveText('163 / 2.400 kcal');
-    await expect(page.locator('#fList')).toContainText('Barkod');
+    await expect(page.locator('#fList')).toContainText('Vindija (250 g)');
     await page.click('[data-add="fav"]');
     await expect(page.locator('#favL')).toContainText('(250 g)');
   });

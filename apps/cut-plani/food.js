@@ -4,7 +4,8 @@
    o (2026-12, isteğe bağlı): öğün 0 Kahvaltı, 1 Öğle, 2 Akşam, 3 Ara öğün. Yoksa eklenme saatinden (t) tahmin edilir, o da olmazsa "Diğer".
    foods[{id,n,d,kcal,p,c,f}] — 1 porsiyon değerleri. Eski meals{tarih:[bool]} işaretleri okunurken günlüğe çevrilir. */
 
-const SRC={fav:'Yemeklerim',man:'Elle',bar:'Barkod',ai:'Yapay zeka',menu:'Menü',plan:'Haftalık plan'};
+/* Günlük satırında sadece tahmin olan kaynaklar yazılır; diğerleri satırı ikiye bölüyordu */
+const SRC={ai:'Yapay zeka',plan:'Haftalık plan'};
 const pnum=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?NaN:x};
 const r0=v=>Math.round(Number(v)||0);
 /* Öğünler: günlük bu sırayla gruplanır */
@@ -108,14 +109,14 @@ function fGroups(arr,d){
   return [0,1,2,3,null].filter(o=>by.has(o)).map(o=>[o,by.get(o)]);
 }
 function fRow(e,o){
-  return `<li class="fe"><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu ya da öğünü değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''} · ${esc(SRC[e.src]||'')}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>`+
+  return `<li class="fe"><div class="fl" data-fedit="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.n)}: porsiyonu ya da öğünü değiştir"><b>${esc(e.n)}</b>${e.q&&e.q!==1?` <span class="mute">×${esc(nk(e.q))}</span>`:''}<div class="mute fsm">${nk(e.kcal)} kcal · ${nk(e.p)} g protein${e.c!=null?' · '+nk(e.c)+' g karb.':''}${e.f!=null?' · '+nk(e.f)+' g yağ':''}${SRC[e.src]?' · '+SRC[e.src]:''}</div></div><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="${esc(e.n)} kaydını sil">×</button>`+
     (fEdit===e.id?`<div class="fedit">${fDate<today()?`<button class="ghost" type="button" data-ftd="${esc(e.id)}">Bugüne de ekle</button>`:''}${e.src==='fav'||fHasFood(e.n)?'':`<button class="ghost" type="button" data-fsv="${esc(e.id)}">Yemeklerime kaydet</button>`}`+
     `<select id="fO" class="fsel" aria-label="Öğün">${o==null?'<option value="" selected>Öğün seç</option>':''}${OGUN.map((n,i)=>`<option value="${i}"${i===o?' selected':''}>${n}</option>`).join('')}</select>${qSelect('fQ',e.q||1)}<button class="btn" type="button" data-fq="${esc(e.id)}">Kaydet</button></div>`:'')+'</li>';
 }
 function fPct(s){
   const p=s.p*4,c=s.c*4,f=s.f*9,t=p+c+f;if(!(t>0))return '';
   const a=[p,c,f].map(x=>Math.round(x/t*100));
-  return 'Dağılım: protein %'+a[0]+' · karbonhidrat %'+a[1]+' · yağ %'+a[2];
+  return 'Dağılım: protein %'+a[0]+' · karb. %'+a[1]+' · yağ %'+a[2];
 }
 /* Kayıt serisi: bugünden (bugün henüz boşsa dünden) geriye, günlüğünde en az bir kayıt olan art arda gün sayısı (en çok 366) */
 function fStreak(){

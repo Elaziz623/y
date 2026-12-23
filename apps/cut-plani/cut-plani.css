@@ -125,6 +125,7 @@
 @media(max-width:360px){.fadd{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fpan{margin-bottom:6px}
 .foner{width:100%;margin:0 0 12px}
+.fikili{display:flex;gap:8px;margin:0 0 12px}.fikili .foner{flex:1;margin:0;min-width:0;padding-left:8px;padding-right:8px}
 .foner.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .onl li .favc .fsm{flex:1}
 #onerRem{white-space:normal;overflow-wrap:anywhere}

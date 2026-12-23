@@ -18,5 +18,5 @@ test('dağılım sadece karb/yağ bilgisi olan kayıtlardan', async ({ page }) =
   await expect(pct).toBeHidden();
   // 50 g protein (200) + 100 g karb (400) + 20 g yağ (180) = 780 → %26 · %51 · %23
   await page.evaluate(() => { S.log['2026-12-09'].push({ id: 'b', n: 'Tavuk pilav', q: 1, kcal: 780, p: 50, c: 100, f: 20, src: 'man', t: 2 }); save(); });
-  await expect(pct).toHaveText('Dağılım: protein %26 · karbonhidrat %51 · yağ %23');
+  await expect(pct).toHaveText('Dağılım: protein %26 · karb. %51 · yağ %23');
 });

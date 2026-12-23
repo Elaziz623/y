@@ -263,24 +263,26 @@
     <div class="fsub mute" id="fPct" hidden></div>
     <a class="lk" id="fMacGo" href="#hedef" hidden>Yağ ve karbonhidrat hedefi ekle</a>
   </div>
-  <div class="card su" id="suCard">
-    <div class="frow"><span>Su</span><b class="num" id="suN"></b></div>
-    <div class="bar"><i id="suB"></i></div>
-    <div class="surow"><button class="ghost" type="button" id="suMinus" aria-label="1 bardak çıkar">−</button><button class="btn" type="button" id="suPlus">+ 1 bardak</button><select id="suHedef" aria-label="Günlük su hedefi"></select></div>
-    <p class="fsub mute" id="suW" hidden style="margin:8px 0 0"></p>
-  </div>
   <div class="fadd" role="group" aria-label="Yemek ekle">
     <button type="button" data-add="fav">Yemeklerim</button>
     <button type="button" data-add="ai">Yapay zeka</button>
     <button type="button" data-add="bar">Barkod</button>
     <button type="button" data-add="man">Elle gir</button>
   </div>
-  <button class="ghost foner" type="button" id="fOner" aria-expanded="false">Bugün ne yesem?</button>
-  <a class="ghost foner flink" id="fHafta" href="#hafta">Haftalık plan ve market listesi</a>
+  <div class="fikili">
+    <button class="ghost foner" type="button" id="fOner" aria-expanded="false">Bugün ne yesem?</button>
+    <a class="ghost foner flink" id="fHafta" href="#hafta" aria-label="Haftalık plan ve market listesi">Haftalık plan</a>
+  </div>
   <div id="fPanel"></div>
   <div id="fQuick" hidden>
     <button class="ghost foner" type="button" id="fCopy" hidden></button>
     <div id="fRecW" hidden><div class="mute fsm fqh">Son yediklerin · dokun, eklensin</div><div class="fchips" id="fRecent"></div></div>
+  </div>
+  <div class="card su" id="suCard">
+    <div class="frow"><span>Su</span><b class="num" id="suN"></b></div>
+    <div class="bar"><i id="suB"></i></div>
+    <div class="surow"><button class="ghost" type="button" id="suMinus" aria-label="1 bardak çıkar">−</button><button class="btn" type="button" id="suPlus">+ 1 bardak</button><select id="suHedef" aria-label="Günlük su hedefi"></select></div>
+    <p class="fsub mute" id="suW" hidden style="margin:8px 0 0"></p>
   </div>
   <h3 style="font-size:22px;margin:18px 0 8px" id="fListH">Yediklerin</h3>
   <ul class="flist" id="fList"></ul>
@@ -291,10 +293,9 @@
     <p class="mute" id="fWeekT" style="font-size:14px;margin:8px 0 0"></p>
     <p class="fsm" id="fStreak" hidden style="margin:6px 0 0;font-weight:600"></p>
   </div>
-  <div class="card" style="margin-top:14px">
-    <h3 style="font-size:22px">Seçim kuralları</h3>
+  <div class="card aclk cfgk"><details class="acl" id="fRulC"><summary><h3>Seçim kuralları</h3><span class="mute">Ne yiyeceğini seçerken kısa öneriler</span></summary><div class="aclb">
     <ul class="rules" id="fRules"></ul>
-  </div>
+  </div></details></div>
 </section>
 <section id="v-plan" class="view" aria-label="Plan">
   <h2 style="font-size:36px;margin:4px 0 6px">Plan</h2>
