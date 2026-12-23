@@ -18,6 +18,26 @@ for (const [kind, ad] of [['man', 'Elle gir'], ['bar', 'Barkod']]) {
   });
 }
 
+test('panel açıkken su ve haftalık grafik gizlenir, yediklerin görünür; kapanınca geri gelir', async ({ page }) => {
+  await page.goto('/#menu');
+  await expect(page.locator('#suCard')).toBeVisible();
+  for (const ac of ['[data-add="fav"]', '#fOner']) {
+    await page.click(ac);
+    for (const id of ['#suCard', '#fWeekC', '#fRulC']) await expect(page.locator(id)).toBeHidden();
+    await expect(page.locator('#fList')).toBeVisible();
+    await page.click('#fPanel [data-close]');
+    for (const id of ['#suCard', '#fWeekC', '#fRulC']) await expect(page.locator(id)).toBeVisible();
+  }
+});
+
+test('panel açık kalmışken ana menüden "Su"ya dokununca su kartı görünür', async ({ page }) => {
+  await page.goto('/#menu');
+  await page.click('[data-add="man"]');
+  await page.evaluate(() => { location.hash = 'ana'; });
+  await page.locator('#hTodayL .htr', { hasText: 'Su' }).first().click();
+  await expect(page.locator('#suCard')).toBeVisible();
+});
+
 test('"Elle gir" kutuları dar ekranda aynı hizada', async ({ page }) => {
   await page.goto('/#menu');
   await page.click('[data-add="man"]');
