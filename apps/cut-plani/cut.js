@@ -310,9 +310,11 @@ function renderWorkout(){
       if(i===document.activeElement)continue;
       const n=w.x[+i.dataset.kg][0],kv=S.kg[n]!=null?String(S.kg[n]):'';if(i.value!==kv)i.value=kv;
     }
+    const hp=rpHist(date);
     for(const i of L.querySelectorAll('input[data-rp]')){
+      const y=w.x[+i.dataset.rp],ph=String(rpPrev(hp,y[0],+i.dataset.s)||rpHint(y[2]));if(i.placeholder!==ph)i.placeholder=ph;
       if(i===document.activeElement)continue;
-      const v=rpOf(date,w.x[+i.dataset.rp][0])[+i.dataset.s],x=v>0?String(v):'';if(i.value!==x)i.value=x;
+      const v=rpOf(date,y[0])[+i.dataset.s],x=v>0?String(v):'';if(i.value!==x)i.value=x;
     }
     for(const p of L.querySelectorAll('[data-pl]')){
       const inp=L.querySelector(`input[data-kg="${p.dataset.pl}"]`);if(inp===document.activeElement)continue;
@@ -325,11 +327,11 @@ function renderWorkout(){
     const h=agHist(date);
     for(const p of L.querySelectorAll('[data-ag]')){const x=agLine(h,w.x[+p.dataset.ag][0],date,w.x[+p.dataset.ag]);if(p.innerHTML!==x)p.innerHTML=x}
   }else{
-  const h=agHist(date);
+  const h=agHist(date),hp=rpHist(date);
   L.dataset.key=key;
   L.innerHTML=w.x.map(([n,s,r],i)=>{
     const a=done[n]||[],rp=rpOf(date,n);tot+=s;
-    let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<div class="st"><button type="button" class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>${rpInput(i,n,j,r,rp[j])}</div>`}
+    let b='';for(let j=0;j<s;j++){if(a[j])ok++;b+=`<div class="st"><button type="button" class="${a[j]?'done':''}" data-ex="${i}" data-s="${j}" aria-label="${esc(n)} set ${j+1}" aria-pressed="${!!a[j]}">${j+1}</button>${rpInput(i,n,j,r,rp[j],rpPrev(hp,n,j))}</div>`}
     const kv=S.kg[n]!=null?S.kg[n]:'';
     const rx=restOf(n),nt=ntOf(n),op=(swOk(w,n)?`<button class="lk exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:'')
       +`<button class="lk exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${nt?'düzenle':'ekle'}">Not</button>`
@@ -353,8 +355,17 @@ $('exList').addEventListener('click',e=>{
   const nw=e.target.closest('button[data-nw]');if(nw){sel=+nw.dataset.nw;renderWorkout();return}
   const b=e.target.closest('button[data-ex]');if(!b)return;
   const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+b.dataset.ex][0],j=+b.dataset.s;
+  /* Tekrarı yazıp hemen set düğmesine basınca: kutudan çıkarken set zaten işaretlendi, bu dokunuş onu geri almasın */
+  if(rpTick&&rpTick.k===rpKey(date,n,j)&&Date.now()-rpTick.t<700){rpTick=null;if(sel===new Date().getDay())restStart(n);return}
   S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
   if(a[j]&&date===today())wtMark(date);
+  /* İşaretlenen setin tekrarı boşsa geçen seferki yazılır; işaret kalkınca, kendiliğinden yazıldıysa silinir.
+     Kutu odaktaysa renderWorkout ona dokunmaz, o yüzden değeri burada da yazılır. */
+  const rk=rpKey(date,n,j),box=$('exList').querySelector(`input[data-rp="${b.dataset.ex}"][data-s="${j}"]`);
+  if(a[j]&&!rpOf(date,n)[j]){
+    const el=rpNum(box.value),pv=el?0:rpPrev(rpHist(date),n,j);
+    if(el||pv){rpSet(date,n,j,el||pv);box.value=String(el||pv);if(pv)rpAuto.add(rk)}
+  }else if(!a[j]&&rpAuto.delete(rk)){rpSet(date,n,j,0);box.value=''}
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart(n);
 });
@@ -541,7 +552,24 @@ function rpSet(date,n,j,v){
 }
 /* Hedef tekrarın alt sınırı ("8–10" → 8), kutuda ipucu olarak */
 const rpHint=r=>{const m=String(r||'').match(/\d+/);return m?m[0]:''};
-const rpInput=(i,n,j,r,v)=>`<input class="rp" type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-rp="${i}" data-s="${j}" value="${v>0?v:''}" placeholder="${esc(rpHint(r))}" aria-label="${esc(n)} set ${j+1} ${/\bsn\b|saniye/.test(r)?'saniye':'tekrar'}">`;
+/* Geçen seferin tekrarları: verilen günden önce hareketin tekrar yazılan son günü, {hareket:{kg,a:[tekrar,…]}} (işaretsiz set 0).
+   Kutuda soluk görünür, set işaretlenince boş kutuya yazılır. kg değiştiyse kullanılmaz: aynı tekrarı yapmış sayılmasın. */
+function rpHist(date){
+  const h={};
+  for(const d of Object.keys(S.body||{}).filter(d=>ISO.test(d)&&d<date).sort().reverse()){
+    const b=S.body[d]||{};if(!b.rp||typeof b.rp!=='object')continue;
+    for(const n of Object.keys(b.rp)){
+      if(h[n])continue;const on=((S.sets||{})[d]||{})[n];if(!Array.isArray(on))continue;
+      const a=rpOf(d,n).map((x,j)=>on[j]?x:0);if(a.some(Boolean))h[n]={kg:b.ag&&typeof b.ag==='object'&&b.ag[n]>0?b.ag[n]:null,a};
+    }
+  }
+  return h;
+}
+/* Bu oturumda kendiliğinden yazılan tekrarlar (elle değişince çıkar) ve kutudan çıkarken işaretlenen son set; kaydedilmez */
+const rpAuto=new Set(),rpKey=(d,n,j)=>d+'|'+j+'|'+n;let rpTick=null;
+const rpNum=t=>{const v=parseInt(String(t).replace(/\D/g,''),10);return v>0&&v<1000?v:0};
+const rpPrev=(h,n,j)=>{const o=h[n];return o&&o.kg===(S.kg[n]>0?S.kg[n]:null)&&o.a[j]>0?o.a[j]:0};
+const rpInput=(i,n,j,r,v,pv)=>`<input class="rp" type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-rp="${i}" data-s="${j}" value="${v>0?v:''}" placeholder="${pv||esc(rpHint(r))}" aria-label="${esc(n)} set ${j+1} ${/\bsn\b|saniye/.test(r)?'saniye':'tekrar'}">`;
 /* Bir günün hareketi için işaretli setlerin tekrarları ve hacmi (kg × tekrar), tahmini 1 tekrar maks. (Epley, en çok 12 tekrar) */
 function rpDay(date,n){
   const on=((S.sets||{})[date]||{})[n]||[],a=rpOf(date,n),ag=((S.body||{})[date]||{}).ag,kg=ag&&typeof ag[n]==='number'&&ag[n]>0?ag[n]:null;
@@ -875,16 +903,20 @@ $('exList').addEventListener('input',e=>{
 $('exList').addEventListener('change',e=>{
   if(e.target.dataset.rp!=null){
     const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+e.target.dataset.rp][0],j=+e.target.dataset.s;
-    const v=parseInt(String(e.target.value).replace(/\D/g,''),10),ok=v>0&&v<1000;
+    const v=rpNum(e.target.value),ok=v>0;
     if(!ok)e.target.value='';
-    rpSet(date,n,j,ok?v:0);
+    rpSet(date,n,j,v);rpAuto.delete(rpKey(date,n,j));
     /* Tekrar yazılan set işaretli değilse işaretlenir (yaptığın seti yazıyorsun) */
-    if(ok){S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];if(!a[j]){a[j]=true;agSync(date,n);if(date===today())wtMark(date)}}
+    if(ok){S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];if(!a[j]){a[j]=true;rpTick={k:rpKey(date,n,j),t:Date.now()};agSync(date,n);if(date===today())wtMark(date)}}
     save();return;
   }
   const i=e.target.dataset.kg;if(i==null)return;
   const n=WK()[PLAN_OF(sel)].x[+i][0];const v=parseFloat(String(e.target.value).replace(',','.'));
-  if(isNaN(v))delete S.kg[n];else S.kg[n]=v;agSync(dateFor(sel),n);save();
+  const date=dateFor(sel),eski=S.kg[n];
+  if(isNaN(v))delete S.kg[n];else S.kg[n]=v;
+  /* kg değişti: eski kg'a göre kendiliğinden yazılmış tekrarlar silinir (yeni kg'da aynı tekrar yapılmış sayılmasın) */
+  if(eski!==S.kg[n])rpOf(date,n).forEach((x,j)=>{if(rpAuto.delete(rpKey(date,n,j)))rpSet(date,n,j,0)});
+  agSync(date,n);save();
 });
 
 const W_KISA=7; /* kapalıyken listede görünen tartı sayısı */
