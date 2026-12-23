@@ -141,12 +141,12 @@ test.describe('Veri yüklenirken', () => {
 
   test('veri gelmeden dokunuş kabul edilmez, gelince açılır', async ({ page }) => {
     await page.clock.install({ time: WED });
-    // Ay belgeleri dinleyicisinin ilk cevabını geciktir
+    // Ay belgeleri dinleyicilerinin (Y Fit, Y Bütçe) ilk cevabını geciktir
     await page.addInitScript(() => {
       let fb;
       Object.defineProperty(window, 'firebase', { configurable: true, get: () => fb, set: v => {
         const fs = v.firestore(), mkCol = fs.collection;
-        const wrapDoc = d => { const sub = d.collection; d.collection = x => { const r = sub.call(d, x); if (x === 'ay') { const on = r.onSnapshot; r.onSnapshot = (o, cb) => { window.__release = () => on.call(r, o, cb); return () => {}; }; } else if (x === 'apps') { const dd = r.doc; r.doc = id => wrapDoc(dd.call(r, id)); } return r; }; return d; };
+        const wrapDoc = d => { const sub = d.collection; d.collection = x => { const r = sub.call(d, x); if (x === 'ay') { const on = r.onSnapshot; r.onSnapshot = (o, cb) => { const once = window.__release; window.__release = () => { if (once) once(); on.call(r, o, cb); }; return () => {}; }; } else if (x === 'apps') { const dd = r.doc; r.doc = id => wrapDoc(dd.call(r, id)); } return r; }; return d; };
         fs.collection = n => { const c = mkCol(n); const doc = c.doc; c.doc = id => wrapDoc(doc.call(c, id)); return c; };
         fb = v;
       } });

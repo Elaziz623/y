@@ -1,5 +1,5 @@
-const C='y-v18';
-const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/tema.js','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./apps/animsatici/animsatici.js','./apps/animsatici/animsatici.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
+const C='y-v19';
+const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/tema.js','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./apps/animsatici/animsatici.js','./apps/animsatici/animsatici.css','./apps/butce/butce.js','./apps/butce/butce.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
 /* Kendi dosyalarımız tarayıcının HTTP önbelleğine bakmadan sunucuya sorularak alınır (değişmediyse 304, hızlı).
    GitHub Pages dosyaları 10 dk önbelleğe aldırdığı için, yeni sürüm çıktıktan hemen sonra eski index.html ile yeni
    cut.js karışabiliyordu (olmayan öğeye erişip uygulama açılmıyordu). */

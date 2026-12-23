@@ -1,0 +1,321 @@
+'use strict';
+/* Y Bütçe — Y'nin alt uygulaması: harcama takibi. Tutarı yaz, kategoriye dokun; aylık özet, kategoriler, isteğe bağlı aylık sınırlar.
+   Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkLong, tkShort, tkDate, tkDim (takvim.js).
+   Firestore: ana belge users/{uid}/apps/butce : {v:1, t, cfg?:"<JSON>"}
+     cfg {pb: para birimi kodu (yoksa BAM), lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}}} (sınırlar kuruş)
+   Ay belgeleri users/{uid}/apps/butce/ay/{YYYY-AA} : {t, h:{<id>:"<JSON>"}}
+     kayıt {a: tutar (kuruş/fening, tam sayı > 0), d: gün "YYYY-AA-GG" (belgenin ayında), k?: kategori (gelirde yok), g?:1 gelir, n?: not, c?: oluşturma (ms)}
+   Her kayıt h içinde ayrı alan olarak merge ile yazılır; kurallar ayda en fazla 1000 kayda izin verir. */
+const BT_VIEWS=['butce','btform','btayar'];
+const BT_MAX=1000,BT_AMAX=1e10,BT_NMAX=100,BT_ILK=12;
+const BT_PB={BAM:'KM',EUR:'€',TRY:'₺',USD:'$',GBP:'£',CHF:'CHF',RSD:'RSD'};
+const BT_KAT=[['market','Market','#059669'],['yemek','Yeme içme','#d97706'],['ulasim','Ulaşım','#2563eb'],['kira','Kira, yurt','#7c3aed'],['fatura','Fatura','#0891b2'],
+  ['saglik','Sağlık','#dc2626'],['okul','Okul','#4f46e5'],['giyim','Giyim','#db2777'],['eglence','Eğlence','#9333ea'],['diger','Diğer','#64748b']];
+/* BT: {ay:{id:kayıt}}; btRaw: aynı düzende ham metinler (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
+let BT={},btRaw={},btCfg={},btCfgRaw=null,btRef=null,btUnsub=[],btPend={main:false,mon:false},btMainOk=false,btLoaded=false,btFail=false,btErr=false;
+/* btHepsi: ayın bütün kayıtları gösterilsin mi (yoksa son günler, en az BT_ILK kayıt) */
+/* btBitti: form kaydedildi, ekran değişene kadar ikinci dokunuş yok sayılır */
+let btM=null,btKat='',btEdit=null,btHepsi=false,btBitti=false;
+
+/* ---------- Tutar ve ay yardımcıları ---------- */
+/* "12,5" "12.50" "1.250,50" "1,250.50" "1.250" → kuruş; anlaşılmazsa null. Son ayraçtan sonra 1-2 hane varsa ondalıktır, 3 hane varsa binliktir. */
+function btPara(s){
+  const m=/^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/.exec(String(s).replace(/[\s\u00a0]/g,''));if(!m)return null;
+  const a=+m[1].replace(/[.,]/g,'')*100+ +((m[2]||'')+'00').slice(0,2);
+  return a>0&&a<=BT_AMAX?a:null;
+}
+const btPb=()=>BT_PB[btCfg.pb]||BT_PB.BAM;
+const btSayi=a=>(a/100).toLocaleString('tr-TR',{minimumFractionDigits:a%100?2:0,maximumFractionDigits:2});
+const btTutar=a=>btSayi(a)+'\u00a0'+btPb();
+/* Forma yazılacak hâli: binlik ayracı olmadan */
+const btYaz=a=>a?(a/100).toFixed(a%100?2:0).replace('.',','):'';
+const btAyOf=d=>d.slice(0,7);
+const btAyAdd=(m,k)=>{const [y,a]=m.split('-').map(Number),n=y*12+a-1+k;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0')};
+const btAyAd=m=>tkDate(m+'-01').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+/* Kuralların izin verdiği aralık: 2020'den gelecek yılın sonuna */
+const btAyOk=m=>m>='2020-01'&&m<=(new Date().getFullYear()+1)+'-12';
+const btKatOf=x=>BT_KAT.find(k=>k[0]===x.k)||BT_KAT[BT_KAT.length-1];
+
+/* ---------- Veri ---------- */
+/* Veritabanından gelen kaydı temizle: bozuk ya da başka aya ait kayıt atılır */
+function btClean(x,ay){
+  if(!x||typeof x!=='object'||!Number.isInteger(x.a)||x.a<=0||x.a>BT_AMAX||!tkOk(x.d)||btAyOf(x.d)!==ay)return null;
+  const o={a:x.a,d:x.d};
+  if(x.g===1)o.g=1;
+  else o.k=typeof x.k==='string'&&/^[a-z0-9]{1,20}$/.test(x.k)?x.k:'diger';
+  if(typeof x.n==='string'&&x.n)o.n=x.n.slice(0,BT_NMAX);
+  if(Number.isFinite(x.c)&&x.c>0)o.c=x.c;
+  return o;
+}
+function btParse(raw){
+  const o={};
+  for(const [ay,h] of Object.entries(raw)){
+    o[ay]={};
+    for(const [id,v] of Object.entries(h)){let x=null;try{x=btClean(JSON.parse(v),ay)}catch(_){}if(x)o[ay][id]=x}
+  }
+  return o;
+}
+function btParseCfg(s){
+  let c=null;try{c=JSON.parse(s||'null')}catch(e){}
+  if(!c||typeof c!=='object'||Array.isArray(c))return {};
+  /* Bilinmeyen alanlar kalır (sonraki sürümlerin ayarı silinmesin) */
+  const o=Object.assign({},c),ok=v=>Number.isInteger(v)&&v>0&&v<=BT_AMAX;
+  if(!Object.keys(BT_PB).includes(o.pb))delete o.pb;
+  const l=o.lim&&typeof o.lim==='object'?o.lim:{},lk=l.k&&typeof l.k==='object'?l.k:{};
+  o.lim={k:Object.fromEntries(Object.entries(lk).filter(([,v])=>ok(v)))};
+  if(ok(l.t))o.lim.t=l.t;
+  return o;
+}
+async function btRead(r){
+  const [m,q]=await Promise.all([r.get(),r.collection('ay').get()]),raw={};
+  q.forEach(d=>{raw[d.id]=(d.data()||{}).h||{}});
+  return m.exists||q.size?{ayarlar:btParseCfg(m.exists?m.data().cfg:null),kayitlar:btParse(raw)}:null;
+}
+function btSt(){
+  const el=$('btSt');if(!btRef){el.textContent='';return}
+  if(btErr){el.textContent='Veriler okunamadı';return}
+  if(!btLoaded){el.textContent=navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…';return}
+  if(btFail){el.textContent='Kaydedilemedi';return}
+  const pend=btPend.main||btPend.mon;
+  el.textContent=!navigator.onLine?(pend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(pend?'Kaydediliyor…':'Kaydedildi');
+}
+/* Yazmanın sonucu: true yazıldı, false reddedildi (internet yokken bağlantı gelene kadar bekler) */
+function btSonuc(p){btSt();return p.then(()=>{if(btFail){btFail=false;btSt()}return true},()=>{btFail=true;btSt();return false})}
+/* Kaydı yaz (x) ya da sil (null). Gün başka aya taşındıysa eski aydan silinip yenisine yazılır, ikisi tek seferde. */
+function btPut(id,x){
+  if(!btRef)return Promise.resolve(false);
+  const DEL=firebase.firestore.FieldValue.delete(),w={};
+  for(const ay of Object.keys(BT))if(BT[ay][id]&&(!x||btAyOf(x.d)!==ay)){delete BT[ay][id];delete btRaw[ay][id];w[ay]=DEL}
+  if(x){const ay=btAyOf(x.d),s=JSON.stringify(x);(BT[ay]=BT[ay]||{})[id]=x;(btRaw[ay]=btRaw[ay]||{})[id]=s;w[ay]=s}
+  const b=db.batch();
+  for(const [ay,v] of Object.entries(w))b.set(btRef.collection('ay').doc(ay),{t:Date.now(),h:{[id]:v}},{merge:true});
+  btRender();return btSonuc(b.commit());
+}
+const btNewId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const btDolu=(ay,id)=>{const h=BT[ay]||{};return !h[id]&&Object.keys(h).length>=BT_MAX};
+function btStart(uid){
+  btStop();
+  btRef=db.collection('users').doc(uid).collection('apps').doc('butce');
+  const hata=()=>{btErr=true;btSt()};
+  btUnsub.push(btRef.onSnapshot({includeMetadataChanges:true},s=>{
+    const c=s.exists&&s.data().cfg||null;btPend.main=s.metadata.hasPendingWrites;
+    /* İnternet yokken telefonda kopya da yoksa boş cevap gelir: ayar yok sanıp üstüne yazılmasın */
+    if(!s.exists&&s.metadata.fromCache){btSt();return}
+    const ilk=!btMainOk,ayni=!ilk&&c===btCfgRaw;btMainOk=true;
+    if(!ayni){btCfgRaw=c;btCfg=btParseCfg(c);btRender()}
+    /* Ayar ekranı veri gelmeden açıldıysa boş kalan form şimdi dolar */
+    if(ilk&&location.hash==='#btayar')btOpenAyar();
+    btSt();
+  },hata));
+  btUnsub.push(btRef.collection('ay').onSnapshot({includeMetadataChanges:true},q=>{
+    const raw={};q.forEach(d=>{raw[d.id]=Object.assign({},(d.data()||{}).h)});
+    btPend.mon=q.metadata.hasPendingWrites;
+    const ayni=btLoaded&&btAyniRaw(raw);btLoaded=true;
+    if(!ayni){btRaw=raw;BT=btParse(raw);btRender()}
+    btSt();
+  },hata));
+  btSt();
+}
+function btAyniRaw(raw){
+  for(const ay of new Set([...Object.keys(raw),...Object.keys(btRaw)])){
+    const a=raw[ay]||{},b=btRaw[ay]||{},k=Object.keys(a);
+    if(k.length!==Object.keys(b).length||k.some(id=>a[id]!==b[id]))return false;
+  }
+  return true;
+}
+function btStop(){
+  for(const f of btUnsub)f();
+  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btFail=btErr=false;btM=null;btKat='';btEdit=null;btHepsi=false;
+  $('btA').value='';$('btN').value='';btSt();btRender();
+}
+window.addEventListener('online',btSt);window.addEventListener('offline',btSt);
+
+/* ---------- Aylık özet ---------- */
+function btOzet(ay){
+  const o={top:0,gelir:0,gun:{},kat:{}};
+  for(const x of Object.values(BT[ay]||{})){
+    if(x.g){o.gelir+=x.a;continue}
+    const k=btKatOf(x)[0];
+    o.top+=x.a;o.gun[x.d]=(o.gun[x.d]||0)+x.a;o.kat[k]=(o.kat[k]||0)+x.a;
+  }
+  return o;
+}
+const btLim=()=>btCfg.lim||{k:{}};
+const btBar=(a,b,c)=>`<span class="btbar${a>b?' over':''}"${c?` style="--c:${c}"`:''}><i style="width:${Math.min(100,Math.round(a/b*100))}%"></i></span>`;
+function btOzetHtml(o){
+  const L=btLim().t,bu=btM===btAyOf(today());
+  let h=`<span class="mute">Harcanan</span><b class="btbig num">${btTutar(o.top)}</b>`;
+  if(L){
+    const kalan=L-o.top;
+    h+=btBar(o.top,L);
+    if(kalan<0)h+=`<p class="btover">Aylık sınırı ${btTutar(-kalan)} aştın (sınır ${btTutar(L)}).</p>`;
+    else{
+      const g=tkDim(tkDate(today()))-tkDate(today()).getDate()+1;
+      h+=`<p>Sınıra ${btTutar(kalan)} kaldı`+(bu?(g>1?`: ${g} gün için günde ${btTutar(Math.floor(kalan/g/100)*100)}.`:', ayın son günü.'):'.')+'</p>';
+    }
+  }
+  if(o.gelir)h+=`<div class="btgk"><span>Gelir <b class="num">${btTutar(o.gelir)}</b></span><span>Kalan <b class="num">${btTutar(o.gelir-o.top)}</b></span></div>`;
+  return h;
+}
+function btKatHtml(o){
+  const lim=btLim().k||{},rows=BT_KAT.filter(([k])=>o.kat[k]||(lim[k]&&btM===btAyOf(today()))).sort((a,b)=>(o.kat[b[0]]||0)-(o.kat[a[0]]||0));
+  return rows.map(([k,ad,c])=>{
+    const a=o.kat[k]||0,l=lim[k];
+    const sag=l?`${btSayi(a)} / ${btTutar(l)}`:btTutar(a),alt=l&&a>l?`<small class="btover">Sınırı ${btTutar(a-l)} aştın</small>`:'';
+    return `<button type="button" class="btk" data-btk="${k}" aria-pressed="${btKat===k}"><span class="btkr"><span class="dot" style="background:${c}"></span><span>${ad}</span><b class="num">${sag}</b></span>${btBar(a,l||o.top||1,c)}${alt}</button>`;
+  }).join('');
+}
+function btSatir(id,x){
+  const k=btKatOf(x),ad=x.g?'Gelir':k[1];
+  return `<button type="button" class="btr" data-bte="${esc(id)}"><span class="dot" style="background:${x.g?'var(--acc)':k[2]}"></span><span class="btrt"><b>${esc(x.n||ad)}</b>${x.n?`<small class="mute">${ad}</small>`:''}</span><b class="num${x.g?' btgel':''}">${x.g?'+':''}${btTutar(x.a)}</b></button>`;
+}
+function btGunAd(d){const t=today();return d===t?'Bugün':d===tkAdd(t,-1)?'Dün':tkLong(d)}
+function btListeHtml(o){
+  const by={};
+  for(const it of Object.entries(BT[btM]||{}))if(!btKat||(!it[1].g&&btKatOf(it[1])[0]===btKat))(by[it[1].d]=by[it[1].d]||[]).push(it);
+  let gun=Object.keys(by).sort().reverse(),kalan=0;
+  if(!btKat&&!btHepsi){
+    let n=0,i=0;while(i<gun.length&&n<BT_ILK)n+=by[gun[i++]].length;
+    kalan=gun.slice(i).reduce((s,d)=>s+by[d].length,0);gun=gun.slice(0,i);
+  }
+  return gun.map(d=>{
+    const top=by[d].reduce((s,[,x])=>x.g?s:s+x.a,0);
+    return `<h3 class="btgh"><span>${esc(btGunAd(d))}</span>${top?`<span class="mute num">${btTutar(top)}</span>`:''}</h3>`+by[d].sort((a,b)=>(b[1].c||0)-(a[1].c||0)).map(([id,x])=>btSatir(id,x)).join('');
+  }).join('')+(kalan?`<button class="ghost btmore" type="button" data-btmore>Ayın tümünü göster (${kalan} kayıt daha)</button>`:'');
+}
+function btRender(){
+  homeToday();
+  if(location.hash!=='#butce'||!$('bt').classList.contains('on'))return;
+  if(!btM)btM=btAyOf(today());
+  const o=btOzet(btM),bu=btM===btAyOf(today());
+  if(btKat&&!o.kat[btKat])btKat='';
+  $('btMT').textContent=btAyAd(btM);
+  $('btMN').hidden=bu;
+  $('btPrev').disabled=!btAyOk(btAyAdd(btM,-1));$('btNext').disabled=!btAyOk(btAyAdd(btM,1));
+  $('btQF').hidden=!bu;$('btPbL').textContent='Tutar ('+btPb()+')';
+  $('btSum').innerHTML=btOzetHtml(o);
+  const kh=btKatHtml(o);
+  $('btKW').hidden=!kh;$('btK').innerHTML=kh;
+  $('btLH').textContent=btKat?btKatOf({k:btKat})[1]:'Kayıtlar';$('btKX').hidden=!btKat;
+  $('btL').innerHTML=btListeHtml(o)||`<p class="mute btempty">${!btLoaded?'Yükleniyor…':bu?'Bu ay kayıt yok. Yukarıya tutarı yaz, kategoriye dokun.':'Bu ay kayıt yok.'}</p>`;
+}
+
+/* ---------- Ay gezinme, kategori süzme ---------- */
+function btGit(m){if(!btAyOk(m))return;btM=m;btKat='';btHepsi=false;btRender()}
+$('btPrev').addEventListener('click',()=>btGit(btAyAdd(btM,-1)));
+$('btNext').addEventListener('click',()=>btGit(btAyAdd(btM,1)));
+$('btMN').addEventListener('click',()=>btGit(btAyOf(today())));
+$('btK').addEventListener('click',e=>{
+  const b=e.target.closest('[data-btk]');if(!b)return;
+  const k=b.dataset.btk;btKat=btKat===k?'':k;btRender();
+  const y=$('btK').querySelector(`[data-btk="${k}"]`);if(y)y.focus({preventScroll:true});
+  if(btKat)$('btLH').scrollIntoView({block:'nearest'});
+});
+$('btKX').addEventListener('click',()=>{btKat='';btRender()});
+$('btL').addEventListener('click',e=>{if(e.target.closest('[data-btmore]')){btHepsi=true;btRender();return}const b=e.target.closest('[data-bte]');if(b){btEdit=b.dataset.bte;location.hash='btform'}});
+
+/* ---------- Hızlı ekle: tutarı yaz, kategoriye dokun ---------- */
+$('btQK').innerHTML=BT_KAT.map(([k,ad,c])=>`<button type="button" data-btq="${k}"><span class="dot" style="background:${c}"></span>${ad}</button>`).join('');
+$('btQK').addEventListener('click',e=>{
+  const b=e.target.closest('[data-btq]');if(!b||!btRef)return;
+  const a=btPara($('btA').value),m=$('btQM');
+  if(!a){m.textContent=$('btA').value.trim()?'Tutar anlaşılmadı. Örnek: 12,50':'Önce tutarı yaz.';$('btA').focus();return}
+  const x={a,d:today(),k:b.dataset.btq,c:Date.now()},n=$('btN').value.trim(),id=btNewId();
+  if(btDolu(btAyOf(x.d),id)){m.textContent=`Bir ayda en fazla ${BT_MAX} kayıt olabilir.`;return}
+  if(n)x.n=n.slice(0,BT_NMAX);
+  $('btA').value='';$('btN').value='';m.textContent='';
+  if(document.activeElement)document.activeElement.blur();
+  btPut(id,x).then(ok=>{
+    if(ok)return;
+    /* Reddedildi: yazılanlar kaybolmasın */
+    $('undo').hidden=true;m.textContent='Kaydedilemedi. Biraz sonra tekrar dene.';
+    if(!$('btA').value){$('btA').value=btYaz(a);$('btN').value=n}
+  });
+  undoBar(`Eklendi: ${btKatOf(x)[1]} ${btTutar(a)}`,()=>btPut(id,null));
+});
+$('btQF').addEventListener('submit',e=>{e.preventDefault();$('btQM').textContent=btPara($('btA').value)?'Eklemek için kategoriye dokun.':'Önce tutarı yaz.'});
+$('btA').addEventListener('input',()=>{$('btQM').textContent=''});
+
+/* ---------- Kayıt formu ---------- */
+const btBul=id=>{for(const h of Object.values(BT))if(h[id])return h[id];return null};
+function btTur(g){
+  for(const b of $('btFT').querySelectorAll('[data-btt]')){const on=(b.dataset.btt==='1')===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  $('btFKW').hidden=g;
+}
+const btTurG=()=>$('btFT').querySelector('[data-btt="1"]').classList.contains('on');
+$('btFT').addEventListener('click',e=>{const b=e.target.closest('[data-btt]');if(b)btTur(b.dataset.btt==='1')});
+$('btFK').innerHTML=BT_KAT.map(([k,ad])=>`<option value="${k}">${ad}</option>`).join('');
+function btOpenForm(){
+  const x=btEdit&&btBul(btEdit),t=today(),ay=btM||btAyOf(t);
+  if(!x)btEdit=null;
+  const v=x||{};
+  $('btFH').textContent=x?'Kaydı düzenle':'Yeni kayıt';$('btFE').textContent='';
+  $('btFPb').textContent='Tutar ('+btPb()+')';
+  $('btFA').value=btYaz(v.a);$('btFN').value=v.n||'';
+  /* Yeni kayıtta gün: bu aydaysak bugün; geçmiş ayda o ayın son günü, gelecek ayda ilk günü */
+  $('btFD').value=v.d||(ay===btAyOf(t)?t:ay<t?ay+'-'+tkDim(tkDate(ay+'-01')):ay+'-01');
+  $('btFK').value=btKatOf(v.k?v:{k:btKat||BT_KAT[0][0]})[0];
+  btTur(!!v.g);$('btFDel').hidden=!x;
+  if(!x)setTimeout(()=>{if(location.hash==='#btform'&&!$('btForm').contains(document.activeElement))$('btFA').focus()},50);
+}
+/* Listeye dön ve geri al çubuğunu göster (çubuk adres değişince kapandığı için dönüşten sonra) */
+function btDon(text,fn){if(text)window.addEventListener('hashchange',()=>undoBar(text,fn),{once:true});navDone('butce')}
+$('btForm').addEventListener('submit',e=>{
+  e.preventDefault();if(!btRef||btBitti)return;
+  const er=s=>{$('btFE').textContent=s},a=btPara($('btFA').value),d=$('btFD').value,g=btTurG();
+  if(!a)return er('Geçerli bir tutar yaz. Örnek: 12,50');
+  if(!tkOk(d)||!btAyOk(btAyOf(d)))return er('Geçerli bir gün seç.');
+  const old=btEdit&&btBul(btEdit),id=old?btEdit:btNewId(),n=$('btFN').value.trim(),x={a,d,c:old&&old.c||Date.now()};
+  if(btDolu(btAyOf(d),id))return er(`Bir ayda en fazla ${BT_MAX} kayıt olabilir.`);
+  if(g)x.g=1;
+  else{const k=$('btFK').value;x.k=old&&old.k&&btKatOf(old)[0]===k?old.k:k}
+  if(n)x.n=n.slice(0,BT_NMAX);
+  btBitti=true;btM=btAyOf(d);btPut(id,x);btEdit=null;btDon();
+});
+$('btFDel').addEventListener('click',()=>{
+  const id=btEdit,x=id&&btBul(id);if(!x||btBitti)return;
+  btBitti=true;btPut(id,null);btEdit=null;btDon('Silindi: '+btTutar(x.a),()=>btPut(id,x));
+});
+
+/* ---------- Ayarlar ---------- */
+$('btSP').innerHTML=Object.entries({BAM:'Konvertibl mark (KM)',EUR:'Euro (€)',TRY:'Türk lirası (₺)',USD:'ABD doları ($)',GBP:'Sterlin (£)',CHF:'İsviçre frangı (CHF)',RSD:'Sırp dinarı (RSD)'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('btSK').innerHTML=BT_KAT.map(([k,ad,c])=>`<label class="btsl"><span class="dot" style="background:${c}"></span><span>${ad}</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="15" data-btl="${k}" placeholder="Yok"></label>`).join('');
+function btOpenAyar(){
+  const l=btLim();
+  $('btSE').textContent='';$('btSP').value=btCfg.pb||'BAM';$('btST').value=btYaz(l.t);
+  for(const i of $('btSK').querySelectorAll('[data-btl]'))i.value=btYaz((l.k||{})[i.dataset.btl]);
+}
+$('btSet').addEventListener('submit',e=>{
+  e.preventDefault();if(btBitti)return;
+  if(!btRef||!btMainOk){$('btSE').textContent='Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.';return}
+  /* Boş ya da 0 = sınır yok */
+  let bad='';const oku=(i,ad)=>{const s=i.value.trim();if(!s||/^0+([.,]0+)?$/.test(s))return 0;const a=btPara(s);if(!a&&!bad)bad=ad;return a};
+  const lim={k:Object.assign({},btLim().k)},t=oku($('btST'),'Aylık toplam');if(t)lim.t=t;
+  for(const i of $('btSK').querySelectorAll('[data-btl]')){const k=i.dataset.btl,a=oku(i,btKatOf({k})[1]);if(a)lim.k[k]=a;else delete lim.k[k]}
+  if(bad){$('btSE').textContent=bad+' için geçerli bir tutar yaz. Örnek: 250';return}
+  btBitti=true;btCfg=Object.assign({},btCfg,{pb:$('btSP').value,lim});btCfgRaw=JSON.stringify(btCfg);
+  btSonuc(btRef.set({v:1,t:Date.now(),cfg:btCfgRaw},{merge:true}));
+  btRender();navDone('butce');
+});
+
+/* ---------- Kayıt ---------- */
+$('btAdd').addEventListener('click',()=>{btEdit=null;location.hash='btform'});
+SUBS.push({screen:'bt',views:BT_VIEWS,
+  open(h){
+    const ana=h==='butce';btBitti=false;
+    $('btBack').href=ana?'#ana':'#butce';$('btBack').setAttribute('aria-label',ana?'Ana menü':'Geri');
+    $('btAdd').hidden=$('btGear').hidden=!ana;
+    if(h==='btform')btOpenForm();
+    else if(h==='btayar')btOpenAyar();
+    else{btEdit=null;$('btQM').textContent='';btRender()}
+  },
+  /* Ana menüdeki "Bugün" kartı: bu ay kayıt varsa bugünkü ve aylık harcama */
+  today(){
+    const t=today(),ay=btAyOf(t);if(!Object.keys(BT[ay]||{}).length)return [];
+    const o=btOzet(ay),l=btLim().t;
+    return [{k:'Bütçe',v:`Bugün ${btTutar(o.gun[t]||0)} · bu ay ${l?btSayi(o.top)+' / '+btTutar(l):btTutar(o.top)}`,go:'butce',on(){btM=ay;btKat=''}}];
+  },
+  start(uid){btStart(uid)},
+  stop(){btStop()},
+  day(prev,d){if(btM===btAyOf(prev))btM=btAyOf(d);btRender()}
+});
