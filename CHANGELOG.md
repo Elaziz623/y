@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.137.2 — 2026-12-23
+- Hazırlık: yeni alt uygulama Y Alışkanlık için veri kuralı (henüz görünen bir değişiklik yok)
+
 ## 1.137.1 — 2026-12-23
 - Görünüm: beş uygulamada ay/hafta gezinme, "⋯" düğmesi ve form altındaki düğmeler aynı; formlarda "Kaydet"in üstündeki boşluk kalktı
 - Y Fit › Beslenme: yediklerin kart içinde; Hesap'ta "Çıkış yap" artık ana düğme gibi durmuyor
