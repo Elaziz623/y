@@ -5,7 +5,6 @@
 #an header .top{display:flex;align-items:center;gap:2px}
 #an header h1{font-size:40px;flex:1}
 #an header .sub{font-size:14px;min-height:21px}
-#an .round{border:0;background:none}
 #an .round[hidden],#an [hidden]{display:none}
 #an select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 .anq{margin:4px 0 12px}

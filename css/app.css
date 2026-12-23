@@ -68,6 +68,7 @@ a.ghost{color:inherit}
 .htop .who{display:flex;align-items:center;gap:12px}
 .htop h1{font-size:40px}
 .round{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mute);text-decoration:none}
+button.round{border:0;background:none}.round:disabled{opacity:.4}
 .round svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;text-decoration:none;color:#fff;background:light-dark(var(--c),color-mix(in srgb,var(--c) 70%,#000));border-radius:22px;padding:16px;min-height:158px}
@@ -94,6 +95,17 @@ a.ghost{color:inherit}
 .qrr{display:flex;gap:14px;align-items:center;margin:0 0 12px;font-size:15px}
 .qrr p{margin:0 0 6px}.qrr .mute{font-size:14px;overflow-wrap:anywhere}
 /* Kapalı başlıklar (Hesap): tek kartta satırlar, dokununca açılır */
+/* Ortak: ay/hafta gezinme satırı (.drh), özet kutuları (.stats), ay takvimi (.ayt; i = gün adı, .bu = bugün) */
+.drh{display:flex;align-items:center;gap:4px;margin:0 0 8px}
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 14px}
+.card+.stats{margin-top:14px}.stats[hidden]{display:none}
+.stats div{background:var(--card);border-radius:14px;padding:11px;box-shadow:var(--sh)}
+.stats b{display:block;font:700 clamp(24px,7vw,32px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.stats span{font-size:13px;color:var(--mute)}
+.ayt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.ayt>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;border:0;border-radius:10px;padding:0;background:none;color:var(--ink);font:inherit;font-size:15px}
+.ayt>i{min-height:24px;font-style:normal;font-size:12px;color:var(--mute)}
+.ayt .bu{outline:2px solid var(--acc);outline-offset:1px}
 .aclk{margin-top:14px;padding:4px 16px}
 .aclh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-size:14px}
 .acl{border-top:1px solid var(--line)}.acl:first-child,.acl[hidden]+.acl{border-top:0}

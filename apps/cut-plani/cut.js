@@ -620,7 +620,7 @@ function renderGecmis(){
   if(location.hash!=='#gecmis')return;
   let days=ghDays();const L=$('ghList'),t=today();
   const d0=new Date();d0.setDate(d0.getDate()-27);const from=fmt(d0),rec=days.filter(x=>x.d>=from);
-  const wk=ghWeek(days),sr=ghSeri(days,t),kutu=(b,s)=>`<div><b class="num">${esc(b)}</b><span class="mute">${esc(s)}</span></div>`;
+  const wk=ghWeek(days),sr=ghSeri(days,t),kutu=(b,s)=>`<div><b class="num">${esc(b)}</b><span>${esc(s)}</span></div>`;
   $('ghSum').hidden=!!ghEx||!days.length;
   $('ghSum').innerHTML=(wk?kutu(wk,'Bu hafta'):'')+(sr>=2?kutu(sr+' hafta','Üst üste'):'')+kutu(rec.length+' kez','Son 4 hafta');
   ghRenderEx();ghRenderTk(days,t);ghRenderKas(days,t);ghRenderHac(days,t);ghRenderRek(t);
@@ -695,8 +695,8 @@ function ghRenderTk(days,t){
   box.hidden=false;
   $('ghAyAd').textContent=new Date(y,m-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
   $('ghPrev').disabled=ay<=ilk;$('ghNext').disabled=ay>=son;
-  $('ghAyG').innerHTML=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(g=>`<i>${g}</i>`).join('')+'<span></span>'.repeat(bos)+L.map(d=>{
-    const g=+d.slice(8),c=d===t?'tdy':d>t?'fut':'';
+  $('ghAyG').innerHTML=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(g=>`<i aria-hidden="true">${g}</i>`).join('')+'<span></span>'.repeat(bos)+L.map(d=>{
+    const g=+d.slice(8),c=d===t?'bu':d>t?'fut':'';
     return by[d]?`<button type="button" class="num ${c}" data-ghd="${d}" aria-label="${esc(pretty(d)+': '+by[d]+' set')}">${g}</button>`:`<span class="num ${c}">${g}</span>`;
   }).join('');
   $('ghAyS').textContent=cnt?cnt+' antrenman günü. Açmak için güne dokun.':'Bu ayda antrenman yok.';

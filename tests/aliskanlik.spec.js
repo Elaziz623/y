@@ -72,7 +72,7 @@ test.describe('dolu veri', () => {
     await satir(page, 'Kitap oku').locator('.alc').click();
     await expect(satir(page, 'Kitap oku')).toContainText('4 gün üst üste');
     await satir(page, 'Kitap oku').locator('.alb').click();
-    await expect(page.locator('#alDO .alo b')).toHaveText(['4', '7', '11 / 25']);
+    await expect(page.locator('#alDO b')).toHaveText(['4', '7', '11 / 25']);
   });
 
   test('günde birkaç kez: her dokunuş bir artırır, dolunca sıfırlanır ve geri alınır', async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe('dolu veri', () => {
     expect((await isaret(page)).cmt_19).toBe(1);
     await satir(page, 'Kitap oku').locator('.alb').click();
     await page.click('[data-alt="2026-12-19"]');
-    await expect(page.locator('#alDO .alo b').first()).toHaveText('4');
+    await expect(page.locator('#alDO b').first()).toHaveText('4');
     await expect(page.locator('[data-alt="2026-12-24"]')).toBeDisabled();
     await page.click('#alDPv');
     await expect(page.locator('#alDM')).toHaveText('Kasım 2026');
@@ -130,11 +130,11 @@ test.describe('dolu veri', () => {
     await page.click('#alDE');
     await page.selectOption('#alFK', '2');
     await page.click('#alF [type=submit]');
-    await expect(page.locator('#alDO .alo b').first()).toHaveText('3');
+    await expect(page.locator('#alDO b').first()).toHaveText('3');
     await page.click('[data-alt="2026-12-23"]');
-    await expect(page.locator('#alDO .alo b').first()).toHaveText('3');
+    await expect(page.locator('#alDO b').first()).toHaveText('3');
     await page.click('[data-alt="2026-12-23"]');
-    await expect(page.locator('#alDO .alo b').first()).toHaveText('4');
+    await expect(page.locator('#alDO b').first()).toHaveText('4');
     expect((await kayit(page)).find(x => x.n === 'Kitap oku').e).toEqual([{ d: '2026-12-23' }]);
   });
 
