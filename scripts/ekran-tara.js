@@ -1,4 +1,5 @@
-// Cila adayı bulmak için: node scripts/ekran-tara.js [--genislik 360] [--koyu] [--ekran kilo,menu]
+// Cila adayı bulmak için: node scripts/ekran-tara.js [--genislik 360] [--koyu] [--bos] [--ekran kilo,menu]
+// --bos: hiç verisi olmayan yeni hesap (ilk açılışta ne görünüyor).
 // Bütün ekranları İKİ AYLIK ÖRNEK VERİYLE (sahte Firebase, gerçek hesap yok) açar, tam boy görüntüsünü
 // test-results/tarama/ altına yazar ve her ekran için şunları listeler: kaç ekran boyu uzun, 36 px'ten küçük
 // dokunma alanları, üst üste binen ve yana taşan öğeler, JavaScript hataları. Karar vermez, test değildir; görüntülere gözle bak.
@@ -97,8 +98,8 @@ const olc = () => {
 
 async function main() {
   const arg = ad => { const i = process.argv.indexOf('--' + ad); return i > 0 ? process.argv[i + 1] : ''; };
-  const genislik = Number(arg('genislik')) || 360, koyu = process.argv.includes('--koyu');
-  const ekranlar = arg('ekran') ? arg('ekran').split(',') : [...EKRANLAR, ...Object.keys(ACILAN)];
+  const genislik = Number(arg('genislik')) || 360, koyu = process.argv.includes('--koyu'), bos = process.argv.includes('--bos');
+  const ekranlar = arg('ekran') ? arg('ekran').split(',') : bos ? EKRANLAR : [...EKRANLAR, ...Object.keys(ACILAN)];
   const { chromium } = require('@playwright/test');
   const stub = fs.readFileSync(path.join(KOK, 'tests', 'firebase-stub.js'), 'utf8'), css = fontCss();
   const simdi = new Date(); simdi.setHours(19, 0, 0, 0);
@@ -111,7 +112,7 @@ async function main() {
     try {
       const page = await c.newPage(), hatalar = [];
       page.on('pageerror', e => hatalar.push(e.message));
-      await page.addInitScript(s => { window.__TEST__ = s; }, { user: { uid: 'u-recep', email: 'ornek@test.com', emailVerified: true, password: 'x' }, docs: ornekVeri(simdi) });
+      await page.addInitScript(s => { window.__TEST__ = s; }, { user: { uid: 'u-recep', email: 'ornek@test.com', emailVerified: true, password: 'x' }, docs: bos ? {} : ornekVeri(simdi) });
       await page.route(u => u.origin + '/' !== site, r => {
         const u = new URL(r.request().url());
         if (u.pathname.includes('/firebasejs/')) return r.fulfill({ contentType: 'text/javascript', body: u.pathname.includes('app-compat') ? stub : '' });
@@ -125,7 +126,7 @@ async function main() {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
       if (dokun) { await page.locator(dokun).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
-      const dosya = path.join(CIKTI, `${ad}-${genislik}${koyu ? '-koyu' : ''}.png`);
+      const dosya = path.join(CIKTI, `${ad}-${genislik}${bos ? '-bos' : ''}${koyu ? '-koyu' : ''}.png`);
       await page.screenshot({ path: dosya, fullPage: !dokun });
       return { ad, hatalar, ...await page.evaluate(olc) };
     } finally { await c.close(); }

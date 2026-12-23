@@ -402,6 +402,7 @@ SUBS.push({screen:'bt',views:BT_VIEWS,
     else{btEdit=btTk=null;$('btQM').textContent=$('btTM').textContent='';btRender()}
   },
   /* Ana menüdeki "Bugün" kartı: bu ay kayıt varsa bugünkü ve aylık harcama */
+  bos:()=>btLoaded&&!Object.values(BT).some(m=>Object.keys(m||{}).length),
   today(){
     const t=today(),ay=btAyOf(t);if(!Object.keys(BT[ay]||{}).length)return [];
     const o=btOzet(ay),l=btLim().t;

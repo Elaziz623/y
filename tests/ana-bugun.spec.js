@@ -73,12 +73,14 @@ test.describe('Ana menü Bugün kartı', () => {
   });
 });
 
-test.describe('Ana menü Bugün kartı (boş hesap)', () => {
-  test.use({ state: { user: RECEP } });
-  test('veri yokken de açıklayıcı satırlar', async ({ page }) => {
+test.describe('Sadece bir uygulama kullanılıyorsa', () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 2, t: 9, w: { '2026-12-07': 80.4 }, data: '{}' } } } });
+  test('kartta sadece onun satırları var', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#ana');
-    await expect(page.locator('#hTodayL')).toContainText('Henüz tartı yok');
-    await expect(page.locator('#hTodayL')).toContainText('Etkinlik yok');
+    await expect(page.locator('#hTodayL')).toContainText('80,4 kg');
+    await expect(page.locator('#hTodayL')).not.toContainText('Takvim');
+    await expect(page.locator('#hTodayL')).not.toContainText('Antrenman'); // örnek plan onun planı değil
+    await expect(page.locator('#hIlk')).toBeHidden();
   });
 });

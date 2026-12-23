@@ -135,6 +135,7 @@ function renderWeek(){
   $('fWeek').innerHTML=days.map(([k,s])=>{const [y,m,dd]=k.split('-').map(Number);const wd=SHORT[new Date(y,m-1,dd).getDay()],v=val(s);
     return `<button type="button" class="fwc${k===(fDate||today())?' on':''}" data-fw="${k}" aria-label="${esc(pretty(k))} günlüğü"><span class="fwv num">${v?nk(v)+(pr?' g':''):''}</span><div class="fwb"><i class="${!pr&&v>goal?'over':''}" style="height:${v/max*100}%"></i><em style="bottom:${goal/max*100}%"></em></div><span class="fwd">${wd}</span></button>`}).join('');
   const had=days.filter(([,s])=>s.kcal>0);
+  $('fWeekC').hidden=!days.some(([k])=>dayLog(k).length); /* boş grafik gösterilmez */
   const sr=fStreak();
   $('fStreak').hidden=sr<2;$('fStreak').textContent=sr>=2?'Kayıt serisi: '+sr+' gün üst üste günlük tuttun.':'';
   $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+(pr?nk(c.protLo)+' g protein hedefi':nk(c.kcalHi)+' kcal hedef')+'.'+fHit(had,c)+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';

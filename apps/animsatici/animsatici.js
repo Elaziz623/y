@@ -180,6 +180,7 @@ function anStop(){if(anUnsub)anUnsub();anUnsub=null;anRef=null;anRaw={r:{},l:nul
 window.addEventListener('online',anSt);window.addEventListener('offline',anSt);
 
 /* ---------- Çizim ---------- */
+$('anIlk').addEventListener('click',()=>$('anAdd').click());
 const anOn=()=>$('an').classList.contains('on');
 function anRender(){
   homeToday();
@@ -202,6 +203,8 @@ function anRow(id,x,showList){
 function anRenderHome(){
   const q=$('anQ').value.trim().toLocaleLowerCase('tr-TR');
   $('anHome').hidden=!!q;$('anRes').hidden=!q;
+  /* Hiç kayıt yoksa arama yerine ilk adım */
+  const bos=anLoaded&&!q&&!Object.keys(AN).length;$('anBos').hidden=!bos;$('anQL').hidden=bos;
   if(q){
     const hit=Object.entries(AN).filter(([,x])=>[x.n,x.not,...(x.a||[]).map(s=>s[0])].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)));
     hit.sort((a,b)=>(!!a[1].ok-!!b[1].ok)||anCmp(a,b));
@@ -622,6 +625,7 @@ SUBS.push({screen:'an',views:AN_VIEWS,
     anTick();
   },
   /* Ana menüdeki "Bugün" kartı: bugünün ve gecikmiş anımsatıcılar */
+  bos:()=>anLoaded&&!Object.keys(AN).length,
   today(){
     if(!anLoaded)return [];
     const t=today(),open=Object.values(AN).filter(x=>!x.ok);
