@@ -266,17 +266,22 @@ function tkRender(){
   $('tkMonth').textContent=first.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
   $('tkWd').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${TK_DS[(i+f0)%7]}</span>`).join('');
   const off=(first.getDay()-f0+7)%7,cells=Math.ceil((off+tkDim(first))/7)*7;
-  let h='',anAny=false;
+  let h='',anAny=false,fitAny=false;
   /* Y Anımsatıcı: açık anımsatıcının günü (tekrarlananın sadece sıradaki günü) küçük halkayla */
   const anD=typeof anDates==='function'?anDates():new Set();
   for(let i=0;i<cells;i++){
-    const dt=new Date(y,m-1,1-off+i),d=fmt(dt),ev=tkDay(d),fit=tkFit(d).sets>0,hol=tkHolOf(d),an=anD.has(d);if(an)anAny=true;
-    const chips=(hol?[`<span class="ch hol">${esc(hol)}</span>`]:[]).concat(ev.map(x=>`<span class="ch" style="--c:${tkC(x.e)}">${esc(x.e.n)}</span>`));
+    const dt=new Date(y,m-1,1-off+i),d=fmt(dt),ev=tkDay(d),fit=tkFit(d).sets>0,hol=tkHolOf(d),an=anD.has(d);if(an)anAny=true;if(fit)fitAny=true;
+    /* Hücrede 3 satır yer var: günde tek yazı varsa 3, iki yazı varsa ilki 2 satıra bölünür; ad yarıda kalmasın */
+    const nc=ev.length+(hol?1:0),w=nc===1?' w3':nc===2?' w2':'';
+    const chips=(hol?[`<span class="ch hol${w}">${esc(hol)}</span>`]:[]).concat(ev.map((x,j)=>`<span class="ch${j||hol?'':w}" style="--c:${tkC(x.e)}">${esc(x.e.n)}</span>`));
     const more=chips.length>3?chips.length-2:0,show=more?chips.slice(0,2):chips;
     const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?', '+ev.length+' etkinlik':'')+(fit?', antrenman yapıldı':'')+(an?', anımsatıcı var':'');
     h+=`<button type="button" data-tkd="${d}" class="${dt.getMonth()!==m-1?'out':''}${d===t?' now':''}${d===tkSel?' sel':''}${hol?' red':''}" aria-pressed="${d===tkSel}" aria-label="${esc(lbl)}"><span class="dn"><span class="num">${dt.getDate()}</span>${fit?'<b class="fit"></b>':''}${an?'<i class="anm"></i>':''}</span>${show.join('')}${more?`<span class="more">+${more}</span>`:''}</button>`;
   }
-  $('tkGrid').innerHTML=h;$('tkLegAn').hidden=!anAny;
+  $('tkGrid').innerHTML=h;
+  /* Açıklama sadece bu ayda görünen işaretler için; "Bugün" sadece başka gün seçiliyken (yeri boş kalır, başlık oynamasın) */
+  $('tkLegFit').hidden=!fitAny;$('tkLegAn').hidden=!anAny;$('tkLeg').hidden=!fitAny&&!anAny;
+  $('tkToday').classList.toggle('yok',tkSel===t);
   tkRenderDay();
   if(location.hash==='#tkliste')tkRenderList();
 }

@@ -361,3 +361,19 @@ for (const tema of ['light', 'dark']) {
     });
   });
 }
+
+test.describe('aynı adlı gizli kategori', () => {
+  test.use({ state: { user: RECEP } });
+  test('iki cihazda eklenmiş olsa da ayarların kaydedilmesini durdurmaz', async ({ page }) => {
+    await page.goto('/#butce');
+    await expect(page.locator('#btSt')).toHaveText('Kaydedildi');
+    await page.evaluate(d => window.__fb.put(d, { v: 1, t: 1, cfg: JSON.stringify({ pb: 'BAM', kat: { e: [{ i: 'x1', n: 'Spor' }, { i: 'x2', n: 'Spor' }], g: ['x2'] } }) }), DOC);
+    await page.goto('/#btayar');
+    await expect(page.locator('[data-btn="x1"]')).toHaveValue('Spor');
+    await page.selectOption('#btSP', 'EUR');
+    await page.click('#btSet button[type=submit]');
+    await expect(page).toHaveURL(/#butce$/);
+    const c = await cfg(page);
+    expect([c.pb, c.kat]).toEqual(['EUR', { e: [{ i: 'x1', n: 'Spor' }, { i: 'x2', n: 'Spor' }], g: ['x2'] }]);
+  });
+});

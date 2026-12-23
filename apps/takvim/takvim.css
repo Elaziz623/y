@@ -12,10 +12,11 @@
 .tktabs a{min-height:40px;display:grid;place-items:center;border-radius:9px;text-decoration:none;color:#fff;font-weight:600;font-size:15px}
 .tktabs a.on{background:#fff;color:#0b5f58}
 .tkm{display:flex;align-items:center;gap:4px;margin:4px 0 8px}
+.tkm #tkToday.yok{visibility:hidden}
 .tkm .ghost{min-height:40px;padding:0 12px;font-size:15px}
 .tkwd,.tkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .tkwd{font-size:12px;text-align:center;color:var(--mute);margin-bottom:4px}
-.tkg button{min-height:74px;border:1px solid transparent;border-radius:8px;background:var(--card);display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px 2px;font-size:14px;line-height:1.2;overflow:hidden;touch-action:pan-y}
+.tkg button{min-height:74px;border:1px solid transparent;border-radius:8px;background:var(--card);display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px 1px;font-size:14px;line-height:1.2;overflow:hidden;touch-action:pan-y}
 .tkg button.out{background:transparent;border-color:transparent}
 .tkg button.out .dn .num{color:var(--mute)}
 .tkg button.out .ch{opacity:.8}
@@ -24,8 +25,11 @@
 .tkg button.now .dn .num{background:var(--acc);color:var(--on);border-radius:999px;padding:0 6px;font-weight:600}
 .tkg button.red .dn .num{color:var(--bad);font-weight:600}
 .tkg button.now.red .dn .num{color:var(--on)}
-.tkg button.sel{border:2px solid var(--acc);padding:2px 1px}
-.tkg .ch{display:block;font-size:10px;line-height:14px;border-radius:3px;padding:0 2px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left}
+.tkg button.sel{border:2px solid var(--acc);padding:2px 0}
+.tkg .ch{display:block;font-size:10px;line-height:14px;border-radius:3px;padding:0 1px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left}
+.tkg .ch.w2,.tkg .ch.w3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
+.tkg .ch.w3{-webkit-line-clamp:3}
+.tkg .ch.w2,.tkg .ch.w3,.tkg .ch.hol{line-height:13px}
 .tkg .ch.hol{background:transparent;color:var(--bad);padding:0}
 .tkg .more{font-size:10px;color:var(--mute);text-align:left;padding-left:2px}
 .tkg b.fit,.tkleg b{display:inline-block;width:6px;height:6px;border-radius:1px;background:var(--ink)}
@@ -33,8 +37,8 @@
 .tkanev{cursor:pointer}.tkanev .anck{width:44px;height:44px;margin:-6px -10px -6px -12px;align-self:center}
 .tkanev button.tb{border:0;background:none;padding:0;margin:0;text-align:left;color:inherit;font:inherit;min-width:0}
 .tkg i.anm,.tkleg i.anm{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--acc);box-sizing:border-box}
-#tkLegAn:not([hidden]){display:inline-flex;align-items:center;gap:6px}
-.tkleg{display:flex;align-items:center;gap:6px;font-size:12px;margin:8px 0 0}
+.tkleg{display:flex;align-items:center;gap:4px 14px;font-size:12px;margin:8px 0 0}
+.tkleg span{display:inline-flex;align-items:center;gap:6px}.tkleg[hidden],.tkleg span[hidden]{display:none}
 .tkdh::first-letter{text-transform:uppercase}
 .tkhol{color:var(--bad);font-weight:600;font-size:15px;margin:0 0 8px}
 .tkev{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid transparent;border-left:6px solid var(--c);border-radius:14px;box-shadow:var(--sh);padding:10px 12px;margin-bottom:8px;min-height:52px}
