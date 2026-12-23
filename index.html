@@ -192,7 +192,7 @@
   <div id="wProg" class="wprog" hidden><p class="fsm" id="wProgT" style="margin:0"></p><div class="bar wpb" id="wProgB"><i id="wProgI" style="width:0"></i><span id="wProgK"></span></div><p class="fsm" id="wProgM" hidden style="margin:6px 0 0;font-weight:600"></p></div>
   <p class="mute fsm" id="wEta" hidden style="margin:-4px 0 14px"></p>
   <p class="mute fsm" id="wBmi" hidden style="margin:-4px 0 14px"></p>
-  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW">, açık bant <span id="bandL"></span> hedef</span>.</p></div>
+  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW">, açık bant <span id="bandL"></span> hedef</span>. Her sabah tuvaletten sonra, aç karnına tartıl; tek güne değil çizgiye bak.</p></div>
   <div class="card vu" id="kkCard" hidden>
     <h3>Kalori kontrolü</h3>
     <p class="fsm" id="kkTxt" style="margin:0"></p>
@@ -214,7 +214,6 @@
       <div class="wlb"><button class="lk" type="button" id="wMore" hidden>Tüm tartıları göster</button><button class="lk" type="button" id="wCsv" hidden>Tartıları indir (Excel)</button></div>
     </div></details>
   </div>
-  <p class="note mute">Her sabah tuvaletten sonra, aç karnına tartıl. Karar tek güne değil, haftalık ortalamaya göre.</p>
   <div class="card aclk" id="vuCard">
   <details class="acl vu" id="uyCard"><summary><b>Uyku</b><span class="mute" id="uyS"></span></summary><div class="aclb">
     <div class="vuh"><p class="mute fsm">Bu sabah biten gece. Kaç saat uyudun, nasıldı?</p><input id="uyDate" type="date" aria-label="Uyku tarihi"></div>
@@ -229,14 +228,15 @@
       <label>Bel<input id="olBel" type="text" inputmode="decimal" autocomplete="off" placeholder="cm"></label>
       <label>Göğüs<input id="olGog" type="text" inputmode="decimal" autocomplete="off" placeholder="cm"></label>
       <label>Kol<input id="olKol" type="text" inputmode="decimal" autocomplete="off" placeholder="cm"></label>
+      <div class="olst" id="olSt" hidden></div>
       <button class="btn" type="submit">Kaydet</button>
     </form>
     <p id="olErr" class="ferr" role="alert"></p>
-    <div class="stats" id="olSt" hidden></div>
+    <p class="mute fsm">Bel: göbek hizasından, nefes verince. Kol: en kalın yerinden, kasmadan. <span id="olIlk" hidden>Değişim: her ölçünün ilk kaydından bu yana.</span></p>
     <p class="mute fsm" id="olBH" hidden></p>
+    <div id="olHd" aria-hidden="true" hidden><span></span><span>Bel</span><span>Göğüs</span><span>Kol</span></div>
     <ul class="wl" id="olList"></ul>
     <button class="lk" type="button" id="olMore" hidden style="margin-top:10px"></button>
-    <p class="mute fsm" style="margin:10px 0 0">Bel: göbek hizasından, nefes verince. Kol: en kalın yerinden, kasmadan.</p>
   </div></details>
   <details class="acl vu" id="foCard"><summary><b>İlerleme fotoğrafı</b><span class="mute" id="foS"></span></summary><div class="aclb">
     <p class="mute fsm" style="margin:0 0 10px">Haftada bir, aynı ışıkta ve aynı yerde: önden ve yandan.</p>
