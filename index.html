@@ -303,15 +303,15 @@
 <section id="v-plan" class="view" aria-label="Plan">
   <h2 class="pt">Plan</h2>
   <p style="margin:0 0 12px" id="planLead"></p>
+  <p class="mute" id="planOr" hidden style="margin:0 0 12px">Bu örnek bir plan. Kendi programını oluştur ya da bunu düzenle.</p>
   <div class="card"><table class="tg"><tbody id="planT"></tbody></table></div>
-  <div class="card ghkas" id="planKas" hidden style="margin-top:14px"></div>
-  <div class="card" style="margin-top:14px">
-    <h3>Ayarlama kuralları</h3>
-    <ul class="rules" id="planR"></ul>
-  </div>
-  <div class="f2" style="margin-top:14px"><a class="btn" href="#program" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Yeni program</a><a class="ghost" href="#ayarlar" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Planımı düzenle</a></div>
+  <div class="f2" id="planD" style="margin-top:14px"><a class="btn plbtn" href="#ayarlar" id="planEd">Planımı düzenle</a><a class="ghost plbtn" href="#program" id="planYeni">Yeni program</a></div>
   <button class="ghost" type="button" id="planShare" style="margin-top:10px;width:100%">Programımı paylaş</button>
   <p class="mute fsm" id="planShareM" role="status" style="margin:6px 0 0"></p>
+  <div class="card aclk">
+   <details class="acl" id="planKas" hidden><summary><b>Haftalık set (kas grubu)</b><span class="mute" id="planKasS"></span></summary><div class="aclb" id="planKasB"></div></details>
+   <details class="acl" id="planRD"><summary><b>Ayarlama kuralları</b><span class="mute">Kaloriyi ne zaman değiştireceğin</span></summary><div class="aclb"><ul class="rules" id="planR"></ul></div></details>
+  </div>
 </section>
 <section id="v-program" class="view" aria-label="Program oluştur">
   <div class="top"><h2 class="pt">Program oluştur</h2></div>

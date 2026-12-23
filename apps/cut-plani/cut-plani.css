@@ -342,6 +342,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .wdr:empty{display:none}
 .wdr li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:14px}
 /* Antrenman geçmişi › kas grupları */
+.plbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .ghkas{margin-bottom:12px}
 .ghkas h3{margin:0 0 4px}
 .ghhac{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:130px}.ghhac .fwc{cursor:default}
