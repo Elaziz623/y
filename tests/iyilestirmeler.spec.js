@@ -63,7 +63,8 @@ test.describe('İyileştirmeler', () => {
     await page.locator('[data-kg="0"]').fill('100'); await page.locator('[data-kg="0"]').blur();
     await page.evaluate(() => { location.hash = 'ayarlar'; });
     const la = page.locator('.wk', { has: page.locator('input[data-wf="n"][value="Lower A"]') });
-    await la.locator('summary').click();
+    await la.locator('> summary').click();
+    await la.locator('.erow').first().locator('summary').click();
     await la.locator('.erow').first().locator('input[data-ef="0"]').fill('Back squat');
     await page.click('#cfgForm button[type=submit]');
     await expect(page.locator('#exList h3').first()).toHaveText('Back squat');
@@ -80,7 +81,8 @@ test.describe('İyileştirmeler', () => {
     await page.locator('[data-kg="3"]').fill('40'); await page.locator('[data-kg="3"]').blur();
     await page.evaluate(() => { location.hash = 'ayarlar'; });
     const la = page.locator('.wk', { has: page.locator('input[data-wf="n"][value="Lower A"]') });
-    await la.locator('summary').click();
+    await la.locator('> summary').click();
+    await la.locator('.erow').nth(3).locator('summary').click();
     await la.locator('.erow').nth(3).locator('input[data-ef="0"]').fill('Lying leg curl');
     await page.click('#cfgForm button[type=submit]');
     expect(await page.evaluate(() => S.kg)).toEqual({ 'Leg curl': 40, 'Lying leg curl': 40 });

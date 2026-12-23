@@ -16,16 +16,19 @@ test('↑ ↓ sırayı değiştirir, ilk/son satırda pasif; kaydedince antrenma
   await page.evaluate(() => { S.kg = Object.assign({}, S.kg, { Squat: 100 }); save(); });
   await page.goto('/#ayarlar');
   const la = page.locator('.wk', { has: page.locator('input[data-wf="n"][value="Lower A"]') });
-  await la.locator('summary').click();
+  await la.locator('> summary').click();
   const names = () => la.locator('.erow input[data-ef="0"]').evaluateAll(l => l.map(i => i.value));
   const before = await names();
   expect(before[0]).toBe('Squat');
   await expect(la.locator('.erow').first().locator('[data-emv="-1"]')).toBeDisabled();
   await expect(la.locator('.erow').last().locator('[data-emv="1"]')).toBeDisabled();
+  await la.locator('.erow summary').first().click();
   await la.locator('.erow').first().locator('[data-emv="1"]').click();
   expect(await names()).toEqual([before[1], before[0], ...before.slice(2)]);
   // Odak taşınan satırın aynı düğmesinde kalır
   await expect(la.locator('.erow').nth(1).locator('[data-emv="1"]')).toBeFocused();
+  // Açık olan satır taşınınca da açık kalır, diğerleri kapalı
+  await expect(la.locator('.erow[open]')).toHaveCount(1);
   await la.locator('.erow').nth(1).locator('[data-emv="-1"]').click();
   expect(await names()).toEqual(before);
   await la.locator('.erow').first().locator('[data-emv="1"]').click();
