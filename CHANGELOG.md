@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.134.0 — 2026-12-23
+- Y Bütçe: ayarlardan kendi kategorini ekleyebiliyorsun (ad, renk ve istersen aylık sınır), kullanmadığın kategorileri gizleyebiliyorsun. Eski kayıtlar olduğu gibi kalır.
+
 ## 1.133.0 — 2026-12-23
 - Y Ders: derslere ödev ve sınav tarihi eklenebiliyor (saat ve not isteğe bağlı). Yaklaşanlar programın altında ve ders ekranında; ödev daireye dokununca bitti oluyor.
 - Ana menüdeki "Bugün" kartı, bir hafta içindeki ilk ödevi ya da sınavı gösteriyor.
