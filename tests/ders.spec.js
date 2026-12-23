@@ -283,6 +283,7 @@ test.describe('dolu hesap', () => {
     await page.goto('/#drayar');
     await page.fill('#drAH', 'A+=4 A=4 B=3');
     await page.click('#drSet button[type=submit]');
+    await page.goto('/#ders');
     await page.click('#drK .drk >> text=Statik');
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', 'A');
@@ -299,6 +300,24 @@ test.describe('dolu hesap', () => {
     await page.click('#drGec .drk >> text=Matematik');
     await expect(page.locator('#drNO')).toContainText('geçiyorsun');
     await expect(page.locator('#drNPL')).toHaveText('Not (harf ya da sayı)');
+    // Geri alınan ders eski sistemini korur, farklı sistemdeki dersle ortalaması alınmaz
+    await page.click('#drPB');
+    await expect(page.locator('#drNO')).toContainText('geçiyorsun');
+    expect((await oku(page, 'd')).mat.ns.i).toBe(4);
+    // Aynı ad ikinci kez kullanılamaz
+    await page.goto('/#drayar');
+    await page.fill('#drBT', 'Güz');
+    await page.click('#drBit button');
+    await expect(page.locator('#drBE')).toContainText('Bu adda');
+  });
+
+  test('sistem seçilmeden biten döneme not girilince sistem derse yazılır', async ({ page }) => {
+    await page.goto('/#ders');
+    await page.evaluate(() => { const x = Object.assign({}, DR.d.sta, { p: 'Eski' }); drPut({ d: { sta: x } }); drAc('sta'); });
+    await page.fill('#drNA', 'Final');
+    await page.fill('#drNP', '9');
+    await page.click('#drNF button');
+    expect((await oku(page, 'd')).sta.ns).toEqual({ k: 5, i: 10, g: 6 });
   });
 
   test('takvim pazardan başlıyorsa "bu hafta var" ekrandaki haftaya göre', async ({ page }) => {
