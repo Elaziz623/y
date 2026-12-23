@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.138.0 — 2026-12-23
+- Yeni uygulama: Y Alışkanlık. Alışkanlıklarını ekle, her gün yaptıkça dokun; kaç gün üst üste yaptığını ve ay görünümünü gör
+- Her gün, seçili günler ya da haftada kaç gün; istersen günde birkaç kez
+
 ## 1.137.3 — 2026-12-23
 - Y Anımsatıcı: form kısaldı; not, alt görev, öncelik ve bayrak kapalı başlığın altında, doluysa açık gelir
 - Y Anımsatıcı: "Paylaş", "Düzenle" ve "Bugüne taşı" düğmeleri diğer uygulamalarla aynı
