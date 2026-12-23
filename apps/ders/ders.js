@@ -289,15 +289,16 @@ function drSatir({id,x,s,yok}){
     (yok?`<button type="button" class="lk" data-drvar="${esc(mk)}" aria-label="${esc(x.n)}: bu gün ders var">Geri al</button>`:drG<=today()?`<button type="button" class="lk${y?' dry':''}" data-dry="${esc(id)}" data-s="${s[1]}" aria-pressed="${!!y}" aria-label="${esc(x.n)}: gelmedim">${y?'Gelmedin':'Gelmedim'}</button>`:'')+(yok?'':`<button type="button" class="lk exop" data-drmn="${esc(mk)}" aria-expanded="${drMenu===mk}" aria-label="${esc(x.n)}: ders yok seçenekleri"><i></i></button>`)+
     (drMenu===mk&&!yok?`<div class="drmnl"><button type="button" class="lk" data-dryok="${esc(mk)}">Bu gün ders yok</button>${drGunDers(drG).length>1?'<button type="button" class="lk" data-dryok="">Bu gün hiç ders yok</button>':''}</div>`:'')+'</div>';
 }
-function drHakHtml(id,x){
+/* kisa: listede çubuk sadece hakkın yarısı dolunca çıkar, yer kaplamasın */
+function drHakHtml(id,x,kisa){
   const y=drYok(id);
   if(x.hk==null)return y?`<small class="mute">Devamsızlık ${y} saat</small>`:'';
   const k=x.hk-y;
-  return `<span class="drbar${k<0?' over':''}"><i style="width:${x.hk?Math.min(100,Math.round(y/x.hk*100)):y?100:0}%"></i></span><small class="${k<0?'drover':'mute'}">Devamsızlık ${y} / ${x.hk} saat${k<0?` · ${-k} saat aştın`:k===0?' · hakkın bitti':` · ${k} saat kaldı`}</small>`;
+  return (kisa&&k>y?'':`<span class="drbar${k<0?' over':''}"><i style="width:${x.hk?Math.min(100,Math.round(y/x.hk*100)):y?100:0}%"></i></span>`)+`<small class="${k<0?'drover':'mute'}">Devamsızlık ${y} / ${x.hk} saat${k<0?` · ${-k} saat aştın`:k===0?' · hakkın bitti':` · ${k} saat kaldı`}</small>`;
 }
 function drKart([id,x]){
   const o=drOrt(id),g=o&&drGecer(o.o,drNsOf(id));
-  return `<button type="button" class="drk" data-drd="${esc(id)}"><span class="drkr"><span class="dot" style="background:${drRenkOf(x)}"></span><b>${esc(x.n)}</b>${o?`<span class="num drort${g===false?' drover':''}">${drYaz(o.o)}</span>`:''}</span>${drHakHtml(id,x)}</button>`;
+  return `<button type="button" class="drk" data-drd="${esc(id)}"><span class="drkr"><span class="dot" style="background:${drRenkOf(x)}"></span><b>${esc(x.n)}</b>${o?`<span class="num drort${g===false?' drover':''}">${drYaz(o.o)}</span>`:''}</span>${drHakHtml(id,x,true)}</button>`;
 }
 function drRenderAna(){
   if(!drG)drG=today();
