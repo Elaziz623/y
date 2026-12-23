@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.127.1 — 2026-12-23
+- Bütün uygulamalarda başlıklar, yazı alanları ve ikincil düğmeler aynı boyda ve aynı görünümde.
+- Y Bütçe: başka cihazda silinen tekrarlı kaydı kaydetmek ikinci bir tekrar oluşturmuyor.
+
 ## 1.127.0 — 2026-12-23
 - Y Bütçe: kira, abonelik ya da burs gibi kayıtları "Her ay tekrarla" ile işaretle; sonraki aylarda tek dokunuşla ekle.
 - Y Bütçe: harcaman önceki ayla karşılaştırılıyor.
