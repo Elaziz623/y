@@ -195,6 +195,7 @@ test.describe('kayıtlı veri', () => {
 
   test('indirilen veride bütçe var; çıkınca bellek boşalır; hesap silinince ay belgeleri de silinir', async ({ page }) => {
     await page.goto('/#hesap');
+    await page.click('#dataCard summary');
     const [d] = await Promise.all([page.waitForEvent('download'), page.click('#expBtn')]);
     const v = JSON.parse(fs.readFileSync(await d.path(), 'utf8')).veriler.butce;
     expect(v.ayarlar.pb).toBe('BAM');

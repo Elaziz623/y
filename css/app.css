@@ -71,7 +71,20 @@ a.ghost{color:inherit}
 .inst ol{margin:4px 0 0;padding-left:22px;font-size:15px}
 .inst ol li{margin:4px 0}
 .inst .instAlt{font-size:15px;margin:4px 0 0}
-.qr{display:block;width:180px;height:180px;background:#fff;border-radius:12px;padding:8px;image-rendering:pixelated}
+.qr{display:block;flex:none;width:132px;height:132px;background:#fff;border-radius:12px;padding:8px;image-rendering:pixelated}
+.qrr{display:flex;gap:14px;align-items:center;margin:0 0 12px;font-size:15px}
+.qrr p{margin:0 0 6px}.qrr .mute{font-size:14px;overflow-wrap:anywhere}
+/* Kapalı başlıklar (Hesap): tek kartta satırlar, dokununca açılır */
+.aclk{margin-top:14px;padding:4px 16px}
+.aclh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-size:14px}.aclh h3{font-size:22px}
+.acl{border-top:1px solid var(--line)}.acl:first-child,.acl[hidden]+.acl{border-top:0}
+.acl>summary{list-style:none;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 24px 8px 0}
+.acl>summary::-webkit-details-marker{display:none}
+.acl>summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg)}
+.acl[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.acl>summary span{font-size:14px}
+.aclb{padding:4px 0 16px}
+#delCard summary b{color:var(--bad)}
 .kul{list-style:none;margin:4px 0 12px;padding:0}
 .kul li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kul li:last-child{border-bottom:0}

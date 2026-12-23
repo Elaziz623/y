@@ -131,6 +131,7 @@ test.describe('Paylaş kartı', () => {
   test('QR kod yüklenir ve "Bağlantıyı paylaş" site adresini paylaşır', async ({ page }) => {
     await page.addInitScript(() => { navigator.share = d => { window.__shared = d; return Promise.resolve(); }; });
     await page.goto('/#hesap');
+    await page.click('#shareCard summary');
     const qr = page.locator('#shareCard img.qr');
     await expect(qr).toBeVisible();
     expect(await qr.evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
@@ -142,6 +143,7 @@ test.describe('Paylaş kartı', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.addInitScript(() => { delete Navigator.prototype.share; });
     await page.goto('/#hesap');
+    await page.click('#shareCard summary');
     await page.click('#shareBtn');
     await expect(page.locator('#shareMsg')).toHaveText('Bağlantı kopyalandı.');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://elaziz623.github.io/y/');

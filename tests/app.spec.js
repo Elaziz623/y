@@ -166,6 +166,7 @@ test.describe('Giriş yapılmışken', () => {
     await page.click('#wForm button');
     await expect.poll(() => readCut(page)).not.toBeNull();
     await page.goto('/#hesap');
+    await page.click('#delCard summary');
     await page.click('#delOpen');
     await page.fill('#delPass', 'dogru123');
     await page.fill('#delWord', 'evet');
@@ -201,6 +202,7 @@ test.describe('Verilerim ve sorun bildirme', () => {
     await page.click('#wForm button');
     await expect(page.locator('#stLast')).toHaveText('80,2');
     await page.goto('/#hesap');
+    await page.click('#dataCard summary');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#expBtn')]);
     expect(dl.suggestedFilename()).toMatch(/^y-verilerim-\d{4}-\d{2}-\d{2}\.json$/);
     const json = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
@@ -213,6 +215,7 @@ test.describe('Verilerim ve sorun bildirme', () => {
   test('sorun bildir: boş gönderilmez, gönderilince otomatik bilgilerle kaydedilir, art arda gönderim engellenir', async ({ page }) => {
     await page.goto('/#kilo');
     await page.goto('/#hesap');
+    await page.click('#repCard summary');
     await page.click('#repGo');
     await expect(page.locator('#repMsg')).toContainText('birkaç kelime');
     await page.fill('#repText', 'Kaydet butonu çalışmadı');
@@ -236,6 +239,7 @@ test.describe('Sorun bildirme başarısız olursa', () => {
   test.use({ state: { user: RECEP, failWrites: true } });
   test('hata mesajı gösterilir, yazı silinmez', async ({ page }) => {
     await page.goto('/#hesap');
+    await page.click('#repCard summary');
     await page.fill('#repText', 'Bir sorun var');
     await page.click('#repGo');
     await expect(page.locator('#repMsg')).toHaveText('Gönderilemedi. Birkaç dakika sonra tekrar dene.');

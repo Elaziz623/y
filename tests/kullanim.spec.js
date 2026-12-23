@@ -25,6 +25,7 @@ test('açılan ekranlar ve basılan düğmeler sayılır, Hesap ekranında gör�
   await expect(page.locator('#kulEkran')).toContainText('Y Takvim · Takvim');
 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.click('#kulCard summary');
   await page.click('#kulKopya');
   await expect(page.locator('#kulMsg')).toContainText('Kopyalandı');
   const txt = await page.evaluate(() => navigator.clipboard.readText());
