@@ -17,7 +17,7 @@ const ACILAN = {
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
   'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
-  'ders+ders': ['ders', '#drK .drk'], 'ders+secenek': ['ders', '#drL .drmn'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'drform+saat': ['drform', '#drFSA']
+  'ders+ders': ['ders', '#drK .drk'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'drform+saat': ['drform', '#drFSA']
 };
 const YUKSEKLIK = 760;
 

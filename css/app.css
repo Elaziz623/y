@@ -49,6 +49,10 @@ a.ghost{color:inherit}
 /* Küçük yazı düğmesi (bütün uygulamalarda aynı): kart içindeki ikincil işler */
 .lk{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--soft);color:var(--acc);font-size:14px;font-weight:600;line-height:1.2;text-decoration:none}
 .lk[hidden]{display:none}
+/* "⋯" seçenek düğmesi, bütün uygulamalarda aynı: <button class="lk exop"><i></i></button> */
+.exop{flex:none;width:44px;height:40px;padding:0}
+.exop i,.exop i::before,.exop i::after{width:4px;height:4px;border-radius:50%;background:currentColor}
+.exop i{position:relative}.exop i::before,.exop i::after{content:"";position:absolute;top:0}.exop i::before{left:-7px}.exop i::after{left:7px}
 /* Silme/kapatma düğmesi (×): 44 px dokunma alanı, çizilmiş çarpı. .sure: "Sil?" diye soran hali */
 .x{flex:none;vertical-align:middle;position:relative;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:0;padding:0}
 .x::before,.x::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;border-radius:1px;background:currentColor;transform:rotate(45deg)}
@@ -101,6 +105,7 @@ a.ghost{color:inherit}
 .aclb{padding:4px 0 16px}
 #delCard summary b{color:var(--bad)}
 .kul{list-style:none;margin:4px 0 12px;padding:0}
+#accMsg:empty{display:none}
 .kul li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kul li:last-child{border-bottom:0}
 .kul li span{overflow-wrap:anywhere}

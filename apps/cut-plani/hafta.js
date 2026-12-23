@@ -100,10 +100,10 @@ function renderHafta(){
       <div id="hpSrW"${O.mt==='yok'?' hidden':''}>${hpSelH('hpSr','Bir öğünü hazırlamaya ne kadar ayırabilirsin?',HP_SR,O.sr)}</div>
       <div class="fld">Dışarıda yediğin öğünler <span class="mute">(yemekhane, kantin, restoran)</span><div class="hpdis">${HP_DIS.map(m=>`<label class="ck2"><input type="checkbox" data-hpdis="${m}"${O.dis.includes(m)?' checked':''}> ${m}</label>`).join('')}</div></div>
       ${hpSelH('hpBt','Bütçen',HP_BT,O.bt)}
-      <label class="fld">Yemediğin ya da alerjin olanlar <span class="mute">isteğe bağlı</span><input id="hpSev" maxlength="150" autocomplete="off" value="${esc(O.sev)}" placeholder="Örn. balık, mantar, laktoz"></label>
+      <label class="fld">Yemediğin ya da alerjin olanlar (isteğe bağlı)<input id="hpSev" maxlength="150" autocomplete="off" value="${esc(O.sev)}" placeholder="Örn. balık, mantar, laktoz"></label>
       <label class="fld">Günde kaç öğün?<select id="hpOg" class="fsel" style="display:block;width:100%;margin-top:4px">${HP_OG.map(([v,l])=>`<option value="${v}"${v===d.og?' selected':''}>${l}</option>`).join('')}</select></label>
       ${hasFav?`<label class="ck2" style="margin-bottom:8px"><input type="checkbox" id="hpFav"${d.fav?' checked':''}> <span>Yemeklerimden uygun olanları plana kat<br><span class="mute fsm">Hedefine uyanlardan birkaçı seçilir.</span></span></label>`:''}
-      <label class="fld">Not <span class="mute">isteğe bağlı</span><textarea id="hpNot" rows="3" maxlength="300" placeholder="Örn. sabahları çok aç olmam, akşam antrenmandan sonra yerim">${esc(d.nt)}</textarea></label>
+      <label class="fld">Not (isteğe bağlı)<textarea id="hpNot" rows="3" maxlength="300" placeholder="Örn. sabahları çok aç olmam, akşam antrenmandan sonra yerim">${esc(d.nt)}</textarea></label>
       <div class="${redo?'f2':''}"><button class="btn" type="button" style="width:100%" id="hpGo"${hpBusy?' disabled':''}>${hpBusy?'Hazırlanıyor…':'Planı hazırla'}</button>${redo?'<button class="ghost" type="button" id="hpCancel">Vazgeç</button>':''}</div>
       <p id="hpMsg" class="ferr" role="status">${esc(hpMsg)}</p>
       <p class="mute fsm" style="margin:8px 0 0">Hedeflerin, notun ve yemek adların plan için Google'ın Gemini servisine gönderilir. Plan 7 gün saklanır; bu sürede 1 kez yeniden hazırlayabilirsin. Değerler tahmindir.</p>

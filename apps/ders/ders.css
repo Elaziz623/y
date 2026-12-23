@@ -94,8 +94,8 @@
 .seg.drtur{grid-template-columns:1fr 1fr;margin:0 0 14px}
 .drr{flex-wrap:wrap}
 .drr .drrb{flex:1 1 0}
-.drmn{flex:none;width:40px;height:44px;margin:0 -8px 0 -4px;border:0;background:none;color:var(--mute);font-size:22px;line-height:1}
 .drmnl{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 8px 12px}
 .drr .drmnl .lk{min-height:40px}
 .drr.yok .drrb{color:var(--mute)}
 .drr.yok .drrs,.drr.yok .drrt>b{text-decoration:line-through}
+.drr .exop{width:40px}

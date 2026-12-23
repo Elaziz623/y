@@ -11,8 +11,7 @@
 .tktabs{display:grid;grid-template-columns:1fr 1fr;background:rgb(0 0 0/.22);border-radius:12px;padding:3px;margin-top:6px}
 .tktabs a{min-height:40px;display:grid;place-items:center;border-radius:9px;text-decoration:none;color:#fff;font-weight:600;font-size:15px}
 .tktabs a.on{background:#fff;color:#0b5f58}
-.tkm{display:flex;align-items:center;gap:4px;margin:4px 0 8px}
-.tkm #tkToday.yok{visibility:hidden}
+.tkm{display:flex;align-items:center;gap:4px;margin:0 0 8px}
 .tkm .ghost{min-height:40px;padding:0 12px;font-size:15px}
 .tkwd,.tkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .tkwd{font-size:12px;text-align:center;color:var(--mute);margin-bottom:4px}
@@ -85,7 +84,7 @@
 .tkcols{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
 .tkcols button{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .tkcols button.on{box-shadow:0 0 0 3px var(--ink)}
-#tkErr{color:var(--bad);font-size:14px;min-height:20px;margin:0 0 8px}
+#tkErr{color:var(--bad);font-size:14px;margin:0 0 8px}#tkErr:empty,.tknote:empty{display:none}
 .tkscope{border:2px solid var(--acc);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:8px}
 .tkscope[hidden]{display:none}
 .tkscope p{margin:0;font-weight:600}

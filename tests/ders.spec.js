@@ -515,7 +515,7 @@ test.describe('ödev ve sınav tarihi', () => {
     await page.goto('/#ders');
     await page.click('#drL [data-dry="mat"]');
     const mat = page.locator('#drL .drr', { hasText: 'Matematik' });
-    await mat.locator('.drmn').click();
+    await mat.locator('[data-drmn]').click();
     await mat.locator('[data-dryok]').first().click();
     await expect(mat).toContainText('Ders yok');
     expect(Object.values(await oku(page, 'i'))).toEqual([{ d: 'mat', g: '2026-12-22', s: '09:00' }]);
@@ -523,7 +523,7 @@ test.describe('ödev ve sınav tarihi', () => {
     await page.click('#undoB');
     await expect(mat.locator('[data-dry]')).toHaveText('Gelmedin');
     expect(await oku(page, 'i')).toEqual({});
-    await mat.locator('.drmn').click();
+    await mat.locator('[data-drmn]').click();
     await page.click('[data-dryok=""]');
     await expect(page.locator('#drL .drr.yok')).toHaveCount(2);
     await expect(page.locator('[data-drg="2026-12-22"]')).toHaveAttribute('aria-label', /ders yok/);
@@ -544,12 +544,12 @@ test.describe('ödev ve sınav tarihi', () => {
     await page.evaluate(() => drPut({ d: { mat: { n: 'Matematik', s: [[2, '08:00', '08:45'], [2, '09:00', '10:30']] } }, y: { e: { d: 'mat', g: '2026-12-22', k: 3 } } }));
     const satir = page.locator('#drL .drr', { hasText: 'Matematik' });
     await expect(satir.locator('[data-dry]')).toHaveText(['Gelmedin', 'Gelmedin']);
-    await satir.first().locator('.drmn').click();
+    await satir.first().locator('[data-drmn]').click();
     await satir.first().locator('[data-dryok]').first().click();
     expect((await oku(page, 'y')).e.k).toBe(2);
     await page.click('#undoB');
     expect((await oku(page, 'y')).e.k).toBe(3);
-    await satir.first().locator('.drmn').click();
+    await satir.first().locator('[data-drmn]').click();
     await page.click('[data-dryok=""]');
     expect((await oku(page, 'y')).e).toBeUndefined();
     // 08:00 → 08:15: iptal yeni saatle sürer; 09:00 satırı silinince iptali de silinir
@@ -623,7 +623,7 @@ for (const tema of ['light', 'dark']) {
       await page.click('#undoB');
       expect(await tara()).toEqual([]);
       await page.evaluate(() => drPut({ i: { i1: { d: 'sta', g: '2026-12-22', s: '12:00' } } }));
-      await page.locator('#drL .drmn').first().click();
+      await page.locator('#drL [data-drmn]').first().click();
       expect(await tara()).toEqual([]);
       await page.click('#drL [data-dry="mat"]');
       await page.click('#drK .drk');
