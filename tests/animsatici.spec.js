@@ -79,6 +79,10 @@ test.describe('Y Anımsatıcı', () => {
     await page.click('#anForm button[type=submit]');
     await expect(page.locator('#anErr')).toHaveText('Başlık yaz.');
     await page.fill('#anN', 'Vitamin iç');
+    // Not, alt görev ve öncelik kapalı bölümde
+    await expect(page.locator('#anNot')).toBeHidden();
+    await expect(page.locator('#anDetS')).toHaveText('İsteğe bağlı');
+    await page.click('#anDet summary');
     await page.fill('#anNot', 'Yemekten sonra');
     // Saat seçince gün bugün olur
     await page.fill('#anS', '20:00');
@@ -93,6 +97,8 @@ test.describe('Y Anımsatıcı', () => {
     await page.fill('#anSubN', 'Omega 3');
     await page.click('#anSubB');
     await page.locator('[data-ansc="0"]').check();
+    await page.click('#anDet summary');
+    await expect(page.locator('#anDetS')).toHaveText('Not · 2 alt görev · Yüksek öncelik · Bayraklı');
     await page.click('#anForm button[type=submit]');
     const [[id, x]] = Object.entries(await items(page));
     expect(x).toMatchObject({ n: 'Vitamin iç', not: 'Yemekten sonra', d: '2026-12-10', s: '20:00', r: 'h', w: [1, 2, 3, 4, 5], f: 1, p: 3, a: [['D vitamini', 1], ['Omega 3', 0]] });

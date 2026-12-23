@@ -499,7 +499,7 @@
   </div>
 </section>
 <section id="v-anliste" class="view" aria-label="Anımsatıcılar">
-  <div class="anlt"><h2 id="anLH"></h2><div class="anltb"><button class="ghost" type="button" id="anShare" hidden>Paylaş</button><button class="ghost" type="button" id="anLEd">Düzenle</button></div></div>
+  <div class="anlt"><h2 id="anLH"></h2><div class="anltb"><button class="lk" type="button" id="anShare" hidden>Paylaş</button><button class="lk" type="button" id="anLEd">Düzenle</button></div></div>
   <form id="anQF" class="anqf"><input id="anQI" type="text" maxlength="200" autocomplete="off" placeholder="Yeni anımsatıcı" aria-label="Yeni anımsatıcı"><button class="btn" type="submit">Ekle</button></form>
   <p id="anQM" class="mute tknote" role="status"></p>
   <label class="ansort mute" id="anSortW" hidden>Sırala<select id="anSort" ><option value="">Tarih</option><option value="p">Öncelik</option><option value="n">Ad</option><option value="c">Eklenme</option></select></label>
@@ -511,7 +511,6 @@
   <form id="anForm" class="card" novalidate>
    <h2 class="pt" id="anFormH">Yeni anımsatıcı</h2>
    <label class="fld">Başlık<input id="anN" type="text" maxlength="200" autocomplete="off" required></label>
-   <label class="fld">Not<textarea id="anNot" rows="2" maxlength="1000"></textarea></label>
    <div class="tk2"><label class="fld">Gün<input id="anD" type="date"></label><label class="fld">Saat<input id="anS" type="time"></label></div>
    <div class="seg anqd" id="anQD" role="group" aria-label="Hızlı gün seç"><button type="button" data-qd="0">Bugün</button><button type="button" data-qd="1">Yarın</button><button type="button" data-qd="hs">Hafta sonu</button><button type="button" data-qd="ph">Haftaya</button></div>
    <button class="lk andx" type="button" id="anDX" hidden>Günü ve saati kaldır</button>
@@ -522,11 +521,14 @@
     <label class="fld">Tekrarın son günü (isteğe bağlı)<input id="anU" type="date"></label>
    </div>
    <label class="fld">Liste<select id="anLSel"></select></label>
+   <details class="acl andet" id="anDet"><summary><b>Not, alt görev, öncelik</b><span class="mute" id="anDetS"></span></summary><div class="aclb">
+   <label class="fld">Not<textarea id="anNot" rows="2" maxlength="1000"></textarea></label>
    <label class="fld">Öncelik<select id="anP"><option value="0">Yok</option><option value="1">Düşük (!)</option><option value="2">Orta (!!)</option><option value="3">Yüksek (!!!)</option></select></label>
    <label class="tkchk"><input id="anF" type="checkbox"> Bayrak koy</label>
    <div class="fld">Alt görevler<div id="anSubL"></div>
     <div class="tkrow" id="anSubF"><input id="anSubN" type="text" maxlength="120" autocomplete="off" placeholder="Alt görev ekle" aria-label="Alt görev ekle"><button class="ghost" type="button" id="anSubB">Ekle</button></div>
    </div>
+   </div></details>
    <p id="anErr" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#anliste" id="anCancel">Vazgeç</a></div>
    <div class="tkbtns"><button class="ghost" type="button" id="anIcs">Telefon takvimine ekle</button></div>
