@@ -38,14 +38,17 @@
 .btkr>span:nth-child(2){flex:1}
 .btk[aria-pressed=true] .btkr>span:nth-child(2){color:var(--acc);font-weight:700}
 .btk small{display:block;margin-top:4px;font-size:13px}
-.btgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:20px;margin:14px 0 6px}
-.btgh .num{font:500 15px Barlow,sans-serif}
-.btr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;background:var(--card);border:1px solid transparent;border-radius:14px;box-shadow:var(--sh);margin-bottom:8px;text-align:left}
-.btrt{flex:1;display:flex;flex-direction:column}
+.btlst{padding:4px 16px 8px}
+.btgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 14px Barlow,sans-serif;color:var(--mute);border-top:1px solid var(--line);padding:10px 0 0;margin:4px 0 0}
+.btgh:first-child{border-top:0;margin-top:0}
+.btgh .num{font:500 14px Barlow,sans-serif}
+.btr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left}
+.btrt{flex:1;min-width:0}
 .btr b{font-weight:600;overflow-wrap:anywhere}
-.btr small{font-size:13px}
+.btr small{font-size:13px;margin-left:8px}
+.btkm{margin:8px 0}
 .btgel{color:var(--acc)}
-.btmore{width:100%;margin-top:4px}
+.btmore{width:100%;margin-top:10px}
 .btempty{margin:8px 0;font-size:15px}
 .seg.btt{grid-template-columns:1fr 1fr;margin-bottom:14px}
 .btsl{display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
