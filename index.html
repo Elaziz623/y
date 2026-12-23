@@ -554,6 +554,7 @@
    <div class="btqk" id="btQK" role="group" aria-label="Kategoriye dokununca eklenir"></div>
    <p class="btqm" id="btQM" role="status"></p>
   </form>
+  <div id="btTW" hidden><h3 class="bth">Her ay tekrarlayan</h3><div class="card btlst"><p class="mute bttn">Bu aya henüz eklenmedi. Tutarı değiştirmek için satıra dokun.</p><div id="btTL"></div><p class="btqm" id="btTM" role="status"></p></div></div>
   <div id="btKW" hidden><h3 class="bth">Kategoriler</h3><div class="card btkw" id="btK"></div></div>
   <div class="btlh"><h3 class="bth" id="btLH">Kayıtlar</h3><button class="lk" type="button" id="btKX" hidden>Tümünü göster</button></div>
   <div id="btL"></div>
@@ -566,6 +567,8 @@
    <label class="fld" id="btFKW">Kategori<select id="btFK"></select></label>
    <label class="fld">Gün<input id="btFD" type="date" min="2020-01-01"></label>
    <label class="fld">Not (isteğe bağlı)<input id="btFN" type="text" autocomplete="off" maxlength="100"></label>
+   <label class="tkchk"><input id="btFTek" type="checkbox"> Her ay tekrarla</label>
+   <p class="mute tknote">Sonraki aylarda tek dokunuşla eklersin (kira, abonelik, burs…).</p>
    <p id="btFE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#butce">Vazgeç</a></div>
    <div class="tkbtns"><button class="ghost tkdel" type="button" id="btFDel" hidden>Sil</button></div>

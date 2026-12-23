@@ -24,6 +24,7 @@ for (const tema of ['light', 'dark']) {
     test.describe('girişten sonra', () => {
       test.use({ state: { user: RECEP } });
       test('tüm ekranlar', async ({ page }) => {
+        test.setTimeout(60000); // 25 ekran tek testte: boşta 17 sn, testler yan yana koşarken 20 sn'yi aşıyor
         await page.emulateMedia({ colorScheme: tema });
         const hata = {};
         for (const h of EKRAN) {

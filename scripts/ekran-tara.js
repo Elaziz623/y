@@ -44,7 +44,7 @@ function ornekVeri(simdi) {
     e3: { n: 'Uzun adlı bir etkinlik: arkadaşlarla göl kenarında yürüyüş', d: gun(4), de: gun(6), c: 3 }, e4: { n: 'Halı saha', d: gun(-5), s: '20:00', r: 'h', c: 4 } }) };
   docs[kok + 'animsatici'] = { v: 1, t: 1, l: JSON.stringify([{ id: 'g', n: 'Anımsatıcılar', c: 1 }, { id: 'k1', n: 'Okul', c: 3 }]), r: J({
     a1: { n: 'Kira öde', d: gun(-1), s: '12:00', p: 3, f: 1 }, a2: { n: 'Vitamin iç', d: gun(0), s: '21:00', r: 'g' }, a3: { n: 'Market: süt, yumurta', d: gun(0), a: [['süt', 1], ['yumurta', 0]] }, a4: { n: 'Kitap al', l: 'k1' }, a5: { n: 'Eski iş', ok: 5 } }) };
-  docs[kok + 'butce'] = { v: 1, t: 1, cfg: JSON.stringify({ pb: 'BAM', lim: { t: 90000, k: { yemek: 12000, market: 30000 } } }) };
+  docs[kok + 'butce'] = { v: 1, t: 1, cfg: JSON.stringify({ pb: 'BAM', lim: { t: 90000, k: { yemek: 12000, market: 30000 } }, tek: [{ i: 't1', a: 1799, k: 'eglence', n: 'Spotify', gn: 5, b: '2026-01' }, { i: 't2', a: 6500, k: 'fatura', n: 'Elektrik ve internet faturası', gn: 28, b: '2026-01' }] }) };
   const bKat = ['market', 'yemek', 'ulasim', 'yemek', 'eglence', 'market', 'okul'], bNot = ['Bingo', 'Ćevapi', '', 'Kahve', 'Sinema', '', 'Uzun adlı ders kitabı ve birkaç defter'];
   for (let i = -60; i <= 0; i++) {
     const d = gun(i), n = i + 60, yol = kok + 'butce/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, h: {} };
