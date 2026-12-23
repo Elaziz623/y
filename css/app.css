@@ -8,6 +8,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+/* Yazı ölçüsü, bütün uygulamalarda aynı: uygulama adı 40, sayfa ve form başlığı 30 (.pt), ay/gün gezinme 28 (.gz), bölüm ve kart başlığı 22 (h3; kart dışında .sh boşluğuyla) */
+h3{font-size:22px}
+.pt{font-size:30px;margin:4px 0 12px}.card>.pt,.card>form>.pt{margin-top:0}
+.gz{flex:1;font-size:28px;text-align:center}.gz::first-letter{text-transform:uppercase}
+.sh{margin:20px 0 8px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 /* Yazı içindeki bağlantı uygulamanın renginde (kart/düğme görünümlü bağlantılar kendi sınıfında ezer) */
@@ -20,7 +25,7 @@ a{color:var(--acc)}
 .hd :focus-visible,header :focus-visible,.htop :focus-visible{outline-color:#fff}
 .mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600;padding:0 18px}
-.ghost{min-height:48px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 16px;font-weight:600}
+.ghost{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px;font-weight:600}
 a.ghost{color:inherit}
 .screen{display:none}.screen.on{display:block}.view{display:none}.view.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -86,7 +91,7 @@ a.ghost{color:inherit}
 .qrr p{margin:0 0 6px}.qrr .mute{font-size:14px;overflow-wrap:anywhere}
 /* Kapalı başlıklar (Hesap): tek kartta satırlar, dokununca açılır */
 .aclk{margin-top:14px;padding:4px 16px}
-.aclh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-size:14px}.aclh h3{font-size:22px}
+.aclh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-size:14px}
 .acl{border-top:1px solid var(--line)}.acl:first-child,.acl[hidden]+.acl{border-top:0}
 .acl>summary{list-style:none;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 24px 8px 0}
 .acl>summary::-webkit-details-marker{display:none}
@@ -101,7 +106,7 @@ a.ghost{color:inherit}
 .kul li span{overflow-wrap:anywhere}
 /* Ana menü › Bugün kartı */
 .htoday{position:relative;margin-bottom:14px;padding:12px 16px}
-.htoday h3{font-size:20px;margin:0 0 4px}
+.htoday h3{margin:0 0 4px}
 .htr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
 .htr:first-child{border-top:0}
 .htr b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}

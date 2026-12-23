@@ -43,7 +43,7 @@
    <div id="aGErr" role="alert"></div>
   </div>
   <div class="card inst" hidden>
-   <h3 style="font-size:22px">Uygulamayı yükle</h3>
+   <h3>Uygulamayı yükle</h3>
    <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
    <button class="btn instGo" type="button">Uygulamayı yükle</button>
    <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
@@ -59,7 +59,7 @@
   <div class="card htoday" id="hToday" hidden><h3>Bugün</h3><div id="hTodayL"></div></div>
   <div class="grid" id="apps"></div>
   <div class="card inst" hidden>
-   <h3 style="font-size:22px">Uygulamayı yükle</h3>
+   <h3>Uygulamayı yükle</h3>
    <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
    <button class="btn instGo" type="button">Uygulamayı yükle</button>
    <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
@@ -72,7 +72,7 @@
 <section id="verify" class="screen" aria-label="E-posta doğrulama">
  <div class="wrap" style="padding-top:calc(32px + env(safe-area-inset-top))">
   <svg class="ylogo" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg>
-  <h2 style="font-size:40px;margin:16px 0 8px">E-postanı doğrula</h2>
+  <h2 class="pt">E-postanı doğrula</h2>
   <p style="margin:0 0 16px"><b id="vMail"></b> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya dokun, sonra buraya dönüp aşağıdaki butona bas.</p>
   <div class="card">
    <button class="btn" id="vDone" type="button" style="width:100%">Doğruladım, devam et</button>
@@ -87,7 +87,7 @@
  <div class="hd hdt"><a class="round" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h2>Hesap</h2></div>
  <div class="wrap">
   <div class="card" id="gCard" hidden style="margin-bottom:14px;border-color:var(--acc)">
-   <h3 style="font-size:22px">Misafir olarak kullanıyorsun</h3>
+   <h3>Misafir olarak kullanıyorsun</h3>
    <p style="margin:6px 0 10px;font-size:15px">Verilerin sadece bu cihazda açılır. Çıkış yaparsan, uygulamayı silersen ya da telefon değiştirirsen kaybolur. Hesap oluşturursan tüm kayıtların korunur ve her cihazdan girebilirsin.</p>
    <form id="gForm" novalidate>
     <label class="fld">E-posta<input id="gMail" type="email" autocomplete="email" inputmode="email"></label>
@@ -104,7 +104,7 @@
    <p id="accMsg" class="mute" style="font-size:14px;margin:12px 0 0"></p>
   </div>
   <div class="card inst" hidden>
-   <h3 style="font-size:22px">Uygulamayı yükle</h3>
+   <h3>Uygulamayı yükle</h3>
    <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
    <button class="btn instGo" type="button">Uygulamayı yükle</button>
    <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
@@ -181,7 +181,7 @@
 </section>
 <section id="v-kilo" class="view" aria-label="Vücut takibi">
   <div class="vugit" role="group" aria-label="Bölüme git"><button class="ghost" type="button" id="vgUyku" data-vg="uyCard">Uyku</button><button class="ghost" type="button" id="vgOlcu" data-vg="olCard">Ölçüler</button><button class="ghost" type="button" id="vgFoto" data-vg="foCard">Fotoğraf</button></div>
-  <h2 style="font-size:36px;margin:4px 0 10px">Kilo takibi</h2>
+  <h2 class="pt">Kilo takibi</h2>
   <form class="wform" id="wForm"><input id="wDate" type="date" aria-label="Tarih"><input id="wIn" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Kilo"><button class="btn" type="submit">Kaydet</button></form>
   <p id="wErr" class="ferr" role="alert"></p>
   <div class="stats"><div><b class="num" id="stLast">–</b><span>Son tartı</span></div><div><b class="num" id="stAvg">–</b><span>7 gün ort.</span></div><div><b class="num" id="stLeft">–</b><span id="stLeftL">Hedefe</span></div></div>
@@ -249,7 +249,7 @@
   </div>
 </section>
 <section id="v-menu" class="view" aria-label="Beslenme">
-  <div class="fdate"><button class="round" id="fPrev" type="button" aria-label="Önceki gün"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fpick"><h2 id="fDay">Bugün</h2><input id="fPick" type="date" aria-label="Gün seç"></div><button class="round" id="fNext" type="button" aria-label="Sonraki gün"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="fdate"><button class="round" id="fPrev" type="button" aria-label="Önceki gün"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fpick"><h2 class="gz" id="fDay">Bugün</h2><input id="fPick" type="date" aria-label="Gün seç"></div><button class="round" id="fNext" type="button" aria-label="Sonraki gün"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <button class="lk ftoday" type="button" id="fToday" hidden>Bugüne dön</button>
   <div class="card fsum">
     <div class="frow"><span>Kalori</span><b class="num" id="fK"></b></div>
@@ -284,11 +284,11 @@
     <div class="surow"><button class="ghost" type="button" id="suMinus" aria-label="1 bardak çıkar">−</button><button class="btn" type="button" id="suPlus">+ 1 bardak</button><select id="suHedef" aria-label="Günlük su hedefi"></select></div>
     <p class="fsub mute" id="suW" hidden style="margin:8px 0 0"></p>
   </div>
-  <h3 style="font-size:22px;margin:18px 0 8px" id="fListH">Yediklerin</h3>
+  <h3 class="sh" id="fListH">Yediklerin</h3>
   <ul class="flist" id="fList"></ul>
   <p class="mute fsm" id="fHint" hidden>Porsiyonu ya da öğünü değiştirmek için kayda dokun.</p>
   <div class="card" style="margin-top:14px">
-    <div class="vuh"><h3 style="font-size:22px">Son 7 gün</h3><div class="seg sm" id="fWkM" role="group" aria-label="Grafikte gösterilen"><button type="button" data-fwm="k" class="on" aria-pressed="true">Kalori</button><button type="button" data-fwm="p" aria-pressed="false">Protein</button></div></div>
+    <div class="vuh"><h3>Son 7 gün</h3><div class="seg sm" id="fWkM" role="group" aria-label="Grafikte gösterilen"><button type="button" data-fwm="k" class="on" aria-pressed="true">Kalori</button><button type="button" data-fwm="p" aria-pressed="false">Protein</button></div></div>
     <div class="fweek" id="fWeek"></div>
     <p class="mute" id="fWeekT" style="font-size:14px;margin:8px 0 0"></p>
     <p class="fsm" id="fStreak" hidden style="margin:6px 0 0;font-weight:600"></p>
@@ -298,12 +298,12 @@
   </div></details></div>
 </section>
 <section id="v-plan" class="view" aria-label="Plan">
-  <h2 style="font-size:36px;margin:4px 0 6px">Plan</h2>
+  <h2 class="pt">Plan</h2>
   <p style="margin:0 0 12px" id="planLead"></p>
   <div class="card"><table class="tg"><tbody id="planT"></tbody></table></div>
   <div class="card ghkas" id="planKas" hidden style="margin-top:14px"></div>
   <div class="card" style="margin-top:14px">
-    <h3 style="font-size:22px">Ayarlama kuralları</h3>
+    <h3>Ayarlama kuralları</h3>
     <ul class="rules" id="planR"></ul>
   </div>
   <div class="f2" style="margin-top:14px"><a class="btn" href="#program" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Yeni program</a><a class="ghost" href="#ayarlar" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Planımı düzenle</a></div>
@@ -311,11 +311,11 @@
   <p class="mute fsm" id="planShareM" role="status" style="margin:6px 0 0"></p>
 </section>
 <section id="v-program" class="view" aria-label="Program oluştur">
-  <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Program oluştur</h2></div>
+  <div class="top"><h2 class="pt">Program oluştur</h2></div>
   <div id="pBody"></div>
 </section>
 <section id="v-gecmis" class="view" aria-label="Antrenman geçmişi">
-  <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Antrenman geçmişi</h2></div>
+  <div class="top"><h2 class="pt">Antrenman geçmişi</h2></div>
   <p class="mute fsm" id="ghSum" style="margin:0 0 12px"></p>
   <div id="ghEx" class="card ghex" hidden></div>
   <div id="ghTk" class="card ghkas" hidden></div>
@@ -326,15 +326,15 @@
   <div id="ghRek" class="card ghkas" hidden></div>
 </section>
 <section id="v-hafta" class="view" aria-label="Haftalık plan">
-  <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Haftalık plan</h2></div>
+  <div class="top"><h2 class="pt">Haftalık plan</h2></div>
   <div id="hpBody"></div>
 </section>
 <section id="v-hedef" class="view set" aria-label="Hedeflerimi hesapla">
-  <div class="top" style="margin:4px 0 6px"><h2 style="font-size:32px;margin:0">Hedeflerimi hesapla</h2></div>
+  <div class="top"><h2 class="pt">Hedeflerimi hesapla</h2></div>
   <div id="hBody"></div>
 </section>
 <section id="v-ayarlar" class="view set" aria-label="Plan ayarları">
-  <h2 style="font-size:36px;margin:4px 0 10px">Planımı ayarla</h2>
+  <h2 class="pt">Planımı ayarla</h2>
   <form id="cfgForm" novalidate>
   <div class="card aclk cfgk"><details class="acl" id="cHd"><summary><h3>Hedefler</h3><span class="mute" id="cHdS"></span></summary><div class="aclb">
     <a class="pnew" href="#hedef"><b>Hedeflerimi hesapla</b><span class="mute">Birkaç soruyla kalori, makro, kilo önerisi</span></a>
@@ -391,11 +391,11 @@
    <div class="tkbtns"><button class="ghost" type="button" id="tkAskNo">Şimdi değil</button><button class="ghost" type="button" id="tkAskOff">Bir daha sorma</button></div>
   </div>
   <p id="tkAskDone" class="card mute tkaskd" role="status" hidden>Dosya indirildi. Açınca etkinlik telefonunun takvimine eklenir; hatırlatmayı o takvim verir.</p>
-  <div class="tkm"><button class="round" id="tkPrev" type="button" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="tkMonth" aria-live="polite"></h2><button class="round" id="tkNext" type="button" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="ghost" id="tkToday" type="button">Bugün</button></div>
+  <div class="tkm"><button class="round" id="tkPrev" type="button" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="tkMonth" aria-live="polite"></h2><button class="round" id="tkNext" type="button" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="ghost" id="tkToday" type="button">Bugün</button></div>
   <div class="tkwd" id="tkWd" aria-hidden="true"></div>
   <div class="tkg" id="tkGrid"></div>
   <p class="tkleg mute"><b></b> antrenman yapıldı<span id="tkLegAn" hidden> · <i class="anm"></i> anımsatıcı</span> · Ay değiştirmek için kaydır</p>
-  <h3 id="tkDayH" class="tkdh"></h3>
+  <h3 id="tkDayH" class="sh tkdh"></h3>
   <p id="tkHolD" class="tkhol" hidden></p>
   <div id="tkList"></div>
   <form id="tkQF" class="anqf tkqf"><input id="tkQI" type="text" maxlength="120" autocomplete="off" placeholder="Hızlı ekle: ör. cuma 18:00 dişçi" aria-label="Hızlı etkinlik ekle"><button class="btn" type="submit">Ekle</button></form>
@@ -412,7 +412,7 @@
 </section>
 <section id="v-etkinlik" class="view" aria-label="Etkinlik">
   <form id="tkForm" class="card" novalidate>
-   <h2 id="tkFormH" style="font-size:30px;margin-bottom:12px">Yeni etkinlik</h2>
+   <h2 class="pt" id="tkFormH">Yeni etkinlik</h2>
    <label class="fld">Başlık<input id="tkN" type="text" maxlength="80" autocomplete="off" required></label>
    <label class="tkchk"><input id="tkAll" type="checkbox"> Tüm gün</label>
    <div class="tk2"><label class="fld">Başlangıç<input id="tkD" type="date" required></label><label class="fld tktime">&nbsp;<input id="tkS" type="time" aria-label="Başlangıç saati"></label></div>
@@ -444,7 +444,7 @@
   </form>
 </section>
 <section id="v-tkayar" class="view" aria-label="Takvim ayarları">
-  <h2 style="font-size:30px;margin:4px 0 12px">Takvim ayarları</h2>
+  <h2 class="pt">Takvim ayarları</h2>
   <div class="card">
    <label class="fld">Haftanın ilk günü<select id="tkIlk"><option value="1">Pazartesi</option><option value="0">Pazar</option></select></label>
    <label class="fld">Resmi tatiller<select id="tkTat"><option value="">Gösterme</option><option value="TR">Türkiye</option><option value="BA">Bosna-Hersek (Federasyon)</option></select></label>
@@ -479,7 +479,7 @@
   <div id="anHome">
    <div class="ants" id="anTiles"></div>
    <a class="anlr andone" href="#anliste" data-anl="bitti" id="anDoneL"></a>
-   <h3 class="anh">Listelerim</h3>
+   <h3 class="sh">Listelerim</h3>
    <div id="anLs"></div>
    <button class="ghost anladd" type="button" id="anLAdd">Liste ekle</button>
    <div id="anIcsAllW" hidden>
@@ -499,7 +499,7 @@
 </section>
 <section id="v-anform" class="view" aria-label="Anımsatıcı">
   <form id="anForm" class="card" novalidate>
-   <h2 id="anFormH" style="font-size:30px;margin-bottom:12px">Yeni anımsatıcı</h2>
+   <h2 class="pt" id="anFormH">Yeni anımsatıcı</h2>
    <label class="fld">Başlık<input id="anN" type="text" maxlength="200" autocomplete="off" required></label>
    <label class="fld">Not<textarea id="anNot" rows="2" maxlength="1000"></textarea></label>
    <div class="tk2"><label class="fld">Gün<input id="anD" type="date"></label><label class="fld">Saat<input id="anS" type="time"></label></div>
@@ -529,7 +529,7 @@
 </section>
 <section id="v-anlform" class="view" aria-label="Liste">
   <form id="anLForm" class="card" novalidate>
-   <h2 id="anLFH" style="font-size:30px;margin-bottom:12px">Yeni liste</h2>
+   <h2 class="pt" id="anLFH">Yeni liste</h2>
    <label class="fld">Liste adı<input id="anLN" type="text" maxlength="40" autocomplete="off" required></label>
    <div class="fld">Renk<div class="tkcols" id="anLCols"></div></div>
    <p id="anLErr" class="anerr" role="alert"></p>
@@ -547,21 +547,21 @@
 </header>
 <main class="wrap">
 <section id="v-butce" class="view" aria-label="Bütçe">
-  <div class="btm"><button class="round" type="button" id="btPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="btMT"></h2><button class="ghost" type="button" id="btMN" hidden>Bu ay</button><button class="round" type="button" id="btNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="btm"><button class="round" type="button" id="btPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="btMT"></h2><button class="ghost" type="button" id="btMN" hidden>Bu ay</button><button class="round" type="button" id="btNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="card btsum" id="btSum"></div>
   <form class="card btqf" id="btQF" novalidate>
    <div class="btqr"><label class="fld"><span id="btPbL">Tutar</span><input id="btA" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="12,50"></label><label class="fld">Not (isteğe bağlı)<input id="btN" type="text" autocomplete="off" maxlength="100"></label></div>
    <div class="btqk" id="btQK" role="group" aria-label="Kategoriye dokununca eklenir"></div>
    <p class="btqm" id="btQM" role="status"></p>
   </form>
-  <div id="btTW" hidden><h3 class="bth">Her ay tekrarlayan</h3><div class="card btlst"><p class="mute bttn">Bu aya henüz eklenmedi. Tutarı değiştirmek için satıra dokun.</p><div id="btTL"></div><p class="btqm" id="btTM" role="status"></p></div></div>
-  <div id="btKW" hidden><h3 class="bth">Kategoriler</h3><div class="card btkw" id="btK"></div></div>
-  <div class="btlh"><h3 class="bth" id="btLH">Kayıtlar</h3><button class="lk" type="button" id="btKX" hidden>Tümünü göster</button></div>
+  <div id="btTW" hidden><h3 class="sh">Her ay tekrarlayan</h3><div class="card btlst"><p class="mute bttn">Bu aya henüz eklenmedi. Tutarı değiştirmek için satıra dokun.</p><div id="btTL"></div><p class="btqm" id="btTM" role="status"></p></div></div>
+  <div id="btKW" hidden><h3 class="sh">Kategoriler</h3><div class="card btkw" id="btK"></div></div>
+  <div class="btlh"><h3 class="sh" id="btLH">Kayıtlar</h3><button class="lk" type="button" id="btKX" hidden>Tümünü göster</button></div>
   <div id="btL"></div>
 </section>
 <section id="v-btform" class="view" aria-label="Bütçe kaydı">
   <form id="btForm" class="card" novalidate>
-   <h2 id="btFH" style="font-size:30px;margin-bottom:12px">Yeni kayıt</h2>
+   <h2 class="pt" id="btFH">Yeni kayıt</h2>
    <div class="seg btt" id="btFT" role="group" aria-label="Kayıt türü"><button type="button" data-btt="0" class="on" aria-pressed="true">Harcama</button><button type="button" data-btt="1" aria-pressed="false">Gelir</button></div>
    <label class="fld"><span id="btFPb">Tutar</span><input id="btFA" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="12,50"></label>
    <label class="fld" id="btFKW">Kategori<select id="btFK"></select></label>
@@ -576,7 +576,7 @@
 </section>
 <section id="v-btayar" class="view" aria-label="Bütçe ayarları">
   <form id="btSet" class="card" novalidate>
-   <h2 style="font-size:30px;margin-bottom:12px">Bütçe ayarları</h2>
+   <h2 class="pt">Bütçe ayarları</h2>
    <label class="fld">Para birimi<select id="btSP"></select></label>
    <p class="mute tknote">Değiştirince eski tutarlar çevrilmez, sadece yanındaki işaret değişir.</p>
    <label class="fld">Aylık toplam sınır<input id="btST" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="Yok"></label>
@@ -598,15 +598,15 @@
 <section id="v-ders" class="view" aria-label="Ders programı">
   <div class="card drbos" id="drBos"><p id="drBosT"></p><button class="btn" type="button" id="drIlk">İlk dersini ekle</button></div>
   <div id="drDolu" hidden>
-   <div class="drh"><button class="round" type="button" id="drPrev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="drHT"></h2><button class="lk" type="button" id="drBu" hidden>Bugün</button><button class="round" type="button" id="drNext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   <div class="drh"><button class="round" type="button" id="drPrev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="drHT"></h2><button class="lk" type="button" id="drBu" hidden>Bugün</button><button class="round" type="button" id="drNext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
    <div class="drgun" id="drGun" role="group" aria-label="Günler"></div>
-   <h3 class="drb" id="drGT"></h3>
+   <h3 class="sh" id="drGT"></h3>
    <div id="drL"></div>
-   <h3 class="drb">Derslerim</h3>
+   <h3 class="sh">Derslerim</h3>
    <div id="drK"></div>
    <div class="card drgo" id="drGO" hidden></div>
   </div>
-  <div id="drGecW" hidden><h3 class="drb">Geçmiş dönemler</h3><div class="card aclk" id="drGec"></div></div>
+  <div id="drGecW" hidden><h3 class="sh">Geçmiş dönemler</h3><div class="card aclk" id="drGec"></div></div>
 </section>
 <section id="v-drders" class="view" aria-label="Ders">
   <div class="card"><div class="drdh"><span class="dot" id="drDC"></span><h2 id="drDN"></h2><a class="lk" href="#drform">Düzenle</a></div><div class="drds" id="drDS"></div><p class="mute drpt" id="drPT" hidden></p></div>
@@ -628,7 +628,7 @@
 </section>
 <section id="v-drform" class="view" aria-label="Ders formu">
   <form id="drForm" class="card" novalidate>
-   <h2 id="drFH">Yeni ders</h2>
+   <h2 class="pt" id="drFH">Yeni ders</h2>
    <label class="fld">Dersin adı<input id="drFN" type="text" maxlength="60" autocomplete="off"></label>
    <h3>Gün ve saatler</h3>
    <div id="drFS"></div>
@@ -644,7 +644,7 @@
 </section>
 <section id="v-drayar" class="view" aria-label="Ders ayarları">
   <form id="drSet" class="card" novalidate>
-   <h2>Not sistemi</h2>
+   <h2 class="pt">Not sistemi</h2>
    <label class="fld">Hazır seçenekler<select id="drAS"></select></label>
    <div class="tk2"><label class="fld">En kötü not<input id="drAK" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label><label class="fld">En iyi not<input id="drAI" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label></div>
    <label class="fld">Geçme notu (isteğe bağlı)<input id="drAG" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label>
@@ -654,7 +654,7 @@
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="drAVaz" href="#ders">Vazgeç</a></div>
   </form>
   <form id="drBit" class="card drkart" novalidate hidden>
-   <h2>Dönemi bitir</h2>
+   <h2 class="pt">Dönemi bitir</h2>
    <p>Şimdiki dersler geçmiş dönemlere taşınır, program yeni dönem için boşalır. Notlar ve devamsızlık silinmez.</p>
    <label class="fld">Dönemin adı<input id="drBT" type="text" maxlength="40" autocomplete="off" placeholder="2026 Güz"></label>
    <p id="drBE" class="anerr" role="alert"></p>

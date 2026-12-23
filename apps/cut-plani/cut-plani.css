@@ -18,19 +18,19 @@
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .ex{display:grid;gap:10px;margin-bottom:10px}
 .exh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.exh h3{font-size:22px}.exh .num{font-size:15px;color:var(--mute)}
+.exh .num{font-size:15px;color:var(--mute)}
 .exr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
-.kg input{width:76px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;text-align:right}
+.kg input{width:76px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;text-align:right}
 .sets{display:flex;gap:6px;flex-wrap:wrap}
 .sets button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;font-weight:600;font-size:15px}
 .sets button.done{background:var(--acc);border-color:var(--acc);color:var(--on)}
 /* Set başına tekrar kutuları, set düğmelerinin altında */
 .rpr{margin-top:-4px}
 .rpl{flex:0 0 auto;width:99px;text-align:right;font-size:13px;color:var(--mute)}
-.rps input.rp{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
+.rps input.rp{width:44px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
 .rps input.rp::placeholder{color:var(--mute);opacity:.6}
-.rest{text-align:center;padding:28px 16px}.rest h2{font-size:36px;margin-bottom:8px}
+.rest{text-align:center;padding:28px 16px}.rest h2{font-size:30px;margin-bottom:8px}
 .rest .nextw{margin:14px auto 0;display:block;max-width:100%;font-size:15px}
 .note{font-size:14px;margin:14px 0}
 .wform{display:flex;gap:8px;margin:4px 0 14px}
@@ -59,10 +59,10 @@
 #cut nav a.on{color:var(--acc)}
 #cut nav a.on svg{width:52px;height:28px;padding:3px 0;border-radius:999px;background:var(--acc);color:var(--on)}
 
-.set h3{font-size:22px;margin-bottom:8px}
+.set h3{margin-bottom:8px}
 .pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px}
 .pair span{font-size:14px;color:var(--mute);align-self:center}
-.set input,.set select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.set input,.set select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 .drow{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
 .mrow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:grid;gap:6px}
 .mrow .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
@@ -87,7 +87,7 @@
 .pdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}
 .pday{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:11px;color:var(--mute);overflow:hidden;text-align:center;overflow-wrap:anywhere}
 .pday b{font-size:13px;color:var(--ink)}.pday.on{border-color:var(--acc);background:var(--soft);color:var(--ink)}
-.pw{margin-bottom:10px}.pw h3{font-size:20px}
+.pw{margin-bottom:10px}
 .pw ol{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}
 .pw li span:first-child{overflow-wrap:anywhere}.pw li{font-size:15px}
 .pw li>span{display:inline}.pw li .num{float:right;color:var(--mute);margin-left:8px}
@@ -111,7 +111,6 @@
 /* ---------- Beslenme ---------- */
 .lk.ftoday[hidden]{display:none}
 .fdate{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
-.fdate h2{font-size:32px;text-align:center;flex:1}
 .fdate button{border:0;background:transparent;cursor:pointer}
 .fdate button:disabled{opacity:.3;cursor:default}
 .fsum .frow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
@@ -130,9 +129,8 @@
 .onl li .favc .fsm{flex:1}
 #onerRem{white-space:normal;overflow-wrap:anywhere}
 .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.fph h3{font-size:22px}
-.fin{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px}
-.fsel{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
+.fin{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
+.fsel{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f2 .fld{margin-bottom:8px}
 #fPanel{scroll-margin-top:12px}
@@ -169,7 +167,7 @@
 .airow .aisv:disabled{color:var(--mute);opacity:1}
 .ai4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ai4 label{font-size:12px;color:var(--mute)}
-.ai4 input{width:100%;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px;text-align:right}
+.ai4 input{width:100%;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 6px;text-align:right}
 .fweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;margin-top:10px}
 .fwc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .fwc.on .fwd{color:var(--acc);font-weight:700}
@@ -226,10 +224,10 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .vu h3:focus{outline:none}
 .vugit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .vugit .ghost{min-height:44px;padding:0 4px;font-size:15px}
-.vu h3{font-size:22px;margin:0 0 8px}
+.vu h3{margin:0 0 8px}
 .vuh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .vuh h3{margin:0}
-.vuh input[type=date]{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 8px;font-size:15px}
+.vuh input[type=date]{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px;font-size:15px}
 .uyrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .uyrow .step{grid-template-columns:48px 64px 48px}
 .uyrow .step b{text-align:center;font:700 28px/1 "Barlow Condensed",sans-serif}
@@ -263,7 +261,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .foview img{max-width:100%;max-height:calc(100% - 130px);object-fit:contain;border-radius:8px}
 .foacts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#fff}
 .foacts b{width:100%;text-align:center}
-.foacts .ghost{color:#fff;border-color:rgba(255,255,255,.4);display:inline-flex;align-items:center;text-decoration:none}
+.foacts .ghost{color:#fff;background:none;border-color:rgba(255,255,255,.4);display:inline-flex;align-items:center;text-decoration:none}
 /* Hareketin yeri: Salon / Salon ya da ev / Ev */
 .exh .exn{min-width:0;flex:1}
 .yer{display:inline-block;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:999px;margin-top:4px;white-space:nowrap;background:var(--line);color:var(--mute)}
@@ -333,7 +331,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .wdr li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:14px}
 /* Antrenman geçmişi › kas grupları */
 .ghkas{margin-bottom:12px}
-.ghkas h3{font-size:18px;margin:0 0 4px}
+.ghkas h3{margin:0 0 4px}
 .ghhac{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:130px}.ghhac .fwc{cursor:default}
 /* Dar telefonda "23 Kas" iki satıra bölünüp o haftanın sütununu yukarı kaydırmasın */
 .ghhac .fwd{font-size:11px;white-space:nowrap}

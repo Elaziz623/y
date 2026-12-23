@@ -10,8 +10,6 @@
 #bt select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #bt .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .btm{display:flex;align-items:center;gap:4px;margin:0 0 8px}
-.btm h2{flex:1;font-size:28px;text-align:center}
-.btm h2::first-letter{text-transform:uppercase}
 .btm .round:disabled{opacity:.35}
 .btm .ghost{min-height:40px;padding:0 12px;font-size:15px}
 .btsum p{margin:8px 0 0;font-size:15px}
@@ -29,7 +27,6 @@
 .btqk button{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:600;padding:0 12px}
 .btqm{margin:10px 0 0;font-size:14px}
 .btqm:empty{display:none}
-.bth{font-size:22px;margin:20px 0 8px}
 .btlh{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .btkw{padding:4px 16px}
 .btk{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;font-size:15px}
@@ -56,5 +53,5 @@
 .seg.btt{grid-template-columns:1fr 1fr;margin-bottom:14px}
 .btsl{display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
 .btsl span:nth-child(2){flex:1}
-.btsl input{width:120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;text-align:right}
-#v-btayar h3{font-size:20px;margin:8px 0}
+.btsl input{width:120px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;text-align:right}
+#v-btayar h3{margin:8px 0}

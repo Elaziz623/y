@@ -124,7 +124,7 @@ function renderHafta(){
   const end=hpAdd(P.d,7);
   el.innerHTML=`<p class="mute fsm" style="margin:0 0 10px">${esc(pretty(P.d))} – ${esc(pretty(hpAdd(P.d,6)))}${P.u?' · '+esc(hpUlName(P.u)):''}${P.not?' · '+esc(P.not):''}</p>
     <div class="pdays" role="group" aria-label="Plan günleri">${chips}</div>
-    <div class="card"><h3 style="font-size:22px">${FULL[wd]}${hpSel===i?' (bugün)':''}</h3>${PLAN_OF(wd)?'<p class="mute fsm" style="margin:2px 0 0">Antrenman günü</p>':''}
+    <div class="card"><h3>${FULL[wd]}${hpSel===i?' (bugün)':''}</h3>${PLAN_OF(wd)?'<p class="mute fsm" style="margin:2px 0 0">Antrenman günü</p>':''}
       <ul class="favl" id="hpMeals">${meals}</ul>
       <p class="fcalc num" id="hpTot" style="margin-top:10px">Toplam: ${hpVals(s)}</p>${off?`<p class="mute fsm" style="margin:0">${off}</p>`:''}
       <p class="mute fsm" style="margin:6px 0 0" id="hpAddHint">${isT?'Yediğin öğünü günlüğe ekle; porsiyonu sonra değiştirebilirsin.':'Bu günün öğünlerini o gün günlüğe ekleyebilirsin.'}</p></div>

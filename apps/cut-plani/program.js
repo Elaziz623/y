@@ -157,14 +157,14 @@ function progRender(){
   if(pStep===0){
     el.innerHTML=`<p class="mute" style="margin:0 0 12px">Hazır bir program seç ya da birkaç soruya cevap ver, sana özel hazırlayalım. Sonra istediğin gibi değiştirebilirsin.</p>
       <button class="btn" type="button" data-pstart style="width:100%">Bana özel hazırla (6 soru)</button>
-      <h3 style="font-size:20px;margin:18px 0 8px">Hazır programlar</h3>
+      <h3 class="sh">Hazır programlar</h3>
       <div class="plist">${PRESETS.map((p,i)=>`<button type="button" class="card popt" data-preset="${i}"><b>${esc(p.n)}</b><span class="mute">${esc(p.d)}</span></button>`).join('')}</div>`;
     return;
   }
   if(pStep<=PQ.length){
     const q=PQ[pStep-1],cur=pAns[q.k];
     el.innerHTML=`<div class="pq"><div class="mute fsm">Soru ${pStep} / ${PQ.length}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${pStep/PQ.length*100}%"></i></div>
-      <h3 style="font-size:22px;margin:0 0 10px">${esc(q.q)}</h3>
+      <h3 style="margin:0 0 10px">${esc(q.q)}</h3>
       <div class="plist">${q.multi?`<button type="button" class="card popt${cur.length?'':' on'}" data-pnone aria-pressed="${!cur.length}"><b>Yok</b></button>`:''}${q.o.map(([v,l,d])=>{const on=q.multi?cur.includes(v):cur===v;return `<button type="button" class="card popt${on?' on':''}" data-pv="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d?`<span class="mute">${esc(d)}</span>`:''}</button>`}).join('')}</div>
       <div class="sbar"><button class="ghost" type="button" data-pback>Geri</button>${q.multi?'<button class="btn" type="button" data-pnext style="flex:1">Programı hazırla</button>':''}</div></div>`;
     return;
@@ -174,7 +174,7 @@ function progRender(){
 function progPreview(msg){
   const P=pProg,ids=Object.keys(P.workouts);
   const dayL=[1,2,3,4,5,6,0].map(d=>`<span class="pday${P.days[d]?' on':''}"><b>${SHORT[d]}</b>${P.days[d]?esc(shortN(P.workouts[P.days[d]].n)):'Dinlen'}</span>`).join('');
-  $('pBody').innerHTML=`<h3 style="font-size:22px;margin:0 0 4px">Programın hazır</h3>
+  $('pBody').innerHTML=`<h3 style="margin:0 0 4px">Programın hazır</h3>
     <p class="mute" style="margin:0 0 10px">${pAi?'Yapay zeka düzenledi. ':''}Kontrol et; beğenmezsen sonra Planımı düzenle'den değiştirebilirsin.</p>
     <div class="pdays">${dayL}</div>
     ${ids.map(id=>{const w=P.workouts[id];return `<div class="card pw"><div class="exh"><h3>${esc(w.n)}</h3><span class="mute fsm">${esc(w.s||'')}</span></div><ol>${w.x.map(e=>`<li><span>${esc(e[0])}</span> ${yerTag(e)}<span class="num">${esc(e[1])} × ${esc(e[2])}</span></li>`).join('')}</ol></div>`}).join('')}
