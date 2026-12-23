@@ -961,8 +961,8 @@ function syncWDate(){const t=today(),i=$('wDate');i.max=t;if(!i.value||i.value>t
 function renderWeight(){
   syncWDate();const L=sortedW();
   renderKK(L,C());
-  $('wCsv').hidden=!L.length;
-  if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';drawChart();return}
+  $('wCsv').hidden=$('wLs').hidden=!L.length;
+  if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
@@ -979,9 +979,12 @@ function renderWeight(){
   if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?'Yeni en yüksek kilo: ':'Yeni en düşük kilo: ')+nf(ex.kg)+' kg. Tebrikler!';
   $('wMore').hidden=L.length<=W_KISA;$('wMore').textContent=wAll?'Sadece son '+W_KISA+' tartıyı göster':'Tüm tartıları göster ('+L.length+')';
   $('wList').innerHTML=(wAll?L:L.slice(-W_KISA)).reverse().map(p=>`<li><span>${esc(pretty(p.d))}</span><span>${ex&&ex.d===p.d?`<i class="wlo">${m==='bulk'?'En yüksek':'En düşük'}</i>`:''}<b class="num">${esc(nf(p.kg))} kg</b><button class="x" data-del="${esc(p.d)}" aria-label="Sil">×</button></span></li>`).join('');
-  wWeeks(L,c);aoRender();
+  $('wLsS').textContent=L.length+' tartı'+(ex?' · '+(m==='bulk'?'en yüksek ':'en düşük ')+nf(ex.kg)+' kg':'');
+  wWeeks(L,c);aoRender();wGecUI();
   drawChart();
 }
+/* Geçmiş kartı (kapalı başlıklar): içinde gösterilecek bölüm yoksa gizli */
+function wGecUI(){$('wGec').hidden=['wWk','aoCard','wLs'].every(i=>$(i).hidden)}
 /* Haftalık ortalamalar (sadece gösterim): Pazartesi–Pazar haftalarının tartı ortalaması ve bir önceki haftaya göre değişim.
    Önceki hafta hemen öncekiyse ve hedef türü cut/bulk ise değişim hedef hızındaysa "hedefte" yazar. En çok son 8 hafta. */
 function wMon(d){const [y,m,dd]=d.split('-').map(Number),x=new Date(y,m-1,dd);x.setDate(dd-(x.getDay()+6)%7);return fmt(x)}
@@ -998,6 +1001,7 @@ function wWeeks(L,c){
   }).slice(-8).reverse();
   box.hidden=false;
   $('wWkL').innerHTML=rows.map(r=>`<li><div class="kasr"><span>${esc(agDay(r.k))} haftası <span class="mute">· ${r.n} tartı</span></span><span class="num">${r.ok?'<i class="wlo">Hedefte</i>':''}<b>${esc(nf(r.a))} kg</b>${r.d!=null?` <span class="mute">${esc((r.d>0?'+':r.d<0?'−':'±')+nf(Math.abs(r.d)))}</span>`:''}</span></div></li>`).join('');
+  const r0=rows[0];$('wWkS').textContent=agDay(r0.k)+' haftası '+nf(r0.a)+' kg'+(r0.d!=null?' ('+(r0.d>0?'+':r0.d<0?'−':'±')+nf(Math.abs(r0.d))+')':'');
   const tg=lo!=null&&isFinite(lo)&&isFinite(hi);
   $('wWkT').textContent='Değişim: bir önceki haftanın ortalamasına göre.'+(tg?' Hedef hızın: haftada '+nf(Math.min(Math.abs(lo),Math.abs(hi)))+'–'+nf(Math.max(Math.abs(lo),Math.abs(hi)))+' kg '+(m==='bulk'?'artış.':'kayıp.'):'');
 }
@@ -1026,6 +1030,7 @@ function aoRender(){
   const i=ms.indexOf(aoAy),o=aoStats(aoAy),pv=i>0?aoStats(ms[i-1]):null;
   const [y,m]=aoAy.split('-').map(Number),av=a=>a.reduce((x,z)=>x+z,0)/a.length;
   box.hidden=false;$('aoAy').textContent=new Date(y,m-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  $('aoS').textContent=$('aoAy').textContent+(o.g?' · '+o.g+' antrenman günü':'');
   $('aoPrev').disabled=i<=0;$('aoNext').disabled=i>=ms.length-1;
   const rows=[['Antrenman',o.g?o.g+' gün · '+o.n+' set'+(o.v?' · '+nk(Math.round(o.v))+' kg hacim':''):'Yok']];
   if(o.w.length){const a=av(o.w),d=pv&&pv.w.length?Math.round((a-av(pv.w))*10)/10:null;rows.push(['Tartı ortalaması',nf(a)+' kg · '+o.w.length+' tartı'+(d!=null?' · önceki aya göre '+(d>0?'+':d<0?'−':'±')+nf(Math.abs(d))+' kg':'')])}

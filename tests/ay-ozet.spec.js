@@ -26,6 +26,7 @@ test('veri yoksa gizli; bu ay ve önceki ay, değişim, düğmeler', async ({ pa
   await expect(box).toContainText('80,3 kg · 2 tartı · önceki aya göre −1,2 kg');
   await expect(box).toContainText('2 gün · ort. 2.200 kcal, 150 g protein');
   await expect(page.locator('#aoNext')).toBeDisabled();
+  await page.locator('#aoCard summary').click();
   await page.locator('#aoPrev').click();
   await expect(page.locator('#aoAy')).toHaveText('Kasım 2026');
   await expect(box).toContainText('1 gün · 1 set');

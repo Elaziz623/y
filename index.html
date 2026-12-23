@@ -197,18 +197,20 @@
     <button class="btn" type="button" id="kkUse" hidden style="margin-top:10px;width:100%">Bu aralığı kullan</button>
     <p class="mute fsm" style="margin:8px 0 0">Tahmindir: günlüğe tüm öğünleri ve haftada birkaç tartı yazdıkça doğrulaşır.</p>
   </div>
-  <div class="card vu" id="wWk" hidden>
-    <h3>Haftalık ortalamalar</h3>
-    <ul class="ghl" id="wWkL"></ul>
-    <p class="mute fsm" id="wWkT" style="margin:8px 0 0"></p>
+  <div class="card aclk" id="wGec" hidden>
+    <details class="acl" id="wWk" hidden><summary><b>Haftalık ortalamalar</b><span class="mute" id="wWkS"></span></summary><div class="aclb">
+      <ul class="ghl" id="wWkL"></ul>
+      <p class="mute fsm" id="wWkT" style="margin:8px 0 0"></p>
+    </div></details>
+    <details class="acl" id="aoCard" hidden><summary><b>Aylık özet</b><span class="mute" id="aoS"></span></summary><div class="aclb">
+      <div class="aonav"><button class="ghost" type="button" id="aoPrev" aria-label="Önceki ay">‹</button><b id="aoAy"></b><button class="ghost" type="button" id="aoNext" aria-label="Sonraki ay">›</button></div>
+      <ul class="ghl" id="aoL"></ul>
+    </div></details>
+    <details class="acl" id="wLs" hidden><summary><b>Tartılar</b><span class="mute" id="wLsS"></span></summary><div class="aclb">
+      <ul class="wl" id="wList"></ul>
+      <div class="wlb"><button class="lk" type="button" id="wMore" hidden>Tüm tartıları göster</button><button class="lk" type="button" id="wCsv" hidden>Tartıları indir (Excel)</button></div>
+    </div></details>
   </div>
-  <div class="card vu" id="aoCard" hidden>
-    <div class="ghh"><h3 style="margin:0">Aylık özet</h3><span class="aonav"><button class="ghost" type="button" id="aoPrev" aria-label="Önceki ay">‹</button><b id="aoAy"></b><button class="ghost" type="button" id="aoNext" aria-label="Sonraki ay">›</button></span></div>
-    <ul class="ghl" id="aoL"></ul>
-  </div>
-  <ul class="wl" id="wList"></ul>
-  <button class="ghost" type="button" id="wMore" hidden style="margin-top:10px">Tüm tartıları göster</button>
-  <button class="ghost" type="button" id="wCsv" hidden style="margin-top:10px">Tartıları indir (Excel)</button>
   <p class="note mute">Her sabah tuvaletten sonra, aç karnına tartıl. Karar tek güne değil, haftalık ortalamaya göre.</p>
   <div class="card vu" id="uyCard">
     <div class="vuh"><h3>Uyku</h3><input id="uyDate" type="date" aria-label="Uyku tarihi"></div>
@@ -230,6 +232,7 @@
     <div class="stats" id="olSt" hidden></div>
     <p class="mute fsm" id="olBH" hidden></p>
     <ul class="wl" id="olList"></ul>
+    <button class="lk" type="button" id="olMore" hidden style="margin-top:10px"></button>
     <p class="mute fsm" style="margin:10px 0 0">Haftada bir, sabah aç karnına ölç. Bel: göbek hizasından, nefes verince. Kol: en kalın yerinden, kasmadan.</p>
   </div>
   <div class="card vu" id="foCard">

@@ -95,6 +95,7 @@ test.describe('Parça bazlı kayıt', () => {
     const t = await todayOf(page);
     await expect.poll(async () => ((await docs(page))[DOC] || { w: {} }).w[t]).toBe(80);
     await page.evaluate(p => window.__fb.put(p, { w: { '2026-01-01': 90 } }, true), DOC);
+    await page.click('#wLs summary');
     await page.locator(`#wList [data-del="${t}"]`).click();
     await expect.poll(async () => t in (await docs(page))[DOC].w).toBe(false);
     expect((await docs(page))[DOC].w['2026-01-01']).toBe(90);
