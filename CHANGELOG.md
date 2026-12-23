@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.131.0 — 2026-12-23
+- Y Fit › Antrenman geçmişi: 12 haftalık küçük kareler yerine ay takvimi; günler büyük, önceki aylara gidilebiliyor.
+- Y Fit › Antrenman geçmişi kısaldı: bu hafta, seri ve son 4 hafta üstte üç kutuda; kas grupları, haftalık hacim ve rekorlar kapalı başlıklar altında, özetleri açmadan görünür.
+- Henüz antrenman yoksa "Bugünün antrenmanını aç" düğmesi var.
+
 ## 1.130.0 — 2026-12-23
 - İlk açılış: hiç kayıt yokken ana menüde "Hoş geldin" kartı; "Bugün" kartında sadece kullandığın uygulamaların satırları var.
 - Y Fit: örnek planda "Programımı hazırla" düğmesi; boş kilo ve kalori grafikleri kayıt girilene kadar gizli.
