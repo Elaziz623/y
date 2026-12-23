@@ -15,7 +15,7 @@ const ACILAN = {
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
   'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
-  'ders+ders': ['ders', '#drK .drk']
+  'ders+ders': ['ders', '#drK .drk'], 'ders+gecmis': ['ders', '#drGec summary'], 'drform+saat': ['drform', '#drFSA']
 };
 const YUKSEKLIK = 760;
 
@@ -53,9 +53,9 @@ function ornekVeri(simdi) {
   }
   docs[kok + 'ders'] = { v: 1, t: 1, cfg: JSON.stringify({ ns: { k: 5, i: 10, g: 6 } }),
     d: J({ d1: { n: 'Matematik II', c: 1, s: [[1, '09:00', '10:45', 'A201'], [3, '09:00', '10:45', 'A201']], hk: 12, kr: 6, og: 'Prof. Hodžić' }, d2: { n: 'Uzun adlı bir ders: Yapı malzemeleri ve laboratuvar uygulamaları', c: 2, s: [[1, '11:00', '12:45', 'Laboratuvar 3, zemin kat'], [2, '14:00', '15:30'], [4, '14:00', '15:30']], hk: 6, kr: 5 },
-      d3: { n: 'Statik', c: 3, s: [[2, '09:00', '11:45', 'B12'], [5, '10:00', '11:45', 'B12']], hk: 4, kr: 4 }, d4: { n: 'İngilizce', c: 5, s: [[3, '12:00', '13:30']] } }),
+      d3: { n: 'Statik', c: 3, s: [[2, '09:00', '11:45', 'B12'], [5, '10:00', '11:45', 'B12']], hk: 4, kr: 4 }, d4: { n: 'İngilizce', c: 5, s: [[3, '12:00', '13:30', '', 0, 1], [3, '12:00', '13:30', 'C3', 0, 2]] }, d5: { n: 'Fizik I', kr: 6, p: '2026 Bahar' }, d6: { n: 'Kimya', c: 2, kr: 4, p: '2026 Bahar' } }),
     y: J({ y1: { d: 'd1', g: gun(-9), k: 2, s: '09:00' }, y2: { d: 'd1', g: gun(-20), k: 2, n: 'Hastaydım' }, y3: { d: 'd3', g: gun(-5), k: 3 }, y4: { d: 'd3', g: gun(-12), k: 3 } }),
-    n: J({ n1: { d: 'd1', a: 'Vize', p: 7.5, w: 40, c: 1 }, n2: { d: 'd1', a: 'Ödev', p: 9, w: 10, c: 2 }, n3: { d: 'd3', a: 'Vize', p: 5.5, w: 40, c: 3 }, n4: { d: 'd2', a: 'Kısa sınav', p: 8, c: 4 } }) };
+    n: J({ n1: { d: 'd1', a: 'Vize', p: 7.5, w: 40, c: 1 }, n2: { d: 'd1', a: 'Ödev', p: 9, w: 10, c: 2 }, n3: { d: 'd3', a: 'Vize', p: 5.5, w: 40, c: 3 }, n4: { d: 'd2', a: 'Kısa sınav', p: 8, c: 4 }, n5: { d: 'd5', a: 'Final', p: 8, c: 5 }, n6: { d: 'd6', a: 'Final', p: 7, c: 6 } }) };
   return docs;
 }
 
