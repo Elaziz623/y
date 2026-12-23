@@ -400,16 +400,33 @@ window.addEventListener('hashchange',()=>{
 
 /* ---------- Liste ve arama ---------- */
 /* Liste 4 ayla (en çok 150 satır) başlar; "Daha ileri" her dokunuşta 4 ay / 150 satır ekler (aramada sadece satır sınırı) */
-let tkLstM=1;
+let tkLstM=1,tkLstAll=false;
+/* Tekrarlanan etkinlik listeyi doldurmasın: önümüzdeki 7 günün hepsi, ondan sonra en az sıradaki 2 günü tamamlayacak kadar;
+   aramada bugünden önceki son 2 günü de. Gerisi "Tüm tekrarlar" (tkLstAll) ile. Dönüş: o başlangıç gününü göster/gizle. */
+function tkLstPick(e,t,past){
+  if(!e.r)return ()=>true;
+  const tn=tkN(t),eski=[];let son=null,n=0;
+  if(past)for(let k=1;k<=730&&eski.length<2;k++){const d=tkS(tn-k);if(tkOcc(e,d)===d)eski.push(d)}
+  if(past&&eski.length<2){const o=tkOcc(e,tkS(tn-730));if(o)eski.push(o)} /* aramanın ilk gününde sürmekte olan */
+  return o=>{
+    if(o<t)return !past||eski.includes(o); /* aramasız listede: önceden başlayıp bugün süren */
+    if(o!==son){son=o;n++}
+    return tkN(o)<tn+7||n<=2;
+  };
+}
 function tkRenderList(){
   const q=$('tkQ').value.trim().toLocaleLowerCase('tr-TR'),t=today(),tn=tkN(t),cap=150*tkLstM;
-  const from=q?tn-730:tn,to=q?tn+730:tn+120*tkLstM,out=[];let n=0,k=from;
+  const from=q?tn-730:tn,to=q?tn+730:tn+120*tkLstM,out=[];let n=0,k=from,gizli=false;
   const match=e=>!q||[e.n,e.yer,e.not].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q));
-  const evs=Object.entries(TK).filter(([,e])=>match(e)),anD=typeof anByDay==='function'?anByDay(q):{};
+  const evs=Object.entries(TK).filter(([,e])=>match(e)).map(([id,e])=>[id,e,tkLstPick(e,t,!!q)]),anD=typeof anByDay==='function'?anByDay(q):{};
   for(;k<=to&&n<cap;k++){
     const d=tkS(k),hol=q?'':tkHolOf(d),items=[];
     /* Çok günlü etkinlik sadece başladığı gün (ya da listenin ilk günü) görünür */
-    for(const [id,e] of evs){const o=tkOcc(e,d);if(o&&(o===d||k===from))items.push({id,e,o})}
+    for(const [id,e,goster] of evs){
+      const o=tkOcc(e,d);if(!o||(o!==d&&k!==from))continue;
+      if(!goster(o)){gizli=true;if(!tkLstAll)continue}
+      items.push({id,e,o});
+    }
     /* Y Anımsatıcı: o günün açık anımsatıcıları (bugünden önceki gecikmişler listenin ilk gününde) */
     /* Gecikmişler: en yeni 20 tanesi, gerisi sayı olarak */
     let late=k===tn&&!q?Object.keys(anD).filter(x=>x<t).sort().reverse().flatMap(x=>anD[x]):[],lateMore=Math.max(0,late.length-20);
@@ -426,13 +443,15 @@ function tkRenderList(){
   const ay=4*tkLstM;
   $('tkLst').innerHTML=out.length?out.join(''):`<p class="mute tkempty">${q?'Eşleşen etkinlik yok.':'Önümüzdeki '+ay+' ayda etkinlik yok.'}</p>`;
   $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki '+ay+' ay';
+  $('tkLstR').hidden=!gizli;$('tkLstR').textContent=tkLstAll?'Tekrarları kısalt':'Tüm tekrarlar';
   /* Sınır dolduysa (k sona varmadı) ya da aramasızken 2 yıla kadar */
   const more=k<=to||(!q&&tkLstM<6);
   $('tkLstMore').hidden=!more;$('tkLstMore').textContent=q||k<=to?'Daha fazla göster':'Sonraki 4 ayı göster';
 }
 $('tkQ').addEventListener('input',()=>{tkLstM=1;tkRenderList()});
+$('tkLstR').addEventListener('click',()=>{tkLstAll=!tkLstAll;tkRenderList()});
 $('tkLstMore').addEventListener('click',()=>{tkLstM++;tkRenderList()});
-window.addEventListener('hashchange',()=>{if(location.hash!=='#tkliste'&&location.hash!=='#etkinlik')tkLstM=1});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#tkliste'&&location.hash!=='#etkinlik'){tkLstM=1;tkLstAll=false}});
 $('tkLst').addEventListener('click',e=>{
   const c=e.target.closest('[data-tkck]');
   if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}

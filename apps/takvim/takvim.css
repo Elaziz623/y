@@ -48,6 +48,8 @@
 .tkempty{margin:0 0 8px;font-size:15px}
 .tklh{font-size:20px;margin:16px 0 6px}.tklh::first-letter{text-transform:uppercase}
 .tklh.past{color:var(--mute)}
+.tklt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tklt p{font-size:14px;margin:0 0 4px}.tklt .link{flex:none;font-size:14px}.tklt .link[hidden]{display:none}
 .tkq{margin:4px 0 10px}
 .tkq input{min-height:48px}
 .tkfit{margin-top:12px;padding:12px 16px}
