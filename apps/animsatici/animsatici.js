@@ -404,7 +404,7 @@ $('anQF').addEventListener('submit',e=>{
 
 /* ---------- Anımsatıcı formu ---------- */
 function anSubsUI(){
-  $('anSubL').innerHTML=anSubs.map((s,i)=>`<div class="ansub"><input type="checkbox" data-ansc="${i}" ${s[1]?'checked':''} aria-label="Yapıldı"><input type="text" data-anst="${i}" value="${esc(s[0])}" maxlength="120" aria-label="Alt görev"><button type="button" class="round" data-ansx="${i}" aria-label="Alt görevi sil"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
+  $('anSubL').innerHTML=anSubs.map((s,i)=>`<div class="ansub"><input type="checkbox" data-ansc="${i}" ${s[1]?'checked':''} aria-label="Yapıldı"><input type="text" data-anst="${i}" value="${esc(s[0])}" maxlength="120" aria-label="Alt görev"><button type="button" class="x" data-ansx="${i}" aria-label="Alt görevi sil">×</button></div>`).join('');
   $('anSubF').hidden=anSubs.length>=AN_SUBMAX;
 }
 $('anSubL').addEventListener('change',e=>{const c=e.target.closest('[data-ansc]');if(c&&anSubs[+c.dataset.ansc])anSubs[+c.dataset.ansc][1]=c.checked?1:0});

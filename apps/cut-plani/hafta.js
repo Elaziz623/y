@@ -91,7 +91,7 @@ function renderHafta(){
     el.innerHTML=`<div class="card">
       <p style="margin:0 0 8px">${redo?'Yeni bir plan hazırlanınca şimdiki plan ve market listesi silinir. Bu dönemde son yeniden hazırlama hakkın bu.':(P&&P.g?'Önceki planının süresi doldu. ':'')+'Hedeflerine göre 7 günlük menü ve market listesi hazırlayalım. Ürünler seçtiğin ülkenin marketlerinde bulunanlardan seçilir.'}</p>
       <p class="fcalc num" id="hpGoal">Hedef: ${esc(hpGoals(c))}</p>
-      <a class="fsub" href="#ayarlar">Hedefleri değiştir</a>
+      <a class="lk" href="#ayarlar">Hedefleri değiştir</a>
       <label class="fld" style="margin-top:12px">Hangi ülkede alışveriş yapıyorsun?<select id="hpUl" class="fsel" style="display:block;width:100%;margin-top:4px">${HP_UL.map(([k,l])=>`<option value="${k}"${k===d.ul?' selected':''}>${l}</option>`).join('')}<option value="x"${HP_UL.some(u=>u[0]===d.ul)?'':' selected'}>Başka ülke…</option></select></label>
       <label class="fld" id="hpUlX"${HP_UL.some(u=>u[0]===d.ul)?' hidden':''}>Ülke adı<input id="hpUlT" maxlength="40" autocomplete="off" value="${HP_UL.some(u=>u[0]===d.ul)?'':esc(d.ul)}" placeholder="Örn. İsviçre"></label>
       <h4 class="hpg" style="margin:4px 0 8px">Yaşam koşulların</h4>

@@ -31,7 +31,6 @@
 .btqm:empty{display:none}
 .bth{font-size:22px;margin:20px 0 8px}
 .btlh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.btlh .link{padding:0}
 .btkw{padding:4px 16px}
 .btk{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;font-size:15px}
 .btk:last-child{border-bottom:0}

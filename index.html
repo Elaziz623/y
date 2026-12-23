@@ -246,7 +246,7 @@
 </section>
 <section id="v-menu" class="view" aria-label="Beslenme">
   <div class="fdate"><button class="round" id="fPrev" type="button" aria-label="Önceki gün"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fpick"><h2 id="fDay">Bugün</h2><input id="fPick" type="date" aria-label="Gün seç"></div><button class="round" id="fNext" type="button" aria-label="Sonraki gün"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <button class="link ftoday" type="button" id="fToday" hidden>Bugüne dön</button>
+  <button class="lk ftoday" type="button" id="fToday" hidden>Bugüne dön</button>
   <div class="card fsum">
     <div class="frow"><span>Kalori</span><b class="num" id="fK"></b></div>
     <div class="bar"><i id="fKb"></i></div>
@@ -257,7 +257,7 @@
     <div id="fMac"></div>
     <div class="fsub mute" id="fCF" style="margin-top:8px"></div>
     <div class="fsub mute" id="fPct" hidden></div>
-    <a class="fsub" id="fMacGo" href="#hedef" hidden>Yağ ve karbonhidrat hedefi ekle</a>
+    <a class="lk" id="fMacGo" href="#hedef" hidden>Yağ ve karbonhidrat hedefi ekle</a>
   </div>
   <div class="card su" id="suCard">
     <div class="frow"><span>Su</span><b class="num" id="suN"></b></div>
@@ -395,13 +395,13 @@
   <div id="tkList"></div>
   <form id="tkQF" class="anqf tkqf"><input id="tkQI" type="text" maxlength="120" autocomplete="off" placeholder="Hızlı ekle: ör. cuma 18:00 dişçi" aria-label="Hızlı etkinlik ekle"><button class="btn" type="submit">Ekle</button></form>
   <p id="tkQM" class="mute tknote" role="status"></p>
-  <div class="tkadds"><button class="link" type="button" id="tkEvAdd">+ Etkinlik ekle</button><button class="link" type="button" id="tkAnAdd" hidden>+ Anımsatıcı ekle</button></div>
+  <div class="tkadds"><button class="lk" type="button" id="tkEvAdd">+ Etkinlik ekle</button><button class="lk" type="button" id="tkAnAdd" hidden>+ Anımsatıcı ekle</button></div>
   <div class="card tkfit" id="tkAn" hidden><h3>Anımsatıcılar</h3><div id="tkAnL"></div></div>
   <div class="card tkfit" id="tkFit" hidden><h3>Y Fit</h3><div id="tkFitL"></div></div>
 </section>
 <section id="v-tkliste" class="view" aria-label="Liste ve arama">
   <label class="fld tkq">Ara<input id="tkQ" type="search" autocomplete="off" placeholder="Başlık, konum ya da not"></label>
-  <div class="tklt"><p id="tkLstH" class="mute"></p><button class="link" type="button" id="tkLstR" hidden></button></div>
+  <div class="tklt"><p id="tkLstH" class="mute"></p><button class="lk" type="button" id="tkLstR" hidden></button></div>
   <div id="tkLst"></div>
   <button class="ghost" type="button" id="tkLstMore" hidden style="margin-top:10px;width:100%">Daha ileri tarihleri göster</button>
 </section>
@@ -489,7 +489,7 @@
   <p id="anQM" class="mute tknote" role="status"></p>
   <label class="ansort mute" id="anSortW" hidden>Sırala<select id="anSort" ><option value="">Tarih</option><option value="p">Öncelik</option><option value="n">Ad</option><option value="c">Eklenme</option></select></label>
   <div id="anL"></div>
-  <button class="link andt" type="button" id="anDoneT" hidden></button>
+  <button class="lk andt" type="button" id="anDoneT" hidden></button>
   <button class="ghost tkdel" type="button" id="anClr" hidden>Tamamlananların hepsini sil</button>
 </section>
 <section id="v-anform" class="view" aria-label="Anımsatıcı">
@@ -499,7 +499,7 @@
    <label class="fld">Not<textarea id="anNot" rows="2" maxlength="1000"></textarea></label>
    <div class="tk2"><label class="fld">Gün<input id="anD" type="date"></label><label class="fld">Saat<input id="anS" type="time"></label></div>
    <div class="seg anqd" id="anQD" role="group" aria-label="Hızlı gün seç"><button type="button" data-qd="0">Bugün</button><button type="button" data-qd="1">Yarın</button><button type="button" data-qd="hs">Hafta sonu</button><button type="button" data-qd="ph">Haftaya</button></div>
-   <button class="link andx" type="button" id="anDX" hidden>Günü ve saati kaldır</button>
+   <button class="lk andx" type="button" id="anDX" hidden>Günü ve saati kaldır</button>
    <p id="anRemNote" class="mute tknote" hidden>Saat seçmezsen o gün 09:00'da hatırlatır. Bildirim Y açıkken gelir; kapalıyken de gelsin istersen <b>Telefon takvimine ekle</b>'ye dokun.</p>
    <label class="fld">Tekrar<select id="anR"><option value="">Tekrarlanmaz</option><option value="g">Her gün</option><option value="hi">Hafta içi her gün</option><option value="h">Her hafta</option><option value="a">Her ay</option><option value="y">Her yıl</option></select></label>
    <div id="anRepW" class="tkrep" hidden>
@@ -550,7 +550,7 @@
    <p class="btqm" id="btQM" role="status"></p>
   </form>
   <div id="btKW" hidden><h3 class="bth">Kategoriler</h3><div class="card btkw" id="btK"></div></div>
-  <div class="btlh"><h3 class="bth" id="btLH">Kayıtlar</h3><button class="link" type="button" id="btKX" hidden>Tümünü göster</button></div>
+  <div class="btlh"><h3 class="bth" id="btLH">Kayıtlar</h3><button class="lk" type="button" id="btKX" hidden>Tümünü göster</button></div>
   <div id="btL"></div>
 </section>
 <section id="v-btform" class="view" aria-label="Bütçe kaydı">

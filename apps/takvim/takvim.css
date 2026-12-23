@@ -49,7 +49,7 @@
 .tklh{font-size:20px;margin:16px 0 6px}.tklh::first-letter{text-transform:uppercase}
 .tklh.past{color:var(--mute)}
 .tklt{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.tklt p{font-size:14px;margin:0 0 4px}.tklt .link{flex:none;font-size:14px}.tklt .link[hidden]{display:none}
+.tklt p{font-size:14px;margin:0 0 4px}.tklt .lk{flex:none}
 .tkq{margin:4px 0 10px}
 .tkq input{min-height:48px}
 .tkfit{margin-top:12px;padding:12px 16px}
@@ -126,7 +126,7 @@ body.tknoscroll{overflow:hidden}
 .wtkr{display:flex;gap:10px;align-items:baseline;min-height:28px;border-left:4px solid var(--c,var(--line));padding-left:8px;margin-top:6px}
 .wtkr .tm{flex:0 0 auto;font-size:13px;color:var(--mute);min-width:60px}
 .wtkr b{font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tkadds{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}.tkadds .link{padding:10px 2px}
+.tkadds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 
 /* Hızlı etkinlik */
 .tkqf{margin-top:12px}

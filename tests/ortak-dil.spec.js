@@ -16,7 +16,7 @@ test('seçim kutusu, yazı alanı ve düğmeler aynı yazı tipinde', async ({ p
 
 test('yazı içindeki bağlantı uygulamanın renginde', async ({ page }) => {
   await page.goto('/#hafta');
-  const b = page.locator('#v-hafta a.fsub', { hasText: 'Hedefleri değiştir' });
+  const b = page.locator('#v-hafta a.lk', { hasText: 'Hedefleri değiştir' });
   await expect(b).toBeVisible();
   expect(await b.evaluate(e => getComputedStyle(e).color)).toBe('rgb(109, 40, 217)');
 });
