@@ -56,6 +56,8 @@ const drNot=v=>v.h||drYaz(v.p);
 /* Şimdiki derste kendi sistemi sadece notu varken ve not aralığı ayardakinden farklıyken geçerlidir (geçme notu ayardan değişebilsin) */
 const drAralik=(a,b)=>!!a&&!!b&&a.k===b.k&&a.i===b.i;
 const drNsOf=id=>{const x=DR.d[id];return x&&x.ns&&(x.p||drOf('n',id).length&&!drAralik(x.ns,drCfg.ns))?x.ns:drCfg.ns};
+/* Dersin bütün notları bu sistemde de aynı anlama geliyor mu: sayılar aralıkta, harfler aynı sayıda */
+const drUyar=(id,ns)=>drOf('n',id).every(([,v])=>v.p>=Math.min(ns.k,ns.i)&&v.p<=Math.max(ns.k,ns.i)&&(!v.h||(ns.h||[]).some(h=>h[0]===v.h&&h[1]===v.p)));
 
 /* ---------- Veri ---------- */
 const drMetin=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
@@ -133,9 +135,9 @@ function drYolla(o){
   const p=drRef.set(Object.assign({v:1,t:Date.now()},o),{merge:true});drSt();
   return p.then(()=>{if(drFail){drFail=false;drSt()}return true},()=>{drFail=true;drSt();return false});
 }
-/* Kayıtları yaz (x) ya da sil (null): ch = {d:{id:x|null}, y:{…}, n:{…}}, hepsi tek seferde */
-function drPut(ch){
-  const w={};
+/* Kayıtları yaz (x) ya da sil (null): ch = {d:{id:x|null}, y:{…}, n:{…}}, hepsi tek seferde; ek = aynı yazmaya giren başka alan (cfg) */
+function drPut(ch,ek){
+  const w=Object.assign({},ek);
   for(const m of Object.keys(ch))for(const [id,x] of Object.entries(ch[m])){
     w[m]=w[m]||{};
     if(x){DR[m][id]=x;drRaw[m][id]=w[m][id]=JSON.stringify(x)}
@@ -300,7 +302,10 @@ function drRenderDers(){
   const n=drOf('n',drId).sort((a,b)=>(a[1].c||0)-(b[1].c||0)),o=drOrt(drId),g=o&&drGecer(o.o,drNsOf(drId)),ger=drGerek(drId);
   $('drNO').innerHTML=(o?`<span class="drbig num${g===false?' drover':''}">${drYaz(o.o)}</span><small class="mute">ortalama${o.tam?` · girilen sınavlar %${drYaz(o.w)}`:''}${g===null?'':g?' · geçiyorsun':' · geçme notunun altında'}</small>`:'<small class="mute">Not eklenmemiş.</small>')+(ger?`<p>${esc(ger)}</p>`:'')+(o&&o.tam&&o.w>100?'<p class="drover">Yüzdelerin toplamı 100\'den fazla.</p>':'');
   $('drNL').innerHTML=n.map(([id,v])=>`<div class="drs"><span><b>${esc(v.a)}</b>${v.w?`<small class="mute">%${drYaz(v.w)}</small>`:''}</span><b class="num">${esc(drNot(v))}</b><button type="button" class="x" data-drns="${esc(id)}" aria-label="${esc(v.a)} notunu sil">×</button></div>`).join('');
-  const ns=drNsOf(drId);$('drNsY').hidden=!!ns;$('drNF').hidden=!ns;
+  const ns=drNsOf(drId),ayri=!x.p&&ns&&drCfg.ns&&ns!==drCfg.ns;$('drNsY').hidden=!!ns;
+  /* Şimdiki ders eski sisteminde kaldıysa söyle; notları ayardakine de uyuyorsa geçiş sun */
+  $('drNsE').hidden=!ayri;if(ayri){$('drNsT').textContent=`Bu ders ${drYaz(ns.k)}–${drYaz(ns.i)} not sisteminde, ayardaki ${drYaz(drCfg.ns.k)}–${drYaz(drCfg.ns.i)}.`;$('drNsB').hidden=!drUyar(drId,drCfg.ns)}
+$('drNF').hidden=!ns;
   if(ns){$('drNPL').textContent=ns.h?'Not (harf ya da sayı)':`Not (${drYaz(ns.k)}–${drYaz(ns.i)})`;$('drNP').inputMode=ns.h?'text':'decimal'}
 }
 function drOpenDers(){
@@ -329,6 +334,10 @@ $('drYL').addEventListener('click',e=>{
   if(e.target.closest('[data-drtum]')){drTumu=true;drRenderDers();return}
   const b=e.target.closest('[data-drys]'),id=b&&b.dataset.drys,y=id&&DR.y[id];if(!y)return;
   drPut({y:{[id]:null}});undoBar('Devamsızlık silindi',()=>drPut({y:{[id]:y}}));
+});
+$('drNsB').addEventListener('click',()=>{
+  const id=drId,x=DR.d[id];if(!drRef||!x)return;
+  const y=Object.assign({},x);delete y.ns;drPut({d:{[id]:y}});undoBar('Not sistemi değişti: '+x.n,()=>drPut({d:{[id]:x}}));
 });
 $('drNF').addEventListener('submit',e=>{
   e.preventDefault();const ns=drNsOf(drId);if(!drRef||!DR.d[drId]||!ns)return;
@@ -436,11 +445,11 @@ $('drSet').addEventListener('submit',e=>{
   const h=drHarfOku($('drAH').value);
   if(!h||h.some(x=>x[1]<Math.min(k,i)||x[1]>Math.max(k,i)))return er('Harfleri "AA=4 BA=3,5" gibi, aralarında boşlukla yaz. Sayılar en kötü ve en iyi notun arasında olmalı.');
   const ns={k,i};if(g!==null)ns.g=g;if(h.length)ns.h=h;
-  /* Yeni aralığa sığmayan notu olan ders eski sisteminde kalır (100 üzerinden 45, 4 üzerinden sayılmasın) */
-  const kal={},dis=v=>v.p<Math.min(k,i)||v.p>Math.max(k,i);
-  for(const [id,x] of drSirali()){const e=drNsOf(id);if(e&&!drAralik(e,ns)&&drOf('n',id).some(([,v])=>dis(v)))kal[id]=Object.assign({},x,{ns:e})}
-  if(Object.keys(kal).length)drPut({d:kal});
-  drBitti=true;drCfg=Object.assign({},drCfg,{ns});drCfgRaw=JSON.stringify(drCfg);drYolla({cfg:drCfgRaw});
+  /* Notu yeni sisteme uymayan ders eskisinde kalır (100 üzerinden 45, 4 üzerinden; harfli AA, 100 üzerinden sayılmasın).
+     Ders ve ayar tek yazmada gider: biri yazılıp öbürü kalırsa notlar yanlış okunurdu. */
+  const d={};
+  for(const [id,x] of drSirali()){const e=drNsOf(id);if(e&&!drAralik(e,ns)&&!drUyar(id,ns))d[id]=Object.assign({},x,{ns:e})}
+  drBitti=true;drCfg=Object.assign({},drCfg,{ns});drCfgRaw=JSON.stringify(drCfg);drPut({d},{cfg:drCfgRaw});
   navDone(navFrom==='drders'?'drders':'ders');
 });
 

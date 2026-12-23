@@ -343,11 +343,39 @@ test.describe('dolu hesap', () => {
     await page.goto('/#ders');
     await sec('0', '6', '3'); // Matematik 5,5 sığar, Statik 9 sığmaz
     expect(await page.evaluate(() => [drNsOf('mat').i, drNsOf('sta').i, DR.d.mat.ns])).toEqual([6, 10, undefined]);
+    // Eski sisteminde kalan ders bunu söyler; notu ayardakine uyunca düğmeyle geçer
+    await page.click('#drK .drk >> text=Statik');
+    await expect(page.locator('#drNsT')).toHaveText('Bu ders 5–10 not sisteminde, ayardaki 0–6.');
+    await expect(page.locator('#drNsB')).toBeHidden();
+    await page.goto('/#ders');
+    await sec('0', '10', '5');
+    await page.click('#drK .drk >> text=Statik');
+    await page.click('#drNsB');
+    await expect(page.locator('#drNsE')).toBeHidden();
+    expect((await oku(page, 'd')).sta.ns).toBeUndefined();
+    await page.goto('/#ders');
+    await sec('0', '6', '3');
     await page.goto('/#drayar');
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
     const d = await oku(page, 'd');
     expect([d.mat.ns.i, d.sta.ns.i]).toEqual([6, 10]);
+  });
+
+  test('harfli notu olan ders daha geniş aralığa geçince harfli sistemde kalır', async ({ page }) => {
+    await page.goto('/#ders');
+    await expect(page.locator('#drK .drk')).toHaveCount(2);
+    await page.evaluate(() => { const n = Object.keys(DR.n), sil = Object.fromEntries(n.map(i => [i, null])); drCfg = { ns: { k: 0, i: 4, g: 2, h: [['AA', 4], ['BA', 3.5]] } }; drPut({ n: { ...sil, h1: { d: 'mat', a: 'Vize', p: 4, h: 'AA' } } }, { cfg: JSON.stringify(drCfg) }); });
+    await page.goto('/#drayar');
+    await page.fill('#drAK', '0');
+    await page.fill('#drAI', '100');
+    await page.fill('#drAG', '50');
+    await page.fill('#drAH', '');
+    await page.click('#drSet button[type=submit]');
+    await expect(page).toHaveURL(/#ders$/);
+    expect((await oku(page, 'd')).mat.ns.i).toBe(4);
+    await page.click('#drK .drk >> text=Matematik');
+    await expect(page.locator('#drNO')).toContainText('geçiyorsun');
   });
 
   test('sistem seçilmeden biten döneme not girilince sistem derse yazılır', async ({ page }) => {
