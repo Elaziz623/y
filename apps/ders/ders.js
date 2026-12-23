@@ -53,7 +53,9 @@ const drHarfYaz=h=>(h||[]).map(([a,v])=>a+'='+drYaz(v)).join(' ');
 /* Notun yazılışı: girilen harf, yoksa sayı */
 const drNot=v=>v.h||drYaz(v.p);
 /* Dersin not sistemi: biten dönemin dersi, dönem biterken geçerli olanı saklar (ayar değişse de notları doğru okunur) */
-const drNsOf=id=>{const x=DR.d[id];return x&&x.ns&&(x.p||drOf('n',id).length)?x.ns:drCfg.ns};
+/* Şimdiki derste kendi sistemi sadece notu varken ve not aralığı ayardakinden farklıyken geçerlidir (geçme notu ayardan değişebilsin) */
+const drAralik=(a,b)=>!!a&&!!b&&a.k===b.k&&a.i===b.i;
+const drNsOf=id=>{const x=DR.d[id];return x&&x.ns&&(x.p||drOf('n',id).length&&!drAralik(x.ns,drCfg.ns))?x.ns:drCfg.ns};
 
 /* ---------- Veri ---------- */
 const drMetin=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
@@ -400,7 +402,7 @@ $('drForm').addEventListener('submit',e=>{
   if(kr!==null&&!(kr>0&&kr<=999))return er('Kredi için geçerli bir sayı yaz. Örnek: 6');
   const d=old?'':drDolu('d');if(d)return er(d);
   const p=$('drFP').value.trim();
-  const x=drClean.d({n,c:drRenk,s:slot,hk,kr,og:$('drFO').value,p,ns:old&&old.ns||p&&(old?drNsOf(drId):drCfg.ns)}),id=old?drId:tkNewId();
+  const x=drClean.d({n,c:drRenk,s:slot,hk,kr,og:$('drFO').value,p,ns:p?old&&old.p&&old.ns||(old?drNsOf(drId):drCfg.ns):old&&old.ns}),id=old?drId:tkNewId();
   drBitti=true;
   /* Reddedilirse yazılanlar kaybolmasın: yeni ders formu bunlarla dolu açılır */
   drTaslak=null;drPut({d:{[id]:x}}).then(ok=>{if(!ok&&!old&&drRef)drTaslak=x});
@@ -434,6 +436,10 @@ $('drSet').addEventListener('submit',e=>{
   const h=drHarfOku($('drAH').value);
   if(!h||h.some(x=>x[1]<Math.min(k,i)||x[1]>Math.max(k,i)))return er('Harfleri "AA=4 BA=3,5" gibi, aralarında boşlukla yaz. Sayılar en kötü ve en iyi notun arasında olmalı.');
   const ns={k,i};if(g!==null)ns.g=g;if(h.length)ns.h=h;
+  /* Yeni aralığa sığmayan notu olan ders eski sisteminde kalır (100 üzerinden 45, 4 üzerinden sayılmasın) */
+  const kal={},dis=v=>v.p<Math.min(k,i)||v.p>Math.max(k,i);
+  for(const [id,x] of drSirali()){const e=drNsOf(id);if(e&&!drAralik(e,ns)&&drOf('n',id).some(([,v])=>dis(v)))kal[id]=Object.assign({},x,{ns:e})}
+  if(Object.keys(kal).length)drPut({d:kal});
   drBitti=true;drCfg=Object.assign({},drCfg,{ns});drCfgRaw=JSON.stringify(drCfg);drYolla({cfg:drCfgRaw});
   navDone(navFrom==='drders'?'drders':'ders');
 });

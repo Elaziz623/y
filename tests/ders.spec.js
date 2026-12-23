@@ -286,11 +286,12 @@ test.describe('dolu hesap', () => {
     await page.fill('#drAH', 'A+=4 A=4 B=3');
     await page.click('#drSet button[type=submit]');
     await page.goto('/#ders');
-    await page.click('#drK .drk >> text=Statik');
+    await page.click('#drK .drk >> text=Matematik');
     await page.fill('#drNA', 'Final');
     await page.fill('#drNP', 'A');
     await page.click('#drNF button');
     await expect(page.locator('#drNL .drs b.num').last()).toHaveText('A');
+    await page.locator('#drNL .x').last().click();
     // Biten dönem kendi not sistemini korur
     await page.goto('/#drayar');
     await page.fill('#drBT', 'Güz');
@@ -329,6 +330,24 @@ test.describe('dolu hesap', () => {
     await page.fill('#drBT', 'Güz');
     await page.click('#drBit button');
     await expect(page.locator('#drBE')).toContainText('Bu adda');
+  });
+
+  test('not sistemi değişince notu sığmayan ders eskisinde kalır, sığan yenisine geçer; geçme notu hepsinde değişir', async ({ page }) => {
+    await page.goto('/#ders');
+    await expect(page.locator('#drK .drk')).toHaveCount(2);
+    const sec = async (k, i, g) => { await page.goto('/#drayar'); await page.fill('#drAK', k); await page.fill('#drAI', i); await page.fill('#drAG', g); await page.click('#drSet button[type=submit]'); await expect(page).toHaveURL(/#ders$/); };
+    await sec('5', '10', '5');
+    expect((await oku(page, 'd')).mat.ns).toBeUndefined();
+    await page.click('#drK .drk >> text=Matematik');
+    await expect(page.locator('#drNO')).toContainText('geçiyorsun'); // 5,5 ve geçme notu 5
+    await page.goto('/#ders');
+    await sec('0', '6', '3'); // Matematik 5,5 sığar, Statik 9 sığmaz
+    expect(await page.evaluate(() => [drNsOf('mat').i, drNsOf('sta').i, DR.d.mat.ns])).toEqual([6, 10, undefined]);
+    await page.goto('/#drayar');
+    await page.fill('#drBT', 'Güz');
+    await page.click('#drBit button');
+    const d = await oku(page, 'd');
+    expect([d.mat.ns.i, d.sta.ns.i]).toEqual([6, 10]);
   });
 
   test('sistem seçilmeden biten döneme not girilince sistem derse yazılır', async ({ page }) => {
