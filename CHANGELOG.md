@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.125.0 — 2026-12-23
+- Y Ders: iki haftada bir olan dersler programda sadece kendi haftasında görünür
+- Y Ders: dönemi bitirince dersler geçmiş dönemlere taşınır, program yeni döneme açılır, notlar kalır
+- Y Ders: harfli notlar (AA, BA… ya da A, B…) girilebilir
+
 ## 1.124.0 — 2026-12-23
 - Y Bütçe ana ekranı kısaldı: günler tek listede, son kayıtlar ve en çok harcanan 4 kategori önce görünür, gerisi tek dokunuşla
 
