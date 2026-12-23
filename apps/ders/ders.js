@@ -147,7 +147,9 @@ function drGelmedi(id,g,s){
   const l=drOf('y',id).filter(([,y])=>y.g===g),gs=drGunSlot(DR.d[id],g),tam=r=>l.find(([,y])=>y.s===r[1]);
   if(tam(s))return tam(s);
   const bos=gs.filter(r=>!tam(r)),sahipsiz=l.filter(([,y])=>!gs.some(r=>r[1]===y.s));
-  return sahipsiz[bos.findIndex(r=>r[1]===s[1])];
+  /* Kaydın ders saati birden çok derse yetiyorsa hepsini kapsar */
+  let i=0;
+  for(const o of sahipsiz)for(let k=o[1].k,ilk=true;i<bos.length&&(ilk||k>=drSaatSay(bos[i]));ilk=false){if(bos[i]===s)return o;k-=drSaatSay(bos[i++])}
 }
 const drYok=id=>drOf('y',id).reduce((t,[,y])=>t+y.k,0);
 /* Dersin ortalaması. Ağırlığı yazılmayan sınav, yazılanların ortalaması kadar sayılır (hiçbiri yazılmadıysa hepsi eşit). */
@@ -330,6 +332,8 @@ function drOpenForm(){
   const say=TK_COL.map((_,i)=>Object.values(DR.d).filter(d=>(d.c||0)===i).length);
   drRenk=x||drTaslak?v.c||0:say.indexOf(Math.min(...say));drRenkUI();
   drSlot=(v.s||[]).map(s=>[s[0],s[1],s[2],s[3]||'',s[4]||'']);drSlotUI();
+  /* Taslak bir kez doldurulur; vazgeçilirse geri gelmez */
+  if(!x)drTaslak=null;
   $('drFDel').hidden=!x;
   $('drFVaz').href=x?'#drders':'#ders';
 }

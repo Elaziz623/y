@@ -179,6 +179,12 @@ test.describe('dolu hesap', () => {
     await expect(page.locator('#drL [data-dry="mat"]')).toHaveText('Gelmedin');
   });
 
+  test('günde iki dersi kapsayan elle kayıt ikisini de işaretler', async ({ page }) => {
+    await page.goto('/#ders');
+    await page.evaluate(() => drPut({ d: { mat: { n: 'Matematik', s: [[2, '08:00', '08:45'], [2, '09:00', '10:30'], [2, '13:00', '13:45']] } }, y: { e: { d: 'mat', g: '2026-12-22', k: 3 } } }));
+    await expect(page.locator('#drL [data-dry="mat"]')).toHaveText(['Gelmedin', 'Gelmedin', 'Gelmedim']);
+  });
+
   test('ders bitince ana menü satırı kendiliğinden sıradakine geçer; kredisi eksik ders ortalamayı gizlemez', async ({ page }) => {
     await page.goto('/#ana');
     await expect(page.locator('#hTodayL')).toContainText('Şimdi Matematik');
@@ -218,6 +224,9 @@ test.describe('kural henüz yüklenmemiş', () => {
     await page.click('#drAdd');
     await expect(page.locator('#drFN')).toHaveValue('Kimya');
     await expect(page.locator('#drFE')).toContainText('Kaydedilemedi');
+    await page.click('#drFVaz');
+    await page.click('#drAdd');
+    await expect(page.locator('#drFN')).toHaveValue('');
   });
 });
 
