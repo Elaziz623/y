@@ -1,8 +1,8 @@
 'use strict';
 /* Y Bütçe — Y'nin alt uygulaması: harcama takibi. Tutarı yaz, kategoriye dokun; aylık özet, kategoriler, isteğe bağlı aylık sınırlar.
-   Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkLong, tkShort, tkDate, tkDim (takvim.js).
+   Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkN, tkLong, tkShort, tkDate, tkDim (takvim.js).
    Firestore: ana belge users/{uid}/apps/butce : {v:1, t, cfg?:"<JSON>"}
-     cfg {pb: para birimi kodu (yoksa BAM), kat?:{e?:[{i: id, n: ad, c?: 0–5 renk}] eklenen kategoriler, g?:[id] gizlenenler (eski kayıtlarda adı görünür)}, lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
+     cfg {pb: para birimi kodu (yoksa BAM), ab?: ayın başladığı gün 2-28 (yoksa 1; sadece gösterim, kayıtlar yine takvim ayının belgesinde), kat?:{e?:[{i: id, n: ad, c?: 0–5 renk}] eklenen kategoriler, g?:[id] gizlenenler (eski kayıtlarda adı görünür)}, lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
           tek?:[{i: ilk kaydın id'si, a: tutar, k?|g?, n?, gn: ayın günü 1-31, b: önerilecek ilk ay "YYYY-AA"}]} her ay tekrarlayanlar.
           Kendiliğinden kayıt açılmaz: ayda bir "Ekle" ile eklenir, eklenen kaydın id'si <i>_<YYYYAA> (iki cihaz eklese de tek kayıt).
    Ay belgeleri users/{uid}/apps/butce/ay/{YYYY-AA} : {t, h:{<id>:"<JSON>"}}
@@ -39,9 +39,23 @@ const btTutar=a=>btSayi(a)+'\u00a0'+btPb();
 const btYaz=a=>a?(a/100).toFixed(a%100?2:0).replace('.',','):'';
 const btAyOf=d=>d.slice(0,7);
 const btAyAdd=(m,k)=>{const [y,a]=m.split('-').map(Number),n=y*12+a-1+k;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0')};
-const btAyAd=m=>tkDate(m+'-01').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+/* Bütçe ayı: cfg.ab gününde başlar (ör. maaş günü 25: 25 Ara – 24 Oca). Adı, başladığı takvim ayıdır ("2026-12"); btM hep budur.
+   ab yoksa takvim ayıyla aynı. BT ve belgeler her zaman takvim ayına göredir. */
+const btBas=()=>btCfg.ab||1;
+const btIlk=m=>m+'-'+String(btBas()).padStart(2,'0');
+const btSon=m=>tkAdd(btIlk(btAyAdd(m,1)),-1);
+const btDonOf=d=>+d.slice(8)>=btBas()?btAyOf(d):btAyAdd(btAyOf(d),-1);
+const btDonK=m=>(btBas()>1?[m,btAyAdd(m,1)]:[m]).flatMap(a=>Object.entries(BT[a]||{})).filter(([,x])=>btDonOf(x.d)===m);
+/* Ayar değişince (bu cihazda ya da başkasında) içinde olunan ay açıksa yine içinde olunan ay kalır */
+function btCfgKoy(c){const bu=btM&&btM===btDonOf(today());btCfg=c;if(bu)btM=btDonOf(today())}
+const btAyAd=m=>{
+  if(btBas()===1)return tkDate(m+'-01').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  const s=btSon(m);return tkShort(btIlk(m))+' – '+tkShort(s)+(s.slice(0,4)===today().slice(0,4)?'':' '+s.slice(0,4));
+};
 /* Kuralların izin verdiği aralık: 2020'den gelecek yılın sonuna */
 const btAyOk=m=>m>='2020-01'&&m<=(new Date().getFullYear()+1)+'-12';
+/* Gezinme: ay 1'inde başlamıyorsa Ocak 2020'nin ilk günleri "2019-12" bütçe ayındadır */
+const btGezOk=m=>btAyOk(m)||m===btDonOf('2020-01-01');
 const btKatOf=x=>btKats().find(k=>k[0]===x.k)||BT_KAT[BT_KAT.length-1];
 
 /* ---------- Veri ---------- */
@@ -69,6 +83,7 @@ function btParseCfg(s){
   /* Bilinmeyen alanlar kalır (sonraki sürümlerin ayarı silinmesin) */
   const o=Object.assign({},c),ok=v=>Number.isInteger(v)&&v>0&&v<=BT_AMAX;
   if(!Object.keys(BT_PB).includes(o.pb))delete o.pb;
+  if(!(Number.isInteger(o.ab)&&o.ab>1&&o.ab<=28))delete o.ab;
   const l=o.lim&&typeof o.lim==='object'?o.lim:{},lk=l.k&&typeof l.k==='object'?l.k:{};
   o.lim={k:Object.fromEntries(Object.entries(lk).filter(([,v])=>ok(v)))};
   if(ok(l.t))o.lim.t=l.t;
@@ -109,7 +124,7 @@ function btPut(id,x,cfg){
   if(x){const ay=btAyOf(x.d),s=JSON.stringify(x);(BT[ay]=BT[ay]||{})[id]=x;(btRaw[ay]=btRaw[ay]||{})[id]=s;w[ay]=s}
   const b=db.batch();
   for(const [ay,v] of Object.entries(w))b.set(btRef.collection('ay').doc(ay),{t:Date.now(),h:{[id]:v}},{merge:true});
-  if(cfg){btCfg=cfg;btCfgRaw=JSON.stringify(cfg);b.set(btRef,{v:1,t:Date.now(),cfg:btCfgRaw},{merge:true})}
+  if(cfg){btCfgKoy(cfg);btCfgRaw=JSON.stringify(cfg);b.set(btRef,{v:1,t:Date.now(),cfg:btCfgRaw},{merge:true})}
   btRender();return btSonuc(b.commit());
 }
 const btNewId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -123,7 +138,7 @@ function btStart(uid){
     /* İnternet yokken telefonda kopya da yoksa boş cevap gelir: ayar yok sanıp üstüne yazılmasın */
     if(!s.exists&&s.metadata.fromCache){btSt();return}
     const ilk=!btMainOk,ayni=!ilk&&c===btCfgRaw;btMainOk=true;
-    if(!ayni){btCfgRaw=c;btCfg=btParseCfg(c);btRender()}
+    if(!ayni){btCfgRaw=c;btCfgKoy(btParseCfg(c));btRender()}
     /* Ayar ekranı veri gelmeden açıldıysa boş kalan form şimdi dolar */
     if(ilk&&location.hash==='#btayar')btOpenAyar();
     if(!ayni&&location.hash==='#btform')btFKUI();
@@ -164,13 +179,16 @@ const btTekGun=(t,ay)=>ay+'-'+String(Math.min(t.gn,tkDim(tkDate(ay+'-01')))).pad
 function btTekX(t,ay){
   const x=btClean({a:t.a,d:btTekGun(t,ay),k:t.k,g:t.g,n:t.n},ay);x.c=Date.now();return x;
 }
-/* Ayda henüz eklenmemiş tekrarlayanlar; gelecek aylar için önerilmez */
-function btBekleyen(ay){
-  if(!btLoaded||!btMainOk||ay>btAyOf(today()))return [];
-  return btTekler().filter(t=>t.b<=ay&&!(BT[ay]||{})[t.i]&&!btBul(btTekId(t,ay))).sort((a,b)=>a.gn-b.gn);
+/* Tekrarlayanın bütçe ayına düşen takvim ayı (ay 25'inde başlıyorsa ayın 5'i sonraki takvim ayındadır) */
+const btTekAy=(t,m)=>t.gn>=btBas()?m:btAyAdd(m,1);
+/* Bütçe ayında henüz eklenmemiş tekrarlayanlar; gelecek aylar için önerilmez */
+function btBekleyen(m){
+  if(!btLoaded||!btMainOk||m>btDonOf(today()))return [];
+  const gun=t=>btTekGun(t,btTekAy(t,m));
+  return btTekler().filter(t=>{const ay=btTekAy(t,m);return t.b<=ay&&!(BT[ay]||{})[t.i]&&!btBul(btTekId(t,ay))}).sort((a,b)=>gun(a)<gun(b)?-1:gun(a)>gun(b)?1:a.gn-b.gn);
 }
 function btTekHtml(l){
-  return l.map(t=>{const x=btTekX(t,btM),k=btKatOf(x),ad=x.n||(x.g?'Gelir':k[1]);
+  return l.map(t=>{const x=btTekX(t,btTekAy(t,btM)),k=btKatOf(x),ad=x.n||(x.g?'Gelir':k[1]);
     return `<div class="btt1"><button type="button" class="btr" data-btta="${esc(t.i)}"><span class="dot" style="background:${x.g?'var(--acc)':k[2]}"></span><span class="btrt"><b>${esc(ad)}</b><small class="mute">${esc(tkShort(x.d))}</small></span><b class="num${x.g?' btgel':''}">${x.g?'+':''}${btTutar(x.a)}</b></button><button type="button" class="lk" data-btte="${esc(t.i)}" aria-label="${esc(ad)} ekle">Ekle</button></div>`}).join('');
 }
 /* Formdan sonra yeni ayar (değişmediyse null). Tutar, not ve kategori serinin en son kaydından gelir: eski bir ayı düzeltmek sonrakileri değiştirmez. */
@@ -192,16 +210,17 @@ function btTekAyar(id,x,on){
 /* ---------- Aylık özet ---------- */
 /* Önceki ayla karşılaştırma: içinde olduğumuz ayda aynı güne kadar, bitmiş ayda ayın tamamı */
 function btOnceki(o){
-  const t=today(),bu=btM===btAyOf(t);if(btM>btAyOf(t))return '';
-  const gun=bu&&tkAdd(t,1).slice(8)!=='01'?+t.slice(8):31;
-  const once=Object.entries(btOzet(btAyAdd(btM,-1)).gun).reduce((s,[d,a])=>+d.slice(8)<=gun?s+a:s,0);if(!once)return '';
+  const t=today(),bu=btM===btDonOf(t);if(btM>btDonOf(t))return '';
+  /* Ay bitmediyse bugüne kadar; önceki ayda bir takvim ayı önceki aynı güne kadar (kısa ayda son gününe) */
+  const kes=bu&&t!==btSon(btM),pm=btAyAdd(btAyOf(t),-1),pt=pm+'-'+String(Math.min(+t.slice(8),tkDim(tkDate(pm+'-01')))).padStart(2,'0');
+  const topla=(o,son)=>Object.entries(o.gun).reduce((s,[d,a])=>!kes||d<=son?s+a:s,0),once=topla(btOzet(btAyAdd(btM,-1)),pt);if(!once)return '';
   /* Bu ayın ileri tarihli kayıtları (ör. ay sonu faturası) karşılaştırmaya girmez */
-  const f=Object.entries(o.gun).reduce((s,[d,a])=>+d.slice(8)<=gun?s+a:s,0)-once;
-  return `<p class="mute">${bu?(gun<31?'Geçen ay bu güne kadar':'Geçen ay'):'Önceki ay'} ${btTutar(once)}${f?` · ${bu?'şimdi':'bu ay'} ${btTutar(Math.abs(f))} ${f>0?'fazla':'az'}`:' · aynı'}</p>`;
+  const f=topla(o,t)-once;
+  return `<p class="mute">${bu?(kes?'Geçen ay bu güne kadar':'Geçen ay'):'Önceki ay'} ${btTutar(once)}${f?` · ${bu?'şimdi':'bu ay'} ${btTutar(Math.abs(f))} ${f>0?'fazla':'az'}`:' · aynı'}</p>`;
 }
-function btOzet(ay){
+function btOzet(m){
   const o={top:0,gelir:0,gun:{},kat:{}};
-  for(const x of Object.values(BT[ay]||{})){
+  for(const [,x] of btDonK(m)){
     if(x.g){o.gelir+=x.a;continue}
     const k=btKatOf(x)[0];
     o.top+=x.a;o.gun[x.d]=(o.gun[x.d]||0)+x.a;o.kat[k]=(o.kat[k]||0)+x.a;
@@ -211,14 +230,14 @@ function btOzet(ay){
 const btLim=()=>btCfg.lim||{k:{}};
 const btBar=(a,b,c)=>`<span class="btbar${a>b?' over':''}"${c?` style="--c:${c}"`:''}><i style="width:${Math.min(100,Math.round(a/b*100))}%"></i></span>`;
 function btOzetHtml(o){
-  const L=btLim().t,bu=btM===btAyOf(today());
+  const L=btLim().t,bu=btM===btDonOf(today());
   let h=`<span class="mute">Harcanan</span><b class="btbig num">${btTutar(o.top)}</b>`;
   if(L){
     const kalan=L-o.top;
     h+=btBar(o.top,L);
     if(kalan<0)h+=`<p class="btover">Aylık sınırı ${btTutar(-kalan)} aştın (sınır ${btTutar(L)}).</p>`;
     else{
-      const g=tkDim(tkDate(today()))-tkDate(today()).getDate()+1;
+      const g=tkN(btSon(btM))-tkN(today())+1;
       h+=`<p>Sınıra ${btTutar(kalan)} kaldı`+(bu?(g>1?`: ${g} gün için günde ${btTutar(Math.floor(kalan/g/100)*100)}.`:', ayın son günü.'):'.')+'</p>';
     }
   }
@@ -227,7 +246,7 @@ function btOzetHtml(o){
   return h;
 }
 function btKatHtml(o){
-  const lim=btLim().k||{},rows=btKats().filter(([k])=>o.kat[k]||(lim[k]&&btM===btAyOf(today()))).sort((a,b)=>(o.kat[b[0]]||0)-(o.kat[a[0]]||0));
+  const lim=btLim().k||{},rows=btKats().filter(([k])=>o.kat[k]||(lim[k]&&btM===btDonOf(today()))).sort((a,b)=>(o.kat[b[0]]||0)-(o.kat[a[0]]||0));
   /* Sınırı aşılan ya da süzülen kategori kısa listede de görünür */
   const kisa=rows.filter(([k],i)=>i<BT_KILK||btKat===k||(lim[k]&&o.kat[k]>lim[k])),hep=btKHepsi||rows.length-kisa.length<2;
   return (hep?rows:kisa).map(([k,ad,c])=>{
@@ -243,7 +262,7 @@ function btSatir(id,x){
 function btGunAd(d){const t=today();return d===t?'Bugün':d===tkAdd(t,-1)?'Dün':tkLong(d)}
 function btListeHtml(o){
   const by={};
-  for(const it of Object.entries(BT[btM]||{}))if(!btKat||(!it[1].g&&btKatOf(it[1])[0]===btKat))(by[it[1].d]=by[it[1].d]||[]).push(it);
+  for(const it of btDonK(btM))if(!btKat||(!it[1].g&&btKatOf(it[1])[0]===btKat))(by[it[1].d]=by[it[1].d]||[]).push(it);
   let gun=Object.keys(by).sort().reverse(),kalan=0;
   if(!btKat&&!btHepsi){
     let n=0,i=0;while(i<gun.length&&n<BT_ILK)n+=by[gun[i++]].length;
@@ -259,12 +278,12 @@ function btListeHtml(o){
 function btRender(){
   homeToday();
   if(location.hash!=='#butce'||!$('bt').classList.contains('on'))return;
-  if(!btM)btM=btAyOf(today());
-  const o=btOzet(btM),bu=btM===btAyOf(today());
+  if(!btM)btM=btDonOf(today());
+  const o=btOzet(btM),bu=btM===btDonOf(today());
   if(btKat&&!o.kat[btKat])btKat='';
   $('btMT').textContent=btAyAd(btM);
   $('btMN').hidden=bu;
-  $('btPrev').disabled=!btAyOk(btAyAdd(btM,-1));$('btNext').disabled=!btAyOk(btAyAdd(btM,1));
+  $('btPrev').disabled=!btGezOk(btAyAdd(btM,-1));$('btNext').disabled=!btGezOk(btAyAdd(btM,1));
   $('btQF').hidden=!bu;$('btPbL').textContent='Tutar ('+btPb()+')';
   $('btSum').innerHTML=btOzetHtml(o);btQKUI();
   const tl=btBekleyen(btM);$('btTW').hidden=!tl.length;$('btTL').innerHTML=btTekHtml(tl);
@@ -275,10 +294,10 @@ function btRender(){
 }
 
 /* ---------- Ay gezinme, kategori süzme ---------- */
-function btGit(m){if(!btAyOk(m))return;btM=m;btKat='';btHepsi=btKHepsi=false;btRender()}
+function btGit(m){if(!btGezOk(m))return;btM=m;btKat='';btHepsi=btKHepsi=false;btRender()}
 $('btPrev').addEventListener('click',()=>btGit(btAyAdd(btM,-1)));
 $('btNext').addEventListener('click',()=>btGit(btAyAdd(btM,1)));
-$('btMN').addEventListener('click',()=>btGit(btAyOf(today())));
+$('btMN').addEventListener('click',()=>btGit(btDonOf(today())));
 $('btK').addEventListener('click',e=>{
   if(e.target.closest('[data-btkm]')){btKHepsi=true;btRender();const y=$('btK').querySelectorAll('[data-btk]')[BT_KILK];if(y)y.focus({preventScroll:true});return}
   const b=e.target.closest('[data-btk]');if(!b)return;
@@ -291,11 +310,11 @@ $('btL').addEventListener('click',e=>{if(e.target.closest('[data-btmore]')){btHe
 
 $('btTL').addEventListener('click',e=>{
   const b=e.target.closest('[data-btte],[data-btta]');if(!b||!btRef)return;
-  const t=btTekOf(b.dataset.btte||b.dataset.btta);if(!t)return;
+  const t=btTekOf(b.dataset.btte||b.dataset.btta);if(!t)return;const ay=btTekAy(t,btM);
   /* Satıra dokununca form: tutar bu ay farklıysa (ör. elektrik) düzeltip ekle ya da tekrarı durdur */
-  if(b.dataset.btta){btEdit=null;btTk={i:t.i,ay:btM};location.hash='btform';return}
-  const id=btTekId(t,btM),x=btTekX(t,btM);
-  if(btDolu(btM,id)){$('btTM').textContent=`Bir ayda en fazla ${BT_MAX} kayıt olabilir.`;return}
+  if(b.dataset.btta){btEdit=null;btTk={i:t.i,ay};location.hash='btform';return}
+  const id=btTekId(t,ay),x=btTekX(t,ay);
+  if(btDolu(ay,id)){$('btTM').textContent=`Bir ayda en fazla ${BT_MAX} kayıt olabilir.`;return}
   $('btTM').textContent='';
   btPut(id,x).then(ok=>{if(!ok){$('undo').hidden=true;$('btTM').textContent='Kaydedilemedi. Biraz sonra tekrar dene.'}});
   undoBar(`Eklendi: ${x.n||(x.g?'Gelir':btKatOf(x)[1])} ${btTutar(x.a)}`,()=>btPut(id,null));
@@ -347,7 +366,7 @@ function btFKUI(kv){
   el.innerHTML=btKats().filter(k=>k[0]===kv||ka.some(a=>a[0]===k[0])).map(([k,ad])=>`<option value="${k}">${esc(ad)}</option>`).join('');el.value=kv;
 }
 function btOpenForm(){
-  const x=btEdit&&btBul(btEdit),t=today(),ay=btM||btAyOf(t);
+  const x=btEdit&&btBul(btEdit),t=today(),ay=btM||btDonOf(t);
   if(!x)btEdit=null;
   const tk=!x&&btTk&&btTekOf(btTk.i);if(!tk)btTk=null;
   const v=x||(tk?btTekX(tk,btTk.ay):{});
@@ -355,7 +374,7 @@ function btOpenForm(){
   $('btFPb').textContent='Tutar ('+btPb()+')';
   $('btFA').value=btYaz(v.a);$('btFN').value=v.n||'';
   /* Yeni kayıtta gün: bu aydaysak bugün; geçmiş ayda o ayın son günü, gelecek ayda ilk günü */
-  $('btFD').value=v.d||(ay===btAyOf(t)?t:ay<t?ay+'-'+tkDim(tkDate(ay+'-01')):ay+'-01');
+  $('btFD').value=v.d||(ay===btDonOf(t)?t:ay<btDonOf(t)?btSon(ay):btIlk(ay));
   const ka=btKatAcik();btFKUI(btKatOf(v.k?v:{k:ka.some(k=>k[0]===btKat)?btKat:ka[0][0]})[0]);
   btTur(!!v.g);$('btFDel').hidden=!x&&!tk;$('btFDel').textContent=tk?'Tekrarı durdur':'Sil';
   btF0={gun:v.d?+v.d.slice(8):0,tek:!!(tk||x&&btTekOf(btEdit))};$('btFTek').checked=btF0.tek;
@@ -377,7 +396,7 @@ $('btForm').addEventListener('submit',e=>{
     if(!btMainOk)return er('Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.');
     if(btTekler().length>=BT_TMAX)return er(`En fazla ${BT_TMAX} kayıt her ay tekrarlanabilir.`);
   }
-  btBitti=true;btM=btAyOf(d);btPut(id,x,btTekAyar(id,x,on));btEdit=btTk=null;btDon();
+  btBitti=true;btM=btDonOf(d);btPut(id,x,btTekAyar(id,x,on));btEdit=btTk=null;btDon();
 });
 $('btFDel').addEventListener('click',()=>{
   if(!btRef||btBitti)return;
@@ -396,12 +415,13 @@ $('btFDel').addEventListener('click',()=>{
 /* ---------- Ayarlar ---------- */
 function btCfgYaz(c){
   if(!btRef)return;
-  btCfg=c;btCfgRaw=JSON.stringify(c);btSonuc(btRef.set({v:1,t:Date.now(),cfg:btCfgRaw},{merge:true}));btRender();
+  btCfgKoy(c);btCfgRaw=JSON.stringify(c);btSonuc(btRef.set({v:1,t:Date.now(),cfg:btCfgRaw},{merge:true}));btRender();
 }
 $('btSP').innerHTML=Object.entries({BAM:'Konvertibl mark (KM)',EUR:'Euro (€)',TRY:'Türk lirası (₺)',USD:'ABD doları ($)',GBP:'Sterlin (£)',CHF:'İsviçre frangı (CHF)',RSD:'Sırp dinarı (RSD)'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('btSB').innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}">${i?`Ayın ${i+1}. günü`:'Ayın ilk günü'}</option>`).join('');
 /* Ayar ekranının taslağı, "Kaydet"e basılınca yazılır: btKD {e, g, l:{kategori: yazılan sınır}}; btKB: ekran açılırkenki {e, g}
    (kaydederken sadece fark uygulanır, bu sırada başka cihazdan gelen kategori silinmesin) */
-let btKD={e:[],g:[],l:{}},btKB={e:[],g:[]},btKC=0;
+let btKD={e:[],g:[],l:{}},btKB={e:[],g:[]},btKC=0,btB0=1; /* btB0: ekran açılırkenki başlangıç günü (değiştirilmediyse yazılmaz) */
 const btKopya=k=>({e:(k&&k.e||[]).map(x=>Object.assign({},x)),g:[...(k&&k.g||[])]});
 const btYeniMi=k=>btKD.e.some(x=>x.i===k)&&!btKB.e.some(x=>x.i===k);
 function btSKUI(){
@@ -434,7 +454,7 @@ $('btSA').addEventListener('click',()=>{$('btSE2').textContent=btKatEkle()});
 $('btSN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('btSA').click()}});
 function btOpenAyar(){
   const l=btLim();
-  $('btSE').textContent='';$('btSP').value=btCfg.pb||'BAM';$('btST').value=btYaz(l.t);
+  $('btSE').textContent='';$('btSP').value=btCfg.pb||'BAM';$('btSB').value=btB0=btBas();$('btST').value=btYaz(l.t);
   btKB=btKopya(btCfg.kat);btKD=Object.assign(btKopya(btCfg.kat),{l:Object.fromEntries(Object.entries(l.k||{}).map(([k,a])=>[k,btYaz(a)]))});btKC=btKD.e.length%TK_COL.length;
   $('btSN').value='';$('btSE2').textContent='';btSKUI();
 }
@@ -450,7 +470,8 @@ $('btSet').addEventListener('submit',e=>{
   const lim={k:Object.assign({},btLim().k)},t=oku($('btST'),'Aylık toplam');if(t)lim.t=t;
   for(const i of $('btSK').querySelectorAll('[data-btl]')){const k=i.dataset.btl,a=oku(i,(btKats(btKD).find(x=>x[0]===k)||[])[1]);if(a)lim.k[k]=a;else delete lim.k[k]}
   if(bad){$('btSE').textContent=bad+' için geçerli bir tutar yaz. Örnek: 250';return}
-  const son=btKopya(btCfg.kat),c=Object.assign({},btCfg,{pb:$('btSP').value,lim});
+  const son=btKopya(btCfg.kat),c=Object.assign({},btCfg,{pb:$('btSP').value,lim}),ab=+$('btSB').value;
+  if(ab!==btB0){if(ab>1)c.ab=ab;else delete c.ab}
   for(const x of btKD.e){const y=son.e.find(k=>k.i===x.i),b=btKB.e.find(k=>k.i===x.i);if(!b&&!y)son.e.push(x);else if(y&&b&&b.n!==x.n)y.n=x.n}
   son.g=[...new Set([...son.g.filter(k=>!btKB.g.includes(k)||btKD.g.includes(k)),...btKD.g.filter(k=>!btKB.g.includes(k))])];
   /* Gizlenen kategorinin sınırı da kalkar */
@@ -473,11 +494,11 @@ SUBS.push({screen:'bt',views:BT_VIEWS,
   /* Ana menüdeki "Bugün" kartı: bu ay kayıt varsa bugünkü ve aylık harcama */
   bos:()=>btLoaded&&!Object.values(BT).some(m=>Object.keys(m||{}).length),
   today(){
-    const t=today(),ay=btAyOf(t);if(!Object.keys(BT[ay]||{}).length)return [];
+    const t=today(),ay=btDonOf(t);if(!btDonK(ay).length)return [];
     const o=btOzet(ay),l=btLim().t;
     return [{k:'Bütçe',v:`Bugün ${btTutar(o.gun[t]||0)} · bu ay ${l?btSayi(o.top)+' / '+btTutar(l):btTutar(o.top)}`,go:'butce',on(){btM=ay;btKat=''}}];
   },
   start(uid){btStart(uid)},
   stop(){btStop()},
-  day(prev,d){if(btM===btAyOf(prev))btM=btAyOf(d);btRender()}
+  day(prev,d){if(btM===btDonOf(prev))btM=btDonOf(d);btRender()}
 });
