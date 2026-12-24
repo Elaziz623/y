@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.139.4 — 2026-12-24
+- Ana menü: kayıt ekledikten sonra uygulama kartları kısalır, "Bugün" kartıyla birlikte neredeyse tek ekrana sığar
+
 ## 1.139.3 — 2026-12-24
 - Y Bütçe: kayıtlar gün gün daha sık; gün solda, kayıt sağda, birden çok harcama olan günde toplam altta
 
