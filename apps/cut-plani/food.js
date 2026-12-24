@@ -600,7 +600,7 @@ function onerRows(){
   const msg=onerMsg?`<p class="mute fsm" id="onerOk">${esc(onerMsg)}</p>`:'';
   /* Haftalık plan varsa bugünkü (henüz eklenmemiş) öğünleri önce gösterilir */
   const pl=typeof hpTodayLeft==='function'?hpTodayLeft():[];
-  const plan=pl.length?`<h4 class="hpg">Haftalık planına göre bugün</h4><ul class="favl" id="onerPl">${pl.map(({m,k})=>`<li data-onpl="${k}"><div class="fl"><span class="mute fsm">${esc(m.o)}</span><br><b>${esc(m.n)}</b><div class="mute fsm">${nk(m.kcal)} kcal · ${nk(m.p)} g protein</div></div><div class="favc"><button class="btn" type="button" data-onpl-add>Ekle</button></div></li>`).join('')}</ul><h4 class="hpg">Yemeklerimden</h4>`:'';
+  const plan=pl.length?`<h4 class="hpg">Haftalık planına göre bugün</h4><ul class="favl favr" id="onerPl">${pl.map(({m,k})=>`<li data-onpl="${k}"><div class="fl"><span class="mute fsm">${esc(m.o)}</span><br><b>${esc(m.n)}</b><div class="mute fsm">${nk(m.kcal)} kcal · ${nk(m.p)} g protein</div></div><div class="favc"><button class="lk" type="button" data-onpl-add aria-label="${esc(m.n)}: günlüğe ekle">Ekle</button></div></li>`).join('')}</ul><h4 class="hpg">Yemeklerimden</h4>`:'';
   if(rem.kcal<80){
     onerList=[];
     B.innerHTML=head+msg+`<p id="onerNone">Bugünkü kalori hedefini doldurdun. Acıkırsan salata, sebze, su ya da şekersiz çay iyi gelir.${rem.p>0?' Proteinin '+g(rem.p)+' g eksik; az kalorili bir protein (süzme yoğurt, ton balığı, yumurta akı) seçebilirsin.':''}</p>`;
@@ -617,9 +617,9 @@ function onerRows(){
     return;
   }
   const why=n>1?`<p class="mute fsm" style="margin:0">Günün kalan ${n} öğününe bölerek, bu öğün için yaklaşık ${nk(r0(Math.min(rem.kcal,Math.max(150,rem.kt/n))))} kcal${rem.p>0?' ve '+g(rem.p/n)+' g protein':''} hedefledim.</p>`:'';
-  B.innerHTML=head+msg+plan+why+`<ul class="favl onl" id="onerL">${onerList.map((o,i)=>{
+  B.innerHTML=head+msg+plan+why+`<ul class="favl favr" id="onerL">${onerList.map((o,i)=>{
     const ak=rem.kcal-o.kcal,ap=rem.p-o.p;
-    return `<li data-oner="${i}"><div class="fl"><b>${esc(o.food.n)}</b>${o.q!==1?` <span class="mute">×${esc(nk(o.q))}</span>`:''}<div class="mute fsm">${nk(o.kcal)} kcal · ${nk(o.p)} g protein${o.c!=null?' · '+nk(o.c)+' g karb.':''}${o.f!=null?' · '+nk(o.f)+' g yağ':''}</div></div><div class="favc"><span class="mute fsm">Sonra kalan: ${g(ak)} kcal · ${ap>0?g(ap)+' g protein':'protein tamam'}</span><button class="btn" type="button" data-oner-add>Ekle</button></div></li>`}).join('')}</ul>
+    return `<li data-oner="${i}"><div class="fl"><b>${esc(o.food.n)}</b>${o.q!==1?` <span class="mute">×${esc(nk(o.q))}</span>`:''}<div class="mute fsm">${nk(o.kcal)} kcal · ${nk(o.p)} g protein${o.c!=null?' · '+nk(o.c)+' g karb.':''}${o.f!=null?' · '+nk(o.f)+' g yağ':''}</div><div class="mute fsm">Sonra kalan: ${g(ak)} kcal · ${ap>0?g(ap)+' g protein':'protein tamam'}</div></div><div class="favc"><button class="lk" type="button" data-oner-add aria-label="${esc(o.food.n)}: günlüğe ekle">Ekle</button></div></li>`}).join('')}</ul>
     <p class="mute fsm" style="margin:8px 0 0">Öneriler Yemeklerim listenden, internetsiz hesaplanır.</p>`;
 }
 $('fPanel').addEventListener('click',e=>{

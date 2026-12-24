@@ -62,7 +62,7 @@ test.describe('Haftalık plan', () => {
     // Öğün bugünün günlüğüne eklenir, düğme "Eklendi" olur
     await page.locator('#hpMeals [data-hpadd]').first().click();
     await expect(page.locator('#hpMeals [data-hpadd]').first()).toHaveText('Eklendi');
-    await expect(page.locator('#hpMeals [data-hpadd]').nth(1)).toHaveText('Günlüğe ekle');
+    await expect(page.locator('#hpMeals [data-hpadd]').nth(1)).toHaveText('Ekle');
     const log = await page.evaluate(() => dayLog(today()));
     expect(log).toHaveLength(1);
     expect(log[0]).toMatchObject({ n: 'Yumurta ve peynir', kcal: 450, p: 35, src: 'plan' });
@@ -78,8 +78,10 @@ test.describe('Haftalık plan', () => {
     await expect(page.locator('.hpl li')).toHaveCount(4);
     await expect(page.locator('.hpl').first()).toContainText('Pileća prsa');
     await expect(page.locator('.hpg').last()).toHaveText('Diğer');
+    await page.click('#hpLD summary');
     await page.locator('[data-hpl="1"]').check();
     await expect(page.locator('#hpGot')).toHaveText('1 / 4');
+    await expect(page.locator('[data-hpl="2"]')).toBeVisible(); // işaretleyince liste kapanmaz
 
     const fits = await page.evaluate(() => [...document.querySelectorAll('#v-hafta *')].every(el => el.getBoundingClientRect().right <= document.documentElement.clientWidth + 1));
     expect(fits, 'plan ekrandan taşmamalı').toBe(true);

@@ -121,20 +121,20 @@ function renderHafta(){
   const off=s.kcal<c.kcalLo-150?'Günün toplamı hedefin biraz altında; bir ara öğün ekleyebilirsin.':s.kcal>c.kcalHi+150?'Günün toplamı hedefin biraz üstünde; porsiyonları küçültebilirsin.':'';
   /* Günlüğe ekleme sadece bugünün sekmesinde: başka günün öğünü yanlışlıkla bugüne yazılmasın */
   const isT=hpSel===i;
-  const meals=day.map((m,k)=>{const added=isT&&done.has(m.n);return `<li data-hpm="${k}"><div class="fl"><span class="mute fsm">${esc(m.o)}${m.x?' · Dışarıda':''}</span><br><b>${esc(m.n)}</b>${m.i?`<div class="fsm">${esc(m.i)}</div>`:''}<div class="mute fsm">${hpVals(m)}</div></div>${isT?`<div class="favc"><button class="${added?'ghost':'btn'}" type="button" data-hpadd${added?' disabled':''}>${added?'Eklendi':'Günlüğe ekle'}</button></div>`:''}</li>`}).join('');
+  const meals=day.map((m,k)=>{const added=isT&&done.has(m.n);return `<li data-hpm="${k}"><div class="fl"><span class="mute fsm">${esc(m.o)}${m.x?' · Dışarıda':''}</span><br><b>${esc(m.n)}</b>${m.i?`<div class="fsm">${esc(m.i)}</div>`:''}<div class="mute fsm">${hpVals(m)}</div></div>${isT?`<div class="favc"><button class="lk" type="button" data-hpadd aria-label="${esc(m.n)}: ${added?'eklendi':'günlüğe ekle'}"${added?' disabled':''}>${added?'Eklendi':'Ekle'}</button></div>`:''}</li>`}).join('');
   const L=Array.isArray(P.l)?P.l:[],got=L.filter(x=>x.a).length;
   const groups=HAFTA_GRUP.map(g=>[g,L.map((x,k)=>({x,k})).filter(o=>o.x.g===g)]).filter(([,a])=>a.length);
-  const list=groups.map(([g,a])=>`<h4 class="hpg">${esc(g)}</h4><ul class="hpl">${a.map(({x,k})=>`<li><label class="ck2${x.a?' got':''}"><input type="checkbox" data-hpl="${k}"${x.a?' checked':''}><span><b>${esc(x.n)}</b> <span class="num">${esc(x.m)}</span>${x.bs?`<br><span class="mute fsm">${esc(x.bs)}</span>`:''}</span></label></li>`).join('')}</ul>`).join('');
-  const end=hpAdd(P.d,7);
+  const list=groups.map(([g,a])=>`<h4 class="hpg">${esc(g)}</h4><ul class="hpl">${a.map(({x,k})=>`<li><label class="ck2${x.a?' got':''}"><input type="checkbox" data-hpl="${k}"${x.a?' checked':''}><span><b>${esc(x.n)}</b> <span class="num">${esc(x.m)}</span>${x.bs?` <span class="mute fsm">· ${esc(x.bs)}</span>`:''}</span></label></li>`).join('')}</ul>`).join('');
+  const end=hpAdd(P.d,7),lac=!!($('hpLD')&&$('hpLD').open); /* market listesi açıksa yeniden çizince de açık kalır */
   el.innerHTML=`<p class="mute fsm" style="margin:0 0 10px">${esc(pretty(P.d))} – ${esc(pretty(hpAdd(P.d,6)))}${P.u?' · '+esc(hpUlName(P.u)):''}${P.not?' · '+esc(P.not):''}</p>
     <div class="pdays" role="group" aria-label="Plan günleri">${chips}</div>
     <div class="card"><h3>${FULL[wd]}${hpSel===i?' (bugün)':''}</h3>${PLAN_OF(wd)?'<p class="mute fsm" style="margin:2px 0 0">Antrenman günü</p>':''}
-      <ul class="favl" id="hpMeals">${meals}</ul>
+      <ul class="favl favr" id="hpMeals">${meals}</ul>
       <p class="fcalc num" id="hpTot" style="margin-top:10px">Toplam: ${hpVals(s)}</p>${off?`<p class="mute fsm" style="margin:0">${off}</p>`:''}
       <p class="mute fsm" style="margin:6px 0 0" id="hpAddHint">${isT?'Yediğin öğünü günlüğe ekle; porsiyonu sonra değiştirebilirsin.':'Bu günün öğünlerini o gün günlüğe ekleyebilirsin.'}</p></div>
-    <div class="card" style="margin-top:14px"><div class="fph"><h3>Market listesi</h3><span class="mute fsm" id="hpGot">${got} / ${L.length}</span></div>
+    <div class="card aclk"><details class="acl" id="hpLD"${lac?' open':''}><summary><b>Market listesi</b><span class="mute"><span id="hpGot">${got} / ${L.length}</span> alındı</span></summary><div class="aclb">
       ${L.length?list:'<p class="mute">Liste boş.</p>'}
-      ${L.length?'<button class="ghost" type="button" id="hpShare" style="margin-top:10px;width:100%">Listeyi paylaş</button>':''}<p class="mute fsm" id="hpShareMsg" role="status" style="margin:6px 0 0"></p></div>
+      ${L.length?'<button class="ghost" type="button" id="hpShare" style="margin-top:10px;width:100%">Listeyi paylaş</button>':''}<p class="mute fsm" id="hpShareMsg" role="status" style="margin:6px 0 0"></p></div></details></div>
     <div style="margin-top:14px">${(P.n||1)<2?'<button class="ghost" type="button" id="hpRedo" style="width:100%">Planı yeniden hazırla</button>':`<p class="mute fsm" style="margin:0">Yeni planı ${esc(pretty(end))} tarihinde hazırlayabilirsin.</p>`}</div>`+back;
 }
 
