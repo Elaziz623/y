@@ -133,7 +133,6 @@
 .foner{width:100%;margin:0 0 12px}
 .fikili{display:flex;gap:8px;margin:0 0 12px}.fikili .foner{flex:1;margin:0;min-width:0;padding-left:8px;padding-right:8px}
 .foner.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
-.onl li .favc .fsm{flex:1}
 #onerRem{white-space:normal;overflow-wrap:anywhere}
 .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .fin{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
@@ -153,6 +152,8 @@
 .favl li .fl{flex:1 1 100%}
 .favl li .favc{flex:1 1 100%;justify-content:flex-end}
 .favc .fsel{flex:1}
+/* Tek düğmeli yemek satırı: düğme sağda, ayrı satıra inmez */
+.favr li{flex-wrap:nowrap}.favr li .fl{flex:1 1 0}.favr li .favc{flex:none}.favr .lk{min-height:44px}.favr .lk:disabled{background:none;color:var(--mute)}
 .fl{flex:1;min-width:0}
 .fl b{overflow-wrap:anywhere}
 .favc{display:flex;gap:6px;align-items:center}
@@ -209,7 +210,6 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .hpl .ck2 input{flex:none;margin-top:1px}
 .hpl .ck2 span{overflow-wrap:anywhere}
 .hpl .got>span{text-decoration:line-through;opacity:.6}
-#hpMeals .favc .btn,#hpMeals .favc .ghost{min-height:44px;padding:0 14px}
 #v-hafta .pday{background:var(--card);font:inherit;font-size:11px;cursor:pointer;min-height:48px}
 #hpTot,#hpGoal{white-space:normal;overflow-wrap:anywhere}
 /* Dinlenme sayacı: alt menünün hemen üstünde, tek elle ulaşılır */
