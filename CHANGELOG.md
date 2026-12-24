@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.139.6 — 2026-12-24
+- Y Takvim: etkinlik formu tek ekrana sığıyor; tekrar ve hatırlatma yan yana, konum, renk ve not kapalı başlık altında
+
 ## 1.139.5 — 2026-12-24
 - Y Ders: ders sayfasında ödev, devamsızlık ve not ekleme düğmeleri başlıkların yanında; not formu sadece ekleyince açılır
 - Y Ders: ayarlarda "Dönemi bitir" kapalı başlık altında, yanlışlıkla basılmaz
