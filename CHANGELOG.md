@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.140.1 — 2026-12-24
+- Y Fit: setleri biten hareketin kartı sonraki harekete geçince tek satıra iner (yaptığın kg ve tekrar); dokununca yeniden açılır
+
 ## 1.140.0 — 2026-12-24
 - Y Bütçe: her ay tekrarlayan kaydı o ay ödemediysen "Bu ay atla" ile listeden kaldırırsın, sonraki ay yine önerilir
 
