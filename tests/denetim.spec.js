@@ -88,6 +88,7 @@ test.describe('Denetim', () => {
     // Yeni etkinlik de eklenmez, nedeni yazılır
     await page.evaluate(() => { location.hash = 'etkinlik'; });
     await page.fill('#tkN', 'Bir tane daha');
+    await page.click('#tkDet summary');
     await page.fill('#tkNot', 'ş'.repeat(500));
     await page.click('#tkForm button[type=submit]');
     await expect(page.locator('#tkErr')).toContainText('Takvim dolu');
