@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.139.5 — 2026-12-24
+- Y Ders: ders sayfasında ödev, devamsızlık ve not ekleme düğmeleri başlıkların yanında; not formu sadece ekleyince açılır
+- Y Ders: ayarlarda "Dönemi bitir" kapalı başlık altında, yanlışlıkla basılmaz
+
 ## 1.139.4 — 2026-12-24
 - Ana menü: kayıt ekledikten sonra uygulama kartları kısalır, "Bugün" kartıyla birlikte neredeyse tek ekrana sığar
 
