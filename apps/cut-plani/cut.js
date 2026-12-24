@@ -285,6 +285,15 @@ function nextW(d){
   return null;
 }
 const nextLine=n=>n.lbl+' · '+n.w.n+(n.tm?' · '+n.tm:'');
+/* Biten hareketin kartı tek satıra iner (yapılan kg ve tekrar). exKis: kapalı kartlar. Yeni biten kart açık kalır ki tekrar düzeltilebilsin;
+   başka harekette sete basınca kapanır (exKapat). Kutudan çıkınca kapanmaz: kart o an kayarsa basılan düğme parmağın altından kaçar.
+   exDok: kullanıcı listeye dokundu mu; dokunana kadar (ör. veri sonradan gelince) bitenlerin hepsi kapalı gelir. */
+let exKis=new Set(),exDok=false,exGun='',exTut=-1;
+const exKapat=i=>{exKis=new Set([...$('exList').querySelectorAll('.card.ex')].map((c,j)=>j).filter(j=>j!==i));exTut=i};
+function exOzet(date,n,c){
+  const kg=(((S.body||{})[date]||{}).ag||{})[n],rp=rpOf(date,n).filter(Boolean).join(', ');
+  return `<span class="num">${esc([typeof kg==='number'?agKg(kg):'',rp?rp+(/\bsn\b/.test(c.querySelector('.rpl').textContent)?' sn':' tekrar'):''].filter(Boolean).join(' × ')||'Bitti')}</span>${c.querySelector('.agl .pr')?'<span class="pr">Yeni rekor!</span>':''}`;
+}
 function renderWorkout(){
   renderDays();
   const k=PLAN_OF(sel),date=dateFor(sel);$('sample').style.display=(S.cfg&&S.cfg.saved)?'none':'block';
@@ -296,6 +305,9 @@ function renderWorkout(){
     return;
   }
   const w=WK()[k];const done=(S.sets[date]||{});
+  if(exGun!==k+date){exGun=k+date;exDok=false;exTut=-1}
+  /* Üstteki kart kapanınca dokunulan kart (exTut) yerinden oynamasın: kaydırma aradaki fark kadar düzeltilir */
+  const tut=()=>exTut>=0&&location.hash==='#bugun'?$('exList').querySelectorAll('.card.ex')[exTut]:null,tc=tut(),ty=tc?tc.getBoundingClientRect().top:0;
   $('wName').textContent=w.n;$('wTime').innerHTML=esc(w.s)+'<br><span class="num">'+esc(C().times[sel]||'Saat ayarlanmadı')+'</span>';
   let tot=0,ok=0;
   /* Aynı antrenman ve gün zaten ekrandaysa liste yeniden çizilmez, sadece güncellenir:
@@ -336,7 +348,7 @@ function renderWorkout(){
     const rx=restOf(n),nt=ntOf(n),op=(swOk(w,n)?`<button class="lk exsw" type="button" data-sw="${i}" aria-expanded="false" aria-label="${esc(n)}: benzeriyle değiştir">Değiştir</button>`:'')
       +`<button class="lk exsw" type="button" data-nt="${i}" aria-expanded="false" aria-label="${esc(n)}: not ${nt?'düzenle':'ekle'}">Not</button>`
       +`<button class="lk exsw" type="button" data-rx="${i}" aria-expanded="false" aria-label="${esc(n)}: dinlenme süresi">Dinlenme</button>`;
-    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3><p class="exm"><span class="num">${s} × ${esc(r)}</span>${yerTag(w.x[i])}${rx!=null?`<span class="exrx">${rx?esc(restLbl(rx))+' dinlenme':'Dinlenme kapalı'}</span>`:''}</p></div><button class="lk exop" type="button" data-op="${i}" aria-expanded="false" aria-label="${esc(n)}: seçenekler"><i></i></button></div>`
+    return `<div class="card ex"><div class="exh"><div class="exn"><h3>${esc(n)}</h3><p class="exm"><span class="num">${s} × ${esc(r)}</span>${yerTag(w.x[i])}${rx!=null?`<span class="exrx">${rx?esc(restLbl(rx))+' dinlenme':'Dinlenme kapalı'}</span>`:''}</p></div><button class="lk exop" type="button" data-op="${i}" aria-expanded="false" aria-label="${esc(n)}: seçenekler"><i></i></button><button class="round exk" type="button" data-exk="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><p class="exs" data-exs></p>`
       +`<div class="exo" data-opp="${i}" hidden>${op}</div><div class="swp" data-swp="${i}" hidden></div>${nt?`<p class="exnt">${esc(nt)}</p>`:''}<div class="ntp" data-ntp="${i}" hidden><input class="fin" type="text" maxlength="${NT_MAX}" autocomplete="off" value="${esc(nt)}" placeholder="Örn. koltuk 4. delik, dar tutuş" aria-label="${esc(n)} notu"><button class="btn" type="button" data-ntsv="${i}">Kaydet</button></div>${rxHtml(i,n)}`
       +`<div class="exr"><div class="exl"><label class="kg"><input type="text" inputmode="decimal" autocomplete="off" data-kg="${i}" value="${esc(kv)}" aria-label="${esc(n)} kg">kg</label><span class="rpl">${/\bsn\b|saniye/.test(r)?'sn':'tekrar'}</span></div><div class="sets">${b}</div></div>${PL_BAR(n)?`<p class="plk" data-pl="${i}">${esc(plLine(n,S.kg[n]))}</p>${wuHtml(i,S.kg[n])}`:''}<p class="agl" data-ag="${i}">${agLine(h,n,date,w.x[i])}</p></div>`;
   }).join('');
@@ -345,7 +357,13 @@ function renderWorkout(){
   L.querySelectorAll('.card.ex').forEach((c,i)=>{
     const x=w.x[i];if(!x)return;const a=done[x[0]]||[];let k=0;for(let j=0;j<x[1];j++)if(a[j])k++;
     const on=x[1]>0&&k>=x[1];if(c.classList.contains('exok')!==on)c.classList.toggle('exok',on);
+    if(!on)exKis.delete(i);else if(!exDok)exKis.add(i);
+    const kis=exKis.has(i),t=c.querySelector('[data-exk]');c.classList.toggle('exkis',kis);
+    t.setAttribute('aria-expanded',String(!kis));t.setAttribute('aria-label',x[0]+(kis?': setleri göster':': setleri gizle'));
+    if(on)c.querySelector('[data-exs]').innerHTML=exOzet(date,x[0],c);
   });
+  if(tc){const c=tut(),d=c?c.getBoundingClientRect().top-ty:0;if(Math.abs(d)>1)window.scrollBy(0,d)}
+  exTut=-1;
   $('prog').textContent=`${ok} / ${tot} set tamamlandı${wDur(tot-ok,ok)}`;
   wDoneRender(w,date,tot>0&&ok===tot);
   $('barI').style.width=(tot?ok/tot*100:0)+'%';
@@ -356,8 +374,8 @@ $('exList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-ex]');if(!b)return;
   const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+b.dataset.ex][0],j=+b.dataset.s;
   /* Tekrarı yazıp hemen set düğmesine basınca: kutudan çıkarken set zaten işaretlendi, bu dokunuş onu geri almasın */
-  if(rpTick&&rpTick.k===rpKey(date,n,j)&&Date.now()-rpTick.t<700){rpTick=null;if(sel===new Date().getDay())restStart(n);return}
-  S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
+  if(rpTick&&rpTick.k===rpKey(date,n,j)&&Date.now()-rpTick.t<700){rpTick=null;exDok=true;exKapat(+b.dataset.ex);renderWorkout();if(sel===new Date().getDay())restStart(n);return}
+  exDok=true;exKapat(+b.dataset.ex);S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];a[j]=!a[j];
   if(a[j]&&date===today())wtMark(date);
   /* İşaretlenen setin tekrarı boşsa geçen seferki yazılır; işaret kalkınca, kendiliğinden yazıldıysa silinir.
      Kutu odaktaysa renderWorkout ona dokunmaz, o yüzden değeri burada da yazılır. */
@@ -369,6 +387,13 @@ $('exList').addEventListener('click',e=>{
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart(n);
 });
+/* Biten kartı aç / kapat */
+$('exList').addEventListener('click',e=>{
+  const b=e.target.closest('.exok .exh');if(!b||e.target.closest('[data-op]'))return;
+  const i=+b.querySelector('[data-exk]').dataset.exk;exDok=true;if(!exKis.delete(i))exKis.add(i);renderWorkout();
+});
+$('exList').addEventListener('focusin',e=>{if(e.target.closest('input'))exDok=true});
+window.addEventListener('hashchange',()=>{if(location.hash==='#bugun'&&exDok){exDok=false;renderWorkout()}});
 /* Kartın "⋯" düğmesi: Değiştir / Not / Dinlenme satırını açar; kapanınca açık kalan paneller de kapanır. */
 $('exList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-op]');if(!b)return;
