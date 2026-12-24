@@ -427,7 +427,7 @@
    <label class="tkchk"><input id="tkAll" type="checkbox"> Tüm gün</label>
    <div class="tk2"><label class="fld">Başlangıç<input id="tkD" type="date" required></label><label class="fld tktime">&nbsp;<input id="tkS" type="time" aria-label="Başlangıç saati"></label></div>
    <div class="tk2"><label class="fld">Bitiş<input id="tkDE" type="date" required></label><label class="fld tktime">&nbsp;<input id="tkB" type="time" aria-label="Bitiş saati"></label></div>
-   <label class="fld">Tekrar<select id="tkR"><option value="">Tekrarlanmaz</option><option value="g">Her gün</option><option value="h">Her hafta</option><option value="a">Her ay</option><option value="y">Her yıl</option></select></label>
+   <div class="tk2"><label class="fld">Tekrar<select id="tkR"><option value="">Tekrarlanmaz</option><option value="g">Her gün</option><option value="h">Her hafta</option><option value="a">Her ay</option><option value="y">Her yıl</option></select></label><label class="fld">Hatırlatma<select id="tkH"></select></label></div>
    <div id="tkRepW" class="tkrep" hidden>
     <label class="tkinl">Her <input id="tkI" type="number" inputmode="numeric" min="1" max="99" value="1"> <span id="tkIL"></span></label>
     <div class="tkwdays" id="tkWdays" role="group" aria-label="Haftanın günleri"></div>
@@ -436,12 +436,13 @@
     <input id="tkU" type="date" class="tkin" aria-label="Tekrarın son günü">
     <label class="tkinl" id="tkKW"><input id="tkK" type="number" inputmode="numeric" min="1" max="999" value="10"> kez</label>
    </div>
-   <label class="fld">Hatırlatma<select id="tkH"></select></label>
    <p id="tkRemNote" class="mute tknote" hidden>Hatırlatma, Y açıkken bildirim olarak gelir. Y kapalıyken de gelsin istersen kaydedince çıkan <b>Telefon takvimine ekle</b>'ye dokun.</p>
+   <details class="acl andet" id="tkDet"><summary><b>Konum, renk, not</b><span class="mute" id="tkDetS"></span></summary><div class="aclb">
    <label class="fld">Konum<input id="tkYer" type="text" maxlength="120" autocomplete="off" placeholder="Yaz ya da haritadan seç"></label>
    <div class="tkbtns tkyerb"><button class="ghost" id="tkPick" type="button">Haritadan seç</button><button class="ghost" id="tkMap" type="button" hidden>Yol tarifi</button></div>
    <div class="fld">Renk<div class="tkcols" id="tkCols"></div></div>
    <label class="fld">Not<textarea id="tkNot" rows="3" maxlength="500"></textarea></label>
+   </div></details>
    <p id="tkErr" role="alert"></p>
    <div id="tkScope" class="tkscope" hidden><p id="tkScopeQ"></p><button class="ghost" type="button" data-tksc="bu">Sadece bu</button><button class="ghost" type="button" data-tksc="sonra" id="tkSc2">Bu ve sonrakiler</button><button class="ghost" type="button" data-tksc="tum">Tümü</button><button class="link" type="button" data-tksc="iptal">Vazgeç</button></div>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#takvim">Vazgeç</a></div>

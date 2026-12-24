@@ -549,6 +549,9 @@ $('tkS').addEventListener('change',()=>{
   else if(!b||b<=s)$('tkB').value=tkHM(Math.min(tkMin(s)+60,1439));
 });
 function tkNextHour(){const h=new Date().getHours()+1;return h>23?['23:00','23:59']:[tkHM(h*60),tkHM(Math.min(h*60+60,1439))]}
+/* Kapalı bölümün başlığında dolu olanlar: "Ferhadija 12 · Yeşil · Not" */
+function tkDetUI(){$('tkDetS').textContent=[$('tkYer').value.trim(),tkCol&&TK_COLN[tkCol],$('tkNot').value.trim()&&'Not'].filter(Boolean).join(' · ')||'İsteğe bağlı'}
+$('tkDet').addEventListener('toggle',tkDetUI);
 /* Formu doldur. tkEdit: null (yeni) | {id, o:açılan tekrarın günü} | {copy:etkinlik} */
 function tkOpenForm(){
   let e=null;
@@ -566,6 +569,7 @@ function tkOpenForm(){
   $('tkUE').value=e&&e.k?'k':e&&e.u?'u':'';$('tkU').value=e&&e.u||'';$('tkK').value=e&&e.k||10;
   $('tkYer').value=e&&e.yer||'';tkLL=e&&e.ll||null;tkYerUI();$('tkNot').value=e&&e.not||'';tkCol=e&&e.c||0;
   $('tkErr').textContent='';$('tkScope').hidden=true;tkPend=null;
+  $('tkDet').open=!!($('tkYer').value||$('tkNot').value);tkDetUI();
   tkFormUI();$('tkM').value=e&&e.m||'';tkRemUI(e&&e.h!=null?e.h:'');tkColUI();tkRemNote();
   $('tkEditW').hidden=!edit;
 }

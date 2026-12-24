@@ -68,6 +68,8 @@ test.describe('Y Takvim', () => {
     await save(page);
     await expect(page.locator('#tkErr')).toHaveText('Bitiş saati başlangıçtan sonra olmalı.');
     await page.fill('#tkB', '15:15');
+    await expect(page.locator('#tkDetS')).toHaveText('İsteğe bağlı');
+    await page.click('#tkDet summary');
     await page.fill('#tkYer', 'Ferhadija 12');
     await page.fill('#tkNot', '<b>kart</b> getir');
     await page.click('[data-tkc="3"]');
@@ -84,6 +86,8 @@ test.describe('Y Takvim', () => {
     // Düzenle (geri alınabilir)
     await page.click('#tkList .tkev');
     await expect(page.locator('#tkFormH')).toHaveText('Etkinliği düzenle');
+    await expect(page.locator('#tkNot')).toBeVisible(); // dolu ayrıntı açık gelir
+    await expect(page.locator('#tkDetS')).toHaveText('Ferhadija 12 · Turuncu · Not');
     await page.fill('#tkN', 'Diş kontrolü');
     await save(page);
     await expect(page.locator('#tkList .tkev')).toContainText('Diş kontrolü');
@@ -384,6 +388,7 @@ test.describe('Y Takvim', () => {
     await seed(page, {}, { tat: 'BA' });
     await page.click('#tkAdd');
     await page.fill('#tkN', 'Kahve');
+    await page.click('#tkDet summary');
     await expect(page.locator('#tkMap')).toBeHidden();
     await page.click('#tkPick');
     await expect(page.locator('#tkMapW')).toBeVisible();
