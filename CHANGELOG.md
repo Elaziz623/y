@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.139.7 — 2026-12-24
+- Y Fit: haftalık yemek planı ve "Bugün ne yesem?" yarıya indi; "Ekle" düğmesi öğünün yanında, market listesi kapalı başlık altında
+
 ## 1.139.6 — 2026-12-24
 - Y Takvim: etkinlik formu tek ekrana sığıyor; tekrar ve hatırlatma yan yana, konum, renk ve not kapalı başlık altında
 
