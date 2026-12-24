@@ -9,7 +9,7 @@
      kayıt {a: tutar (kuruş/fening, tam sayı > 0), d: gün "YYYY-AA-GG" (belgenin ayında), k?: kategori (gelirde yok), g?:1 gelir, n?: not, c?: oluşturma (ms)}
    Her kayıt h içinde ayrı alan olarak merge ile yazılır; kurallar ayda en fazla 1000 kayda izin verir. */
 const BT_VIEWS=['butce','btform','btayar'];
-const BT_MAX=1000,BT_AMAX=1e10,BT_NMAX=100,BT_ILK=6,BT_KILK=4,BT_TMAX=50;
+const BT_MAX=1000,BT_AMAX=1e10,BT_NMAX=100,BT_ILK=6,BT_KILK=4,BT_TMAX=50,BT_GMAX=60;
 const BT_PB={BAM:'KM',EUR:'€',TRY:'₺',USD:'$',GBP:'£',CHF:'CHF',RSD:'RSD'};
 const BT_KAT=[['market','Market','#059669'],['yemek','Yeme içme','#d97706'],['ulasim','Ulaşım','#2563eb'],['kira','Kira, yurt','#7c3aed'],['fatura','Fatura','#0891b2'],
   ['saglik','Sağlık','#dc2626'],['okul','Okul','#4f46e5'],['giyim','Giyim','#db2777'],['eglence','Eğlence','#9333ea'],['diger','Diğer','#64748b']];
@@ -96,7 +96,11 @@ function btParseCfg(s){
   }
   if('tek' in o){
     o.tek=(Array.isArray(o.tek)?o.tek:[]).filter((x,i,l)=>x&&typeof x.i==='string'&&/^[A-Za-z0-9-]{1,40}$/.test(x.i)&&ok(x.a)&&Number.isInteger(x.gn)&&x.gn>=1&&x.gn<=31&&
-      typeof x.b==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(x.b)&&l.findIndex(y=>y&&y.i===x.i)===i).slice(0,BT_TMAX);
+      typeof x.b==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(x.b)&&l.findIndex(y=>y&&y.i===x.i)===i).slice(0,BT_TMAX).map(x=>{
+      if(!('ge' in x))return x;
+      const y=Object.assign({},x),g=(Array.isArray(x.ge)?x.ge:[]).filter(m=>typeof m==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(m));
+      if(g.length)y.ge=g;else delete y.ge;return y;
+    });
     if(!o.tek.length)delete o.tek;
   }
   return o;
@@ -181,11 +185,11 @@ function btTekX(t,ay){
 }
 /* Tekrarlayanın bütçe ayına düşen takvim ayı (ay 25'inde başlıyorsa ayın 5'i sonraki takvim ayındadır) */
 const btTekAy=(t,m)=>t.gn>=btBas()?m:btAyAdd(m,1);
-/* Bütçe ayında henüz eklenmemiş tekrarlayanlar; gelecek aylar için önerilmez */
+/* Bütçe ayında henüz eklenmemiş ve atlanmamış (t.ge) tekrarlayanlar; gelecek aylar için önerilmez */
 function btBekleyen(m){
   if(!btLoaded||!btMainOk||m>btDonOf(today()))return [];
   const gun=t=>btTekGun(t,btTekAy(t,m));
-  return btTekler().filter(t=>{const ay=btTekAy(t,m);return t.b<=ay&&!(BT[ay]||{})[t.i]&&!btBul(btTekId(t,ay))}).sort((a,b)=>gun(a)<gun(b)?-1:gun(a)>gun(b)?1:a.gn-b.gn);
+  return btTekler().filter(t=>{const ay=btTekAy(t,m);return t.b<=ay&&!(t.ge||[]).includes(ay)&&!(BT[ay]||{})[t.i]&&!btBul(btTekId(t,ay))}).sort((a,b)=>gun(a)<gun(b)?-1:gun(a)>gun(b)?1:a.gn-b.gn);
 }
 function btTekHtml(l){
   return l.map(t=>{const x=btTekX(t,btTekAy(t,btM)),k=btKatOf(x),ad=x.n||(x.g?'Gelir':k[1]);
@@ -389,7 +393,7 @@ function btOpenForm(){
   /* Yeni kayıtta gün: bu aydaysak bugün; geçmiş ayda o ayın son günü, gelecek ayda ilk günü */
   $('btFD').value=v.d||(ay===btDonOf(t)?t:ay<btDonOf(t)?btSon(ay):btIlk(ay));
   const ka=btKatAcik();btFKUI(btKatOf(v.k?v:{k:ka.some(k=>k[0]===btKat)?btKat:ka[0][0]})[0]);
-  btTur(!!v.g);$('btFDel').hidden=!x&&!tk;$('btFDel').textContent=tk?'Tekrarı durdur':'Sil';
+  btTur(!!v.g);$('btFDel').hidden=!x&&!tk;$('btFDel').textContent=tk?'Tekrarı durdur':'Sil';$('btFGe').hidden=!tk;
   btF0={gun:v.d?+v.d.slice(8):0,tek:!!(tk||x&&btTekOf(btEdit))};$('btFTek').checked=btF0.tek;
   if(!x&&!tk)setTimeout(()=>{if(location.hash==='#btform'&&!$('btForm').contains(document.activeElement))$('btFA').focus()},50);
 }
@@ -410,6 +414,16 @@ $('btForm').addEventListener('submit',e=>{
     if(btTekler().length>=BT_TMAX)return er(`En fazla ${BT_TMAX} kayıt her ay tekrarlanabilir.`);
   }
   btBitti=true;btM=btDonOf(d);btPut(id,x,btTekAyar(id,x,on));btEdit=btTk=null;btDon();
+});
+/* Bu ay atla: o takvim ayı tekrarlayanın "ge" listesine yazılır (en çok BT_GMAX ay), sonraki ay yine önerilir */
+$('btFGe').addEventListener('click',()=>{
+  const t=btTk&&btTekOf(btTk.i),ay=btTk&&btTk.ay;if(!btRef||btBitti||!t)return;
+  if((t.ge||[]).length>=BT_GMAX){$('btFE').textContent=`En çok ${BT_GMAX} ay atlanabilir. Artık ödemiyorsan tekrarı durdur.`;return}
+  const yaz=f=>btCfgYaz(Object.assign({},btCfg,{tek:btTekler().map(y=>{
+    if(y.i!==t.i)return y;
+    const z=Object.assign({},y),g=f((y.ge||[]).filter(m=>m!==ay)).sort();if(g.length)z.ge=g;else delete z.ge;return z;
+  })}));
+  btBitti=true;btTk=null;yaz(g=>g.concat(ay));btDon('Bu ay atlandı.',()=>yaz(g=>g));
 });
 $('btFDel').addEventListener('click',()=>{
   if(!btRef||btBitti)return;

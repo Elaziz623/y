@@ -101,6 +101,39 @@ test.describe('kayıtlı tekrar', () => {
     await expect(page.locator('#btTL .btt1')).toHaveCount(1);
   });
 
+  test('bu ay atlanır: öneri gider, geri alınır; sonraki ay yine önerilir, tutar değişince atlanan ay unutulmaz', async ({ page }) => {
+    await page.goto('/#butce');
+    await page.click('[data-btta="kira1"]');
+    await page.click('#btFGe');
+    await expect(page).toHaveURL(/#butce$/);
+    await expect(page.locator('#btTW')).toBeHidden();
+    expect((await cfg(page)).tek).toEqual([{ ...KIRA, ge: ['2026-12'] }]);
+    await page.click('#undoB');
+    await expect(page.locator('#btTL .btt1')).toHaveCount(1);
+    expect((await cfg(page)).tek).toEqual([KIRA]);
+    await page.click('[data-btta="kira1"]');
+    await page.click('#btFGe');
+    await expect(page.locator('#btTW')).toBeHidden();
+    // Okurken bozuk ay atılır, geçerli olan kalır
+    expect(await page.evaluate(t => btParseCfg(JSON.stringify({ tek: [{ ...t, ge: ['2026-12', 'x', 5] }, { ...t, i: 'b', ge: 'x' }] })).tek.map(y => y.ge), KIRA)).toEqual([['2026-12'], undefined]);
+    await page.clock.setFixedTime(new Date('2027-01-31T10:00:00+01:00'));
+    await page.evaluate(() => { btM = '2027-01'; btRender(); });
+    await expect(page.locator('#btTL .btt1')).toHaveCount(1);
+    await page.click('[data-btta="kira1"]');
+    await page.fill('#btFA', '300');
+    await page.click('#btForm button[type=submit]');
+    expect((await cfg(page)).tek).toEqual([{ ...KIRA, a: 30000, ge: ['2026-12'] }]);
+    // Sınır dolunca eski atlamalar silinmez, nedeni yazılır
+    await page.evaluate(() => { btCfg.tek[0].ge = Array.from({ length: 60 }, (_, i) => btAyAdd('2021-01', i)); btM = '2026-12'; btRender(); });
+    await page.click('[data-btta="kira1"]');
+    await page.click('#btFGe');
+    await expect(page.locator('#btFE')).toContainText('En çok 60 ay');
+    await page.click('#btForm a.ghost');
+    // Yeni ve düzenlenen kayıtta düğme yok
+    await page.click('#btAdd');
+    await expect(page.locator('#btFGe')).toBeHidden();
+  });
+
   test('serinin tek kaydı silinince tekrar da biter, geri alınca döner', async ({ page }) => {
     await page.goto('/#butce');
     await page.click('#btPrev'); await page.click('#btPrev');
