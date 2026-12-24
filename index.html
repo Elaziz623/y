@@ -631,16 +631,15 @@
 </section>
 <section id="v-drders" class="view" aria-label="Ders">
   <div class="card"><div class="drdh"><span class="dot" id="drDC"></span><h2 id="drDN"></h2><a class="lk" href="#drform">Düzenle</a></div><div class="drds" id="drDS"></div><p class="mute drpt" id="drPT" hidden></p></div>
-  <div class="card drkart"><h3>Ödev ve sınavlar</h3><div id="drOL"></div>
-   <div class="drbt"><button class="lk" type="button" id="drOAdd2">+ Ödev ya da sınav ekle</button><button class="lk" type="button" id="drOE" aria-controls="drOEL" hidden></button></div><div id="drOEL"></div></div>
-  <div class="card drkart"><h3>Devamsızlık</h3><div id="drYO"></div><div id="drYL"></div>
-   <button class="lk" type="button" id="drYAc">+ Devamsızlık ekle</button>
+  <div class="card drkart"><div class="drbh"><h3>Ödev ve sınavlar</h3><button class="lk" type="button" id="drOAdd2" aria-label="Ödev ya da sınav ekle">+ Ekle</button></div><div id="drOL"></div>
+   <div class="drbt"><button class="lk" type="button" id="drOE" aria-controls="drOEL" hidden></button></div><div id="drOEL"></div></div>
+  <div class="card drkart"><div class="drbh"><h3>Devamsızlık</h3><button class="lk" type="button" id="drYAc" aria-label="Devamsızlık ekle">+ Ekle</button></div><div id="drYO"></div><div id="drYL"></div>
    <form id="drYF" novalidate hidden>
     <div class="tk2"><label class="fld">Gün<input id="drYG" type="date"></label><label class="fld">Ders saati<input id="drYK" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>
     <label class="fld">Not (isteğe bağlı)<input id="drYN" type="text" maxlength="100" autocomplete="off"></label>
     <p id="drYE" class="anerr" role="alert"></p><button class="btn" type="submit">Ekle</button>
    </form></div>
-  <div class="card drkart"><h3>Notlar</h3><div id="drNO"></div><div id="drNL"></div>
+  <div class="card drkart"><div class="drbh"><h3>Notlar</h3><button class="lk" type="button" id="drNAc" aria-label="Not ekle">+ Ekle</button></div><div id="drNO"></div><div id="drNL"></div>
    <div class="drnse" id="drNsE" hidden><span class="mute" id="drNsT"></span><button class="lk" type="button" id="drNsB">Ayardakine geç</button></div>
    <div id="drNsY"><p>Not eklemek için önce okulunun not sistemini seç.</p><a class="btn" href="#drayar">Not sistemini seç</a></div>
    <form id="drNF" novalidate>
@@ -690,12 +689,11 @@
    <p id="drAE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="drAVaz" href="#ders">Vazgeç</a></div>
   </form>
-  <form id="drBit" class="card drkart" novalidate hidden>
-   <h2 class="pt">Dönemi bitir</h2>
+  <form id="drBit" class="card aclk" novalidate hidden><details class="acl" id="drBitD"><summary><b>Dönemi bitir</b><span class="mute">Dersleri geçmişe taşı, yeni programa başla</span></summary><div class="aclb">
    <p>Şimdiki dersler geçmiş dönemlere taşınır, program yeni dönem için boşalır. Notlar ve devamsızlık silinmez.</p>
    <label class="fld">Dönemin adı<input id="drBT" type="text" maxlength="40" autocomplete="off" placeholder="2026 Güz"></label>
    <p id="drBE" class="anerr" role="alert"></p>
-   <button class="btn" type="submit">Dönemi bitir</button>
+   <button class="btn" type="submit" style="width:100%">Dönemi bitir</button></div></details>
   </form>
 </section>
 </main>
