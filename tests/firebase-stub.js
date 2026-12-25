@@ -4,11 +4,15 @@
 // yazılanlar yerelde görünür ama yazma sözü bağlantı gelene kadar çözülmez, giriş ve sunucudan okuma hata verir.
 (function () {
   const T = window.__TEST__ || {}, SAKLA = '__sahte', SAKLA_KAYIT = '__sahte-kayit';
+  // Verinin durduğu yer: localStorage ya da (T.sunucuda, sanal telefon) deneme sunucusu. Chrome localStorage'ı diske geç yazar;
+  // telefon uygulamayı kapatınca son yazılan kaybolur, gerçek Firebase'de böyle olmaz.
+  const sor = (k, v) => { const x = new XMLHttpRequest(); x.open('POST', '/__sakla?' + k, false); x.send(v); return x.responseText || null; };
+  const oku = k => T.sunucuda ? sor(k, '') : localStorage.getItem(k), koy = (k, v) => T.sunucuda ? sor(k, v) : localStorage.setItem(k, v);
   let sakli = null;
   if (T.gercek) {
-    try { sakli = JSON.parse(localStorage.getItem(SAKLA) || 'null'); } catch (e) {}
+    try { sakli = JSON.parse(oku(SAKLA) || 'null'); } catch (e) {}
     sessionStorage.removeItem('__fbstub');
-    if (sakli) { T.docs = JSON.parse(localStorage.getItem(SAKLA_KAYIT)); T.user = sakli.user; }
+    if (sakli) { T.docs = JSON.parse(oku(SAKLA_KAYIT)); T.user = sakli.user; }
   }
   // Çıkışta uygulama önbelleği silip sayfayı yeniler; yenilemeden sonra durum sessionStorage'dan geri gelir.
   let after = null;
@@ -29,8 +33,8 @@
   const agSart = () => { if (!bagli()) throw { code: 'auth/network-request-failed' }; };
   const sakla = () => {
     if (!T.gercek) return;
-    localStorage.setItem(SAKLA_KAYIT, JSON.stringify(docs));
-    localStorage.setItem(SAKLA, JSON.stringify({ hesaplar: [...known].map(([m, k]) => [m, { uid: k.uid, emailVerified: k.emailVerified }]), user: current && { uid: current.uid, email: current.email, emailVerified: current.emailVerified, isAnonymous: current.isAnonymous } }));
+    koy(SAKLA_KAYIT, JSON.stringify(docs));
+    koy(SAKLA, JSON.stringify({ hesaplar: [...known].map(([m, k]) => [m, { uid: k.uid, emailVerified: k.emailVerified }]), user: current && { uid: current.uid, email: current.email, emailVerified: current.emailVerified, isAnonymous: current.isAnonymous } }));
   };
   // İnternet yokken yapılan yazmalar: bağlantı gelince hepsi birlikte gider
   const bekleyen = new Set();

@@ -7,7 +7,7 @@ const http = require('http');
 const path = require('path');
 
 const KOK = path.join(__dirname, '..', '..');
-const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const SAHTE = 'sahte-firebase.js';
 
 function dosya(yol) {
@@ -27,12 +27,20 @@ function dosya(yol) {
   return b;
 }
 
-async function baslat(port = 0) {
+// secilebilir: yazılar 1.147.1 öncesi gibi seçilebilir (tests/telefon/deneme.js, Google araması denetimi)
+// saklar: sahte Firebase'in verisi tarayıcıda değil burada durur (/__sakla; internet kesilse de ulaşılır, telefonun diski gibi)
+async function baslat(port = 0, { secilebilir = false, saklar = false } = {}) {
   const saat = new Date(Math.floor(Date.now() / 1000) * 1000).toUTCString();
-  const d = { kapali: false };
+  const d = { kapali: false, depo: new Map() };
   const s = http.createServer((q, r) => {
+    if (saklar && q.method === 'POST' && q.url.startsWith('/__sakla?')) {
+      const k = q.url.split('?')[1], b = [];
+      q.on('data', x => b.push(x)).on('end', () => { if (b.length) d.depo.set(k, Buffer.concat(b)); r.end(b.length ? '' : d.depo.get(k) || ''); });
+      return;
+    }
     if (d.kapali) { q.socket.destroy(); return; }
-    const yol = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), b = dosya(yol);
+    const yol = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), ham = saklar && yol === '/' + SAHTE ? Buffer.concat([Buffer.from('window.__TEST__={sunucuda:true};\n'), dosya(yol)]) : dosya(yol);
+    const b = secilebilir && ham && yol === '/css/app.css' ? Buffer.from(String(ham).replace('body{-webkit-user-select:none;user-select:none;', 'body{')) : ham;
     if (!b) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'content-type': TUR[path.extname(yol)] || 'application/octet-stream', 'last-modified': saat, 'cache-control': 'max-age=600' });
     r.end(b);

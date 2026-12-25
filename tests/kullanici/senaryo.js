@@ -1,14 +1,18 @@
 // Y'yi ilk kez açan birinin baştan sona kullanımı: yanlış yere dokunur, formu boş gönderir, çift dokunur, geri tuşuna basar,
 // interneti kesilir, uygulamayı kapatıp açar. Aynı adımlar bilgisayardaki telefon boyutlu tarayıcılarda (tests/kullanici.spec.js)
-// ve GitHub'daki sanal Android telefonda çalışır.
+// ve GitHub'daki sanal Android telefonda çalışır (tests/telefon/deneme.js).
 // t: { page, url, geri(), internet(açıkMı), kapatAc(), adim(ad) }; kapatAc uygulamayı kapatıp yeniden açar, t.page'i yeniler.
-const { expect } = require('@playwright/test');
+// İsteğe bağlı t.dokun(seçici), t.ciftDokun(seçici): dokunma telefonun kendisinden gelsin (yoksa tarayıcıya söylenir).
+const { expect: temel } = require('@playwright/test');
+// Sanal telefon yavaş: orada daha uzun beklenir
+const expect = temel.configure({ timeout: Number(process.env.BEKLE) || 5000 });
 const denetle = require('./denetle');
 
 const bekle = (t, sel) => expect(t.page.locator(sel)).toBeVisible();
-const dokun = (t, sel) => t.page.locator(sel).tap();
+const dokun = (t, sel) => t.dokun ? t.dokun(sel) : t.page.locator(sel).tap();
 // Telefonda sık olan: düğmeye iki kez üst üste dokunmak. Tek kayıt oluşmalı, tek ekran geri gidilmeli.
 const ciftDokun = async (t, sel) => {
+  if (t.ciftDokun) return t.ciftDokun(sel);
   const l = t.page.locator(sel);
   await l.scrollIntoViewIfNeeded();
   const k = await l.boundingBox(), x = k.x + k.width / 2, y = k.y + k.height / 2;
@@ -215,7 +219,8 @@ const ADIMLAR = { 'hesap aç': hesapAc, 'Y Takvim': takvim, 'Y Anımsatıcı': a
 async function senaryo(t) {
   for (const [ad, is] of Object.entries(ADIMLAR)) await t.adim(ad, async () => {
     await is(t);
-    expect(await t.page.evaluate(denetle), ad + ': ekranda bozukluk').toEqual([]);
+    // Ekran geçişi (180 ms) sürerken taşma görünebilir: gerçek bozukluk kalıcıdır
+    await expect.poll(() => t.page.evaluate(denetle), { message: ad + ': ekranda bozukluk' }).toEqual([]);
   });
 }
 
