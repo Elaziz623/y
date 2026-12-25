@@ -34,7 +34,10 @@ function simgeYeri() {
   for (let y = Math.floor(boy * 0.92); y < boy * 0.96; y++) satir.push(b.subarray(bas + (y * en + Math.floor(en * 0.03)) * 4, bas + (y * en + Math.floor(en * 0.13)) * 4));
   return Buffer.concat(satir);
 }
-async function yaziyaDokun(url, yazi) {
+// Yerin en az onda dokuzu aynı mı (panel çizilirken bir iki nokta farklı olabilir)
+const benzer = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) n++; return a.length === b.length && n > a.length / 4 * 0.9; };
+// panel: açık panelin görünüşü (kontrol sayfasından). Verilirse panel çıktı mı diye 6 saniye bakılır.
+async function yaziyaDokun(url, yazi, panel) {
   let k = null;
   for (let tur = 0; tur < 4 && !k; tur++) {
     if (tur) kabuk('am force-stop ' + CHROME); // Chrome bazen sayfadaki yazıları döküme vermiyor: kapatıp yeniden aç
@@ -51,7 +54,9 @@ async function yaziyaDokun(url, yazi) {
   for (let i = 0, ayni = 0; i < 15 && ayni < 2; i++) { await bekle(1000); const y = simgeYeri(); ayni = y.equals(once) ? ayni + 1 : 0; once = y; }
   kabuk(`input tap ${Math.round(a + (c - a) / 4)} ${Math.min((b + d) >> 1, b + 40)}`);
   await bekle(3000);
-  return { once, sonra: simgeYeri() };
+  let sonra = simgeYeri(), acildi = !!panel && benzer(sonra, panel);
+  for (let i = 0; i < 3 && panel && !acildi; i++) { await bekle(1000); sonra = simgeYeri(); acildi = benzer(sonra, panel); }
+  return { once, sonra, acildi };
 }
 
 // Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
@@ -133,7 +138,7 @@ async function main() {
   const HESAP = 'tests/telefon/oturum.html', POSTA = 'deneme@test.com';
   const kontrol = await yaziyaDokun(site.url + 'tests/telefon/kontrol.html', 'Sarajevo');
   foto('arama kontrol sayfası');
-  if (kontrol.once.equals(kontrol.sonra)) throw new Error('Kontrol sayfasında Google araması çıkmadı: denetim çalışmıyor');
+  if (benzer(kontrol.once, kontrol.sonra)) throw new Error('Kontrol sayfasında Google araması çıkmadı: denetim çalışmıyor');
   const eskiSite = await baslat(PORT + 1, { secilebilir: true, saklar: true });
   adb('reverse', `tcp:${PORT + 1}`, `tcp:${PORT + 1}`);
   for (const [ad, url, yazi, acilmali] of [
@@ -141,7 +146,7 @@ async function main() {
     ['Y, giriş yazısı', site.url, 'tek hesapta', false],
     ['Y, Hesap e-postası', site.url + HESAP, POSTA, false]
   ]) {
-    const acildi = (await yaziyaDokun(url, yazi)).sonra.equals(kontrol.sonra);
+    const { acildi } = await yaziyaDokun(url, yazi, kontrol.sonra);
     foto('arama ' + ad);
     if (acildi !== acilmali) throw new Error(`${ad}: Google araması ${acildi ? 'açıldı' : 'açılmadı (denetim çalışmıyor)'}`);
     console.log(`✓ ${ad}: Google araması ${acildi ? 'açılıyor (beklenen)' : 'açılmıyor'}`);
@@ -178,8 +183,7 @@ async function main() {
       await t.page.evaluate(() => { window.__gezinme = 0; navigation.addEventListener('navigate', () => window.__gezinme++, { once: true }); });
       for (let i = 0; i < 3; i++) {
         kabuk('input keyevent KEYCODE_BACK');
-        await bekle(700);
-        if (await t.page.evaluate(() => window.__gezinme)) return;
+        for (let j = 0; j < 12; j++) { await bekle(250); if (await t.page.evaluate(() => window.__gezinme)) { await bekle(500); return; } }
         // Tuş sayfaya hiç ulaşmadıysa Chrome'un kendi penceresi (ipucu balonu gibi) yutmuştur; uygulamanın yuttuğu geri dönüş burada görünür
         console.log('  geri tuşunu Chrome yuttu, yeniden');
       }
@@ -208,7 +212,9 @@ async function main() {
       await t.page.evaluate(() => { if (!window.__tik) window.addEventListener('pointerdown', e => window.__tik.push(Math.round(e.timeStamp)), true); window.__tik = []; });
       kabuk(`(sleep 0.15; input tap ${n}) & input tap ${n}; wait`);
       await bekle(1500);
-      console.log('  çift dokunma: ' + await t.page.evaluate(() => window.__tik.map(x => x - window.__tik[0]).join(', ')) + ' ms');
+      const tik = await t.page.evaluate(() => window.__tik), ara = tik[1] - tik[0];
+      if (tik.length !== 2) throw new Error(`Çift dokunma telefona ${tik.length} dokunma olarak ulaştı`);
+      console.log(`  çift dokunma: ${ara} ms${ara > 400 ? ' (UYARI: telefon yavaş, çift dokunma sayılmaz)' : ''}`);
     },
     adim: async (ad, is) => {
       const bas = Date.now();
