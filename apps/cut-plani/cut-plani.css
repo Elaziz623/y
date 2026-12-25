@@ -106,7 +106,7 @@
 .erow[open]>summary b{color:var(--acc)}
 .erb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px;align-items:center;padding:0 0 12px}
 .erb input[data-ef="0"]{grid-column:1/-1}
-.cfgk h3{margin:0}#cfgForm>.cfgk:first-child{margin-top:0}
+#cfgForm>.cfgk:first-child{margin-top:0}
 #cfgForm .bh{margin-bottom:8px}#cfgForm .bh h3{margin:0}
 .wk .wrm{margin-left:auto;background:none;color:var(--bad)}
 .sbar{position:sticky;bottom:72px;display:flex;gap:8px;padding:10px 0;background:var(--bg)}
