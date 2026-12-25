@@ -3,12 +3,12 @@
 // gercek: true ise sahte sunucu gerçeğe benzer: oturum ve veri uygulama kapanınca da durur (localStorage), internet yokken
 // yazılanlar yerelde görünür ama yazma sözü bağlantı gelene kadar çözülmez, giriş ve sunucudan okuma hata verir.
 (function () {
-  const T = window.__TEST__ || {}, SAKLA = '__sahte';
+  const T = window.__TEST__ || {}, SAKLA = '__sahte', SAKLA_KAYIT = '__sahte-kayit';
   let sakli = null;
   if (T.gercek) {
     try { sakli = JSON.parse(localStorage.getItem(SAKLA) || 'null'); } catch (e) {}
     sessionStorage.removeItem('__fbstub');
-    if (sakli) { T.docs = sakli.docs; T.user = sakli.user; }
+    if (sakli) { T.docs = JSON.parse(localStorage.getItem(SAKLA_KAYIT)); T.user = sakli.user; }
   }
   // Çıkışta uygulama önbelleği silip sayfayı yeniler; yenilemeden sonra durum sessionStorage'dan geri gelir.
   let after = null;
@@ -27,7 +27,11 @@
   if (sakli) for (const [m, k] of sakli.hesaplar) known.set(m, k);
   const bagli = () => !T.gercek || navigator.onLine !== false;
   const agSart = () => { if (!bagli()) throw { code: 'auth/network-request-failed' }; };
-  const sakla = () => { if (T.gercek) localStorage.setItem(SAKLA, JSON.stringify({ docs, hesaplar: [...known].map(([m, k]) => [m, { uid: k.uid, emailVerified: k.emailVerified }]), user: current && { uid: current.uid, email: current.email, emailVerified: current.emailVerified, isAnonymous: current.isAnonymous } })); };
+  const sakla = () => {
+    if (!T.gercek) return;
+    localStorage.setItem(SAKLA_KAYIT, JSON.stringify(docs));
+    localStorage.setItem(SAKLA, JSON.stringify({ hesaplar: [...known].map(([m, k]) => [m, { uid: k.uid, emailVerified: k.emailVerified }]), user: current && { uid: current.uid, email: current.email, emailVerified: current.emailVerified, isAnonymous: current.isAnonymous } }));
+  };
   // İnternet yokken yapılan yazmalar: bağlantı gelince hepsi birlikte gider
   const bekleyen = new Set();
   const gonder = async paths => {
