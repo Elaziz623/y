@@ -13,8 +13,22 @@
 .ynf:focus-within{border-color:var(--acc)}
 .ynf input,.ynf textarea{display:block;width:100%;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;padding:0}
 .ynf input{min-height:48px;font-size:20px;font-weight:600}
-.ynf textarea{min-height:42vh;font-size:16px;line-height:1.5;resize:none;border-top:1px solid var(--line);padding-top:12px}
+.ynf textarea{min-height:42vh;font-size:16px;line-height:1.5;resize:none}
 .ynf :is(input,textarea):focus-visible{outline:0}
+/* Araç satırı uzun notta da elin altında kalsın */
+.ynar{display:flex;gap:8px;position:sticky;top:0;z-index:1;background:var(--card);border-top:1px solid var(--line);padding:8px 0}
+.ynar .lk{min-height:40px;gap:6px}.ynar .lk+.lk{margin-left:auto}.ynar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Okuma görünümü: maddeler ve bağlantılar */
+.yno{min-height:42vh;font-size:16px;line-height:1.5;overflow-wrap:anywhere;cursor:text}
+.yno a{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;padding:6px 0;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.ynsa{white-space:pre-wrap;min-height:1.5em}
+.ynmd{display:flex;align-items:flex-start;min-height:44px;cursor:pointer}
+.ynmd span{flex:1;min-width:0;padding:10px 0;white-space:pre-wrap}
+.ynmd button{flex:none;position:relative;width:44px;height:44px;margin-left:-10px;border:0;background:none;padding:0}
+.ynmd button::before{content:"";position:absolute;inset:11px;border:2px solid var(--mute);border-radius:6px}
+.ynmd button[aria-checked=true]::before{background:var(--acc);border-color:var(--acc)}
+.ynmd button[aria-checked=true]::after{content:"";position:absolute;left:19px;top:15px;width:6px;height:11px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ynmd button[aria-checked=true]+span{color:var(--mute);text-decoration:line-through}
 .ynf ::placeholder{color:var(--mute);opacity:1}
 .ynf .tkcols{gap:8px;flex-wrap:nowrap;margin:10px 0}.ynf .tkcols button{flex:1;max-width:40px;min-width:0;height:auto;aspect-ratio:1;padding:0}
 .ynf p{margin:0;font-size:13px}

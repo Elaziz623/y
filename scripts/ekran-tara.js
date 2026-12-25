@@ -67,7 +67,7 @@ function ornekVeri(simdi) {
     i: J({ i1: { d: 'd4', g: gun(0), s: '12:00' } }) };
   const dk = 60000, ms = +simdi;
   docs[kok + 'notlar'] = { v: 1, t: 1 };
-  docs[kok + 'notlar/bolum/1'] = { t: 1, n: J({ n1: { b: 'Alışveriş', m: 'Süt\nYumurta\nEkmek\nPeynir\nZeytin', t: ms - 90 * dk, c: 3, p: 1 }, n2: { b: 'Wi-Fi ve kapı kodu', m: 'Ev: misafir ağı\nApartman: 1903#', t: ms - 40 * 1440 * dk, c: 2, p: 1 },
+  docs[kok + 'notlar/bolum/1'] = { t: 1, n: J({ n1: { b: 'Alışveriş', m: '☑ Süt\n☐ Yumurta\n☐ Ekmek\n☑ Peynir\n☐ Zeytin\n\nPazar: https://www.ornek.com/pazar\nMarket 033 123-456', t: ms - 90 * dk, c: 3, p: 1 }, n2: { b: 'Wi-Fi ve kapı kodu', m: 'Ev: misafir ağı\nApartman: 1903#', t: ms - 40 * 1440 * dk, c: 2, p: 1 },
     n3: { m: 'Uzun bir not: ' + 'tezin giriş bölümünde önce sorunu, sonra yöntemi anlat; kaynakları unutma. '.repeat(12), t: ms - 1440 * dk }, n4: { b: 'Film listesi', m: 'Kış Uykusu\nBir Zamanlar Anadolu’da', t: ms - 3 * 1440 * dk, c: 4 },
     n5: { m: 'https://www.ornek.com/cok/uzun/bir/adres/' + 'abcdef'.repeat(12), t: simdi - 5 * 1440 * dk, c: 5 }, n6: { b: 'Doğum günü fikirleri', m: 'Kitap, kulaklık ya da birlikte bir gezi', t: simdi - 400 * 1440 * dk, c: 1 }, n7: { m: 'Kısa not', t: simdi - 8 * 1440 * dk, c: 6 } }) };
   docs[kok + 'aliskanlik'] = { v: 1, t: 1, h: J({ a1: { n: 'Su iç', c: 1, k: 8, b: gun(-60), t: 1 }, a2: { n: 'Kitap oku', b: gun(-60), t: 2 }, a3: { n: 'Uzun adlı bir alışkanlık: yatmadan önce ertesi günün çantasını hazırla', c: 4, w: [1, 2, 3, 4, 5], b: gun(-60), t: 3 },

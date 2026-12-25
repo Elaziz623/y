@@ -263,3 +263,106 @@ test.describe('hiç yer yoksa', () => {
     await expect(kart(page, 'Sığmayan')).not.toContainText('yeniden dene');
   });
 });
+
+test.describe('kontrol listesi ve bağlantılar', () => {
+  const LISTE = 'Cumartesi\n☐ Süt\n☑ Ekmek\n- [ ] <b>Peynir</b>\n- [x] Zeytin\n☐ ';
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1 }, [BOL + '1']: { t: 1, n: J({
+    a: { b: 'Market', m: LISTE, t: MS - GUN },
+    k: { b: 'Usta', m: 'Ara: +387 (0)61 123-456, ya da 033/123-456.\nBak (https://ornek.com/a_(b)?x=1&y=2). www.ornek.ba, https://\nIBAN BA39 1290 0794 0102 8494, TR12 0006 1005 1978 6457 8413 26\nTarih 2026-12-25, tutar 1200', t: MS - 2 * GUN },
+    d: { m: 'Düz yazı', t: MS - 3 * GUN } }) } } } });
+
+  test('listede tamamlanan sayısı; not okunur açılır, madde işaretlenir ve kaydedilir', async ({ page }) => {
+    await page.goto('/#notlar');
+    await expect(kart(page, 'Market').locator('small')).toContainText('2/4 tamam');
+    await expect(kart(page, 'Market').locator('span')).toHaveText('Cumartesi ☐ Süt ☑ Ekmek ☐ <b>Peynir</b>', { useInnerText: true });
+    await expect(kart(page, 'Düz yazı').locator('small')).not.toContainText('tamam');
+    await kart(page, 'Market').click();
+    const kutu = page.locator('#ynO [role=checkbox]');
+    await expect(kutu).toHaveCount(5);
+    await expect(page.locator('#ynM')).toBeHidden();
+    await expect(page.locator('#ynLi')).toBeHidden();
+    await kutu.nth(0).click();
+    await page.click('#ynO >> text=Ekmek');
+    await page.click('#ynO >> text=<b>Peynir</b>');
+    await page.click('#ynO >> text=Zeytin');
+    await expect(kutu.nth(0)).toHaveAttribute('aria-checked', 'true');
+    await expect(kutu.nth(1)).toHaveAttribute('aria-checked', 'false');
+    await page.clock.runFor(3100);
+    expect((await bolum(page)).a.m).toBe('Cumartesi\n☑ Süt\n☐ Ekmek\n- [x] <b>Peynir</b>\n- [ ] Zeytin\n☐ ');
+    // Başka cihazdaki işaret okuma görünümüne gelir
+    await page.evaluate(([p, v]) => window.__fb.put(p, { t: 2, n: { a: v } }, true), [BOL + '1', JSON.stringify({ b: 'Market', m: '☑ Un', t: MS - GUN, s: MS + GUN })]);
+    await expect(page.locator('#ynO')).toHaveText('Un');
+    await expect(kutu).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('bağlantı ve numaralar açılır; IBAN, tarih ve tutar numara sanılmaz', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Usta').click();
+    expect(await page.locator('#ynO a').evaluateAll(l => l.map(a => [a.textContent, a.getAttribute('href')]))).toEqual([
+      ['+387 (0)61 123-456', 'tel:+38761123456'], ['033/123-456', 'tel:033123456'],
+      ['https://ornek.com/a_(b)?x=1&y=2', 'https://ornek.com/a_(b)?x=1&y=2'], ['www.ornek.ba', 'https://www.ornek.ba']]);
+    // Yazıya dokununca o satırın sonundan düzenlenir
+    await page.locator('#ynO .ynsa').last().click({ position: { x: 4, y: 4 } });
+    await expect(page.locator('#ynM')).toBeFocused();
+    await page.keyboard.type('!');
+    await expect(page.locator('#ynM')).toHaveValue(/tutar 1200!$/);
+    await page.click('#ynMod');
+    await expect(page.locator('#ynO a')).toHaveCount(4);
+    expect((await bolum(page)).k.m).toMatch(/1200!$/);
+  });
+
+  test('numara ve adres ayıklama: sıra sayısı, yan yana numaralar, tarih, parantezli alan kodu, kesme işaretli ek', async ({ page }) => {
+    await page.goto('/#notlar');
+    const adres = s => page.evaluate(x => ynParca(x).filter(p => p[1]).map(p => p[1]), s);
+    expect(await adres('1) 0532 111 22 33')).toEqual(['tel:05321112233']);
+    expect(await adres('0532 111 22 33 0533 444 55 66')).toEqual(['tel:05321112233', 'tel:05334445566']);
+    expect(await adres('+90 (0532) 123 45 67')).toEqual(['tel:+905321234567']);
+    expect(await adres("www.ornek.com'dan bak, https://ornek.com’a.")).toEqual(['https://www.ornek.com', 'https://ornek.com']);
+    for (const s of ['Randevu 01/12/2026 14:30', '01-12-2026 14:30', '01/12-05/12/2026', '01 12 2026 14:30', '04 12 19 23 31 44', '0006 1005 1978 6457 8413 26', 'BA39 1290 0794 0102 8494']) expect(await adres(s), s).toEqual([]);
+    expect(await page.evaluate(x => ynParca(x).map(p => p[0]).join(''), 'a 1) 0532 111 22 33 0533 444 55 66 b www.x.ba. c')).toBe('a 1) 0532 111 22 33 0533 444 55 66 b www.x.ba. c');
+  });
+
+  test('düğme satırları maddeye çevirir, satır açınca yeni madde gelir, boş madde listeyi bitirir', async ({ page }) => {
+    await page.goto('/#notyaz');
+    await expect(page.locator('#ynMod')).toBeHidden();
+    await page.click('#ynLi');
+    const m = page.locator('#ynM');
+    await expect(m).toHaveValue('☐ ');
+    await page.keyboard.type('Süt'); await page.keyboard.press('Enter');
+    await page.keyboard.type('Ekmek'); await page.keyboard.press('Enter');
+    await expect(m).toHaveValue('☐ Süt\n☐ Ekmek\n☐ ');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Not');
+    await expect(m).toHaveValue('☐ Süt\n☐ Ekmek\nNot');
+    await m.selectText();
+    await page.click('#ynLi');
+    await expect(m).toHaveValue('☐ Süt\n☐ Ekmek\n☐ Not');
+    await m.selectText();
+    await page.click('#ynLi');
+    await expect(m).toHaveValue('Süt\nEkmek\nNot');
+    await expect(page.locator('#ynMod')).toBeHidden();
+  });
+
+  test('sadece boş maddeler not sayılmaz; sınırdaki nota madde eklenince yazı kesilmez', async ({ page }) => {
+    await page.goto('/#notlar');
+    await page.click('#ynAdd');
+    await page.click('#ynLi');
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk')).toHaveCount(3);
+    // Kayıtlı bir notta sadece boş maddeler varsa bakıp çıkmak onu silmez
+    await page.evaluate(p => window.__fb.put(p, { t: 2, n: { bm: JSON.stringify({ m: '- [ ] \n- [ ] ', t: 9 }) } }, true), BOL + '1');
+    await page.locator('.ynk').last().click();
+    await expect(page.locator('#ynO [role=checkbox]')).toHaveCount(2);
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk')).toHaveCount(4);
+    await page.click('#ynAdd');
+    await page.fill('#ynM', '\nabc');
+    await page.locator('#ynM').evaluate(t => t.setSelectionRange(0, 0));
+    await page.click('#ynLi');
+    await expect(page.locator('#ynM')).toHaveValue('☐ \nabc');
+    await page.fill('#ynM', 'a'.repeat(19999));
+    await page.click('#ynLi');
+    await expect(page.locator('#ynE')).toContainText('en fazla');
+    await expect(page.locator('#ynM')).toHaveValue('a'.repeat(19999));
+  });
+});

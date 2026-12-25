@@ -28,7 +28,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `apps/butce/` | Y Bütçe: harcama, kategori, aylık sınır. Tutarlar kuruş (tam sayı); aylar ayrı belgede. takvim.js yardımcılarını kullanır. |
 | `apps/ders/` | Y Ders: haftalık program, devamsızlık, sınav notları ve ortalama. Tek belge; not sistemi varsayılmaz, kullanıcı seçer (1 en iyi olabilir). takvim.js yardımcılarını kullanır. |
 | `apps/aliskanlik/` | Y Alışkanlık: günlük alışkanlıklar, işaretleme, üst üste gün, ay görünümü. İşaretler ay belgelerinde. takvim.js yardımcılarını ve `drgun`/`drh` stillerini kullanır. |
-| `apps/notlar/` | Y Notlar: yazdıkça kaydedilen notlar, arama, renk, sabitleme, paylaşma. Kaydet düğmesi yok (`ynKaydet`: 3 sn durunca, ekrandan ya da uygulamadan çıkınca). Notlar `bolum/1–20` belgelerine sığdırılır (`ynYer`). takvim.js yardımcılarını kullanır. |
+| `apps/notlar/` | Y Notlar: yazdıkça kaydedilen notlar, kontrol listesi (metnin içinde `☐`/`☑` satırları), bağlantılar, arama, renk, sabitleme, paylaşma. Kaydet düğmesi yok (`ynKaydet`: 3 sn durunca, ekrandan ya da uygulamadan çıkınca). Notlar `bolum/1–20` belgelerine sığdırılır (`ynYer`). takvim.js yardımcılarını kullanır. |
 | `tanitim/` | `manifest.webmanifest`'in kurulum penceresi görüntüleri (örnek veriyle) ve simge kısayollarının resimleri. |
 | `sw.js` | Uygulama telefondaki kopyadan açılır, yeni sürüm arkadan iner ve sonraki açılışta gelir (`docs/otomasyon.md`). Dosya ekler/çıkarırsan `SHELL` listesini güncelle. |
 | `firestore.rules` | Sadece bilinen yollara yazılabilir. Testler `tests/kurallar/` (`npm run test:kurallar`, Java). main'e girince köprü en geç 1 saatte yükler. |
