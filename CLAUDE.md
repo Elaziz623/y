@@ -37,6 +37,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `tests/kullanici/` | Gerçek kullanıcı gibi deneme (`kullanici.spec.js`): `senaryo.js` hesap açmaktan başlayıp bütün uygulamaları kullanır (boş form, çift dokunma, geri tuşu, internetsiz, kapatıp açma), `rastgele.js` rastgele dokunur, `denetle.js` her adımda ekran bozuk mu bakar. Service worker açık, Firebase sahte ama kalıcı ve çevrimdışıyı bilir (`gercek`). Android ve iPhone motorunda (`iphone` projesi; WebKit kurulu değilse atlanır, CI'da hep çalışır). Yeni alt uygulamayı `senaryo.js`'e ekle; büyük değişiklikten sonra `node tests/kullanici/rastgele.js --kac 40` ile uzun arama yap. |
 | `tests/telefon/` | Aynı kullanıcı denemesi GitHub'daki sanal Android telefonda, gerçek Chrome'da (`deneme.js`; dokunma, geri tuşu ve uçak modu telefonun kendisinden). Bilgisayarda çalışmaz (KVM gerekir); sonuç PR'daki "Sanal telefon" işinin günlüğünde. |
 | `eslint.config.js` | ESLint; ortak adları `index.html` sırasıyla toplar, tanımsız adı yakalar. |
+| Form ve panel | `js/core.js`: yeni kayıt formu `TASLAK[görünüm]` ile kaydolur (telefon Y'yi arkada kapatırsa yazılan geri gelir); ekranın üstünde açılan panel `katAc`/`katBirak` kullanır (geri tuşu önce onu kapatır). |
 | Kullanım sayacı | `js/core.js` `kulSay`: açılan ekranlar ve kimlikli düğmeler sadece cihazda (`localStorage` `y-kullanim`) sayılır, Hesap › Kullanımım'da görünür. Hiçbir yere gönderilmez; buna sunucuya gönderme ekleme. |
 | `degisiklikler/` | PR başına değişiklik notu; sürümü otomasyon verir. |
 

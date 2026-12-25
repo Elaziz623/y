@@ -749,7 +749,7 @@ $('tkYer').addEventListener('input',()=>{if(!$('tkYer').value.trim())tkLL=null;t
    Leaflet (apps/takvim/leaflet, BSD-2) ilk açılışta yüklenir. Harita: OpenStreetMap; arama ve adres bulma: Nominatim.
    İkisi de ücretsiz; kullanım kurallarına uymak için arama sadece Ara'ya basınca yapılır (yazarken değil) ve
    istekler arasında en az 1,1 sn beklenir. Seçilen yerin adı ve [enlem, boylam] etkinliğe yazılır. */
-let tkLeafP=null,tkMapObj=null,tkMk=null,tkPickLL=null,tkPickName='',tkNomT=0,tkMapHist=false;
+let tkLeafP=null,tkMapObj=null,tkMk=null,tkPickLL=null,tkPickName='',tkNomT=0;
 const TK_NOM='https://nominatim.openstreetmap.org/';
 function tkLoadLeaflet(){
   if(window.L&&window.L.map)return Promise.resolve();
@@ -805,7 +805,7 @@ $('tkMapF').addEventListener('submit',e=>{e.preventDefault();$('tkMapQ').blur();
 $('tkPick').addEventListener('click',async()=>{
   const w=$('tkMapW');w.hidden=false;document.body.classList.add('tknoscroll');
   /* Telefonun geri tuşu önce haritayı kapatsın (adres değişmez, form korunur) */
-  history.pushState({tkmap:1},'');tkMapHist=true;
+  katAc(tkMapClose);
   const yer=$('tkYer').value.trim();
   $('tkMapQ').value=tkLL?'':yer;$('tkMapR').innerHTML='';tkPickLL=null;tkPickName='';
   tkMapMsg('Harita yükleniyor…');
@@ -825,9 +825,8 @@ $('tkPick').addEventListener('click',async()=>{
   setTimeout(()=>tkMapObj&&tkMapObj.invalidateSize(),200);
 });
 function tkMapClose(){$('tkMapW').hidden=true;document.body.classList.remove('tknoscroll')}
-function tkMapBack(){if(tkMapHist){tkMapHist=false;history.back()}else tkMapClose()}
-window.addEventListener('popstate',()=>{if(tkMapHist||!$('tkMapW').hidden){tkMapHist=false;tkMapClose()}});
-window.addEventListener('hashchange',()=>{tkMapHist=false;tkMapClose()});
+function tkMapBack(){tkMapClose();katBirak()}
+window.addEventListener('hashchange',tkMapClose);
 $('tkMapX').addEventListener('click',tkMapBack);
 $('tkMapOk').addEventListener('click',()=>{
   if(!tkPickLL){tkMapMsg('Önce haritaya dokunarak ya da arayarak bir yer seç.');return}
@@ -1022,6 +1021,14 @@ $('tkTat').addEventListener('change',()=>{tkCfg=Object.assign({},tkCfg,{tat:$('t
 $('tkFitOn').addEventListener('change',()=>{tkCfg=Object.assign({},tkCfg,{fit:$('tkFitOn').checked});tkSaveCfg()});
 $('tkNotifGo').addEventListener('click',()=>{try{Notification.requestPermission().then(tkNotifUI)}catch(e){}});
 
+TASLAK.etkinlik={hazir:()=>tkLoaded,
+  al:()=>({e:tkEdit,c:tkCol,ll:tkLL,g:tkSel,w:[...document.querySelectorAll('#tkWdays [aria-pressed=true]')].map(b=>b.dataset.tkw)}),
+  koy(x){if(x.e&&x.e.id&&!TK[x.e.id])return false;tkEdit=x.e;tkSel=x.g;if(x.g)tkMon=x.g.slice(0,7)},
+  ui(x){
+    tkCol=x.c;tkLL=x.ll;tkPrevD=$('tkD').value;tkPrevS=$('tkS').value;
+    for(const b of document.querySelectorAll('#tkWdays [data-tkw]'))b.setAttribute('aria-pressed',x.w.includes(b.dataset.tkw));
+    tkFormUI();tkRemUI();tkRemNote();tkColUI();tkYerUI();tkDetUI();
+  }};
 SUBS.push({screen:'tk',views:TK_VIEWS,
   open(h){
     const sub=h==='etkinlik'||h==='tkayar';

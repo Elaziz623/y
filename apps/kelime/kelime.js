@@ -426,6 +426,8 @@ function kwRender(){
   }
 }
 window.addEventListener('hashchange',()=>{if(location.hash!=='#kwcalis'&&kwO){kwO=null;kwYaz();if(kwSesVar)speechSynthesis.cancel()}});
+TASLAK.kwform={hazir:()=>kwLoaded()&&!!KWC.d,al:()=>({f:kwF,k:kwK,d:KWC.d}),
+  koy(x){if(x.d!==KWC.d||x.f&&!kwVeri().k[x.f])return false;kwF=x.f;kwK=x.k},ui:kwFArt};
 SUBS.push({screen:'kw',views:KW_VIEWS,
   open(h){
     const ana=h==='kelime';kwBitti=false;if(ana)kwK=null;

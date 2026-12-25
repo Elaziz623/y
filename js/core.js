@@ -72,6 +72,7 @@ function route(){
   else{const yeni=show('home');homeToday();if(yeni)gecis($('home'))}
   const y=donusY;donusY=0;
   window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));
+  if(taslakBek)taslakKoy();
 }
 /* ---------- Telefon uygulaması gibi gezinme ----------
    Navigation API (Chrome 102+, Safari 26+) geçmişte nerede olduğumuzu söyler. Yoksa (eski telefon) bağlantılar eskisi gibi çalışır,
@@ -129,9 +130,13 @@ document.addEventListener('click',e=>{
 /* Önceki ekran (navFrom) route'tan önce güncellenir; böylece ekranlar open() içinde nereden gelindiğini bilir */
 let navFrom='';
 window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slice(1)}catch(x){navFrom=''}});
+window.addEventListener('hashchange',()=>{kat=null;katBek=false});
+window.addEventListener('hashchange',()=>{if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakKilit(taslakBek.h,false);taslakBek=null}if(!taslakBek)taslakSil()});
 window.addEventListener('hashchange',route);
+/* Panel kapandıysa geriye kalan boş kayıtta durma: geri tuşu bir kez boşa basılmış olmasın */
+window.addEventListener('hashchange',()=>{if(history.state&&history.state.kat&&!kat)history.back()});
 /* Alt menüde ya da görünüm sekmesinde zaten açık olana dokununca ekranın başına çık (adres değişmediği için route çalışmaz) */
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)window.scrollTo(0,0)});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();window.scrollTo(0,0)}});
 /* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
    [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur.
    bos() isteğe bağlı: veri yüklendi ve o uygulamada hiç kayıt yok. Hepsi boşsa kartın yerine "Hoş geldin" görünür. */
@@ -172,6 +177,67 @@ function navDone(to,from){
   /* navFrom geri dönüşten sonra bir üstteki ekranı gösterir; geçmiş okunabiliyorsa gerçekten altta ne olduğuna bakılır */
   const k=navKayit(),x=k&&navigation.entries()[k.index-1],alt=k?x&&navEkran(x):history.length>1&&navFrom;
   if((from||[to]).includes(alt))history.back();else location.replace('#'+to);
+}
+
+/* ---------- Geri tuşu önce açık olanı kapatır ----------
+   Ekranın üstünde açılan şey (yemek paneli, fotoğraf, harita) katAc(kapat) ile geçmişe aynı adresli bir kayıt ekler: telefonun geri tuşu
+   ekrandan çıkmaz, onu kapatır. Düğmesiyle kapanınca katBirak() kaydı geri alır. */
+let kat=null,katH='',katBek=false; /* katBek: katBirak'ın geri dönüşü sürüyor */
+function katYaz(){if(!(history.state&&history.state.kat))history.pushState({kat:1},'');katH=location.hash;navSon=navAl(navKayit())}
+function katAc(kapat){const yeni=!kat;kat=kapat;if(yeni&&!katBek)katYaz()}
+function katBirak(){if(!kat)return;kat=null;katBek=true;history.back()}
+window.addEventListener('popstate',()=>{
+  if(katBek){katBek=false;navSon=navAl(navKayit());if(kat)katYaz();return}
+  if(!kat)return;
+  const f=kat;kat=null;
+  /* Başka ekrana gidiliyorsa panel açık kalır (yazılan silinmesin), dönünce ekran onu yeniden kaydeder */
+  if(navBek||location.hash!==katH)return;
+  navSon=navAl(navKayit());f();
+});
+/* Panel açıkken sayfa yeniden yüklendi: panel artık yok, kaydı da kalmasın */
+if(history.state&&history.state.kat){katBek=true;history.back()}
+
+/* ---------- Yarım kalan form ----------
+   Başka uygulamaya geçince telefon Y'yi arkada kapatıp dönüşte sayfayı baştan yükleyebilir. Y arkaya geçerken açık form oturuma
+   yazılır, yeniden yüklenince aynı kayıtla geri gelir; formdan çıkınca silinir. Kimliği olan alanlar kendiliğinden saklanır.
+   TASLAK[görünüm]={hazir(): veri geldi mi, al(): kalan durum (açık kayıt, renk…), koy(x): form açılmadan durumu geri ver (kayıt artık yoksa
+   false: form boş açılır), ui?(x): alanlar dolunca görünümü tazele, sart?: kayıt olmadan ekran gösterilemez}. */
+const TASLAK={},TASLAK_KEY='y-taslak';
+let taslakBek=null;
+const taslakSil=()=>{try{sessionStorage.removeItem(TASLAK_KEY)}catch(e){/* kapalı */}};
+try{taslakBek=JSON.parse(sessionStorage.getItem(TASLAK_KEY))}catch(e){/* kapalı ya da bozuk */}
+/* Başka uygulamadan paylaşınca (?pm=…, notlar.js) yarım form silinmez: geri dönünce yine açılır */
+if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakBek=null;if(!location.search)taslakSil()}
+const taslakAlan=h=>[...$('v-'+h).querySelectorAll('input[id],select[id],textarea[id],details[id]')].filter(e=>e.type!=='file');
+const taslakOz=e=>e.tagName==='DETAILS'?'open':e.type==='checkbox'?'checked':'value';
+function taslakYaz(){
+  const h=location.hash.slice(1),t=TASLAK[h];
+  if(!t||taslakBek||!user||!$('v-'+h).classList.contains('on')||!t.hazir())return;
+  const f={};for(const e of taslakAlan(h))f[e.id]=e[taslakOz(e)];
+  try{sessionStorage.setItem(TASLAK_KEY,JSON.stringify({u:user.uid,h,f,x:t.al()}))}catch(e){/* kapalı ya da dolu */}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')taslakYaz()});
+window.addEventListener('pagehide',taslakYaz);
+/* route ekranı açtıktan sonra çağrılır; veri gelmediyse gelene kadar bekler. O sırada form kilitli durur (yeni yazılanın üstüne
+   taslak gelmesin); 5 saniyede gelmezse kilit açılır, kullanıcı yazmaya başlarsa taslak bırakılır. */
+let taslakT=0,taslakN=0;
+const taslakKilit=(h,on)=>{$('v-'+h).inert=on};
+document.addEventListener('input',e=>{if(taslakBek&&$('v-'+taslakBek.h).contains(e.target))taslakBek=null});
+function taslakKoy(){
+  clearTimeout(taslakT);
+  const b=taslakBek,t=b&&TASLAK[b.h];if(!b)return;
+  if(!t||!user||b.u!==user.uid){taslakBek=null;taslakSil();return}
+  if(!t.hazir()){
+    const gec=++taslakN>80;taslakKilit(b.h,!gec);
+    if(gec&&t.sart){taslakBek=null;subOf(b.h).open(b.h);return} /* açık kayıt olmadan gösterilemeyen ekran */
+    taslakT=setTimeout(taslakKoy,60);return;
+  }
+  taslakBek=null;taslakKilit(b.h,false);
+  const x=b.x||{},ok=t.koy(x)!==false;
+  subOf(b.h).open(b.h);
+  if(!ok)return;
+  /* İki kez: bazı seçenek listeleri başka alanlara göre kurulur */
+  for(let i=0;i<2;i++){for(const e of taslakAlan(b.h))if(e.id in b.f)e[taslakOz(e)]=b.f[e.id];if(t.ui)t.ui(x)}
 }
 
 /* ---------- Uygulamayı yükle ve paylaş ----------

@@ -513,6 +513,9 @@ $('btSet').addEventListener('submit',e=>{
 
 /* ---------- Kayıt ---------- */
 $('btAdd').addEventListener('click',()=>{btEdit=btTk=null;location.hash='btform'});
+TASLAK.btform={hazir:()=>btLoaded&&btMainOk,al:()=>({e:btEdit,t:btTk,g:btTurG(),m:btM,k:btFKSec}),
+  koy(x){if(x.e&&!btBul(x.e)||x.t&&!btTekOf(x.t.i))return false;btEdit=x.e;btTk=x.t;btM=x.m},
+  ui(x){btTur(x.g);btFKSec=x.k}};
 SUBS.push({screen:'bt',views:BT_VIEWS,
   open(h){
     const ana=h==='butce';btBitti=false;

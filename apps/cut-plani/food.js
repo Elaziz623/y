@@ -246,7 +246,8 @@ function openPanel(kind,opt={}){
   if(kind!=='oner')onerMsg='';
   /* Panel açıkken su, haftalık grafik ve kurallar gizli: altında sadece o günün yedikleri kalır */
   $('v-menu').classList.toggle('pan',!!kind);
-  if(!kind){P.innerHTML='';return}
+  if(!kind){P.innerHTML='';katBirak();return}
+  katAc(()=>openPanel(''));
   if(kind==='oner'){
     P.innerHTML=`<div class="card fpan">${panelHead('Bugün ne yesem?')}<div id="onerB" aria-live="polite"></div></div>`;
     onerRows();

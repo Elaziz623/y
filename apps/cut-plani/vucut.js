@@ -224,9 +224,9 @@ function foShow(id){
   const p=foList.find(x=>x.id===id);if(!p)return;foCur=p;
   $('foImg').src=foUrl(p,true);$('foCap').textContent=weekLbl(p.w)+' · '+FO_SIDE[p.s];
   $('foDl').href=foUrl(p,true);$('foDl').download='y-'+p.w+'-'+p.s+'.jpg';
-  $('foView').hidden=false;$('foClose').focus();
+  $('foView').hidden=false;$('foClose').focus();katAc(foHide);
 }
-const foHide=()=>{$('foView').hidden=true;foCur=null};
+const foHide=()=>{$('foView').hidden=true;foCur=null;katBirak()};
 $('foClose').addEventListener('click',foHide);
 $('foView').addEventListener('click',e=>{if(e.target===$('foView'))foHide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('foView').hidden)foHide()});

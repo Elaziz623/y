@@ -254,12 +254,26 @@ function ynFormUI(){
 /* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
 function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
 const ynOturumda=()=>{try{return sessionStorage.getItem('y-yn')}catch(e){return null}};
+/* Başka uygulamadan "Paylaş → Y" ile gelen metin (manifest share_target) yeni not olur. Adresten hemen silinir; not açılana kadar
+   oturumda durur (giriş yapılırken ya da veri beklenirken sayfa yenilenirse kaybolmasın). */
+let ynGelen=null;
+const YN_GKEY='y-gelen';
+{
+  const p=new URLSearchParams(location.search),al=k=>(p.get(k)||'').trim(),b=al('pb'),t=al('pm'),u=al('pu');
+  if(['pb','pm','pu'].some(k=>p.has(k)))history.replaceState(null,'',location.pathname+'#notyaz');
+  if(!b&&!t&&!u){try{ynGelen=JSON.parse(sessionStorage.getItem(YN_GKEY))}catch(e){/* kapalı */}}
+  else ynGelen={b:b===t?'':b.slice(0,YN_BMAX),m:(u&&!t.includes(u)?t+(t&&'\n')+u:t).slice(0,YN_MMAX)};
+  if(ynGelen)try{sessionStorage.setItem(YN_GKEY,JSON.stringify(ynGelen))}catch(e){/* kapalı */}
+}
 function ynAc(){
   $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
+  const g=!ynId&&ynGelen; /* listeden başka nota dokunulduysa o açılır, gelen bir sonraki yeni notta */
+  if(g){ynId=tkNewId();ynGelen=null;try{sessionStorage.removeItem(YN_GKEY)}catch(e){/* kapalı */}}
   if(!ynId)ynId=ynOturumda();
   if(!ynId||!YN[ynId]&&!ynTas[ynId])ynId=tkNewId();
   ynOturum(ynId);
   ynKirli=!!ynTas[ynId];ynDoldur(true);ynSt();
+  if(g){$('ynB').value=g.b;$('ynM').value=g.m;ynGoster(ynZengin(g.m));ynDegisti();return}
   if(!ynHam)setTimeout(()=>{if(location.hash==='#notyaz'&&!$('ynF').contains(document.activeElement))$('ynM').focus()},50);
 }
 const ynE=s=>{$('ynE').textContent=s};
