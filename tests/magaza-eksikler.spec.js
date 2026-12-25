@@ -123,11 +123,12 @@ test('plan ayarları: eklenen hareket ve gün seçimi geri gelir', async ({ page
   await page.locator('#cWk details.wk > summary').first().click();
   await page.locator('#cWk [data-eadd]').first().click();
   await page.evaluate(() => { const e = [...document.querySelectorAll('#cWk .wk')][0].querySelectorAll('input[data-ef="0"]'); const s = e[e.length - 1]; s.value = 'Deneme hareketi'; s.dispatchEvent(new Event('input', { bubbles: true })); $('cDays').querySelector('select').value = ''; });
+  await page.evaluate(() => { $('cLLo').value = '0.31'; $('cLHi').value = '0.42'; });
   const once = await page.evaluate(() => JSON.stringify(draftW));
   expect(once).toContain('Deneme hareketi');
   await kapatAc(page);
   await expect.poll(() => page.evaluate(() => JSON.stringify(draftW))).toBe(once);
-  expect(await page.evaluate(() => $('cDays').querySelector('select').value)).toBe('');
+  expect(await page.evaluate(() => [$('cDays').querySelector('select').value, $('cLLo').value, $('cLHi').value])).toEqual(['', '0.31', '0.42']);
 });
 
 test('başka hesapla girilince önceki kişinin taslağı gösterilmez', async ({ page }) => {
@@ -160,6 +161,9 @@ test('geri tuşu önce yemek panelini kapatır, sonra ekrandan çıkar', async (
 
   // Sekme değiştirince yazılan silinmez, dönünce geri tuşu yine paneli kapatır
   await page.fill('#mN', 'Köfte');
+  await page.click('#cut nav a[data-v="menu"]'); // açık sekmeye dokunmak paneli kapatmaz
+  await expect(page.locator('#mN')).toHaveValue('Köfte');
+  expect(await sira(page)).toBe(ilk + 1);
   await page.click('#cut nav a[data-v="plan"]');
   await expect(page.locator('#v-plan')).toBeVisible();
   await page.click('#cut nav a[data-v="menu"]');
@@ -206,4 +210,44 @@ test('başka uygulamadan paylaşılan yazı yeni not olur', async ({ page }) => 
   await page.reload();
   await page.waitForFunction(() => ynOk);
   expect(await page.evaluate(() => Object.values(YN).filter(x => x.b === 'Tarif <b>').length)).toBe(0);
+});
+
+test('paylaşılan yazı girişten önce yenilenince de kaybolmaz; başka nota dokununca o not açılır', async ({ page }) => {
+  await page.goto('/?pm=Merhaba');
+  await expect(page.locator('#ynM')).toHaveValue('Merhaba');
+  // Not açılmadan yenilenmiş gibi: gelen yazı oturumda bekler
+  await page.click('#ynBack');
+  await page.evaluate(() => { ynGelen = { b: '', m: 'Bekleyen' }; });
+  const ilk = page.locator('#ynL [data-yn]').first(), id = await ilk.getAttribute('data-yn');
+  await ilk.click();
+  await expect(page.locator('#v-notyaz')).toBeVisible();
+  expect(await page.evaluate(() => ynId)).toBe(id);
+  await page.evaluate(() => sessionStorage.setItem('y-gelen', JSON.stringify({ b: '', m: 'Bekleyen' })));
+  await page.goto('/#ana');
+  await page.reload();
+  await page.waitForFunction(() => ynOk);
+  await page.click('#apps a[href="#notlar"]');
+  await page.click('#ynAdd');
+  await expect(page.locator('#ynM')).toHaveValue('Bekleyen');
+  expect(await page.evaluate(() => sessionStorage.getItem('y-gelen'))).toBe(null);
+});
+
+test('form doldururken başka uygulamadan yazı paylaşmak yarım formu silmez', async ({ page }) => {
+  await git(page, 'btform', 'btEdit=btTk=null');
+  await page.fill('#btFN', 'yarım');
+  await page.goto('/?pm=Adres');
+  await expect(page.locator('#ynM')).toHaveValue('Adres');
+  await page.goBack();
+  await expect(page.locator('#btFN')).toHaveValue('yarım');
+});
+
+test('veri geç gelirse form kilitli bekler, sonra taslak gelir', async ({ page }) => {
+  await git(page, 'btform', 'btEdit=btTk=null');
+  await page.fill('#btFN', 'yarım');
+  await page.addInitScript(() => { window.__gec = true; document.addEventListener('DOMContentLoaded', () => { const h = TASLAK.btform.hazir; TASLAK.btform.hazir = () => !window.__gec && h(); }); });
+  await kapatAc(page);
+  await expect(page.locator('#v-btform')).toHaveJSProperty('inert', true);
+  await page.evaluate(() => { window.__gec = false; });
+  await expect(page.locator('#btFN')).toHaveValue('yarım');
+  await expect(page.locator('#v-btform')).toHaveJSProperty('inert', false);
 });

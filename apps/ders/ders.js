@@ -382,7 +382,7 @@ function drYokYap(mk){
 function drRenderDers(){
   const x=DR.d[drId];if(!drRef)return;
   /* Ders yok (başka cihazdan silindi): listeye dön. Sayfa yenilendiyse açık dersi taslak birazdan geri verir. */
-  if(!x){if(!taslakBek)location.replace('#ders');return}
+  if(!x){if(taslakBek)$('drDN').textContent=yukYazi();else location.replace('#ders');return}
   $('drDN').textContent=x.n;$('drDC').style.background=drRenkOf(x);
   const s=(x.s||[]).slice().sort((a,b)=>(a[0]+6)%7-(b[0]+6)%7||(a[1]<b[1]?-1:1));
   $('drDS').innerHTML=[x.og?`<p>${esc(x.og)}</p>`:'',...s.map(r=>`<p><b>${DR_GUN[r[0]]}</b> <span class="num">${r[1]}–${r[2]}</span>${r[3]?' · '+esc(r[3]):''}${r[5]?` <span class="mute">· iki haftada bir (${r[5]===drBuHf(r[0])?'bu hafta var':'gelecek hafta var'})</span>`:''}</p>`)].join('')||'<p class="mute">Gün ve saat eklenmemiş.</p>';
@@ -638,7 +638,7 @@ setInterval(drTik,30000);document.addEventListener('visibilitychange',drTik);
 
 /* ---------- Kayıt ---------- */
 for(const id of ['drAdd','drIlk'])$(id).addEventListener('click',()=>{drId=null;location.hash='drform'});
-TASLAK.drders={hazir:()=>drLoaded,al:()=>({d:drId,y:!$('drYF').hidden,n:drNAcik}),
+TASLAK.drders={sart:true,hazir:()=>drLoaded,al:()=>({d:drId,y:!$('drYF').hidden,n:drNAcik}),
   koy(x){if(!DR.d[x.d])return false;drId=x.d},
   ui(x){$('drYF').hidden=!x.y;$('drYAc').hidden=x.y;if(x.n!==drNAcik){drNAcik=x.n;drRenderDers()}}};
 TASLAK.drform={hazir:()=>drLoaded,al:()=>({d:drId,s:drSlot,c:drRenk,g:drFG}),

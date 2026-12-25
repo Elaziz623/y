@@ -131,12 +131,12 @@ document.addEventListener('click',e=>{
 let navFrom='';
 window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slice(1)}catch(x){navFrom=''}});
 window.addEventListener('hashchange',()=>{kat=null;katBek=false});
-window.addEventListener('hashchange',()=>{if(taslakBek&&location.hash!=='#'+taslakBek.h)taslakBek=null;if(!taslakBek)taslakSil()});
+window.addEventListener('hashchange',()=>{if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakKilit(taslakBek.h,false);taslakBek=null}if(!taslakBek)taslakSil()});
 window.addEventListener('hashchange',route);
 /* Panel kapandıysa geriye kalan boş kayıtta durma: geri tuşu bir kez boşa basılmış olmasın */
 window.addEventListener('hashchange',()=>{if(history.state&&history.state.kat&&!kat)history.back()});
 /* Alt menüde ya da görünüm sekmesinde zaten açık olana dokununca ekranın başına çık (adres değişmediği için route çalışmaz) */
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)window.scrollTo(0,0)});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();window.scrollTo(0,0)}});
 /* Ana menüde "Bugün" kartı: alt uygulamalar SUBS kaydında isteğe bağlı today() ile satır verir:
    [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur.
    bos() isteğe bağlı: veri yüklendi ve o uygulamada hiç kayıt yok. Hepsi boşsa kartın yerine "Hoş geldin" görünür. */
@@ -201,12 +201,13 @@ if(history.state&&history.state.kat){katBek=true;history.back()}
    Başka uygulamaya geçince telefon Y'yi arkada kapatıp dönüşte sayfayı baştan yükleyebilir. Y arkaya geçerken açık form oturuma
    yazılır, yeniden yüklenince aynı kayıtla geri gelir; formdan çıkınca silinir. Kimliği olan alanlar kendiliğinden saklanır.
    TASLAK[görünüm]={hazir(): veri geldi mi, al(): kalan durum (açık kayıt, renk…), koy(x): form açılmadan durumu geri ver (kayıt artık yoksa
-   false: form boş açılır), ui?(x): alanlar dolunca görünümü tazele}. */
+   false: form boş açılır), ui?(x): alanlar dolunca görünümü tazele, sart?: kayıt olmadan ekran gösterilemez}. */
 const TASLAK={},TASLAK_KEY='y-taslak';
 let taslakBek=null;
 const taslakSil=()=>{try{sessionStorage.removeItem(TASLAK_KEY)}catch(e){/* kapalı */}};
 try{taslakBek=JSON.parse(sessionStorage.getItem(TASLAK_KEY))}catch(e){/* kapalı ya da bozuk */}
-if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakBek=null;taslakSil()}
+/* Başka uygulamadan paylaşınca (?pm=…, notlar.js) yarım form silinmez: geri dönünce yine açılır */
+if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakBek=null;if(!location.search)taslakSil()}
 const taslakAlan=h=>[...$('v-'+h).querySelectorAll('input[id],select[id],textarea[id],details[id]')].filter(e=>e.type!=='file');
 const taslakOz=e=>e.tagName==='DETAILS'?'open':e.type==='checkbox'?'checked':'value';
 function taslakYaz(){
@@ -217,14 +218,21 @@ function taslakYaz(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')taslakYaz()});
 window.addEventListener('pagehide',taslakYaz);
-/* route ekranı açtıktan sonra çağrılır; veri gelmediyse gelene kadar bekler */
-let taslakT=0;
+/* route ekranı açtıktan sonra çağrılır; veri gelmediyse gelene kadar bekler. O sırada form kilitli durur (yeni yazılanın üstüne
+   taslak gelmesin); 5 saniyede gelmezse kilit açılır, kullanıcı yazmaya başlarsa taslak bırakılır. */
+let taslakT=0,taslakN=0;
+const taslakKilit=(h,on)=>{$('v-'+h).inert=on};
+document.addEventListener('input',e=>{if(taslakBek&&$('v-'+taslakBek.h).contains(e.target))taslakBek=null});
 function taslakKoy(){
   clearTimeout(taslakT);
   const b=taslakBek,t=b&&TASLAK[b.h];if(!b)return;
   if(!t||!user||b.u!==user.uid){taslakBek=null;taslakSil();return}
-  if(!t.hazir()){taslakT=setTimeout(taslakKoy,60);return}
-  taslakBek=null;
+  if(!t.hazir()){
+    const gec=++taslakN>80;taslakKilit(b.h,!gec);
+    if(gec&&t.sart){taslakBek=null;subOf(b.h).open(b.h);return} /* açık kayıt olmadan gösterilemeyen ekran */
+    taslakT=setTimeout(taslakKoy,60);return;
+  }
+  taslakBek=null;taslakKilit(b.h,false);
   const x=b.x||{},ok=t.koy(x)!==false;
   subOf(b.h).open(b.h);
   if(!ok)return;
