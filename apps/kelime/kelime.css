@@ -1,0 +1,39 @@
+/* Y Kelime stilleri: dil seçimi, konu listesi, çalışma kartı. Form öğeleri Y Takvim'in (tkbtns, tkdel, tkq), uyarı Y Anımsatıcı'nın (anerr) sınıfı. */
+#kw{padding-bottom:40px;--acc:light-dark(#0369a1,#7dd3fc);--on:light-dark(#ffffff,#082f49);--soft:light-dark(#e6f4fb,#12394f);--hd:light-dark(#0369a1,#0c4a6e);--dog:light-dark(#15803d,#6ee7a0)}
+#kw header .top{display:flex;align-items:center;gap:2px}
+#kw header h1{font-size:40px;flex:1}
+#kw header .sub{font-size:14px;min-height:21px}
+#kw [hidden]{display:none}
+#kw select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+.kwd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kwgun{margin-bottom:14px}.kwgun p{margin:2px 0 12px}.kwgun .btn{width:100%}
+.kwk{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;width:100%;min-height:60px;padding:10px 14px;margin-bottom:8px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--sh);color:var(--ink);text-align:left}
+.kwk b{font-weight:600}.kwk small{font-size:13px}
+.kwk i{display:flex;width:100%;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.kwk i span{background:var(--acc)}.kwk i span+span{opacity:.4}
+.kwkb{margin:0 0 12px}.kwkl{margin-top:12px;padding:4px 8px 4px 16px}.kwkl:empty{display:none}
+.kwr{display:flex;align-items:center;gap:6px;min-height:60px;border-top:1px solid var(--line)}.kwr:first-child{border-top:0}
+.kwrb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:52px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0}
+.kwrb b{font-weight:600;overflow-wrap:anywhere}.kwrb span{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.kwr small{flex:none;font-size:13px}.kwr .lk{flex:none;min-height:40px}
+.kwses{flex:none;color:var(--acc)}
+/* Çalışma */
+.kwp{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.kwp progress{flex:1;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--line);-webkit-appearance:none;appearance:none}
+.kwp progress::-webkit-progress-bar{background:var(--line)}.kwp progress::-webkit-progress-value{background:var(--acc)}.kwp progress::-moz-progress-bar{background:var(--acc)}
+.kwc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;text-align:center}.kwc:focus{outline:0}
+.kwc p{margin:0 0 8px}.kwc h2{font-size:34px;overflow-wrap:anywhere}.kwc .kwm{font-size:18px;margin:8px 0 0}
+.kww{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%}
+.kwo{font-style:italic;overflow-wrap:anywhere}.kwc .kwo{margin:10px 0 0}
+.kwa{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.kwa form{display:flex;flex-direction:column;gap:8px}.kwa .fld{margin:0}
+.kws{display:grid;gap:8px}.kws.kw3{grid-template-columns:repeat(3,1fr)}
+.kws .ghost{min-height:54px;font-size:17px;overflow-wrap:anywhere}
+.kws .dog{border:2px solid var(--dog);color:var(--dog)}.kws .yan{border:2px solid var(--bad);color:var(--bad)}
+.kwg{margin-top:12px;border-left:5px solid var(--dog)}.kwg.yan{border-left-color:var(--bad)}
+.kwg>b{color:var(--dog)}.kwg.yan>b{color:var(--bad)}
+.kwg .kww{justify-content:space-between}.kwg p{margin:4px 0 8px;overflow-wrap:anywhere}
+.kwg .btn,.kwg .link{display:block;width:100%}
+.kwy{list-style:none;margin:0;padding:0}.kwy li{padding:4px 0;overflow-wrap:anywhere}
+.kwfa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-4px 0 12px}
+.kwfa [aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}

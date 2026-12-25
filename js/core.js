@@ -27,7 +27,8 @@ const APPS=[
  {id:'butce',doc:'butce',subs:['ay'],read:r=>btRead(r),name:'Y Bütçe',desc:'Harcamalar ve aylık sınır',open:'#butce',color:'#1d4ed8',icon:'<path d="M4 8a2 2 0 0 1 2-2h11v3M4 8v9a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-1z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="16" cy="14" r="1.4" fill="#fff"/>'},
  {id:'ders',doc:'ders',read:r=>drRead(r),name:'Y Ders',desc:'Program, ödev, devamsızlık, not',open:'#ders',color:'#be185d',icon:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c2.6 2.3 7.4 2.3 10 0v-5M21 9v6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
  {id:'aliskanlik',doc:'aliskanlik',subs:['ay'],read:r=>alRead(r),name:'Y Alışkanlık',desc:'Günlük alışkanlık takibi',open:'#aliskanlik',color:'#4d7c0f',icon:'<circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2" fill="none"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
- {id:'notlar',doc:'notlar',subs:['bolum'],read:r=>ynRead(r),name:'Y Notlar',desc:'Hızlı notlar, arama ve renkler',open:'#notlar',color:'#8a5a06',icon:'<path d="M6 4h12v11l-5 5H6zM18 15h-5v5M9 8.5h6M9 12h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
+ {id:'notlar',doc:'notlar',subs:['bolum'],read:r=>ynRead(r),name:'Y Notlar',desc:'Hızlı notlar, arama ve renkler',open:'#notlar',color:'#8a5a06',icon:'<path d="M6 4h12v11l-5 5H6zM18 15h-5v5M9 8.5h6M9 12h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'kelime',doc:'kelime',subs:['dil'],read:r=>kwRead(r),name:'Y Kelime',desc:'Almanca, İngilizce ve diğer diller',open:'#kelime',color:'#0369a1',icon:'<path d="M4 5h9v7H8l-4 3zM13 10h7v9l-4-3h-6v-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
 ];
 $('apps').innerHTML=APPS.map(a=>`<a class="tile" style="--c:${a.color}" href="${a.open}"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('');
 
@@ -195,7 +196,7 @@ instUI();
 $('shareBtn').addEventListener('click',async()=>{
   const m=$('shareMsg');m.textContent='';
   if(navigator.share){
-    try{await navigator.share({title:'Y',text:'Y: antrenman, takvim, bütçe, ders ve alışkanlıkların tek uygulamada.',url:SITE_URL});return}
+    try{await navigator.share({title:'Y',text:'Y: antrenman, takvim, bütçe, ders, kelime ve alışkanlıkların tek uygulamada.',url:SITE_URL});return}
     catch(x){if(x&&x.name==='AbortError')return}
   }
   try{await navigator.clipboard.writeText(SITE_URL);m.textContent='Bağlantı kopyalandı.'}

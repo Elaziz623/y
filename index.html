@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="apps/ders/ders.css">
 <link rel="stylesheet" href="apps/aliskanlik/aliskanlik.css">
 <link rel="stylesheet" href="apps/notlar/notlar.css">
+<link rel="stylesheet" href="apps/kelime/kelime.css">
 </head>
 <body>
 
@@ -784,6 +785,55 @@
 </section>
 </main>
 </div>
+<!-- ===== Y Kelime (apps/kelime) ===== -->
+<div id="kw" class="screen">
+<header>
+ <div class="top"><a class="round" id="kwBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Kelime</h1><button class="round" id="kwAdd" type="button" aria-label="Kelime ekle" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="sub mute"><span id="kwSt"></span></div>
+</header>
+<main class="wrap">
+<section id="v-kelime" class="view" aria-label="Kelime çalışma">
+  <div class="card bosk" id="kwBos"><p id="kwBosT">Yükleniyor…</p><div class="kwd" id="kwDilB" hidden></div></div>
+  <div id="kwDolu" hidden>
+   <div class="card kwgun"><label class="fld">Çalışılan dil<select id="kwDil"></select></label>
+    <h3>Bugün</h3><p id="kwBT"></p><button class="btn" type="button" id="kwGo">Çalışmaya başla</button></div>
+   <div class="stats" id="kwSay"></div>
+   <h3 class="sh">Konular</h3>
+   <div id="kwL"></div>
+   <div class="card aclk"><details class="acl"><summary><b>Ayarlar</b><span class="mute">Günlük yeni kelime sayısı</span></summary><div class="aclb"><label class="fld">Günde yeni kelime<select id="kwYeni"></select></label><p class="mute tknote">Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.</p></div></details></div>
+  </div>
+</section>
+<section id="v-kwcalis" class="view" aria-label="Çalışma">
+  <div class="kwp" id="kwPrW" hidden><progress id="kwPr" max="1" value="0" aria-label="İlerleme"></progress><span class="num mute" id="kwPrT"></span></div>
+  <div id="kwC"></div>
+</section>
+<section id="v-kwkonu" class="view" aria-label="Konu kelimeleri">
+  <p class="mute" id="kwKY" hidden></p>
+  <div id="kwKK" hidden>
+   <h2 class="pt" id="kwKT"></h2>
+   <div class="tkbtns kwkb"><button class="btn" type="button" id="kwKGo">Bu konuyu çalış</button><button class="ghost" type="button" id="kwKHep">Hepsini biliyorum</button></div>
+   <div id="kwKBen" hidden><div class="adds"><button class="lk" type="button" id="kwKEk">+ Kelime ekle</button></div></div>
+   <p class="mute" id="kwKBos" hidden>Derste, işte ya da yolda duyduğun kelimeleri ekle; hazır kelimelerle birlikte sorulur.</p>
+   <div class="fld tkq" id="kwQW" hidden><input id="kwQ" type="search" autocomplete="off" placeholder="Kelimelerimde ara" aria-label="Kelimelerimde ara"></div>
+   <div class="card kwkl" id="kwKL"></div>
+  </div>
+</section>
+<section id="v-kwform" class="view" aria-label="Kelime formu">
+  <p class="mute" id="kwFY" hidden></p>
+  <form id="kwFF" class="card" novalidate hidden>
+   <h2 class="pt" id="kwFT">Yeni kelime</h2>
+   <label class="fld"><span id="kwFWL">Kelime</span><input id="kwFW" type="text" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+   <div class="kwfa" id="kwFA" role="group" aria-label="Tanımlık" hidden></div>
+   <label class="fld">Türkçesi<input id="kwFM" type="text" maxlength="120" autocomplete="off"></label>
+   <label class="fld">Örnek cümle (isteğe bağlı)<input id="kwFO" type="text" maxlength="160" autocomplete="off"></label>
+   <p id="kwFE" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="kwFVaz" href="#kelime">Vazgeç</a></div>
+   <div class="tkbtns" id="kwFYn"><button class="ghost" type="button">Kaydet ve yenisini ekle</button></div>
+   <div class="tkbtns" id="kwFX" hidden><button class="ghost tkdel" type="button" id="kwFDel">Sil</button></div>
+  </form>
+</section>
+</main>
+</div>
 <div id="tkMapW" class="tkmapw" role="dialog" aria-modal="true" aria-labelledby="tkMapH" hidden>
  <div class="tkmaph"><button class="round" id="tkMapX" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="tkMapH">Konum seç</h2></div>
  <form id="tkMapF" class="tkmaps" role="search"><input id="tkMapQ" type="search" autocomplete="off" placeholder="Yer ya da adres ara" aria-label="Yer ya da adres ara"><button class="btn" id="tkMapGo" type="submit">Ara</button></form>
@@ -814,6 +864,8 @@
 <script src="apps/ders/ders.js"></script>
 <script src="apps/aliskanlik/aliskanlik.js"></script>
 <script src="apps/notlar/notlar.js"></script>
+<script src="apps/kelime/kelimeler.js"></script>
+<script src="apps/kelime/kelime.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

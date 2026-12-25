@@ -1,0 +1,245 @@
+// Y Kelime: hazır kelimelerin bütünlüğü, dil seçimi, çalışma (yeni, yanlış, tekrar), soru türleri, yazarak cevap, kendi kelimeleri, konu, seri.
+const { test, expect } = require('./fixtures');
+const fs = require('fs');
+const path = require('path');
+
+const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
+const DOC = 'users/u-recep/apps/kelime', DE = DOC + '/dil/de';
+const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
+const oku = (page, yol, a) => page.evaluate(([d, k]) => Object.fromEntries(Object.entries((window.__fb.docs[d] || {})[k] || {}).filter(([, v]) => v).map(([k, v]) => [k, typeof v === 'string' ? JSON.parse(v) : v])), [yol, a]);
+const { DIL, KONU } = new Function(fs.readFileSync(path.join(__dirname, '..', 'apps/kelime/kelimeler.js'), 'utf8') + ';return {DIL:KW_DIL,KONU:KW_KONU}')();
+const SOZ = Object.fromEntries(KONU.flatMap(([, , t]) => t.split('\n').map(s => s.split('|'))).flatMap(p => [[p[1], p[0]], [p[0], p[1]]]));
+const devam = page => page.click('[data-kwt=devam]');
+
+test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date('2026-12-25T10:00:00+01:00') }); });
+test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
+
+test('hazır kelimeler: her satır bütün dillerde dolu, aynı dilde tekrar yok, ilk kelimelerin kimliği değişmedi', () => {
+  const gor = new Set(), sorun = [];
+  for (const [k, ad, t] of KONU) {
+    expect(k + ad).toMatch(/^[a-z]\S/);
+    t.split('\n').forEach((s, i) => {
+      const p = s.split('|');
+      if (p.length !== DIL.length + 1 || p.some(x => !x || x !== x.trim())) sorun.push(k + (i + 1) + ': ' + s);
+      p.forEach((x, j) => { const a = j + x.toLowerCase(); if (gor.has(a)) sorun.push('iki kez: ' + x); gor.add(a); });
+    });
+  }
+  expect(sorun).toEqual([]);
+  // İlerleme satır sırasıyla saklanır: konuların sırası, boyu ve uçları kaymamalı (sona eklemek serbest)
+  expect(KONU.map(x => x[0]).join('')).toMatch(/^abcdefghijklmnopqr/);
+  for (const [k, , t] of KONU) expect(t.split('\n').length, k).toBeGreaterThanOrEqual(20);
+  expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(0, 4)).toEqual(['merhaba', 'bir', 'pazartesi', 'anne']);
+  expect(KONU.map(([, , t]) => t.split('\n')[19].split('|')[0]).slice(0, 4)).toEqual(['iyi şanslar', 'birinci', 'asla', 'düğün']);
+});
+
+test.describe('ilk açılış', () => {
+  test.use({ state: { user: RECEP, docs: {} } });
+
+  test('dil seçilir, yeni kelimeler çalışılır, doğrular yarına planlanır', async ({ page }) => {
+    await page.goto('/#ana');
+    await page.click('.tile >> text=Y Kelime');
+    await page.click('[data-kwd=de]');
+    await expect(page.locator('#kwBT')).toHaveText('10 yeni kelime');
+    expect(await page.evaluate(d => window.__fb.docs[d].cfg, DOC)).toBe('{"d":"de"}');
+    await page.click('#kwGo');
+    await expect(page.locator('.kwc')).toBeVisible();
+    let tanit = 0;
+    for (let i = 0; i < 40 && !await page.locator('[data-kwt=kapat]').count(); i++) {
+      if (await page.locator('[data-kwt=ogren]').count()) { tanit++; await page.click('[data-kwt=ogren]'); continue; }
+      await expect(page.locator('[data-kwc]')).toHaveCount(4);
+      const w = await page.locator('.kwc h2').textContent();
+      await page.locator('[data-kwc]').getByText(SOZ[w], { exact: true }).click();
+      await expect(page.locator('.kwg b').first()).toHaveText('Doğru');
+      await devam(page);
+    }
+    expect(tanit).toBe(10);
+    await expect(page.locator('.kwm')).toHaveText('10 / 10 kelimeyi ilk seferde bildin.');
+    const i = await oku(page, DE, 'i');
+    expect(Object.keys(i).length).toBe(10);
+    expect(i.a1).toEqual([1, '2026-12-26', '2026-12-25']);
+    expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 10 });
+    // Kart başına değil, 5 cevapta bir yazılır: dil seçimi + 2 yazma
+    expect(await page.evaluate(() => window.__fb.calls.batches)).toBe(3);
+    await page.click('[data-kwt=kapat]');
+    await expect(page.locator('#kwBT')).toHaveText('Bugünlük tamam. İstersen biraz daha çalış.');
+    await expect(page.locator('#kwSay b').nth(1)).toHaveText('1');
+    await page.goto('/#ana');
+    await expect(page.locator('#hTodayL')).toContainText('Bugünlük tamam');
+  });
+
+  test('dil seçilmeden çalışma ekranı açılırsa takılmaz', async ({ page }) => {
+    await page.goto('/#kwcalis');
+    await expect(page.locator('#kwC')).toHaveText('Önce bir dil seç.');
+  });
+
+  test('zaten bilinen kelime sorulmaz; hepsi bilinince gün sayıları silinmez', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.click('[data-kwd=en]');
+    await page.evaluate(d => window.__fb.put(d, { s: { '2026-12-24': 7 } }, true), DOC);
+    await page.click('#kwGo');
+    for (let i = 0; i < 10; i++) await page.click('[data-kwt=bil]');
+    await expect(page.locator('.kwm')).toHaveText('10 kelime biliniyor sayıldı.');
+    expect((await oku(page, DOC + '/dil/en', 'i')).a1).toEqual([7, '2027-04-24', '']);
+    expect(await oku(page, DOC, 's')).toEqual({ '2026-12-24': 7 });
+  });
+});
+
+test.describe('tekrar', () => {
+  test.use({ state: { user: RECEP, docs: {
+    [DOC]: { v: 1, t: 1, cfg: '{"d":"de","y":5}', s: { '2026-12-23': 4, '2026-12-24': 9, '2025-01-01': 3 } },
+    [DE]: { t: 1, i: J({ k13: [4, '2026-12-20', '2026-12-01'], k14: [3, '2026-12-21', '2026-12-01'], d1: [2, '2026-12-22', '2026-12-01'], a1: [1, '2026-12-23', '2026-12-01'], a2: [5, '2027-01-20', '2026-12-01'], bozuk: 'x' }), k: J({ w1: { w: 'der <b>Zug</b>', m: 'katar', t: 1 } }) }
+  } } });
+
+  test('soru türü kutuya göre: yaz, tanımlık, karşılık, anlam; yanlış 1. kutuya döner ve yeniden sorulur', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwBT')).toHaveText('4 tekrar, 5 yeni kelime');
+    await expect(page.locator('#kwSay b').nth(1)).toHaveText('2');
+    await page.click('#kwGo');
+    // 4. kutu: yazarak (tanımlıksız ve küçük harfle de olur)
+    await expect(page.locator('.kwq')).toHaveText('köpek');
+    await page.fill('#kwYI', 'hund');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('Doğru');
+    await expect(page.locator('.kwg')).toContainText('der Hund');
+    await devam(page);
+    // 3. kutu: Almanca isimde tanımlık
+    await expect(page.locator('.kwc h2')).toHaveText('… Katze');
+    await page.locator('[data-kwc]').getByText('der', { exact: true }).click();
+    await expect(page.locator('[data-kwc].yan')).toHaveText('der');
+    await expect(page.locator('[data-kwc].dog')).toHaveText('die');
+    await devam(page);
+    // 2. kutu: Türkçeden karşılığı
+    await expect(page.locator('.kwq')).toHaveText('anne');
+    await page.locator('[data-kwc]').getByText('die Mutter', { exact: true }).click();
+    await devam(page);
+    // 1. kutu: anlamı
+    await expect(page.locator('.kwc h2')).toHaveText('hallo');
+    await page.locator('[data-kwc]').getByText('merhaba', { exact: true }).click();
+    // Çıkınca bekleyen cevaplar yazılır
+    await page.click('#kwBack');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const i = await oku(page, DE, 'i').catch(() => null);
+    expect(i).toMatchObject({ k13: [5, '2027-01-24', '2026-12-01'], k14: [1, '2026-12-26', '2026-12-01'], d1: [3, '2027-01-01', '2026-12-01'], a1: [2, '2026-12-28', '2026-12-01'] });
+    // 400 günden eski gün silinir
+    expect(await oku(page, DOC, 's')).toEqual({ '2026-12-23': 4, '2026-12-24': 9, '2026-12-25': 4 });
+  });
+
+  test('yazarak: yanlış tanımlık yanlıştır, "Yine de doğru say" ilerletir', async ({ page }) => {
+    await page.goto('/#kwcalis');
+    await page.fill('#kwYI', 'das Hund');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('Yanlış');
+    await page.click('[data-kwt=say]');
+    await expect(page.locator('.kwc h2')).toHaveText('… Katze');
+    await expect(page.locator('#kwPrT')).toHaveText('1 / 9');
+    await page.click('#kwBack');
+    await expect.poll(async () => (await oku(page, DE, 'i')).k13).toEqual([5, '2027-01-24', '2026-12-01']);
+    expect((await oku(page, DOC, 's'))['2026-12-25']).toBe(1);
+  });
+
+  test('cevap karşılaştırma: aksan, ae/ä, noktalama ve birkaç karşılık', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const s = await page.evaluate(() => {
+      const d = (dil, c, w) => { KWC = { d: dil }; return kwDogruMu(c, w); };
+      return [d('de', 'Haehnchen', 'das Hähnchen'), d('de', 'DAS HÄHNCHEN', 'das Hähnchen'), d('de', 'strasse', 'die Straße'), d('de', 'Wagen', 'das Auto / der Wagen'), d('de', 'wie gehts', "Wie geht's?"),
+        d('fr', 'eau', "l'eau"), d('fr', "l’eau", "l'eau"), d('fr', 'le voiture', 'la voiture'), d('bs', 'dovidjenja', 'doviđenja'), d('bs', 'sto', 'sto (namještaj)'), d('en', 'go', 'to go'), d('es', 'manana', 'mañana'), d('it', 'gli occhiali', 'gli occhiali'), d('de', '', 'der Hund'), d('de', 'der', 'der Hund'), d('de', 'Katze', 'der Hund'),
+        d('de', 'sich freuen', '(sich) freuen'), d('de', 'freuen', '(sich) freuen'), d('de', 'hallo', '(hallo)'), d('de', 'war', 'sein (ist, war)')];
+    });
+    expect(s).toEqual([true, true, true, true, true, true, true, false, true, true, true, true, true, false, false, false, true, true, true, false]);
+  });
+
+  test('konu: biliyorum, geri al, hepsini biliyorum; konu çalışması günlük paya bakmaz', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.click('[data-kwk=e]');
+    await expect(page.locator('#kwKT')).toHaveText('Yiyecekler');
+    await page.click('[data-kwb=e1]');
+    await expect(page.locator('[data-kwb=e1]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('[data-kwb=e1]');
+    await expect(page.locator('[data-kwb=e1]')).toHaveAttribute('aria-pressed', 'false');
+    expect((await oku(page, DE, 'i')).e1).toBeUndefined();
+    await page.click('#kwKHep');
+    expect(Object.keys(await oku(page, DE, 'i')).filter(k => /^e\d/.test(k)).length).toBe(20);
+    await page.click('#undoB');
+    expect(Object.keys(await oku(page, DE, 'i')).filter(k => /^e\d/.test(k)).length).toBe(0);
+    await page.reload();
+    await expect(page.locator('#kwKT')).toHaveText('Yiyecekler');
+    await page.click('#kwKGo');
+    await expect(page.locator('.kwc h2')).toHaveText('das Brot');
+    await expect(page.locator('#kwPrT')).toHaveText('0 / 5');
+  });
+
+  test('kendi kelimesi: der/die/das düğmesi, aynı kelime, düzenleme, silme ve geri alma', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.click('[data-kwk=ben]');
+    await expect(page.locator('#kwKL')).toContainText('der <b>Zug</b>');
+    await page.click('#kwKEk');
+    await page.click('[data-kwa=der]');
+    await expect(page.locator('[data-kwa=der]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('[data-kwa=das]');
+    await expect(page.locator('#kwFW')).toHaveValue('das ');
+    await page.fill('#kwFW', 'Feierabend');
+    await page.click('[data-kwa=die]');
+    await page.click('[data-kwa=der]');
+    await expect(page.locator('#kwFW')).toHaveValue('der Feierabend');
+    await page.click('#kwFF [type=submit]');
+    await expect(page.locator('#kwFE')).toHaveText('Türkçe anlamını yaz.');
+    await page.fill('#kwFM', 'paydos');
+    await page.fill('#kwFO', 'Schönen Feierabend!');
+    await page.click('#kwFYn button');
+    await expect(page.locator('#kwFW')).toHaveValue('');
+    await page.fill('#kwFW', 'der feierabend');
+    await page.fill('#kwFM', 'x');
+    await page.click('#kwFF [type=submit]');
+    await expect(page.locator('#kwFE')).toHaveText('Bu kelime zaten listende: paydos');
+    await page.click('#kwFVaz');
+    await page.click('.kwrb:has-text("Feierabend")');
+    await page.fill('#kwFM', 'iş çıkışı');
+    await page.click('#kwFF [type=submit]');
+    await expect(page.locator('#kwKL')).toContainText('iş çıkışı');
+    await page.click('.kwrb:has-text("Feierabend")');
+    await page.click('#kwFDel');
+    await expect(page.locator('#kwKL')).not.toContainText('Feierabend');
+    await page.click('#undoB');
+    await expect(page.locator('#kwKL')).toContainText('Feierabend');
+    expect(Object.values(await oku(page, DE, 'k'))).toContainEqual({ w: 'der Feierabend', m: 'iş çıkışı', o: 'Schönen Feierabend!', t: expect.any(Number) });
+  });
+
+  test('çalışma sürerken: arka plana geçince yazılan yanlış düzeltilebilir, dil başka cihazda değişse de karışmaz', async ({ page }) => {
+    await page.goto('/#kwcalis');
+    await page.fill('#kwYI', 'Hnud');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('Yanlış');
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await expect.poll(async () => (await oku(page, DE, 'i')).k13[0]).toBe(1);
+    await page.evaluate(d => window.__fb.put(d, { cfg: '{"d":"en"}' }, true), DOC);
+    await page.click('[data-kwt=say]');
+    await expect(page.locator('.kwc h2')).toHaveText('… Katze');
+    await page.click('#kwBack');
+    await expect.poll(async () => (await oku(page, DE, 'i')).k13).toEqual([5, '2027-01-24', '2026-12-01']);
+    expect(await page.evaluate(d => window.__fb.docs[d], DOC + '/dil/en')).toBeUndefined();
+  });
+
+  test('dil değişince o dilin ilerlemesi görünür, öbürü durur', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.selectOption('#kwDil', 'bs');
+    await expect(page.locator('#kwBT')).toHaveText('5 yeni kelime');
+    await page.selectOption('#kwDil', 'de');
+    await expect(page.locator('#kwBT')).toHaveText('4 tekrar, 5 yeni kelime');
+  });
+});
+
+test.describe('kayıt reddedilirse', () => {
+  test.use({ state: { user: RECEP, failWrites: true, docs: { [DOC]: { v: 1, t: 1, cfg: '{"d":"de"}' }, [DE]: { t: 1, i: J({ a1: [1, '2026-12-20', '2026-12-01'] }) } } } });
+
+  test('cevap kaybolmaz, sonraki yazmada yeniden gönderilir', async ({ page }) => {
+    await page.goto('/#kwcalis');
+    await page.locator('[data-kwc]').getByText('merhaba', { exact: true }).click();
+    await page.click('#kwBack');
+    await expect(page.locator('#kwSt')).toHaveText('Kaydedilemedi');
+    await expect(page.locator('#kwSay b').first()).toHaveText('1');
+    await page.evaluate(() => { window.__TEST__.failWrites = false; kwYaz(); });
+    await expect.poll(async () => (await oku(page, DE, 'i')).a1).toEqual([2, '2026-12-28', '2026-12-01']);
+    expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 1 });
+  });
+});

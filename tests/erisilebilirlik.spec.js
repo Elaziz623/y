@@ -5,7 +5,7 @@ const fs = require('fs');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const EKRAN = ['', 'bugun', 'kilo', 'menu', 'gecmis', 'ayarlar', 'program', 'hedef', 'takvim', 'tkhafta', 'tkliste', 'etkinlik', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'hesap'];
+const EKRAN = ['', 'bugun', 'kilo', 'menu', 'gecmis', 'ayarlar', 'program', 'hedef', 'takvim', 'tkhafta', 'tkliste', 'etkinlik', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'hesap'];
 
 async function tara(page) {
   await page.evaluate(AXE);
