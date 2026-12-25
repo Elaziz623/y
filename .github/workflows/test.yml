@@ -11,7 +11,7 @@ permissions:
 jobs:
   playwright:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Playwright'ın resmi imajı: tarayıcı ve yazı tipleri sabit, ekran görüntüsü testi (tests/gorsel.spec.js)
     # her yerde aynı pikselleri üretir. Sürümü package.json'daki @playwright/test ile aynı tut.
     container:

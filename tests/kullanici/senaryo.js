@@ -219,7 +219,8 @@ const ADIMLAR = { 'hesap aç': hesapAc, 'Y Takvim': takvim, 'Y Anımsatıcı': a
 async function senaryo(t) {
   for (const [ad, is] of Object.entries(ADIMLAR)) await t.adim(ad, async () => {
     await is(t);
-    expect(await t.page.evaluate(denetle), ad + ': ekranda bozukluk').toEqual([]);
+    // Ekran geçişi (180 ms) sürerken taşma görünebilir: gerçek bozukluk kalıcıdır
+    await expect.poll(() => t.page.evaluate(denetle), { message: ad + ': ekranda bozukluk' }).toEqual([]);
   });
 }
 
