@@ -164,10 +164,14 @@ test.describe('Y Anımsatıcı', () => {
     await expect(page.locator('#anL .anh').first()).toHaveText(/^Gecikmiş/);
     // Arama: nottan da bulur
     await page.click('#anBack');
+    await expect(page.locator('#anQL')).toBeHidden();
+    await page.click('#anAra');
+    await expect(page.locator('#anQ')).toBeFocused();
     await page.fill('#anQ', 'roman');
     await expect(page.locator('#anRes .anr')).toHaveText([/Kitap oku/]);
     await expect(page.locator('#anHome')).toBeHidden();
-    await page.fill('#anQ', '');
+    await page.click('#anAra');
+    await expect(page.locator('#anQL')).toBeHidden();
     await expect(page.locator('#anHome')).toBeVisible();
     // Listeyi sil: içindekiler de silinir; geri al
     await page.click('#anLs [data-anl="is"]');

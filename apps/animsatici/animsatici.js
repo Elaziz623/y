@@ -204,7 +204,8 @@ function anRenderHome(){
   const q=$('anQ').value.trim().toLocaleLowerCase('tr-TR');
   $('anHome').hidden=!!q;$('anRes').hidden=!q;
   /* Hiç kayıt yoksa arama yerine ilk adım */
-  const bos=anLoaded&&!q&&!Object.keys(AN).length;$('anBos').hidden=!bos;$('anQL').hidden=bos;
+  const bos=anLoaded&&!q&&!Object.keys(AN).length;$('anBos').hidden=!bos;
+  $('anHF').hidden=bos||!anLoaded;$('anAra').hidden=bos||!anLoaded;$('anQL').hidden=bos||!(anAraAc||q);$('anAra').setAttribute('aria-expanded',$('anQL').hidden?'false':'true');
   if(q){
     const hit=Object.entries(AN).filter(([,x])=>[x.n,x.not,...(x.a||[]).map(s=>s[0])].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)));
     hit.sort((a,b)=>(!!a[1].ok-!!b[1].ok)||anCmp(a,b));
@@ -212,7 +213,11 @@ function anRenderHome(){
     return;
   }
   $('anTiles').innerHTML=['bugun','plan','tum','bayrak'].map(k=>`<a class="ant" href="#anliste" data-anl="${k}"><span class="ic" style="background:${AN_SC[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${AN_IC[k]}</svg></span><b class="num">${anCount(k)}</b><span>${AN_SMART[k]}</span></a>`).join('');
-  const done=anCount('bitti');
+  /* Bugün yapılacaklar: ilk 5'i burada işaretlenir, gerisi Bugün listesinde */
+  const bug=anItems('bugun').sort(anCmp);
+  $('anBugW').hidden=!bug.length;$('anBug').innerHTML=bug.slice(0,5).map(([id,x])=>anRow(id,x,anLists.length>1)).join('');
+  $('anBugT').hidden=bug.length<6;$('anBugT').textContent=`Tümü (${bug.length})`;
+  const done=anCount('bitti');$('anDoneL').hidden=!done;
   $('anDoneL').innerHTML=`<span class="dot" style="background:${AN_SC.bitti}"></span><span>Tamamlanan</span><b class="num mute">${done}</b>`;
   const ni=anIcsList().length;$('anIcsAllW').hidden=!ni;
   $('anIcsAll').textContent=`Hepsini telefon takvimine ekle (${ni})`;
@@ -313,6 +318,7 @@ function anRowClick(e){
 }
 $('anL').addEventListener('click',anRowClick);
 $('anRes').addEventListener('click',anRowClick);
+$('anBug').addEventListener('click',anRowClick);
 $('anDoneT').addEventListener('click',()=>{anShowDone=!anShowDone;anRenderList()});
 $('anClr').addEventListener('click',()=>{
   const ch={},old={};
@@ -321,7 +327,7 @@ $('anClr').addEventListener('click',()=>{
   anPutMany(ch);undoBar(n+' anımsatıcı silindi',()=>anPutMany(old));
 });
 /* Listeye geç: akıllı liste ya da kendi listen */
-for(const id of ['anTiles','anLs','anDoneL'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-anl]');if(a){anCur=a.dataset.anl;anShowDone=false;anLim=300}});
+for(const id of ['anTiles','anLs','anDoneL','anBugT'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-anl]');if(a){anCur=a.dataset.anl;anShowDone=false;anLim=300}});
 /* Listeyi paylaş (ör. market listesini WhatsApp'a): açık anımsatıcılar, günü ve alt görevleriyle düz metin.
    Paylaşma yoksa panoya kopyalar. */
 function anShareText(){
@@ -337,6 +343,9 @@ $('anShare').addEventListener('click',async()=>{
 });
 $('anL').addEventListener('click',e=>{if(e.target.closest('[data-anmore]')){anLim+=300;anRenderList()}});
 $('anQ').addEventListener('input',anRenderHome);
+/* Arama kutusu başlıktaki büyüteçle açılır; yeniden dokununca kapanır ve temizlenir */
+let anAraAc=false;
+$('anAra').addEventListener('click',()=>{anAraAc=$('anQL').hidden;if(!anAraAc)$('anQ').value='';anRenderHome();if(anAraAc)$('anQ').focus()});
 
 /* Hızlı eklemede gün, saat ve tekrar yazmak ("her gün", "her cuma", "hafta içi"): "yarın", "bugün", "öbür gün", "20 aralık", "cuma günü" (gün adı tek başına sadece saatle: "cuma 18:00"),
    "18:00", "18.30", "saat 9", "9'da", "akşam 7". Bulunan kısım başlıktan çıkar. Saat var gün yoksa: saati geçmediyse bugün, geçtiyse yarın.
@@ -386,24 +395,28 @@ function anQuick(text,base){
   if(!n||(!d&&!s))return {n:text};
   return Object.assign({n},d?{d}:{},s?{s}:{},rep||{});
 }
-$('anQI').addEventListener('input',()=>{
-  const q=$('anQI').value.trim(),p=q?anQuick(q):{};
-  $('anQM').textContent=p.d?anWhen(p)+(p.r?' · '+anRepText(p):'')+' için eklenecek: '+p.n:'';
-});
-/* Hızlı ekle: bulunulan listeye; Bugün/Planlı'da bugüne, Bayraklı'da bayraklı */
-$('anQF').addEventListener('submit',e=>{
-  e.preventDefault();
-  const q=$('anQI').value.trim();if(!q)return;
-  if(Object.keys(AN).length>=AN_MAX){$('anQM').textContent=`En fazla ${AN_MAX} anımsatıcı olabilir. Tamamlananları silerek yer aç.`;return}
-  const p=anQuick(q),x={n:p.n.slice(0,200),c:Date.now()};
-  if(!AN_SMART[anCur]&&anCur!==AN_DEF)x.l=anCur;
-  if(anCur==='bugun'||anCur==='plan')x.d=today();
-  if(p.d){x.d=p.d;if(p.s)x.s=p.s;if(p.r){x.r=p.r;if(p.w)x.w=p.w}}
-  if(anCur==='bayrak')x.f=1;
-  $('anQI').value='';$('anQM').textContent='';
-  anPut(anNewId(),x);
-  if(x.d)anAskNotify();
-});
+/* Hızlı ekle: liste ekranında (anQF) bulunulan listeye; Bugün/Planlı'da bugüne, Bayraklı'da bayraklı. Ana ekranda (anHF) varsayılan listeye */
+for(const [form,kutu,msj,ana] of [['anQF','anQI','anQM'],['anHF','anHI','anHM',1]]){
+  $(kutu).addEventListener('input',()=>{
+    const q=$(kutu).value.trim(),p=q?anQuick(q):{};
+    $(msj).textContent=p.d?anWhen(p)+(p.r?' · '+anRepText(p):'')+' için eklenecek: '+p.n:'';
+  });
+  $(form).addEventListener('submit',e=>{
+    e.preventDefault();
+    const q=$(kutu).value.trim(),l=ana?AN_DEF:anCur;if(!q)return;
+    if(Object.keys(AN).length>=AN_MAX){$(msj).textContent=`En fazla ${AN_MAX} anımsatıcı olabilir. Tamamlananları silerek yer aç.`;return}
+    const p=anQuick(q),x={n:p.n.slice(0,200),c:Date.now()};
+    if(!AN_SMART[l]&&l!==AN_DEF)x.l=l;
+    if(l==='bugun'||l==='plan')x.d=today();
+    if(p.d){x.d=p.d;if(p.s)x.s=p.s;if(p.r){x.r=p.r;if(p.w)x.w=p.w}}
+    if(l==='bayrak')x.f=1;
+    const id=anNewId();
+    $(kutu).value='';$(msj).textContent='';
+    anPut(id,x);
+    if(ana)undoBar('Eklendi: '+x.n+(x.d?' · '+anWhen(x):''),()=>anPut(id,null));
+    if(x.d)anAskNotify();
+  });
+}
 
 /* ---------- Anımsatıcı formu ---------- */
 function anSubsUI(){
@@ -623,10 +636,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 SUBS.push({screen:'an',views:AN_VIEWS,
   open(h){
-    const back={animsatici:'#ana',anliste:'#animsatici',anform:['takvim','tkhafta','tkliste'].includes(navFrom)?'#'+navFrom:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
+    const back={animsatici:'#ana',anliste:'#animsatici',anform:['animsatici','takvim','tkhafta','tkliste'].includes(navFrom)?'#'+navFrom:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
     $('anBack').href=back;$('anCancel').href=h==='anform'?back:'#anliste';
     $('anBack').setAttribute('aria-label',h==='animsatici'?'Ana menü':'Geri');
     $('anAdd').hidden=h==='anform'||h==='anlform'||(h==='anliste'&&anCur==='bitti');
+    if(h!=='animsatici')$('anAra').hidden=true;
     if(h==='anform')anOpenForm();
     else if(h==='anlform')anOpenLForm();
     else{anNewFor=null;anRender()}
