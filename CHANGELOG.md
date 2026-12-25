@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.142.0 — 2026-12-25
+- Uygulama artık internet beklemeden, telefondaki kopyadan anında açılıyor; zayıf internette ve internetsiz de aynı hızda.
+- Yeni sürüm arkadan iniyor ve sonraki açılışta geliyor; hemen geçmek için Hesap'ta "Yeni sürüm hazır: yenile" düğmesi çıkıyor.
+
 ## 1.141.0 — 2026-12-25
 - Geri tuşu telefon uygulamalarındaki gibi: ana menüdeyken uygulamadan çıkar, sekmeleri tek tek geri almaz; geri dönünce ekran kaldığı yerden açılır.
 - Ekranlar arasında yumuşak geçiş; düğmeler basınca tepki verir, uzun basınca tarayıcı menüsü ve yazı seçimi çıkmaz.
