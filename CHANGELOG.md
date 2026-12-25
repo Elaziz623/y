@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.145.1 — 2026-12-25
+- Bütün uygulamalarda dokunduğun satır aynı şekilde tepki veriyor; boş ekranlarda uygulamanın simgesi var; kapalı başlıklar aynı boyda
+
 ## 1.145.0 — 2026-12-25
 - Y Anımsatıcı ana ekranı: bugün yapılacaklar doğrudan burada, tek dokunuşla işaretlenir; en üstteki kutudan "yarın 18:00 çöpü çıkar" yazıp eklersin
 - Arama başlıktaki büyüteçte; listeler daha az yer kaplıyor
