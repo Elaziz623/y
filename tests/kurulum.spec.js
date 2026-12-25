@@ -82,12 +82,13 @@ test.describe('Android / Chrome', () => {
     await fireInstall(page);
     await expect(page.locator(HOME)).toBeHidden();
     await page.goto('/#hesap');
+    await page.click('#instCard summary');
     await expect(page.locator(ACC + ' .instGo')).toBeVisible();
   });
 
   test('kurulum olayı yoksa Hesap ekranı tarayıcı menüsünü tarif eder', async ({ page }) => {
     await page.goto('/#hesap');
-    await expect(page.locator(ACC)).toBeVisible();
+    await page.click('#instCard summary');
     await expect(page.locator(ACC + ' .instGo')).toBeHidden();
     await expect(page.locator(ACC + ' .instAlt')).toBeVisible();
   });
