@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.145.0 — 2026-12-25
+- Y Anımsatıcı ana ekranı: bugün yapılacaklar doğrudan burada, tek dokunuşla işaretlenir; en üstteki kutudan "yarın 18:00 çöpü çıkar" yazıp eklersin
+- Arama başlıktaki büyüteçte; listeler daha az yer kaplıyor
+
 ## 1.144.1 — 2026-12-25
 - Y Fit › Beslenme kısaldı: ekleme düğmeleri tek sırada ve simgeli, yediklerin sudan önce, haftalık grafik kapalı başlıkta (ortalaman ve hedefte kaldığın gün başlıkta yazıyor)
 - Kaydı düzeltirken öğün adı kesilmiyor; ana menüde "Su"ya dokununca doğrudan su kartı açılıyor
