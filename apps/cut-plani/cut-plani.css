@@ -37,7 +37,7 @@
 .st input.rp{width:44px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:0}
 .st input.rp::placeholder{color:var(--mute);opacity:.6}
 /* 320 px: 4 set yan yana sığsın */
-@media(max-width:345px){.kg input{width:48px;padding:0 2px;text-align:center}.sets{gap:8px 5px}.sets button{width:42px}.st input.rp{width:42px}}
+@media(max-width:345px){.kg input{width:48px;padding:0;text-align:center}.sets{gap:8px 5px}.sets button{width:42px}.st input.rp{width:42px}}
 .rest{text-align:center;padding:28px 16px}.rest h2{font-size:30px;margin-bottom:8px}
 .rest .nextw{margin:14px auto 0;display:block;max-width:100%;font-size:15px}
 .note{font-size:14px;margin:14px 0}
