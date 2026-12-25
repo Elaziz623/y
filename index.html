@@ -361,11 +361,10 @@
     <p class="mute fsm" style="margin:2px 0 0">Yağ ve karbonhidrat isteğe bağlı; boş bırakabilirsin.</p>
   </div></details></div>
   <div class="card" style="margin-top:14px">
-    <h3>Antrenmanlar</h3>
+    <div class="bh"><h3>Antrenmanlar</h3><button class="lk" type="button" id="cAddWk">+ Antrenman ekle</button></div>
     <a class="pnew" href="#program"><b>Yeni program oluştur</b><span class="mute">Hazır ya da birkaç soruyla sana özel</span></a>
     <div id="cWk"></div>
     <datalist id="exLib"></datalist><datalist id="repLib"><option value="5–6"><option value="6–8"><option value="8–10"><option value="8–12"><option value="10–12"><option value="12–15"><option value="15–20"><option value="30–45 sn"><option value="45–60 sn"></datalist>
-    <button class="ghost" type="button" id="cAddWk" style="margin-top:10px">+ Antrenman ekle</button>
   </div>
   <div class="card aclk cfgk"><details class="acl" id="cPr"><summary><h3>Haftalık program</h3><span class="mute" id="cPrS"></span></summary><div class="aclb">
     <div id="cDays"></div>
@@ -412,7 +411,7 @@
   <div id="tkList"></div>
   <form id="tkQF" class="anqf tkqf"><input id="tkQI" type="text" maxlength="120" autocomplete="off" placeholder="Hızlı ekle: ör. cuma 18:00 dişçi" aria-label="Hızlı etkinlik ekle"><button class="btn" type="submit">Ekle</button></form>
   <p id="tkQM" class="mute tknote" role="status"></p>
-  <div class="tkadds"><button class="lk" type="button" id="tkEvAdd">+ Etkinlik ekle</button><button class="lk" type="button" id="tkAnAdd" hidden>+ Anımsatıcı ekle</button></div>
+  <div class="adds"><button class="lk" type="button" id="tkEvAdd">+ Etkinlik ekle</button><button class="lk" type="button" id="tkAnAdd" hidden>+ Anımsatıcı ekle</button></div>
   <div class="card tkfit" id="tkAn" hidden><h3>Anımsatıcılar</h3><div id="tkAnL"></div></div>
   <div id="tkDr" hidden><h3 class="sh">Ödev ve sınavlar</h3><div id="tkDrL"></div></div>
   <div class="card tkfit" id="tkFit" hidden><h3>Y Fit</h3><div id="tkFitL"></div></div>
@@ -494,9 +493,8 @@
   <div id="anHome">
    <div class="ants" id="anTiles"></div>
    <a class="anlr andone" href="#anliste" data-anl="bitti" id="anDoneL"></a>
-   <h3 class="sh">Listelerim</h3>
+   <div class="bh"><h3 class="sh">Listelerim</h3><button class="lk" type="button" id="anLAdd">+ Liste ekle</button></div>
    <div id="anLs"></div>
-   <button class="ghost anladd" type="button" id="anLAdd">Liste ekle</button>
    <div id="anIcsAllW" hidden>
     <button class="ghost anladd" type="button" id="anIcsAll"></button>
     <p id="anIcsAllM" class="mute tknote" role="status">Bildirimler sadece Y açıkken gelir. Günü olan tüm açık anımsatıcıları tek dosyayla telefon takvimine ekleyebilirsin; hatırlatmayı o takvim verir.</p>
@@ -626,7 +624,7 @@
    <div class="drgun" id="drGun" role="group" aria-label="Günler"></div>
    <h3 class="sh" id="drGT"></h3>
    <div id="drL"></div>
-   <div class="droh"><h3 class="sh">Ödev ve sınavlar</h3><button class="lk" type="button" id="drOAdd">+ Ekle</button></div>
+   <div class="bh"><h3 class="sh">Ödev ve sınavlar</h3><button class="lk" type="button" id="drOAdd">+ Ekle</button></div>
    <div id="drO"></div>
    <h3 class="sh">Derslerim</h3>
    <div class="card drkl"><div id="drK"></div><div class="drgo" id="drGO" hidden></div></div>
@@ -635,15 +633,15 @@
 </section>
 <section id="v-drders" class="view" aria-label="Ders">
   <div class="card"><div class="drdh"><span class="dot" id="drDC"></span><h2 id="drDN"></h2><a class="lk" href="#drform">Düzenle</a></div><div class="drds" id="drDS"></div><p class="mute drpt" id="drPT" hidden></p></div>
-  <div class="card drkart"><div class="drbh"><h3>Ödev ve sınavlar</h3><button class="lk" type="button" id="drOAdd2" aria-label="Ödev ya da sınav ekle">+ Ekle</button></div><div id="drOL"></div>
+  <div class="card drkart"><div class="bh"><h3>Ödev ve sınavlar</h3><button class="lk" type="button" id="drOAdd2" aria-label="Ödev ya da sınav ekle">+ Ekle</button></div><div id="drOL"></div>
    <div class="drbt"><button class="lk" type="button" id="drOE" aria-controls="drOEL" hidden></button></div><div id="drOEL"></div></div>
-  <div class="card drkart"><div class="drbh"><h3>Devamsızlık</h3><button class="lk" type="button" id="drYAc" aria-label="Devamsızlık ekle">+ Ekle</button></div><div id="drYO"></div><div id="drYL"></div>
+  <div class="card drkart"><div class="bh"><h3>Devamsızlık</h3><button class="lk" type="button" id="drYAc" aria-label="Devamsızlık ekle">+ Ekle</button></div><div id="drYO"></div><div id="drYL"></div>
    <form id="drYF" novalidate hidden>
     <div class="tk2"><label class="fld">Gün<input id="drYG" type="date"></label><label class="fld">Ders saati<input id="drYK" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>
     <label class="fld">Not (isteğe bağlı)<input id="drYN" type="text" maxlength="100" autocomplete="off"></label>
     <p id="drYE" class="anerr" role="alert"></p><button class="btn" type="submit">Ekle</button>
    </form></div>
-  <div class="card drkart"><div class="drbh"><h3>Notlar</h3><button class="lk" type="button" id="drNAc" aria-label="Not ekle">+ Ekle</button></div><div id="drNO"></div><div id="drNL"></div>
+  <div class="card drkart"><div class="bh"><h3>Notlar</h3><button class="lk" type="button" id="drNAc" aria-label="Not ekle">+ Ekle</button></div><div id="drNO"></div><div id="drNL"></div>
    <div class="drnse" id="drNsE" hidden><span class="mute" id="drNsT"></span><button class="lk" type="button" id="drNsB">Ayardakine geç</button></div>
    <div id="drNsY"><p>Not eklemek için önce okulunun not sistemini seç.</p><a class="btn" href="#drayar">Not sistemini seç</a></div>
    <form id="drNF" novalidate>

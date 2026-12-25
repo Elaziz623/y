@@ -60,6 +60,11 @@ a.ghost{color:inherit}
 /* Küçük yazı düğmesi (bütün uygulamalarda aynı): kart içindeki ikincil işler */
 .lk{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--soft);color:var(--acc);font-size:14px;font-weight:600;line-height:1.2;text-decoration:none}
 .lk[hidden]{display:none}
+/* Ekleme düğmesi, bütün uygulamalarda aynı: uygulamanın ana kaydı başlık bandındaki + ile; bölüme ekleme başlığın sağında "+ …" (.bh > .lk);
+   başlığı olmayan yerde "+ …" düğmeleri yan yana (.adds). Dolu .btn sadece yazı kutusunun yanında ve boş ekranda. */
+.bh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}.bh h3{margin:0}.bh .lk{flex:none;min-height:40px}
+.bh:has(>.sh){margin:20px 0 8px}
+.adds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.adds .lk{min-height:40px}
 /* "⋯" seçenek düğmesi, bütün uygulamalarda aynı: <button class="lk exop"><i></i></button> */
 .exop{flex:none;width:44px;height:40px;padding:0}
 .exop i,.exop i::before,.exop i::after{width:4px;height:4px;border-radius:50%;background:currentColor}

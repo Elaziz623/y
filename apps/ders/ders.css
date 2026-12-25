@@ -51,7 +51,6 @@
 .drds p{margin:6px 0 0;font-size:15px}
 .drkart{margin-top:12px}
 .drkart h3{margin-bottom:4px}
-.drbh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}.drbh h3{margin:0}.drbh .lk{min-height:40px}
 .drkart p{margin:8px 0;font-size:15px}
 .drkart small{display:block;font-size:14px;margin-top:4px}
 .drkart form{margin-top:12px}
@@ -75,8 +74,6 @@
 #drGec{margin-top:0}
 .drfc{margin-top:16px}
 .drnse{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0;font-size:15px}
-.droh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 8px}
-.droh .sh{margin:0}
 #drOAdd{min-height:40px}
 .dro{display:flex;align-items:center;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:2px 12px 2px 0;margin-bottom:8px}
 #v-drders .dro{box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding-right:0}
