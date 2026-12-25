@@ -152,4 +152,4 @@ async function main() {
   if (hata.length) throw new Error('JavaScript hatası:\n' + hata.join('\n'));
   console.log('Sanal telefonda bütün adımlar geçti.');
 }
-main().then(() => process.exit(0), e => { console.error(e.stack || e); process.exit(1); });
+main().then(() => process.exit(0), e => { console.log('JPG ' + adb('exec-out', 'screencap', '-j').toString('base64')); try { console.log(kabuk('dumpsys window | grep mCurrentFocus'), kimlikler(ekranDokumu()).join(', ')); } catch (h) { /* sadece bilgi */ } console.error(e.stack || e); process.exit(1); });
