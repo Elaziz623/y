@@ -6,6 +6,7 @@ CLAUDE.md'den taşındı. `.github/`'a ya da sürüm/köprü sürecine dokunmada
 | --- | --- |
 | `.github/workflows/yayin.yml` | Siteyi Pages'e yayınlar: `main` kökte, açık PR'lar `onizleme/pr-N/` altında (sürümde `-prN`, "ÖNİZLEME" etiketi, önbelleksiz service worker). Fork PR'ları yayınlanmaz. |
 | `.github/workflows/codeql.yml` | GitHub CodeQL güvenlik taraması (her PR, ücretsiz). |
+| `.github/workflows/sanal-telefon.yml` | Uygulamayı değiştiren PR'larda sanal bir Android telefon açar ve `tests/telefon/`'daki denemeyi oradaki gerçek Chrome'da çalıştırır (herkese açık depoda ücretsiz). Ekran görüntüleri işin `telefon-goruntuleri` ekinde, adımlar günlüğünde. Zorunlu kontrol değil: kırmızıysa PR'ı birleştirmeden önce nedenine bak. |
 | `.github/workflows/kopru-zamanlayici.yml` | y-data'daki köprüyü saatte bir başlatır (GitHub cron'u özel depoda atladığı için). `kopru-bekle` ortamının 60 dk bekleme süresiyle kendini zincirler; token `Y_DATA_TOKEN` o ortamın secret'ı (sadece main). |
 | `.github/workflows/surum-otomatik.yml` | main'e her birleştirmeden sonra `degisiklikler/`'de not varsa "Sürüm x.y.z" PR'ını kendisi açar ve otomatik birleştirmeyi açar (testler geçince birleşir, yayına çıkar). Token `Y_SURUM_TOKEN`, `surum` ortamının secret'ı (sadece main). |
 | `.github/dependabot.yml`, `.github/workflows/dependabot-otomatik.yml` | Ayda bir toplu paket güncellemesi (npm, `tests/kurallar`, workflow eylemleri); testler geçince kendisi birleşir, ana sürüm (major) atlamaları hariç. `@playwright/test` hariç (Docker imajıyla birlikte elle). |
