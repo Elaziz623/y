@@ -27,9 +27,13 @@ function ekranDokumu() {
 }
 const kimlikler = x => [...new Set([...x.matchAll(/resource-id="([^"]+)"/g)].map(m => m[1]).filter(k => k.startsWith(CHROME)))];
 
-// "Dokunarak ara" paneli ekran dökümünde görünmez (Chrome onu kendisi çizer). Bu yüzden dokunmadan önce ve sonra ekranın alt
-// kısmı karşılaştırılır: panel oradan çıkar. Sayfa düz Chrome'da, Playwright'sız açılır; yazının yeri dökümden bulunur.
-const altKisim = () => { const b = adb('exec-out', 'screencap'), en = b.readUInt32LE(0), boy = b.readUInt32LE(4), bas = b.length - en * boy * 4; return b.subarray(bas + en * 4 * Math.floor(boy * 0.8), bas + en * 4 * Math.floor(boy * 0.97)); };
+// "Dokunarak ara" paneli ekran dökümünde görünmez (Chrome onu kendisi çizer). Bu yüzden ekranın sol altına, panelin Google
+// simgesinin geldiği yere bakılır. Sayfa düz Chrome'da, Playwright'sız açılır; yazının yeri dökümden bulunur.
+function simgeYeri() {
+  const b = adb('exec-out', 'screencap'), en = b.readUInt32LE(0), boy = b.readUInt32LE(4), bas = b.length - en * boy * 4, satir = [];
+  for (let y = Math.floor(boy * 0.92); y < boy * 0.96; y++) satir.push(b.subarray(bas + (y * en + Math.floor(en * 0.03)) * 4, bas + (y * en + Math.floor(en * 0.13)) * 4));
+  return Buffer.concat(satir);
+}
 async function yaziyaDokun(url, yazi) {
   kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
   let k = null;
@@ -39,12 +43,12 @@ async function yaziyaDokun(url, yazi) {
   }
   if (!k) throw new Error(`"${yazi}" yazısı ekranda bulunamadı`);
   const [a, b, c, d] = k.slice(1).map(Number);
-  // Açılış geçişi bitsin: ekranın altı iki kez üst üste aynı kalana kadar bekle
-  let once = altKisim();
-  for (let i = 0, ayni = 0; i < 15 && ayni < 2; i++) { await bekle(1000); const y = altKisim(); ayni = y.equals(once) ? ayni + 1 : 0; once = y; }
+  // Açılış geçişi bitsin: aynı yer üst üste aynı kalana kadar bekle
+  let once = simgeYeri();
+  for (let i = 0, ayni = 0; i < 15 && ayni < 2; i++) { await bekle(1000); const y = simgeYeri(); ayni = y.equals(once) ? ayni + 1 : 0; once = y; }
   kabuk(`input tap ${Math.round(a + (c - a) / 4)} ${Math.min((b + d) >> 1, b + 40)}`);
   await bekle(3000);
-  return !once.equals(altKisim());
+  return { once, sonra: simgeYeri() };
 }
 
 // Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
@@ -123,12 +127,12 @@ async function main() {
   // Yazıya dokununca Chrome'un Google araması açılmamalı. Önce seçilebilir yazısı olan boş bir sayfada panelin çıktığı görülür:
   // orada da çıkmıyorsa bu telefonda özellik kapalıdır ve bu denetim bir şey kanıtlamaz (yazılır).
   kabuk('rm -f /data/local/tmp/chrome-command-line');
-  const cikti = await yaziyaDokun(site.url + 'tests/telefon/kontrol.html', 'Sarajevo');
+  const kontrol = await yaziyaDokun(site.url + 'tests/telefon/kontrol.html', 'Sarajevo');
   foto('kontrol sayfası');
-  console.log(cikti ? '✓ kontrol sayfasında arama paneli çıkıyor' : 'UYARI: bu telefonda "dokunarak ara" çıkmadı, sonraki denetim bir şey kanıtlamaz');
-  const acildi = await yaziyaDokun(site.url, 'tek hesapta');
+  console.log(!kontrol.once.equals(kontrol.sonra) ? '✓ kontrol sayfasında arama paneli çıkıyor' : 'UYARI: bu telefonda "dokunarak ara" çıkmadı, sonraki denetim bir şey kanıtlamaz');
+  const giris = await yaziyaDokun(site.url, 'tek hesapta');
   foto('giriş yazısına dokununca');
-  if (acildi) throw new Error('Giriş ekranında yazıya dokununca Google araması açıldı');
+  if (giris.sonra.equals(kontrol.sonra)) throw new Error('Giriş ekranında yazıya dokununca Google araması açıldı');
   console.log('✓ giriş ekranında yazıya dokununca Google araması açılmıyor');
 
   const t = {
