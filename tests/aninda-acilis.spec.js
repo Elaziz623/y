@@ -34,7 +34,7 @@ const test = base.test.extend({
 const ac = async (browser, site) => {
   const ctx = await browser.newContext({ serviceWorkers: 'allow' });
   await ctx.route('**/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: r.request().url().includes('app-compat') ? stub : '' }));
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '' }));
+  await ctx.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ body: '' }));
   await ctx.addInitScript(() => { window.__TEST__ = { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' } }; });
   const page = await ctx.newPage();
   await page.goto(site.url + '#hesap');
@@ -114,7 +114,7 @@ test('yayın sürerken (karışık sürüm) service worker kurulmaz, uygulama a�
   site.karisik = true;
   const ctx = await browser.newContext({ serviceWorkers: 'allow' });
   await ctx.route('**/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: r.request().url().includes('app-compat') ? stub : '' }));
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '' }));
+  await ctx.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ body: '' }));
   const page = await ctx.newPage();
   await page.goto(site.url);
   await expect(page.locator('#auth')).toBeVisible();
