@@ -24,7 +24,7 @@ for (const tema of ['light', 'dark']) {
     const hata = {};
     const tara = async k => {
       await page.evaluate(AXE);
-      const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations
+      const v = await page.evaluate(async () => (await Promise.allSettled(document.getAnimations().map(a => a.finished)), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations
         .map(v => v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')));
       if (v.length) hata[k] = v;
     };

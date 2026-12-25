@@ -9,7 +9,7 @@ const EKRAN = ['', 'bugun', 'kilo', 'menu', 'gecmis', 'ayarlar', 'program', 'hed
 
 async function tara(page) {
   await page.evaluate(AXE);
-  return page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations
+  return page.evaluate(async () => (await Promise.allSettled(document.getAnimations().map(a => a.finished)), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations
     .map(v => v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')));
 }
 

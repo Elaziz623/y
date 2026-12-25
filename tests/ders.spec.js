@@ -631,7 +631,7 @@ for (const tema of ['light', 'dark']) {
       await page.clock.setFixedTime(new Date('2026-12-22T11:30:00+01:00'));
       await page.click('#drL [data-dry="mat"]');
       await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
-      const tara = () => page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(' | ')));
+      const tara = () => page.evaluate(async () => (await Promise.allSettled(document.getAnimations().map(a => a.finished)), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(' | ')));
       await page.click('#undoB');
       expect(await tara()).toEqual([]);
       await page.evaluate(() => drPut({ i: { i1: { d: 'sta', g: '2026-12-22', s: '12:00' } } }));
