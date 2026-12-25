@@ -27,12 +27,14 @@ function dosya(yol) {
   return b;
 }
 
-async function baslat(port = 0) {
+// secilebilir: yazılar 1.147.1 öncesi gibi seçilebilir (tests/telefon/deneme.js, Google araması denetimi)
+async function baslat(port = 0, { secilebilir = false } = {}) {
   const saat = new Date(Math.floor(Date.now() / 1000) * 1000).toUTCString();
   const d = { kapali: false };
   const s = http.createServer((q, r) => {
     if (d.kapali) { q.socket.destroy(); return; }
-    const yol = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), b = dosya(yol);
+    const yol = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), ham = dosya(yol);
+    const b = secilebilir && ham && yol === '/css/app.css' ? Buffer.from(String(ham).replace('body{-webkit-user-select:none;user-select:none;', 'body{')) : ham;
     if (!b) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'content-type': TUR[path.extname(yol)] || 'application/octet-stream', 'last-modified': saat, 'cache-control': 'max-age=600' });
     r.end(b);

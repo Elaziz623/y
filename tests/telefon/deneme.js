@@ -124,16 +124,26 @@ async function main() {
   };
   const noktaya = async (p, x, y) => kabuk('input tap ' + await nokta(p, x, y));
 
-  // Yazıya dokununca Chrome'un Google araması açılmamalı. Önce seçilebilir yazısı olan boş bir sayfada panelin çıktığı görülür:
-  // orada da çıkmıyorsa bu telefonda özellik kapalıdır ve bu denetim bir şey kanıtlamaz (yazılır).
+  // Yazıya dokununca Chrome'un Google araması açılmamalı (1.147.1). Denetimin işe yaradığı da görülür: panel boş bir sayfada ve
+  // yazıları seçilebilir bırakılmış Y'de açılmalı, yayındaki Y'de açılmamalı.
   kabuk('rm -f /data/local/tmp/chrome-command-line');
+  const HESAP = 'tests/telefon/oturum.html', POSTA = 'deneme@test.com';
   const kontrol = await yaziyaDokun(site.url + 'tests/telefon/kontrol.html', 'Sarajevo');
-  foto('kontrol sayfası');
-  console.log(!kontrol.once.equals(kontrol.sonra) ? '✓ kontrol sayfasında arama paneli çıkıyor' : 'UYARI: bu telefonda "dokunarak ara" çıkmadı, sonraki denetim bir şey kanıtlamaz');
-  const giris = await yaziyaDokun(site.url, 'tek hesapta');
-  foto('giriş yazısına dokununca');
-  if (giris.sonra.equals(kontrol.sonra)) throw new Error('Giriş ekranında yazıya dokununca Google araması açıldı');
-  console.log('✓ giriş ekranında yazıya dokununca Google araması açılmıyor');
+  foto('arama kontrol sayfası');
+  if (kontrol.once.equals(kontrol.sonra)) throw new Error('Kontrol sayfasında Google araması çıkmadı: denetim çalışmıyor');
+  const eskiSite = await baslat(PORT + 1, { secilebilir: true });
+  adb('reverse', `tcp:${PORT + 1}`, `tcp:${PORT + 1}`);
+  for (const [ad, url, yazi, acilmali] of [
+    ['yazıları seçilebilir Y, Hesap e-postası', eskiSite.url + HESAP, POSTA, true],
+    ['Y, giriş yazısı', site.url, 'tek hesapta', false],
+    ['Y, Hesap e-postası', site.url + HESAP, POSTA, false]
+  ]) {
+    const acildi = (await yaziyaDokun(url, yazi)).sonra.equals(kontrol.sonra);
+    foto('arama ' + ad);
+    if (acildi !== acilmali) throw new Error(`${ad}: Google araması ${acildi ? 'açıldı' : 'açılmadı (denetim çalışmıyor)'}`);
+    console.log(`✓ ${ad}: Google araması ${acildi ? 'açılıyor (beklenen)' : 'açılmıyor'}`);
+  }
+  eskiSite.kapat();
 
   const t = {
     page: await ac(site.url),
@@ -147,7 +157,7 @@ async function main() {
     // Ana ekrana dön, telefon uygulamayı kapatsın, simgeden yeniden aç
     kapatAc: async () => {
       kabuk('input keyevent KEYCODE_HOME');
-      await bekle(2000);
+      await bekle(10000); // Chrome localStorage'ı (sahte Firebase orada) telefona birkaç saniyede bir yazar
       t.page = await ac(site.url);
     },
     dokun: async sel => {
@@ -182,6 +192,9 @@ async function main() {
       console.log(`✓ ${ad} (${Math.round((Date.now() - bas) / 1000)} sn)`);
     }
   };
+  // Yukarıdaki oturumu sil: deneme hesabı olmayan biri gibi başlasın
+  await t.page.evaluate(() => localStorage.clear());
+  await t.page.reload();
   await olc(t.page);
 
   await senaryo(t);
