@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.147.0 — 2026-12-25
+- Yeni uygulama: Y Kelime. Almanca, İngilizce, Fransızca, İspanyolca, İtalyanca ve Boşnakça kelime çalış; her dilde 18 konuda 360 hazır kelime var
+- Bildiğin kelime giderek daha seyrek, yanlış yaptığın ertesi gün yeniden sorulur; Almanca isimlerde der/die/das da sorulur
+- Kendi kelimelerini ekleyebilir, kelimeleri telefonun sesiyle dinleyebilirsin
+
 ## 1.146.0 — 2026-12-25
 - Y Notlar: kontrol listesi; "Kontrol listesi" düğmesiyle satırlar maddeye döner, dokununca işaretlenir, notlar listesinde kaçının tamam olduğu yazar
 - Y Notlar: notun içindeki internet adresi ve telefon numarası dokununca açılır; yazıyı değiştirmek için "Düzenle"ye ya da yazıya dokun
