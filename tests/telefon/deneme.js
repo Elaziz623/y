@@ -93,7 +93,11 @@ async function main() {
   const foto = ad => { fs.writeFileSync(path.join(CIKTI, `${String(++no).padStart(2, '0')}-${ad.replace(/[^\p{L}\d]+/gu, '-')}.png`), adb('exec-out', 'screencap', '-p')); };
   const izle = p => {
     p.on('pageerror', e => hata.push(String(e.stack || e)));
-    p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) hata.push(`[${adimAdi}${site.kapali ? ', internetsiz' : ''}] ${m.text()}`); });
+    p.on('console', m => {
+      if (m.type() !== 'error' || /Failed to load resource/.test(m.text())) return;
+      if (site.kapali && /icon from the Manifest/.test(m.text())) return; // internetsizken kurulum görüntüleri inmez
+      hata.push(`[${adimAdi}] ${m.text()}`);
+    });
     p.on('dialog', d => { hata.push('pencere açıldı: ' + d.message()); d.dismiss(); });
   };
   const ac = async url => {
