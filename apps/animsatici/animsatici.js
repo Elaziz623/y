@@ -166,7 +166,7 @@ function anStart(uid){
     anRaw={r:Object.assign({},(m&&m.r)||{}),l:(m&&m.l)||null};
     AN=anParse(m);anLists=anParseLists(m&&m.l);
     anMeta=snap.metadata;anLoaded=true;anSt();anRender();anTick();
-    if((location.hash==='#takvim'||location.hash==='#tkliste')&&typeof tkRender==='function')tkRender();
+    if(['#takvim','#tkhafta','#tkliste'].includes(location.hash)&&typeof tkRender==='function')tkRender();
   },()=>{$('anSt').textContent='Veriler okunamadı'});
   anSt();
 }
@@ -300,7 +300,7 @@ function anNav(go,u){
   window.addEventListener('hashchange',show,{once:true});
   if(typeof go==='string')location.replace('#'+go);else go();
 }
-const anBack=()=>navDone('anliste',['anliste','animsatici','takvim','tkliste']);
+const anBack=()=>navDone('anliste',['anliste','animsatici','takvim','tkhafta','tkliste']);
 function anRowClick(e){
   if(e.target.closest('[data-anmv]')){
     const t=today(),ch={},old={};
@@ -623,7 +623,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 SUBS.push({screen:'an',views:AN_VIEWS,
   open(h){
-    const back={animsatici:'#ana',anliste:'#animsatici',anform:navFrom==='takvim'||navFrom==='tkliste'?'#'+navFrom:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
+    const back={animsatici:'#ana',anliste:'#animsatici',anform:['takvim','tkhafta','tkliste'].includes(navFrom)?'#'+navFrom:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];
     $('anBack').href=back;$('anCancel').href=h==='anform'?back:'#anliste';
     $('anBack').setAttribute('aria-label',h==='animsatici'?'Ana menü':'Geri');
     $('anAdd').hidden=h==='anform'||h==='anlform'||(h==='anliste'&&anCur==='bitti');

@@ -33,7 +33,7 @@ test.describe('Denetim', () => {
       save();
       tkPut('ev1', { n: P, d, s: '10:00', yer: P, not: P, r: 'h' });
     }, P);
-    for (const v of ['bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'hafta', 'program', 'hedef', 'takvim', 'tkliste', 'tkayar', 'ana', 'hesap']) {
+    for (const v of ['bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'hafta', 'program', 'hedef', 'takvim', 'tkhafta', 'tkliste', 'tkayar', 'ana', 'hesap']) {
       await page.evaluate(v => { location.hash = v; }, v);
       await expect(page.locator('#v-' + v + ', #home.on, #s-hesap.on').first()).toBeVisible();
       expect(await page.locator('[data-pwn]').count(), v).toBe(0);

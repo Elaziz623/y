@@ -277,7 +277,7 @@ function drODokun(e){
   drPut({o:{[id]:y}});undoBar((o.b?'Bitmedi sayıldı: ':'Bitti: ')+o.a,()=>{if(DR.d[o.d])drPut({o:{[id]:o}})});
   return true;
 }
-function drOAc(id){drOId=id;const h=location.hash.slice(1);drOGeri=['drders','takvim','tkliste'].includes(h)?h:'ders';location.hash='drodev'}
+function drOAc(id){drOId=id;const h=location.hash.slice(1);drOGeri=['drders','takvim','tkhafta','tkliste'].includes(h)?h:'ders';location.hash='drodev'}
 
 /* ---------- Ana ekran: hafta ve dersler ---------- */
 function drHafta(){const f=tkFirst(),w=tkDate(drG).getDay(),b=tkAdd(drG,-((w-f+7)%7));return [0,1,2,3,4,5,6].map(i=>tkAdd(b,i))}

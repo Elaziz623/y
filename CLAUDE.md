@@ -23,7 +23,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `js/ai.js` | Firebase AI Logic (modüler SDK, ilk kullanımda yüklenir), `AI_MODELS` sırayla denenir, App Check. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker. |
 | `apps/cut-plani/` | Y Fit: `cut.js` (veri `S`, antrenman, kilo, plan, geçmiş), `food.js` (Beslenme, barkod: Open Food Facts), `hafta.js` (yapay zekâ haftalık plan), `vucut.js` (su, uyku, ölçü; fotoğraflar sadece cihazda, IndexedDB), `program.js` (program oluşturma, `EXL`). |
-| `apps/takvim/` | Y Takvim. Harita Leaflet + OpenStreetMap; Nominatim araması sadece düğmeyle, en fazla saniyede 1. |
+| `apps/takvim/` | Y Takvim: `takvim.js` (veri, ay, liste, form, harita), `haftagor.js` (hafta: saatler yan yana, ders programıyla birlikte). Harita Leaflet + OpenStreetMap; Nominatim araması sadece düğmeyle, en fazla saniyede 1. |
 | `apps/animsatici/` | Y Anımsatıcı. takvim.js yardımcılarını kullanır, ondan sonra yüklenir. |
 | `apps/butce/` | Y Bütçe: harcama, kategori, aylık sınır. Tutarlar kuruş (tam sayı); aylar ayrı belgede. takvim.js yardımcılarını kullanır. |
 | `apps/ders/` | Y Ders: haftalık program, devamsızlık, sınav notları ve ortalama. Tek belge; not sistemi varsayılmaz, kullanıcı seçer (1 en iyi olabilir). takvim.js yardımcılarını kullanır. |
