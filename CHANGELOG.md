@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.146.0 — 2026-12-25
+- Y Notlar: kontrol listesi; "Kontrol listesi" düğmesiyle satırlar maddeye döner, dokununca işaretlenir, notlar listesinde kaçının tamam olduğu yazar
+- Y Notlar: notun içindeki internet adresi ve telefon numarası dokununca açılır; yazıyı değiştirmek için "Düzenle"ye ya da yazıya dokun
+
 ## 1.145.2 — 2026-12-25
 - Küçük ekranlı telefonlarda (320 px): ana menü iki sütun, antrenmanda 4 set yan yana, düğme yazıları ve renkler tek satır, takvimde bugünün işaretleri rakamın üstüne binmiyor
 
