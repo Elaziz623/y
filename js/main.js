@@ -25,10 +25,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('focus',checkDay);
 setInterval(checkDay,60000);
 window.addEventListener('online',stNow);window.addEventListener('offline',stNow);
+/* Yeni sürüm arkadan indi (sw.js tazele): Hesap'ta "Yenile" çıkar. Ana menüdeyken uygulamadan çıkılırsa kendiliğinden geçilir;
+   başka ekranda yarım kalmış form olabilir, dinlenme sayacı ya da hatırlatma da yenileyince kaybolur: o zaman dokunulmaz, sonraki açılışta gelir. */
+let yeniSurum=false;
+$('yeniVer').addEventListener('click',()=>location.reload());
+document.addEventListener('visibilitychange',()=>{
+  if(yeniSurum&&document.visibilityState==='hidden'&&$('home').classList.contains('on')&&!restEnd&&$('tkToast').hidden&&$('undo').hidden){yeniSurum=false;location.reload()}
+});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
   /* Bildirime dokunulunca service worker hangi ekrana gidileceğini söyler; sadece bilinen ekranlara gidilir */
-  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m&&m.y==='hash'&&typeof m.hash==='string'&&subOf(m.hash))location.hash=m.hash});
+  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m&&m.y==='surum'&&m.surum!==APP_VERSION){yeniSurum=true;$('yeniVer').hidden=false}if(m&&m.y==='hash'&&typeof m.hash==='string'&&subOf(m.hash))location.hash=m.hash});
 }
 /* Tarayıcının #adres ile sayfayı ortadan açmasını engelle: ekranlar her zaman en üstten başlar */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
