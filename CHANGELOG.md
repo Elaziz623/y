@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.144.1 — 2026-12-25
+- Y Fit › Beslenme kısaldı: ekleme düğmeleri tek sırada ve simgeli, yediklerin sudan önce, haftalık grafik kapalı başlıkta (ortalaman ve hedefte kaldığın gün başlıkta yazıyor)
+- Kaydı düzeltirken öğün adı kesilmiyor; ana menüde "Su"ya dokununca doğrudan su kartı açılıyor
+
 ## 1.144.0 — 2026-12-25
 - Yeni uygulama: Y Notlar. Not yazarsın, kaydet düğmesi yok: yazdıkça kendiliğinden kaydedilir ve bütün cihazlarında görünür.
 - Notlarda arama, renk verme, sabitleme (en üstte durur), telefonun paylaş menüsüyle gönderme ve silince geri alma var.
