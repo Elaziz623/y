@@ -634,6 +634,12 @@ function anAskNotify(){try{if(window.Notification&&Notification.permission==='de
 setInterval(anTick,30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')anTick()});
 
+TASLAK.anform={hazir:()=>anLoaded,al:()=>({e:anEdit,a:anSubs,l:anCur}),
+  koy(x){if(x.e&&!AN[x.e])return false;anEdit=x.e;anCur=x.l},
+  ui(x){anSubs=x.a;anSubsUI();anFormUI();anDetUI()}};
+TASLAK.anlform={hazir:()=>anLoaded,al:()=>({e:anLEdit,c:anLCol}),
+  koy(x){if(!x.e)return;if(!anLists.some(l=>l.id===x.e))return false;anLEdit=anCur=x.e},
+  ui(x){anLCol=x.c;anLColUI()}};
 SUBS.push({screen:'an',views:AN_VIEWS,
   open(h){
     const back={animsatici:'#ana',anliste:'#animsatici',anform:['animsatici','takvim','tkhafta','tkliste'].includes(navFrom)?'#'+navFrom:'#anliste',anlform:anLEdit?'#anliste':'#animsatici'}[h];

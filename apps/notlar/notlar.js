@@ -254,12 +254,22 @@ function ynFormUI(){
 /* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
 function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
 const ynOturumda=()=>{try{return sessionStorage.getItem('y-yn')}catch(e){return null}};
+/* Başka uygulamadan "Paylaş → Y" ile gelen metin (manifest share_target) yeni not olur. Adresten hemen silinir. */
+let ynGelen=null;
+{
+  const p=new URLSearchParams(location.search),al=k=>(p.get(k)||'').trim(),b=al('pb'),t=al('pm'),u=al('pu');
+  if(['pb','pm','pu'].some(k=>p.has(k)))history.replaceState(null,'',location.pathname+'#notyaz');
+  if(b||t||u)ynGelen={b:b===t?'':b.slice(0,YN_BMAX),m:(u&&!t.includes(u)?t+(t&&'\n')+u:t).slice(0,YN_MMAX)};
+}
 function ynAc(){
   $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
+  const g=ynGelen;ynGelen=null;
+  if(g)ynId=tkNewId();
   if(!ynId)ynId=ynOturumda();
   if(!ynId||!YN[ynId]&&!ynTas[ynId])ynId=tkNewId();
   ynOturum(ynId);
   ynKirli=!!ynTas[ynId];ynDoldur(true);ynSt();
+  if(g){$('ynB').value=g.b;$('ynM').value=g.m;ynGoster(ynZengin(g.m));ynDegisti();return}
   if(!ynHam)setTimeout(()=>{if(location.hash==='#notyaz'&&!$('ynF').contains(document.activeElement))$('ynM').focus()},50);
 }
 const ynE=s=>{$('ynE').textContent=s};

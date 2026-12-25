@@ -299,6 +299,9 @@ $('alFDel').addEventListener('click',()=>{
 
 /* ---------- Kayıt ---------- */
 for(const id of ['alAdd','alIlkB'])$(id).addEventListener('click',()=>{alGeri='aliskanlik';alSakla();location.hash='alform'});
+TASLAK.alform={hazir:alLoaded,al:()=>({a:alId,b:alGeri,c:alRenk,s:alSik,g:alGun}),
+  koy(x){if(x.b==='aldetay'&&!AL[x.a])return false;alId=x.a;alGeri=x.b},
+  ui(x){alRenk=x.c;alSik=x.s;alGun=x.g;alFormUI()}};
 SUBS.push({screen:'al',views:AL_VIEWS,
   open(h){
     const ana=h==='aliskanlik';alBitti=false;

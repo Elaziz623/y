@@ -47,6 +47,7 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
     for(const a of document.querySelectorAll('#cut nav a'))a.classList.toggle('on',a.dataset.v===(h==='hafta'?'menu':h==='gecmis'?'bugun':h));
     if(h==='kilo'){requestAnimationFrame(drawChart);if(typeof fotoOpen==='function')fotoOpen()}
     if(h==='ayarlar')fillCfg();
+    if(h==='menu'&&fPanel)katAc(()=>openPanel(''));
     if(h==='program')openProgram();
     if(h==='hedef')openHedef();
     if(h==='hafta')openHafta();
@@ -1357,6 +1358,9 @@ function cfgSum(){
   $('cPrS').textContent=g.length?g.length+' gün: '+g.join(', '):'Antrenman günü yok';
 }
 $('cHd').addEventListener('input',cfgSum);
+const cfgGun=()=>[...$('cDays').querySelectorAll('select,input')];
+TASLAK.ayarlar={hazir:()=>cpHazir(),al:()=>({w:draftW,g:cfgGun().map(e=>e.value)}),koy(){},
+  ui(x){draftW=x.w;cfgMode();wkRows();dayRows(C());cfgGun().forEach((e,i)=>{e.value=x.g[i]});wkSums();cfgSum()}};
 /* Haftalık değişim satırı hedef türüne göre: yağ vermede kayıp, kas kazanmada artış, korumada gizli */
 function cfgMode(){
   const m=$('cMode').value,c=C(),row=$('cLRow');
