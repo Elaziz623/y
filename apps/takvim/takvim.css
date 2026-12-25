@@ -69,7 +69,7 @@
 #tk select,#tk .tkin,.tkrow input{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
 #tk .tkin{margin:0 0 12px}
 #tk .tkin[hidden],.tkinl[hidden],.tkwdays[hidden],#tk .fld[hidden],#tk input[hidden]{display:none}
-.tk2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.tk2{display:grid;align-items:end;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
 .tktime{color:transparent}
 .tkchk{display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0 6px;font-weight:600}
 .tkchk input{width:22px;height:22px;accent-color:var(--acc)}
@@ -158,3 +158,8 @@ body.tknoscroll{overflow:hidden}
 .hgb.cok{align-items:center;justify-content:center;padding:0}
 .hgn[hidden]{display:none}.hgn{position:absolute;left:0;right:0;height:2px;background:var(--bad);pointer-events:none}
 .hgnot{font-size:13px;margin:8px 0 0}
+/* 320 px telefonlar: bugünün işaretleri hücreye, 6 renk tek satıra sığar */
+@media(max-width:345px){
+.tkg .dn{gap:2px}.tkg button.now .dn .num{padding:0 3px}.tkg b.fit,.tkg i.anm{width:5px;height:5px}
+.tkcols{gap:6px}.tkcols button{width:37px;height:37px}
+}
