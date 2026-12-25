@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.141.0 — 2026-12-25
+- Geri tuşu telefon uygulamalarındaki gibi: ana menüdeyken uygulamadan çıkar, sekmeleri tek tek geri almaz; geri dönünce ekran kaldığı yerden açılır.
+- Ekranlar arasında yumuşak geçiş; düğmeler basınca tepki verir, uzun basınca tarayıcı menüsü ve yazı seçimi çıkmaz.
+- Açılış ekranı tek renk; kurarken uygulamanın ekran görüntüleri görünür, Y simgesine uzun basınca Fit, Takvim, Anımsatıcı ve Bütçe kısayolları çıkar.
+
 ## 1.140.1 — 2026-12-24
 - Y Fit: setleri biten hareketin kartı sonraki harekete geçince tek satıra iner (yaptığın kg ve tekrar); dokununca yeniden açılır
 
