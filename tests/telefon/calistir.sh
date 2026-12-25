@@ -26,11 +26,10 @@ for i in $(seq 1 150); do
 done
 echo "::endgroup::"
 
-SONUC=0
-BEKLE=20000 node tests/telefon/deneme.js || SONUC=1
+if BEKLE=20000 node tests/telefon/deneme.js; then exit 0; fi
 # Arama denetiminin ve hatanın ekranları günlükte: "PNG " satırlarını birleştirip base64 çözünce resim çıkar
 for r in "$CIKTI"/0[1-4]-*.png "$CIKTI/hata.png"; do
   [ -f "$r" ] || continue
   echo "::group::$(basename "$r")"; base64 -w 8000 "$r" | sed 's/^/PNG /'; echo "::endgroup::"
 done
-exit $SONUC
+exit 1
