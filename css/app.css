@@ -15,11 +15,13 @@ h3{font-size:22px}
 .sh{margin:20px 0 8px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-/* Dokunma hissi: tarayıcının mavi/gri parlaması yerine öğe hafifçe küçülür; düğme ve başlık yazısı uzun basınca seçilmez */
+/* Dokunma hissi: tarayıcının mavi/gri parlaması yerine öğe hafifçe küçülür */
 /* overflow-x: geçişte kayan ekran telefonda sayfayı genişletmesin (yalnız body'de olunca görünüm alanına aktarılıyor, kırpmıyor) */
 html{overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a,button,summary,label,select{touch-action:manipulation}
-a,button,summary,nav,header,h1,h2,h3{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Yazılar seçilmez: seçilebilir yazıya dokununca Chrome alttan Google araması açıyor. Yazı kutuları ve not okuma görünümü hariç */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,.yno{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .btn,.ghost,.tile,.dbtn,.round,.htr,nav a{transition:transform .12s,opacity .12s}
 .btn:active,.ghost:active,.tile:active,.dbtn:active{transform:scale(.97);opacity:.85}
 .round:active,.htr:active,nav a:active{opacity:.55}

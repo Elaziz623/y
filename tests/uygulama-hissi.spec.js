@@ -169,3 +169,23 @@ test('manifest: kısayollar bilinen ekranlara gider, görüntü ve simge dosyala
   const css = fs.readFileSync(path.join(kok, 'css/app.css'), 'utf8');
   expect(css).toMatch(new RegExp(`#splash\\{[^}]*background:${m.background_color}`));
 });
+
+// Chrome'un "dokunarak ara" özelliği Playwright'ta yok; onu tetikleyen şey (seçilebilir yazı) ölçülür
+test('hiçbir ekranda seçilebilir düz yazı yok (dokununca Google araması açılmasın), yazı kutuları seçilir', async ({ page }) => {
+  await page.goto('/#ana');
+  const ekranlar = await page.evaluate(() => ['ana', 'hesap', ...SUBS.flatMap(s => s.views)]);
+  expect(ekranlar.length).toBeGreaterThan(20);
+  for (const h of ekranlar) {
+    await page.evaluate(x => { location.hash = '#' + x; }, h);
+    await page.waitForFunction(x => location.hash === '#' + x, h);
+    const secilen = await page.evaluate(() => [...document.querySelectorAll('body *')]
+      .filter(e => e.getClientRects().length && !e.matches('input,textarea,option') && !e.closest('.yno') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && getComputedStyle(e).userSelect !== 'none')
+      .map(e => e.id || e.className || e.tagName));
+    expect(secilen, h).toEqual([]);
+  }
+  await page.evaluate(() => { location.hash = '#hesap'; });
+  await expect(page.locator('#accMail')).toHaveCSS('user-select', 'none');
+  await page.locator('#accMail').dblclick();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+  expect(await page.evaluate(() => ['#aMail', '#ynB', '#ynO'].map(s => getComputedStyle(document.querySelector(s)).userSelect))).toEqual(['text', 'text', 'text']);
+});
