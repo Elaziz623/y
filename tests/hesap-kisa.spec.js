@@ -10,13 +10,29 @@ test('çıkış ve görünüm açıkta, diğer bölümler kapalı başlar; dokun
   await expect(page.locator('#accOut')).toBeInViewport();
   await expect(page.locator('#temaSeg')).toBeInViewport();
   const bolum = page.locator('#s-hesap details.acl');
-  await expect(bolum.locator('summary b')).toHaveText(['Sorun bildir', 'Paylaş', 'Verilerim', 'Kullanımım', 'Hesabı sil']);
+  await expect(bolum.locator('summary b')).toHaveText(['Uygulamayı yükle', 'Sorun bildir', 'Paylaş', 'Verilerim', 'Kullanımım', 'Hesabı sil']);
   await expect(page.locator('#s-hesap details.acl[open]')).toHaveCount(0);
   await expect(page.locator('#delOpen')).toBeHidden();
-  for (const [kart, ic] of [['#repCard', '#repGo'], ['#shareCard', '#shareBtn'], ['#dataCard', '#expBtn'], ['#kulCard', '#kulKopya'], ['#delCard', '#delOpen']]) {
+  for (const [kart, ic] of [['#instCard', '.instAlt'], ['#repCard', '#repGo'], ['#shareCard', '#shareBtn'], ['#dataCard', '#expBtn'], ['#kulCard', '#kulKopya'], ['#delCard', '#delOpen']]) {
     await page.click(kart + ' summary');
-    await expect(page.locator(ic)).toBeVisible();
+    await expect(page.locator(kart + ' ' + ic)).toBeVisible();
     await page.click(kart + ' summary');
-    await expect(page.locator(ic)).toBeHidden();
+    await expect(page.locator(kart + ' ' + ic)).toBeHidden();
   }
+});
+
+test('ekran 360 px telefonda tek ekrana yakın; hesap düğmeleri yan yana, eşit genişlikte', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto('/#hesap');
+  await expect(page.locator('#accOut')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(900);
+  const [a, b] = [await page.locator('#accReset').boundingBox(), await page.locator('#accOut').boundingBox()];
+  expect(a.y).toBe(b.y);
+  expect(Math.abs(a.width - b.width)).toBeLessThan(2);
+});
+
+test('"Şifreyi değiştir" ne yapacağını söyler', async ({ page }) => {
+  await page.goto('/#hesap');
+  await page.click('#accReset');
+  await expect(page.locator('#accMsg')).toContainText('recep@test.com adresine bir bağlantı gönderdik');
 });

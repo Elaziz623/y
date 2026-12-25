@@ -190,7 +190,7 @@ instUI();
 $('shareBtn').addEventListener('click',async()=>{
   const m=$('shareMsg');m.textContent='';
   if(navigator.share){
-    try{await navigator.share({title:'Y',text:'Y uygulaması: antrenman, kilo ve beslenme takibi.',url:SITE_URL});return}
+    try{await navigator.share({title:'Y',text:'Y: antrenman, takvim, bütçe, ders ve alışkanlıkların tek uygulamada.',url:SITE_URL});return}
     catch(x){if(x&&x.name==='AbortError')return}
   }
   try{await navigator.clipboard.writeText(SITE_URL);m.textContent='Bağlantı kopyalandı.'}
@@ -243,7 +243,7 @@ const isGuest=()=>!!(user&&user.isAnonymous);
 function accUI(){
   const g=isGuest(),mail=g?'Misafir':(user&&user.email)||'';
   $('hMail').textContent=mail;$('accMail').textContent=mail;
-  $('gCard').hidden=!g;$('accReset').hidden=g;$('repCard').hidden=g;$('delPassW').hidden=g;
+  $('gCard').hidden=!g;$('accReset').hidden=g;$('repCard').hidden=g;$('delPassW').hidden=$('dataHes').hidden=g;
   $('accMailL').textContent=g?'Oturum':'E-posta';
   $('accOut').textContent=g?'Misafir oturumunu kapat':'Çıkış yap';
 }
@@ -373,7 +373,7 @@ $('kulSil').addEventListener('click',()=>{
 });
 $('accReset').addEventListener('click',async()=>{
   if(!auth||!user)return;
-  try{await auth.sendPasswordResetEmail(user.email);$('accMsg').textContent='Bağlantıyı '+user.email+' adresine gönderdik.'}catch(x){$('accMsg').textContent=errMsg(x)}
+  try{await auth.sendPasswordResetEmail(user.email);$('accMsg').textContent='Şifreni değiştirmen için '+user.email+' adresine bir bağlantı gönderdik. Gereksiz (spam) klasörüne de bak.'}catch(x){$('accMsg').textContent=errMsg(x)}
 });
 
 /* ---------- E-posta doğrulama ---------- */

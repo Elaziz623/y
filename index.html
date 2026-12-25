@@ -104,21 +104,19 @@
   <div class="card">
    <div class="mute" style="font-size:14px" id="accMailL">E-posta</div>
    <div id="accMail" style="font-weight:600;margin-bottom:14px;overflow-wrap:anywhere"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="accReset" type="button">Şifre sıfırlama e-postası gönder</button><button class="ghost" id="accOut" type="button">Çıkış yap</button></div>
+   <div class="accb"><button class="ghost" id="accReset" type="button">Şifreyi değiştir</button><button class="ghost" id="accOut" type="button">Çıkış yap</button></div>
    <p id="accMsg" class="mute" style="font-size:14px;margin:12px 0 0"></p>
-  </div>
-  <div class="card inst" hidden>
-   <h3>Uygulamayı yükle</h3>
-   <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
-   <button class="btn instGo" type="button">Uygulamayı yükle</button>
-   <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
-   <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
   </div>
   <div class="card" style="margin-top:14px">
    <div class="aclh"><h3>Görünüm</h3><span class="mute">Sadece bu cihazda</span></div>
    <div class="seg tema" id="temaSeg" role="group" aria-label="Görünüm"><button type="button" data-tema="" aria-pressed="true" class="on">Sistem</button><button type="button" data-tema="light" aria-pressed="false">Açık</button><button type="button" data-tema="dark" aria-pressed="false">Koyu</button></div>
   </div>
   <div class="card aclk">
+   <details class="acl inst" id="instCard" hidden><summary><b>Uygulamayı yükle</b><span class="mute">Ana ekranına ekle, tam ekran açılsın</span></summary><div class="aclb">
+   <button class="btn instGo" type="button">Uygulamayı yükle</button>
+   <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
+   <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
+   </div></details>
    <details class="acl" id="repCard"><summary><b>Sorun bildir</b><span class="mute">Hata ya da önerini yaz</span></summary><div class="aclb">
    <form id="repForm">
     <label class="fld">Ne oldu? Ne bekliyordun?<textarea id="repText" rows="4" maxlength="1000" placeholder="Örn. Kilo sekmesinde Kaydet'e basınca hiçbir şey olmadı."></textarea></label>
@@ -133,7 +131,7 @@
    <p id="shareMsg" class="mute" style="font-size:14px;margin:10px 0 0" role="status"></p>
    </div></details>
    <details class="acl" id="dataCard"><summary><b>Verilerim</b><span class="mute">Tüm kayıtlarını dosya olarak indir</span></summary><div class="aclb">
-   <p style="margin:0 0 10px;font-size:15px">Tüm uygulamalardaki kayıtlarını tek bir dosya olarak indir. Kendi yedeğin olarak saklayabilirsin.</p>
+   <p style="margin:0 0 10px;font-size:15px"><span id="dataHes">Kayıtların hesabında durur; hangi cihazdan girersen gir aynısını görürsün. </span>İstersen hepsini tek dosya olarak indirip yedek olarak sakla.</p>
    <button class="ghost" id="expBtn" type="button">Verilerimi indir</button>
    <p id="expMsg" class="mute" style="font-size:14px;margin:10px 0 0"></p>
    </div></details>
@@ -158,8 +156,7 @@
    <p id="delMsg" style="font-size:14px;margin:10px 0 0;color:var(--bad)"></p>
    </div></details>
   </div>
-  <p class="mute" style="font-size:13px;margin-top:14px">Verilerin hesabına bağlı. Hangi cihazdan ya da tarayıcıdan girersen gir aynı kayıtları görürsün.</p>
-  <p class="mute" id="appVer" style="font-size:13px"></p>
+  <p class="mute" id="appVer" style="font-size:13px;margin:14px 0"></p>
   <button class="ghost" id="yeniVer" type="button" hidden>Yeni sürüm hazır: yenile</button>
  </div>
 </section>
