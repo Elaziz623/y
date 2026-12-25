@@ -13,8 +13,9 @@ const SAHTE = 'sahte-firebase.js';
 function dosya(yol) {
   if (yol === '/' + SAHTE) return Buffer.from('window.__TEST__=Object.assign({gercek:true},window.__TEST__);\n' + fs.readFileSync(path.join(KOK, 'tests', 'firebase-stub.js'), 'utf8'));
   const f = path.join(KOK, yol);
-  if (!f.startsWith(KOK + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return null;
-  const b = fs.readFileSync(f);
+  if (!f.startsWith(KOK + path.sep)) return null;
+  let b;
+  try { b = fs.readFileSync(f); } catch (e) { return null; }
   if (yol === '/index.html') {
     let ilk = true;
     const h = String(b).replace(/<script src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+"><\/script>/g, () => { const s = ilk ? `<script src="${SAHTE}"></script>` : ''; ilk = false; return s; })

@@ -20,12 +20,14 @@
   if (after) calls.reloaded = (calls.reloaded || 0) + 1;
   window.__fb = { docs, calls };
 
-  const known = { 'recep@test.com': { password: 'dogru123', uid: 'u-recep', emailVerified: true } };
+  const known = new Map([['recep@test.com', { password: 'dogru123', uid: 'u-recep', emailVerified: true }]]);
+  // Şifre saklanmaz: uygulama yeniden açılınca kayıtlı hesap her şifreyi kabul eder
+  const sifreTutar = (k, pw) => k.password === undefined || k.password === pw;
   let current = null;
-  if (sakli) Object.assign(known, sakli.known);
+  if (sakli) for (const [m, k] of sakli.hesaplar) known.set(m, k);
   const bagli = () => !T.gercek || navigator.onLine !== false;
   const agSart = () => { if (!bagli()) throw { code: 'auth/network-request-failed' }; };
-  const sakla = () => { if (T.gercek) localStorage.setItem(SAKLA, JSON.stringify({ docs, known, user: current && { uid: current.uid, email: current.email, emailVerified: current.emailVerified, isAnonymous: current.isAnonymous } })); };
+  const sakla = () => { if (T.gercek) localStorage.setItem(SAKLA, JSON.stringify({ docs, hesaplar: [...known].map(([m, k]) => [m, { uid: k.uid, emailVerified: k.emailVerified }]), user: current && { uid: current.uid, email: current.email, emailVerified: current.emailVerified, isAnonymous: current.isAnonymous } })); };
   // İnternet yokken yapılan yazmalar: bağlantı gelince hepsi birlikte gider
   const bekleyen = new Set();
   const gonder = async paths => {
@@ -42,27 +44,27 @@
   function makeUser(u) {
     return {
       uid: u.uid, email: u.email || null, emailVerified: !!u.emailVerified, isAnonymous: !!u.isAnonymous,
-      async reload() { agSart(); if (this.email) this.emailVerified = !!known[this.email].emailVerified; },
+      async reload() { agSart(); if (this.email) this.emailVerified = !!known.get(this.email).emailVerified; },
       async linkWithCredential(c) {
         agSart();
         if (!this.isAnonymous) throw { code: 'auth/provider-already-linked' };
-        if (known[c.email]) throw { code: 'auth/email-already-in-use' };
-        known[c.email] = { password: c.password, uid: this.uid, emailVerified: false };
+        if (known.has(c.email)) throw { code: 'auth/email-already-in-use' };
+        known.set(c.email, { password: c.password, uid: this.uid, emailVerified: false });
         this.email = c.email; this.isAnonymous = false; calls.linked = c.email; sakla(); return { user: this };
       },
       async getIdToken() { return 'token'; },
       async sendEmailVerification() { agSart(); calls.verifyMails++; },
       async reauthenticateWithCredential(c) {
         agSart();
-        if (c.password !== known[this.email].password) throw { code: 'auth/invalid-credential' };
+        if (!sifreTutar(known.get(this.email), c.password)) throw { code: 'auth/invalid-credential' };
       },
-      async delete() { agSart(); if (this.email) delete known[this.email]; calls.deleted.push(this.uid); setUser(null); }
+      async delete() { agSart(); if (this.email) known.delete(this.email); calls.deleted.push(this.uid); setUser(null); }
     };
   }
   function setUser(u) { current = u; authApi.currentUser = u; sakla(); setTimeout(() => authCbs.forEach(cb => cb(u)), 0); }
 
   if (T.user && !(after && after.out)) {
-    if (!T.user.isAnonymous) known[T.user.email] = { password: T.user.password || (known[T.user.email] || {}).password || 'dogru123', uid: T.user.uid, emailVerified: !!T.user.emailVerified };
+    if (!T.user.isAnonymous) known.set(T.user.email, { password: sakli ? undefined : T.user.password || 'dogru123', uid: T.user.uid, emailVerified: !!T.user.emailVerified });
     current = makeUser(Object.assign({}, T.user));
   }
 
@@ -71,16 +73,17 @@
     onAuthStateChanged(cb) { authCbs.push(cb); setTimeout(() => cb(current), 0); return () => {}; },
     async signInWithEmailAndPassword(email, pw) {
       agSart();
-      const k = known[email];
-      if (!k || k.password !== pw) throw { code: 'auth/invalid-credential' };
+      const k = known.get(email);
+      if (!k || !sifreTutar(k, pw)) throw { code: 'auth/invalid-credential' };
       const u = makeUser({ uid: k.uid, email, emailVerified: k.emailVerified }); setUser(u); return { user: u };
     },
     async createUserWithEmailAndPassword(email, pw) {
       agSart();
-      if (known[email]) throw { code: 'auth/email-already-in-use' };
+      if (known.has(email)) throw { code: 'auth/email-already-in-use' };
       if (!pw || pw.length < 6) throw { code: 'auth/weak-password' };
-      known[email] = { password: pw, uid: 'u-' + Object.keys(known).length, emailVerified: false };
-      const u = makeUser({ uid: known[email].uid, email, emailVerified: false }); setUser(u); return { user: u };
+      const uid = 'u-' + known.size;
+      known.set(email, { password: pw, uid, emailVerified: false });
+      const u = makeUser({ uid, email, emailVerified: false }); setUser(u); return { user: u };
     },
     async signInAnonymously() {
       agSart();
@@ -90,7 +93,7 @@
     async sendPasswordResetEmail(email) { agSart(); calls.resetMails.push(email); },
     async signOut() { setUser(null); }
   };
-  window.__verifyEmail = email => { known[email].emailVerified = true; sakla(); };
+  window.__verifyEmail = email => { known.get(email).emailVerified = true; sakla(); };
 
   const DEL = { __del: true };     // FieldValue.delete()
   const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v, (k, x) => x === DEL ? undefined : x));

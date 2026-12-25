@@ -15,7 +15,7 @@ exports.test = base.test.extend({
       contentType: 'text/javascript',
       body: r.request().url().includes('app-compat') ? stub : ''
     }));
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ contentType: 'text/css', body: '' }));
+    await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ contentType: 'text/css', body: '' }));
     page.errors = errors;
     await use(page);
   }
