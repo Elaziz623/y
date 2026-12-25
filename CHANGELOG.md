@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.144.0 — 2026-12-25
+- Yeni uygulama: Y Notlar. Not yazarsın, kaydet düğmesi yok: yazdıkça kendiliğinden kaydedilir ve bütün cihazlarında görünür.
+- Notlarda arama, renk verme, sabitleme (en üstte durur), telefonun paylaş menüsüyle gönderme ve silince geri alma var.
+
 ## 1.143.0 — 2026-12-25
 - Y Takvim: yeni "Hafta" görünümü; 7 günün saatleri yan yana, etkinliklerin, derslerin, sınavların ve saatli anımsatıcıların aynı yerde
 - Hafta görünümünde boş bir saate dokununca o saate etkinlik eklersin; sağa sola kaydırınca hafta değişir
