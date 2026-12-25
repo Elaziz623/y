@@ -94,8 +94,8 @@ async function main() {
   const izle = p => {
     p.on('pageerror', e => hata.push(String(e.stack || e)));
     p.on('console', m => {
-      if (m.type() !== 'error' || /Failed to load resource/.test(m.text())) return;
-      if (site.kapali && /icon from the Manifest/.test(m.text())) return; // internetsizken kurulum görüntüleri inmez
+      // İnmesi yarıda kalan dosyalar (internet kesilince, sayfa kapanınca) hata sayılmaz
+      if (m.type() !== 'error' || /Failed to load resource|icon from the Manifest.*Download error/.test(m.text())) return;
       hata.push(`[${adimAdi}] ${m.text()}`);
     });
     p.on('dialog', d => { hata.push('pencere açıldı: ' + d.message()); d.dismiss(); });
