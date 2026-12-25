@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.142.2 — 2026-12-25
+- Hesap: ekran kısaldı; "Şifreyi değiştir" ve "Çıkış yap" yan yana, "Uygulamayı yükle" listede bir satır
+- Paylaşma metni artık bütün uygulamaları anlatıyor
+
 ## 1.142.1 — 2026-12-25
 - Ekleme düğmeleri bütün uygulamalarda aynı yerde ve aynı biçimde: bölümün başlığının sağında "+ … ekle"
 - Y Fit: Yemeklerim'de "Yeni yemek" ve "Tarif oluştur" listenin üstünde, uzun listede aşağı inmek gerekmez
