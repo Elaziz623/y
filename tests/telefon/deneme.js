@@ -17,13 +17,13 @@ const kabuk = k => String(adb('shell', k)).replace(/\r/g, '').trim();
 
 // Telefonun ekranında o an görünen her şey (Chrome'un kendi çubukları ve panelleri dahil)
 function ekranDokumu() {
-  for (let i = 0; i < 4; i++) {
-    try {
-      kabuk('uiautomator dump /sdcard/y-ekran.xml');
-      return kabuk('cat /sdcard/y-ekran.xml');
-    } catch (e) { /* ekran hareket ederken alınamaz; yeniden dene */ }
+  let son = '';
+  for (let i = 0; i < 6; i++) {
+    // Önce eskisi silinir: ekran hareket ederken döküm alınamaz ama komut yine de başarılı döner, eski ekran okunmasın
+    son = kabuk('rm -f /sdcard/y-ekran.xml; uiautomator dump /sdcard/y-ekran.xml 2>&1; cat /sdcard/y-ekran.xml 2>/dev/null || true');
+    if (son.includes('<hierarchy')) return son;
   }
-  return '';
+  throw new Error('Ekran dökümü alınamadı: ' + son);
 }
 const kimlikler = x => [...new Set([...x.matchAll(/resource-id="([^"]+)"/g)].map(m => m[1]).filter(k => k.startsWith(CHROME)))];
 const ARAMA = /contextual_search|overlay_panel|touch_to_search/i;
@@ -47,7 +47,10 @@ async function main() {
   };
   const ac = async url => {
     const c = await cihaz.launchBrowser({ hasTouch: true, serviceWorkers: 'allow' });
-    const p = c.pages()[0] || await c.newPage();
+    // Chrome önceki sekmeyi geri getirebilir: ekranda olan kalsın, dokunmalar başka sekmeye gitmesin
+    const p = await c.newPage();
+    for (const eski of c.pages()) if (eski !== p) await eski.close();
+    await p.bringToFront();
     p.setDefaultTimeout(30000);
     izle(p);
     await p.goto(url);
@@ -65,8 +68,9 @@ async function main() {
   };
   const klavye = () => /mInputShown=true/.test(kabuk('dumpsys input_method | grep mInputShown || true'));
   const noktaya = async (p, x, y) => {
-    const [ih, dpr] = await p.evaluate(() => [innerHeight, devicePixelRatio]);
-    kabuk(`input tap ${Math.round(x * dpr)} ${Math.round(taban - (ih - y) * dpr)}`);
+    // Klavye açılınca Chrome görünen kısmı kaydırır (offsetTop); sayfanın ölçüleri kaymaz
+    const [ih, dpr, kay] = await p.evaluate(() => [innerHeight, devicePixelRatio, visualViewport.offsetTop]);
+    kabuk(`input tap ${Math.round(x * dpr)} ${Math.round(taban - (ih - y + kay) * dpr)}`);
   };
 
   const t = {
@@ -88,7 +92,7 @@ async function main() {
       const l = t.page.locator(sel);
       await l.tap({ trial: true }); // görünür, sabit ve üstü örtülü değil
       let k = await l.boundingBox();
-      if (klavye() && k.y + k.height > await t.page.evaluate(() => visualViewport.height)) {
+      if (klavye() && k.y + k.height > await t.page.evaluate(() => visualViewport.offsetTop + visualViewport.height)) {
         kabuk('input keyevent KEYCODE_BACK'); // klavye düğmeyi örtüyor: kullanıcı önce onu kapatır
         await bekle(800);
         await l.tap({ trial: true });
