@@ -145,6 +145,26 @@ async function main() {
   }
   eskiSite.kapat();
 
+  // Öğenin ortası: görünür, durmuş ve üstü örtülü değilse. Playwright'ın kendi denetimi klavye açıkken şaşırıyor (görünen kısım
+  // kayınca yerleri yanlış hesaplıyor), bu yüzden sayfanın içinden bakılır.
+  const yer = async sel => {
+    const l = t.page.locator(sel);
+    await l.waitFor();
+    let son = '', neden = '';
+    for (const bit = Date.now() + 30000; Date.now() < bit; await bekle(250)) {
+      const k = await l.evaluate(e => {
+        const orta = () => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.bottom]; };
+        if (orta()[1] < 0 || orta()[2] > innerHeight) e.scrollIntoView({ block: 'center' });
+        const [x, y, alt] = orta(), u = document.elementFromPoint(x, y), v = visualViewport;
+        return { x, y, ust: u && !e.contains(u) && !u.contains(e) ? u.outerHTML.slice(0, 80) : u ? '' : 'ekran dışında', disarida: y < v.offsetTop || alt > v.offsetTop + v.height, kapali: e.disabled };
+      });
+      if (k.disarida && klavye()) { kabuk('input keyevent KEYCODE_BACK'); await bekle(800); continue; } // klavye örtüyor: önce onu kapatır
+      neden = k.ust || (k.kapali ? 'basılamaz durumda' : 'yerinde durmuyor');
+      if (!k.ust && !k.kapali && son === k.x + ',' + k.y) return [k.x, k.y];
+      son = k.x + ',' + k.y;
+    }
+    throw new Error(`${sel} öğesine dokunulamıyor: ${neden}`);
+  };
   const t = {
     page: await ac(site.url),
     // Klavye açıksa ilk geri tuşu sadece onu kapatır; kullanıcı bir kez daha basar
@@ -160,28 +180,14 @@ async function main() {
       await bekle(10000); // Chrome localStorage'ı (sahte Firebase orada) telefona birkaç saniyede bir yazar
       t.page = await ac(site.url);
     },
-    dokun: async sel => {
-      const l = t.page.locator(sel);
-      await l.tap({ trial: true }); // görünür, sabit ve üstü örtülü değil
-      let k = await l.boundingBox();
-      if (klavye() && k.y + k.height > await t.page.evaluate(() => visualViewport.offsetTop + visualViewport.height)) {
-        kabuk('input keyevent KEYCODE_BACK'); // klavye düğmeyi örtüyor: kullanıcı önce onu kapatır
-        await bekle(800);
-        await l.tap({ trial: true });
-        k = await l.boundingBox();
-      }
-      await noktaya(t.page, k.x + k.width / 2, k.y + k.height / 2);
-    },
+    dokun: async sel => { const [x, y] = await yer(sel); await noktaya(t.page, x, y); },
     // Aynı yere üst üste iki dokunma; aradaki süre yazılır (parmakla 100–300 ms)
     ciftDokun: async sel => {
-      const l = t.page.locator(sel);
-      await l.scrollIntoViewIfNeeded();
-      await l.tap({ trial: true });
+      const [x, y] = await yer(sel), n = await nokta(t.page, x, y);
       await t.page.evaluate(() => { window.__tik = []; window.addEventListener('click', e => window.__tik.push(Math.round(e.timeStamp)), true); });
-      const k = await l.boundingBox(), n = await nokta(t.page, k.x + k.width / 2, k.y + k.height / 2);
       kabuk(`input tap ${n} & input tap ${n}; wait`);
       await bekle(1500);
-      console.log('  çift dokunma: ' + await t.page.evaluate(() => window.__tik.map((x, i, d) => x - d[0]).join(', ')) + ' ms');
+      console.log('  çift dokunma: ' + await t.page.evaluate(() => window.__tik.map(x => x - window.__tik[0]).join(', ')) + ' ms');
     },
     adim: async (ad, is) => {
       const bas = Date.now();
