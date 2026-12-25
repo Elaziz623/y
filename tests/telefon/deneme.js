@@ -89,11 +89,11 @@ async function main() {
 
   kabuk(`pm grant ${CHROME} android.permission.POST_NOTIFICATIONS`); // Chrome'un kendi bildirim sorusu araya girmesin
   await ilkAcilis();
-  let no = 0, taban = null;
+  let no = 0, taban = null, adimAdi = 'açılış';
   const foto = ad => { fs.writeFileSync(path.join(CIKTI, `${String(++no).padStart(2, '0')}-${ad.replace(/[^\p{L}\d]+/gu, '-')}.png`), adb('exec-out', 'screencap', '-p')); };
   const izle = p => {
     p.on('pageerror', e => hata.push(String(e.stack || e)));
-    p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) hata.push(m.text()); });
+    p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) hata.push(`[${adimAdi}${site.kapali ? ', internetsiz' : ''}] ${m.text()}`); });
     p.on('dialog', d => { hata.push('pencere açıldı: ' + d.message()); d.dismiss(); });
   };
   const ac = async url => {
@@ -218,6 +218,7 @@ async function main() {
     },
     adim: async (ad, is) => {
       const bas = Date.now();
+      adimAdi = ad;
       try { await is(); } catch (e) { foto('HATA ' + ad); hataFoto(); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); console.log(`✘ ${ad}: ${e.message}`); throw e; }
       const on = kabuk('dumpsys window | grep -m1 mCurrentFocus');
       if (!on.includes(CHROME)) throw new Error(`${ad}: Chrome önde değil (${on})`);
