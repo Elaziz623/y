@@ -124,6 +124,25 @@ service cloud.firestore {
                             && request.resource.data.get('n', {}).size() <= 500;
     }
 
+    // Y Kelime: ana belge {v, t, cfg?:"<JSON>", s?:{"YYYY-AA-GG": o gün cevaplanan kart sayısı}}; en fazla 800 gün (uygulama eskileri siler).
+    match /users/{uid}/apps/kelime {
+      allow create, update: if writer(uid) && request.resource.data.keys().hasOnly(['v', 't', 'cfg', 's'])
+                            && request.resource.data.get('cfg', '') is string
+                            && request.resource.data.get('cfg', '').size() <= 20000
+                            && request.resource.data.get('s', {}) is map
+                            && request.resource.data.get('s', {}).size() <= 800;
+    }
+    // Y Kelime dil belgesi: {t, k?:{id:"<JSON>"}, i?:{id:"<JSON>"}}; k kullanıcının kendi kelimeleri (en fazla 1500),
+    // i çalışılan kelimelerin durumu (hazır kelimeler dahil, en fazla 5000). Sadece listedeki diller: belge sayısı sınırlı kalır.
+    match /users/{uid}/apps/kelime/dil/{d} {
+      allow create, update: if writer(uid) && request.resource.data.keys().hasOnly(['t', 'k', 'i'])
+                            && d in ['de', 'en', 'bs', 'fr', 'es', 'it', 'pt', 'nl', 'ru', 'ar', 'el', 'sv', 'pl', 'sr', 'hr', 'ja', 'ko', 'zh']
+                            && request.resource.data.get('k', {}) is map
+                            && request.resource.data.get('k', {}).size() <= 1500
+                            && request.resource.data.get('i', {}) is map
+                            && request.resource.data.get('i', {}).size() <= 5000;
+    }
+
     match /errors/{id} {
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(['uid', 'version', 'ua', 'list', 'created'])
