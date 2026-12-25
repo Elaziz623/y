@@ -3,6 +3,12 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.143.0 — 2026-12-25
+- Y Takvim: yeni "Hafta" görünümü; 7 günün saatleri yan yana, etkinliklerin, derslerin, sınavların ve saatli anımsatıcıların aynı yerde
+- Hafta görünümünde boş bir saate dokununca o saate etkinlik eklersin; sağa sola kaydırınca hafta değişir
+- Etkinlik kaydedince ya da vazgeçince geldiğin sekmeye (Ay, Hafta, Liste) dönersin
+- Y Takvim › Ay: seçili günün dersleri de listelenir
+
 ## 1.142.3 — 2026-12-25
 - Y Bütçe: kayıt formunda tutar ve gün yan yana; tekrarlayan kayıtta bütün düğmeler ekrana sığıyor
 
