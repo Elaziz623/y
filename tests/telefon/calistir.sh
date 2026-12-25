@@ -26,4 +26,8 @@ for i in $(seq 1 150); do
 done
 echo "::endgroup::"
 
-BEKLE=20000 node tests/telefon/deneme.js
+if ! BEKLE=20000 node tests/telefon/deneme.js; then
+  # Hata ekranı günlükte: "PNG " satırlarını birleştirip base64 çözünce resim çıkar
+  if [ -f "$CIKTI/hata.png" ]; then echo "::group::Hata ekranı"; base64 -w 8000 "$CIKTI/hata.png" | sed 's/^/PNG /'; echo "::endgroup::"; fi
+  exit 1
+fi

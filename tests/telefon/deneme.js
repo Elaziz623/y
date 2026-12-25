@@ -42,14 +42,11 @@ async function ilkAcilis() {
     kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
   }
   console.log('  UYARI: Chrome ilk açılış ekranları geçilemedi');
-  gunluge();
+  hataFoto();
 }
 
-// Ekranı günlüğe yazar (iş ekindeki görüntüler her yerden indirilemiyor): satır satır base64 png
-function gunluge() {
-  const b = adb('exec-out', 'screencap', '-p').toString('base64');
-  for (let i = 0; i < b.length; i += 8000) console.log('PNG ' + b.slice(i, i + 8000));
-}
+// Hatadaki ekran: calistir.sh bunu günlüğe de yazar (iş ekindeki görüntüler her yerden indirilemiyor)
+const hataFoto = () => { const f = path.join(CIKTI, 'hata.png'); if (!fs.existsSync(f)) fs.writeFileSync(f, adb('exec-out', 'screencap', '-p')); };
 
 async function main() {
   fs.mkdirSync(CIKTI, { recursive: true });
@@ -132,7 +129,7 @@ async function main() {
     },
     adim: async (ad, is) => {
       const bas = Date.now();
-      try { await is(); } catch (e) { foto('HATA ' + ad); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); gunluge(); console.log(`✘ ${ad}: ${e.message}`); throw e; }
+      try { await is(); } catch (e) { foto('HATA ' + ad); hataFoto(); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); console.log(`✘ ${ad}: ${e.message}`); throw e; }
       const on = kabuk('dumpsys window | grep -m1 mCurrentFocus');
       if (!on.includes(CHROME)) throw new Error(`${ad}: Chrome önde değil (${on})`);
       const panel = aramaPaneli();
@@ -165,4 +162,4 @@ async function main() {
   if (hata.length) throw new Error('JavaScript hatası:\n' + hata.join('\n'));
   console.log('Sanal telefonda bütün adımlar geçti.');
 }
-main().then(() => process.exit(0), e => { gunluge(); try { console.log(kabuk('dumpsys window | grep mCurrentFocus'), kimlikler(ekranDokumu()).join(', ')); } catch (h) { /* sadece bilgi */ } console.error(e.stack || e); process.exit(1); });
+main().then(() => process.exit(0), e => { hataFoto(); try { console.log(kabuk('dumpsys window | grep mCurrentFocus'), kimlikler(ekranDokumu()).join(', ')); } catch (h) { /* sadece bilgi */ } console.error(e.stack || e); process.exit(1); });
