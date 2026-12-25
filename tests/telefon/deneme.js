@@ -29,6 +29,21 @@ const kimlikler = x => [...new Set([...x.matchAll(/resource-id="([^"]+)"/g)].map
 const ARAMA = /contextual_search|overlay_panel|touch_to_search/i;
 const aramaPaneli = () => { const x = ekranDokumu(); return kimlikler(x).filter(k => ARAMA.test(k)); };
 
+// Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
+const ILK = /signin_fre_dismiss_button|fre_.*button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
+async function ilkAcilis() {
+  kabuk(`am start -n ${CHROME}/com.google.android.apps.chrome.Main`);
+  for (let i = 0; i < 12; i++) {
+    await bekle(3000);
+    const x = ekranDokumu(), dugme = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => ILK.test((n.match(/resource-id="([^"]*)"/) || [])[1]) && /clickable="true"/.test(n));
+    if (!dugme) { if (/id\/(toolbar|search_box)/.test(x)) return; console.log('  ilk açılış: ' + kimlikler(x).join(', ')); continue; }
+    const [a, b, c, d] = dugme.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+    console.log('  ilk açılış düğmesi: ' + dugme.match(/resource-id="([^"]*)"/)[1]);
+    kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
+  }
+  console.log('  UYARI: Chrome ilk açılış ekranları geçilemedi');
+}
+
 async function main() {
   fs.mkdirSync(CIKTI, { recursive: true });
   const site = await baslat(PORT), hata = [];
@@ -38,6 +53,7 @@ async function main() {
   if (!cihaz) throw new Error('Bağlı telefon yok (adb devices)');
   console.log(`Telefon: ${cihaz.model()}, Android ${kabuk('getprop ro.build.version.release')}, Chrome ${kabuk(`dumpsys package ${CHROME} | grep -m1 versionName`).replace('versionName=', '')}`);
 
+  await ilkAcilis();
   let no = 0, taban = null;
   const foto = ad => { fs.writeFileSync(path.join(CIKTI, `${String(++no).padStart(2, '0')}-${ad.replace(/[^\p{L}\d]+/gu, '-')}.png`), adb('exec-out', 'screencap', '-p')); };
   const izle = p => {
@@ -102,7 +118,7 @@ async function main() {
     },
     adim: async (ad, is) => {
       const bas = Date.now();
-      try { await is(); } catch (e) { foto('HATA ' + ad); console.log(`✘ ${ad}: ${e.message}`); throw e; }
+      try { await is(); } catch (e) { foto('HATA ' + ad); console.log('JPG ' + adb('exec-out', 'screencap', '-j').toString('base64')); console.log(`✘ ${ad}: ${e.message}`); throw e; }
       const on = kabuk('dumpsys window | grep -m1 mCurrentFocus');
       if (!on.includes(CHROME)) throw new Error(`${ad}: Chrome önde değil (${on})`);
       const panel = aramaPaneli();
