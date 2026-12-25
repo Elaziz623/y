@@ -42,7 +42,13 @@ async function ilkAcilis() {
     kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
   }
   console.log('  UYARI: Chrome ilk açılış ekranları geçilemedi');
-  console.log('JPG ' + adb('exec-out', 'screencap', '-p').toString('base64'));
+  gunluge();
+}
+
+// Ekranı günlüğe yazar (iş ekindeki görüntüler her yerden indirilemiyor): satır satır base64 png
+function gunluge() {
+  const b = adb('exec-out', 'screencap', '-p').toString('base64');
+  for (let i = 0; i < b.length; i += 8000) console.log('PNG ' + b.slice(i, i + 8000));
 }
 
 async function main() {
@@ -79,8 +85,15 @@ async function main() {
     const [en, boy] = kabuk('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
     await p.evaluate(() => { window.__nokta = null; window.addEventListener('pointerdown', e => { window.__nokta = [e.clientY, innerHeight, devicePixelRatio]; e.stopPropagation(); }, { capture: true, once: true }); });
     const y = Math.round(boy * 0.6);
-    kabuk(`input tap ${Math.round(en * 0.01) + 1} ${y}`);
-    const [cy, ih, dpr] = await (await p.waitForFunction(() => window.__nokta)).jsonValue();
+    // Sayfa yeni açıldığında ilk dokunma kaybolabiliyor: birkaç kez dene
+    let nokta = null;
+    for (let i = 0; i < 10 && !nokta; i++) {
+      kabuk(`input tap ${Math.round(en * 0.01) + 1} ${y}`);
+      await bekle(1500);
+      nokta = await p.evaluate(() => window.__nokta);
+    }
+    if (!nokta) throw new Error('Dokunma sayfaya ulaşmıyor');
+    const [cy, ih, dpr] = nokta;
     taban = y + (ih - cy) * dpr;
   };
   const klavye = () => /mInputShown=true/.test(kabuk('dumpsys input_method | grep mInputShown || true'));
@@ -119,7 +132,7 @@ async function main() {
     },
     adim: async (ad, is) => {
       const bas = Date.now();
-      try { await is(); } catch (e) { foto('HATA ' + ad); console.log('JPG ' + adb('exec-out', 'screencap', '-p').toString('base64')); console.log(`✘ ${ad}: ${e.message}`); throw e; }
+      try { await is(); } catch (e) { foto('HATA ' + ad); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); gunluge(); console.log(`✘ ${ad}: ${e.message}`); throw e; }
       const on = kabuk('dumpsys window | grep -m1 mCurrentFocus');
       if (!on.includes(CHROME)) throw new Error(`${ad}: Chrome önde değil (${on})`);
       const panel = aramaPaneli();
@@ -152,4 +165,4 @@ async function main() {
   if (hata.length) throw new Error('JavaScript hatası:\n' + hata.join('\n'));
   console.log('Sanal telefonda bütün adımlar geçti.');
 }
-main().then(() => process.exit(0), e => { console.log('JPG ' + adb('exec-out', 'screencap', '-p').toString('base64')); try { console.log(kabuk('dumpsys window | grep mCurrentFocus'), kimlikler(ekranDokumu()).join(', ')); } catch (h) { /* sadece bilgi */ } console.error(e.stack || e); process.exit(1); });
+main().then(() => process.exit(0), e => { gunluge(); try { console.log(kabuk('dumpsys window | grep mCurrentFocus'), kimlikler(ekranDokumu()).join(', ')); } catch (h) { /* sadece bilgi */ } console.error(e.stack || e); process.exit(1); });
