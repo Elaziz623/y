@@ -487,23 +487,26 @@
 <!-- ===== Y Anımsatıcı (apps/animsatici) ===== -->
 <div id="an" class="screen">
 <header class="wrap">
- <div class="top"><a class="round" id="anBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Anımsatıcı</h1><button class="round" id="anAdd" type="button" aria-label="Anımsatıcı ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="top"><a class="round" id="anBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Anımsatıcı</h1><button class="round" id="anAra" type="button" aria-label="Ara" aria-expanded="false" aria-controls="anQL" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button><button class="round" id="anAdd" type="button" aria-label="Anımsatıcı ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
  <div class="sub mute"><span id="anSt"></span></div>
 </header>
 <main class="wrap">
 <section id="v-animsatici" class="view" aria-label="Anımsatıcı listeleri">
   <div class="card bosk" id="anBos" hidden><p>Yapılacaklarını yaz; gününü ve saatini de seçebilirsin.</p><button class="btn" type="button" id="anIlk">Anımsatıcı ekle</button></div>
-  <label class="fld anq" id="anQL">Ara<input id="anQ" type="search" autocomplete="off" placeholder="Başlık, not ya da alt görev"></label>
+  <div class="fld anq" id="anQL" hidden><input id="anQ" type="search" autocomplete="off" placeholder="Ara: başlık, not ya da alt görev" aria-label="Ara"></div>
   <div id="anRes" hidden></div>
   <div id="anHome">
+   <form id="anHF" class="anqf" hidden><input id="anHI" type="text" maxlength="200" autocomplete="off" placeholder="Yeni: ör. yarın 18:00 çöpü çıkar" aria-label="Yeni anımsatıcı"><button class="btn" type="submit">Ekle</button></form>
+   <p id="anHM" class="mute tknote" role="status"></p>
    <div class="ants" id="anTiles"></div>
-   <a class="anlr andone" href="#anliste" data-anl="bitti" id="anDoneL"></a>
+   <div id="anBugW" hidden><div class="bh"><h3 class="sh">Bugün</h3><a class="lk" href="#anliste" data-anl="bugun" id="anBugT" hidden></a></div><div id="anBug"></div></div>
    <div class="bh"><h3 class="sh">Listelerim</h3><button class="lk" type="button" id="anLAdd">+ Liste ekle</button></div>
    <div id="anLs"></div>
-   <div id="anIcsAllW" hidden>
+   <a class="anlr" href="#anliste" data-anl="bitti" id="anDoneL" hidden></a>
+   <div class="card aclk" id="anIcsAllW" hidden><details class="acl"><summary><h3>Y kapalıyken de hatırlat</h3><span class="mute">Telefonunun takvimi haber versin</span></summary><div class="aclb">
     <button class="ghost anladd" type="button" id="anIcsAll"></button>
     <p id="anIcsAllM" class="mute tknote" role="status">Bildirimler sadece Y açıkken gelir. Günü olan tüm açık anımsatıcıları tek dosyayla telefon takvimine ekleyebilirsin; hatırlatmayı o takvim verir.</p>
-   </div>
+   </div></details></div>
   </div>
 </section>
 <section id="v-anliste" class="view" aria-label="Anımsatıcılar">

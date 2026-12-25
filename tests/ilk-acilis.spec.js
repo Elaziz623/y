@@ -45,13 +45,15 @@ test('Y Fit: programını hazırla düğmesi; boş grafikler gizli, ikinci tart�
 
 test('Y Anımsatıcı ve Y Takvim: ilk adım düğmesi; takvimde örnek plan görünmez', async ({ page }) => {
   await page.goto('/#animsatici');
-  await expect(page.locator('#anQL')).toBeHidden();
+  await expect(page.locator('#anAra')).toBeHidden();
+  await expect(page.locator('#anHF')).toBeHidden();
   await page.click('#anIlk');
   await expect(page).toHaveURL(/#anform$/);
   await page.fill('#anN', 'Kitap al');
   await page.click('#anForm button[type="submit"]');
   await page.goto('/#animsatici');
-  await expect(page.locator('#anQL')).toBeVisible();
+  await expect(page.locator('#anAra')).toBeVisible();
+  await expect(page.locator('#anHF')).toBeVisible();
   await expect(page.locator('#anBos')).toBeHidden();
 
   // Tartı girmek örnek planı kullanıcının planı yapmaz; set işaretlemek yapar

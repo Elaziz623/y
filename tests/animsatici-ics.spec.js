@@ -17,6 +17,7 @@ test.describe('dolu', () => {
   test('hepsini telefon takvimine ekle: sadece günü olan açıklar', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-10T08:00:00+01:00') });
     await page.goto('/#animsatici');
+    await page.click('#anIcsAllW summary');
     const b = page.locator('#anIcsAll');
     await expect(b).toHaveText('Hepsini telefon takvimine ekle (2)');
     const dl = page.waitForEvent('download');
