@@ -26,8 +26,23 @@ function ekranDokumu() {
   throw new Error('Ekran dökümü alınamadı: ' + son);
 }
 const kimlikler = x => [...new Set([...x.matchAll(/resource-id="([^"]+)"/g)].map(m => m[1]).filter(k => k.startsWith(CHROME)))];
-const ARAMA = /contextual_search|overlay_panel|touch_to_search/i;
-const aramaPaneli = () => { const x = ekranDokumu(); return kimlikler(x).filter(k => ARAMA.test(k)); };
+
+// "Dokunarak ara" paneli ekran dökümünde görünmez (Chrome onu kendisi çizer). Bu yüzden dokunmadan önce ve sonra ekranın alt
+// kısmı karşılaştırılır: panel oradan çıkar. Sayfa düz Chrome'da, Playwright'sız açılır; yazının yeri dökümden bulunur.
+const altKisim = () => { const b = adb('exec-out', 'screencap'), en = b.readUInt32LE(0), boy = b.readUInt32LE(4), bas = b.length - en * boy * 4; return b.subarray(bas + en * 4 * Math.floor(boy * 0.8), bas + en * 4 * Math.floor(boy * 0.97)); };
+async function yaziyaDokun(url, yazi) {
+  kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
+  let k = null;
+  for (let i = 0; i < 15 && !k; i++) {
+    await bekle(2000);
+    k = ekranDokumu().match(new RegExp(`text="[^"]*${yazi}[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+  }
+  if (!k) throw new Error(`"${yazi}" yazısı ekranda bulunamadı`);
+  const [a, b, c, d] = k.slice(1).map(Number), once = altKisim();
+  kabuk(`input tap ${Math.round(a + (c - a) / 4)} ${Math.min((b + d) >> 1, b + 40)}`);
+  await bekle(3000);
+  return !once.equals(altKisim());
+}
 
 // Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
 const ILK = /signin_fre_dismiss_button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
@@ -94,11 +109,23 @@ async function main() {
     taban = y + (ih - cy) * dpr;
   };
   const klavye = () => /mInputShown=true/.test(kabuk('dumpsys input_method | grep mInputShown || true'));
-  const noktaya = async (p, x, y) => {
+  const nokta = async (p, x, y) => {
     // Klavye açılınca Chrome görünen kısmı kaydırır (offsetTop); sayfanın ölçüleri kaymaz
     const [ih, dpr, kay] = await p.evaluate(() => [innerHeight, devicePixelRatio, visualViewport.offsetTop]);
-    kabuk(`input tap ${Math.round(x * dpr)} ${Math.round(taban - (ih - y + kay) * dpr)}`);
+    return `${Math.round(x * dpr)} ${Math.round(taban - (ih - y + kay) * dpr)}`;
   };
+  const noktaya = async (p, x, y) => kabuk('input tap ' + await nokta(p, x, y));
+
+  // Yazıya dokununca Chrome'un Google araması açılmamalı. Önce seçilebilir yazısı olan boş bir sayfada panelin çıktığı görülür:
+  // orada da çıkmıyorsa bu telefonda özellik kapalıdır ve bu denetim bir şey kanıtlamaz (yazılır).
+  kabuk('rm -f /data/local/tmp/chrome-command-line');
+  const cikti = await yaziyaDokun(site.url + 'tests/telefon/kontrol.html', 'Sarajevo');
+  foto('kontrol sayfası');
+  console.log(cikti ? '✓ kontrol sayfasında arama paneli çıkıyor' : 'UYARI: bu telefonda "dokunarak ara" çıkmadı, sonraki denetim bir şey kanıtlamaz');
+  const acildi = await yaziyaDokun(site.url, 'tek hesapta');
+  foto('giriş yazısına dokununca');
+  if (acildi) throw new Error('Giriş ekranında yazıya dokununca Google araması açıldı');
+  console.log('✓ giriş ekranında yazıya dokununca Google araması açılmıyor');
 
   const t = {
     page: await ac(site.url),
@@ -127,36 +154,27 @@ async function main() {
       }
       await noktaya(t.page, k.x + k.width / 2, k.y + k.height / 2);
     },
+    // Aynı yere üst üste iki dokunma; aradaki süre yazılır (parmakla 100–300 ms)
+    ciftDokun: async sel => {
+      const l = t.page.locator(sel);
+      await l.scrollIntoViewIfNeeded();
+      await l.tap({ trial: true });
+      await t.page.evaluate(() => { window.__tik = []; window.addEventListener('click', e => window.__tik.push(Math.round(e.timeStamp)), true); });
+      const k = await l.boundingBox(), n = await nokta(t.page, k.x + k.width / 2, k.y + k.height / 2);
+      kabuk(`input tap ${n} & input tap ${n}; wait`);
+      await bekle(1500);
+      console.log('  çift dokunma: ' + await t.page.evaluate(() => window.__tik.map((x, i, d) => x - d[0]).join(', ')) + ' ms');
+    },
     adim: async (ad, is) => {
       const bas = Date.now();
       try { await is(); } catch (e) { foto('HATA ' + ad); hataFoto(); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); console.log(`✘ ${ad}: ${e.message}`); throw e; }
       const on = kabuk('dumpsys window | grep -m1 mCurrentFocus');
       if (!on.includes(CHROME)) throw new Error(`${ad}: Chrome önde değil (${on})`);
-      const panel = aramaPaneli();
       foto(ad);
-      if (panel.length) throw new Error(`${ad}: Google araması açıldı (${panel.join(', ')})`);
       console.log(`✓ ${ad} (${Math.round((Date.now() - bas) / 1000)} sn)`);
     }
   };
   await olc(t.page);
-
-  // Yazıya dokununca Chrome'un Google araması açılmamalı. Önce seçilebilir yazısı olan boş bir sayfada panelin çıktığı görülür:
-  // orada da çıkmıyorsa bu telefonda özellik kapalıdır ve bu denetim bir şey kanıtlamaz (yazılır).
-  await t.adim('yazıya dokununca Google araması açılmıyor', async () => {
-    const yazi = async sel => { const k = await t.page.locator(sel).first().boundingBox(); await noktaya(t.page, k.x + Math.min(40, k.width / 3), k.y + Math.min(12, k.height / 2)); await bekle(2500); };
-    await t.page.goto(site.url + 'tests/telefon/kontrol.html');
-    await yazi('p');
-    const x = ekranDokumu(), panel = kimlikler(x).filter(k => ARAMA.test(k));
-    foto('kontrol sayfası');
-    console.log(panel.length ? '  Kontrol sayfasında arama paneli çıktı: ' + panel.join(', ') : '  UYARI: bu telefonda "dokunarak ara" çıkmadı, denetim bir şey kanıtlamaz. Görünenler: ' + kimlikler(x).join(', '));
-    await t.page.goto(site.url);
-    await t.page.locator('#auth').waitFor();
-    for (const sel of ['#auth .ahero p', '#auth .card p.mute:not(:empty)']) {
-      await yazi(sel);
-      const p = aramaPaneli();
-      if (p.length) throw new Error(sel + ' yazısına dokununca Google araması açıldı');
-    }
-  });
 
   await senaryo(t);
   if (hata.length) throw new Error('JavaScript hatası:\n' + hata.join('\n'));

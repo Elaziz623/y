@@ -2,7 +2,7 @@
 // interneti kesilir, uygulamayı kapatıp açar. Aynı adımlar bilgisayardaki telefon boyutlu tarayıcılarda (tests/kullanici.spec.js)
 // ve GitHub'daki sanal Android telefonda çalışır (tests/telefon/deneme.js).
 // t: { page, url, geri(), internet(açıkMı), kapatAc(), adim(ad) }; kapatAc uygulamayı kapatıp yeniden açar, t.page'i yeniler.
-// İsteğe bağlı t.dokun(seçici): dokunma telefonun kendisinden gelsin (yoksa tarayıcıya söylenir).
+// İsteğe bağlı t.dokun(seçici), t.ciftDokun(seçici): dokunma telefonun kendisinden gelsin (yoksa tarayıcıya söylenir).
 const { expect: temel } = require('@playwright/test');
 // Sanal telefon yavaş: orada daha uzun beklenir
 const expect = temel.configure({ timeout: Number(process.env.BEKLE) || 5000 });
@@ -12,6 +12,7 @@ const bekle = (t, sel) => expect(t.page.locator(sel)).toBeVisible();
 const dokun = (t, sel) => t.dokun ? t.dokun(sel) : t.page.locator(sel).tap();
 // Telefonda sık olan: düğmeye iki kez üst üste dokunmak. Tek kayıt oluşmalı, tek ekran geri gidilmeli.
 const ciftDokun = async (t, sel) => {
+  if (t.ciftDokun) return t.ciftDokun(sel);
   const l = t.page.locator(sel);
   await l.scrollIntoViewIfNeeded();
   const k = await l.boundingBox(), x = k.x + k.width / 2, y = k.y + k.height / 2;

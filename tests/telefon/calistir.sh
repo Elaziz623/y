@@ -28,6 +28,6 @@ echo "::endgroup::"
 
 if ! BEKLE=20000 node tests/telefon/deneme.js; then
   # Hata ekranı günlükte: "PNG " satırlarını birleştirip base64 çözünce resim çıkar
-  if [ -f "$CIKTI/hata.png" ]; then echo "::group::Hata ekranı"; base64 -w 8000 "$CIKTI/hata.png" | sed 's/^/PNG /'; echo "::endgroup::"; fi
+  for r in hata 01-kontrol-sayfası 02-giriş-yazısına-dokununca; do [ -f "$CIKTI/$r.png" ] && { echo "::group::$r"; base64 -w 8000 "$CIKTI/$r.png" | sed "s/^/PNG /"; echo "::endgroup::"; }; done
   exit 1
 fi
