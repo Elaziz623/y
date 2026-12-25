@@ -162,3 +162,39 @@ Cache.prototype.put=function(q,r){return caches.keys().then(k=>k.filter(x=>x.sta
   expect(await page.evaluate(async () => (await caches.keys()).filter(k => k.startsWith('y-s-')).length)).toBe(1);
   await ctx.close();
 });
+
+test('telefonun önbelleği hata verirse uygulama ağdan açılır', async ({ browser, site }) => {
+  site.sw = `
+let bozuk=false;self.addEventListener('message',e=>{bozuk=e.data==='boz'});
+for(const k of ['match','keys','has','open']){const f=CacheStorage.prototype[k];CacheStorage.prototype[k]=function(...a){return bozuk?Promise.reject(new Error('bozuk')):f.apply(this,a)}}`;
+  const { ctx, page } = await ac(browser, site);
+  await page.evaluate(() => navigator.serviceWorker.controller.postMessage('boz'));
+  site.surum = '9.1.0';
+  await page.reload();
+  await expect(page.locator('#s-hesap')).toBeVisible();
+  expect(await surum(page)).toBe('9.1.0');
+  await ctx.close();
+});
+
+test('kopya yokken ağdan açılan sayfa, arkadan set inse de ağdan devam eder', async ({ browser, site }) => {
+  const { ctx, page } = await ac(browser, site);
+  await page.evaluate(() => caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))));
+  await page.reload();
+  await expect(page.locator('#s-hesap')).toBeVisible();
+  await expect.poll(() => page.evaluate(async () => !!await caches.match('./tamam')), { timeout: 10000 }).toBe(true);
+  site.surum = '9.1.0';
+  expect(await page.evaluate(() => fetch('js/core.js').then(r => r.text()))).toContain("APP_VERSION='9.1.0'");
+  await ctx.close();
+});
+
+test('yeni Firebase dosyası hata verirse saklanmaz, yeni sürüme geçilmez', async ({ browser, site }) => {
+  const { ctx, page } = await ac(browser, site);
+  let istendi = 0;
+  await ctx.route('**/firebasejs/99.0.0/**', r => { istendi++; r.fulfill({ status: 503, body: 'hata' }); });
+  yeniYayin(site); site.ek = '<script src="https://www.gstatic.com/firebasejs/99.0.0/firebase-app-compat.js"></script>';
+  await page.reload();
+  await expect.poll(() => istendi, { timeout: 10000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(async () => [(await caches.keys()).filter(k => k.startsWith('y-s-')).length, !!await caches.match('https://www.gstatic.com/firebasejs/99.0.0/firebase-app-compat.js')])).toEqual([1, false]);
+  await ctx.close();
+});

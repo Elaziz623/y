@@ -33,10 +33,12 @@ async function indir(){
   if(ref.some(u=>new URL(u).origin===location.origin&&!KABUK.has(adres(u))))throw new Error('eksik dosya');
   return {l,dis:ref.filter(u=>u.startsWith('https://www.gstatic.com/firebasejs/'))};
 }
+/* Dış dosya CORS'la alınır ki hata cevabı (503 gibi) görülsün; görülmeden saklanırsa her açılışta o gelirdi */
+async function disAl(u){const r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error(u);return r}
 /* Firebase dosyaları: telefonda olmayanlar iner ki yeni sürüm internetsiz de açılsın */
 async function disIndir(dis){
   const c=await caches.open(DIS);
-  await Promise.all(dis.map(async u=>{if(!await c.match(u))await c.put(u,await caches.match(u)||await fetch(new Request(u,{mode:'no-cors'})))}));
+  await Promise.all(dis.map(async u=>{if(!await c.match(u))await c.put(u,await caches.match(u)||await disAl(u))}));
 }
 async function setYaz(l){
   const son=(await caches.keys()).filter(x=>x.startsWith(SET)).map(x=>+x.slice(SET.length)),ad=SET+Math.max(Date.now(),...son.map(n=>n+1));
@@ -69,18 +71,22 @@ async function tazele(){
 }
 /* Sayfanın seti: açılışta en yenisi seçilir ve yazılır; service worker yenilense de aynı sayfa aynı setten devam eder */
 const istemci=new Map(),istU=id=>new URL('./ist?i='+encodeURIComponent(id),location.href).href;
-async function kabuktan(e){
-  let s;
+const AG='ag'; /* set yokken ağdan açılan sayfa: arada set inse de kalan dosyaları ağdan gelir */
+async function sayfaSeti(e){
   if(e.request.mode==='navigate'){
-    [s]=await setler();
-    const id=e.resultingClientId;
-    if(s&&id){istemci.set(id,s);await caches.open(IST).then(c=>c.put(istU(id),new Response(s))).catch(()=>{})}
-  }else{
-    s=istemci.get(e.clientId);
-    if(!s&&e.clientId){const r=await caches.match(istU(e.clientId),{cacheName:IST});s=r&&await r.text()}
-    if(!s||!await caches.has(s))[s]=await setler();
+    const s=(await setler())[0]||AG,id=e.resultingClientId;
+    if(id){istemci.set(id,s);await caches.open(IST).then(c=>c.put(istU(id),new Response(s))).catch(()=>{})}
+    return s;
   }
-  return s&&await al(s,e.request)||fresh(e.request);
+  let s=istemci.get(e.clientId);
+  if(!s&&e.clientId){const r=await caches.match(istU(e.clientId),{cacheName:IST});s=r&&await r.text()}
+  return s===AG||s&&await caches.has(s)?s:(await setler())[0]||AG;
+}
+/* Telefonun önbelleği hata verirse (bozuk ya da dolu depolama) uygulama ağdan açılır */
+async function kabuktan(e){
+  let r;
+  try{const s=await sayfaSeti(e);if(s!==AG)r=await al(s,e.request)}catch{/* ağdan */}
+  return r||fresh(e.request);
 }
 self.addEventListener('install',e=>{e.waitUntil(indir().then(async({l,dis})=>{await disIndir(dis).catch(()=>{});await setYaz(l)}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
@@ -93,7 +99,12 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   await self.clients.claim();
   await haber();
 })())});
-const cacheFirst=req=>caches.match(req).then(r=>r||fetch(req).then(res=>{const cp=res.clone();caches.open(DIS).then(c=>c.put(req,cp));return res}));
+async function disKopya(req){
+  const o=await caches.match(req).catch(()=>{});if(o)return o;
+  let r;try{r=await disAl(req.url)}catch{return fetch(req)}
+  const cp=r.clone();caches.open(DIS).then(c=>c.put(req.url,cp)).catch(()=>{});
+  return r;
+}
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
@@ -116,7 +127,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'||(u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'))){
-    e.respondWith(cacheFirst(e.request));
+    e.respondWith(disKopya(e.request));
   }
 });
 
