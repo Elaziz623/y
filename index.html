@@ -575,12 +575,11 @@
   <form id="btForm" class="card" novalidate>
    <h2 class="pt" id="btFH">Yeni kayıt</h2>
    <div class="seg btt" id="btFT" role="group" aria-label="Kayıt türü"><button type="button" data-btt="0" class="on" aria-pressed="true">Harcama</button><button type="button" data-btt="1" aria-pressed="false">Gelir</button></div>
-   <label class="fld"><span id="btFPb">Tutar</span><input id="btFA" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="12,50"></label>
+   <div class="tk2 btf2"><label class="fld"><span id="btFPb">Tutar</span><input id="btFA" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="12,50"></label><label class="fld">Gün<input id="btFD" type="date" min="2020-01-01"></label></div>
    <label class="fld" id="btFKW">Kategori<select id="btFK"></select></label>
-   <label class="fld">Gün<input id="btFD" type="date" min="2020-01-01"></label>
    <label class="fld">Not (isteğe bağlı)<input id="btFN" type="text" autocomplete="off" maxlength="100"></label>
    <label class="tkchk"><input id="btFTek" type="checkbox"> Her ay tekrarla</label>
-   <p class="mute tknote">Sonraki aylarda tek dokunuşla eklersin (kira, abonelik, burs…).</p>
+   <p class="mute tknote" id="btFTN">Sonraki aylarda tek dokunuşla eklersin (kira, abonelik, burs…).</p>
    <p id="btFE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#butce">Vazgeç</a></div>
    <div class="tkbtns"><button class="ghost" type="button" id="btFGe" hidden>Bu ay atla</button><button class="ghost tkdel" type="button" id="btFDel" hidden>Sil</button></div>

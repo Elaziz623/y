@@ -220,3 +220,20 @@ test.describe('önceki ay', () => {
     await expect(page.locator('#btSum')).not.toContainText('Önceki ay');
   });
 });
+
+test.describe('form boyu', () => {
+  test.use({ viewport: { width: 360, height: 700 }, state: { user: RECEP, docs: docs({ tek: [{ ...KIRA, k: 'fatura', n: 'Elektrik' }] }, {}) } });
+
+  test('tekrarlayan kayıtta bütün düğmeler kaydırmadan görünür, tarih yarım kalmaz', async ({ page }) => {
+    await page.goto('/#butce');
+    await page.click('[data-btta="kira1"]');
+    await expect(page.locator('#btFDel')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#btFTN')).toBeHidden();
+    const [tutar, gun] = [await page.locator('#btFA').boundingBox(), await page.locator('#btFD').boundingBox()];
+    expect(tutar.y).toBe(gun.y);
+    expect(gun.width).toBeGreaterThanOrEqual(140);
+    await page.goto('/#butce');
+    await page.click('#btAdd');
+    await expect(page.locator('#btFTN'), 'yeni kayıtta açıklama durur').toBeVisible();
+  });
+});

@@ -51,6 +51,7 @@
 .btgel{color:var(--acc)}
 .btmore{width:100%;margin-top:10px}
 .btempty{margin:8px 0;font-size:15px}
+.btf2{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}#bt #btFD{padding:0 8px}
 .seg.btt{grid-template-columns:1fr 1fr;margin-bottom:14px}
 .btsl{display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
 .btsl span:nth-child(2){flex:1}
