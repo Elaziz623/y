@@ -28,7 +28,7 @@ for (const tema of ['light', 'dark']) {
         .map(v => v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')));
       if (v.length) hata[k] = v;
     };
-    for (const h of ['takvim', 'tkliste', 'animsatici']) { await page.goto('/#' + h); await page.waitForTimeout(300); await tara(h); }
+    for (const h of ['takvim', 'tkhafta', 'tkliste', 'animsatici']) { await page.goto('/#' + h); await page.waitForTimeout(300); await tara(h); }
     for (const k of ['bugun', 'plan', 'tum', 'bayrak', 'k0', 'k1', 'k2', 'k3', 'k4', 'k5']) {
       await page.goto('/#animsatici');
       await page.locator(`[data-anl="${k}"]`).first().click();

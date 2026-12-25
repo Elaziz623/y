@@ -10,7 +10,7 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'hesap'];
+  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 const ACILAN = {
   'kilo+ay': ['kilo', '#aoCard summary'], 'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],

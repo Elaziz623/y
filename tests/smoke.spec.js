@@ -11,7 +11,7 @@ const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, pa
 const SHOTS = path.join(ROOT, 'test-results', 'ekranlar');
 const SCREENS = [
   ['ana', '#home'], ['bugun', '#v-bugun'], ['kilo', '#v-kilo'], ['menu', '#v-menu'],
-  ['plan', '#v-plan'], ['ayarlar', '#v-ayarlar'], ['program', '#v-program'], ['hedef', '#v-hedef'], ['hafta', '#v-hafta'], ['gecmis', '#v-gecmis'], ['takvim', '#v-takvim'], ['etkinlik', '#v-etkinlik'], ['tkliste', '#v-tkliste'], ['tkayar', '#v-tkayar'], ['animsatici', '#v-animsatici'], ['anliste', '#v-anliste'], ['anform', '#v-anform'], ['butce', '#v-butce'], ['btform', '#v-btform'], ['btayar', '#v-btayar'], ['ders', '#v-ders'], ['drform', '#v-drform'], ['drodev', '#v-drodev'], ['drayar', '#v-drayar'], ['aliskanlik', '#v-aliskanlik'], ['aldetay', '#v-aldetay'], ['alform', '#v-alform'], ['hesap', '#s-hesap']
+  ['plan', '#v-plan'], ['ayarlar', '#v-ayarlar'], ['program', '#v-program'], ['hedef', '#v-hedef'], ['hafta', '#v-hafta'], ['gecmis', '#v-gecmis'], ['takvim', '#v-takvim'], ['tkhafta', '#v-tkhafta'], ['etkinlik', '#v-etkinlik'], ['tkliste', '#v-tkliste'], ['tkayar', '#v-tkayar'], ['animsatici', '#v-animsatici'], ['anliste', '#v-anliste'], ['anform', '#v-anform'], ['butce', '#v-butce'], ['btform', '#v-btform'], ['btayar', '#v-btayar'], ['ders', '#v-ders'], ['drform', '#v-drform'], ['drodev', '#v-drodev'], ['drayar', '#v-drayar'], ['aliskanlik', '#v-aliskanlik'], ['aldetay', '#v-aldetay'], ['alform', '#v-alform'], ['hesap', '#s-hesap']
 ];
 
 test.use({ viewport: { width: 390, height: 844 } });

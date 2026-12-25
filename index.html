@@ -388,10 +388,10 @@
 <header class="wrap">
  <div class="top"><a class="round" id="tkBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Takvim</h1><a class="round" id="tkSet" href="#tkayar" aria-label="Takvim ayarları"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a><button class="round" id="tkAdd" type="button" aria-label="Etkinlik ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
  <div class="sub mute"><span id="tkSt"></span></div>
- <nav class="tktabs" id="tkTabs" aria-label="Görünüm"><a href="#takvim" data-v="takvim">Ay</a><a href="#tkliste" data-v="tkliste">Liste ve arama</a></nav>
+ <nav class="tktabs" id="tkTabs" aria-label="Görünüm"><a href="#takvim" data-v="takvim">Ay</a><a href="#tkhafta" data-v="tkhafta">Hafta</a><a href="#tkliste" data-v="tkliste">Liste</a></nav>
 </header>
 <main class="wrap">
-<section id="v-takvim" class="view" aria-label="Takvim">
+<div id="tkAskW" hidden>
   <div class="card tkask" id="tkAsk" role="status" hidden>
    <p><b>Hatırlatma Y kapalıyken de gelsin mi?</b></p>
    <p class="mute">Telefon, arka plandaki Y’nin bildirimlerini geciktirebilir ya da hiç göstermeyebilir. Etkinliği telefonunun takvimine eklersen hatırlatmayı o takvim verir.</p>
@@ -399,6 +399,8 @@
    <div class="tkbtns"><button class="ghost" type="button" id="tkAskNo">Şimdi değil</button><button class="ghost" type="button" id="tkAskOff">Bir daha sorma</button></div>
   </div>
   <p id="tkAskDone" class="card mute tkaskd" role="status" hidden>Dosya indirildi. Açınca etkinlik telefonunun takvimine eklenir; hatırlatmayı o takvim verir.</p>
+</div>
+<section id="v-takvim" class="view" aria-label="Takvim">
   <div class="tkm"><button class="round" id="tkPrev" type="button" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="tkMonth" aria-live="polite"></h2><button class="ghost" id="tkToday" type="button" hidden>Bugün</button><button class="round" id="tkNext" type="button" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="tkwd" id="tkWd" aria-hidden="true"></div>
   <div class="tkg" id="tkGrid"></div>
@@ -410,8 +412,14 @@
   <p id="tkQM" class="mute tknote" role="status"></p>
   <div class="adds"><button class="lk" type="button" id="tkEvAdd">+ Etkinlik ekle</button><button class="lk" type="button" id="tkAnAdd" hidden>+ Anımsatıcı ekle</button></div>
   <div class="card tkfit" id="tkAn" hidden><h3>Anımsatıcılar</h3><div id="tkAnL"></div></div>
+  <div class="card tkfit" id="tkDs" hidden><h3>Dersler</h3><div id="tkDsL"></div></div>
   <div id="tkDr" hidden><h3 class="sh">Ödev ve sınavlar</h3><div id="tkDrL"></div></div>
   <div class="card tkfit" id="tkFit" hidden><h3>Y Fit</h3><div id="tkFitL"></div></div>
+</section>
+<section id="v-tkhafta" class="view" aria-label="Hafta">
+  <div class="tkm"><button class="round" type="button" id="hgPrev" aria-label="Önceki hafta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="gz" id="hgT"></h2><button class="ghost" type="button" id="hgBu" hidden>Bu hafta</button><button class="round" type="button" id="hgNext" aria-label="Sonraki hafta"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="card hg"><div class="hgr" id="hgBas"></div><div class="hgr hgust" id="hgUst" hidden></div><div class="hgr hgg" id="hgG"></div></div>
+  <p class="mute hgnot">Boş bir saate dokununca o saate etkinlik eklersin.</p>
 </section>
 <section id="v-tkliste" class="view" aria-label="Liste ve arama">
   <div class="fld tkq"><input id="tkQ" type="search" autocomplete="off" placeholder="Ara: başlık, konum ya da not" aria-label="Ara"></div>
@@ -444,7 +452,7 @@
    </div></details>
    <p id="tkErr" role="alert"></p>
    <div id="tkScope" class="tkscope" hidden><p id="tkScopeQ"></p><button class="ghost" type="button" data-tksc="bu">Sadece bu</button><button class="ghost" type="button" data-tksc="sonra" id="tkSc2">Bu ve sonrakiler</button><button class="ghost" type="button" data-tksc="tum">Tümü</button><button class="link" type="button" data-tksc="iptal">Vazgeç</button></div>
-   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" href="#takvim">Vazgeç</a></div>
+   <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="tkVaz" href="#takvim">Vazgeç</a></div>
    <div id="tkEditW" hidden>
     <div class="tkbtns"><button class="ghost" type="button" id="tkCopy">Kopyala</button><button class="ghost" type="button" id="tkShare">Paylaş</button></div>
     <div class="tkbtns"><button class="ghost" type="button" id="tkIcs1">Telefon takvimine ekle</button></div>
@@ -768,6 +776,7 @@
 <script src="apps/cut-plani/hafta.js"></script>
 <script src="apps/cut-plani/vucut.js"></script>
 <script src="apps/takvim/takvim.js"></script>
+<script src="apps/takvim/haftagor.js"></script>
 <script src="apps/animsatici/animsatici.js"></script>
 <script src="apps/butce/butce.js"></script>
 <script src="apps/ders/ders.js"></script>

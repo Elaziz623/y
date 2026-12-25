@@ -12,7 +12,9 @@
    cfg: {ilk:1 (Pazartesi) | 0 (Pazar), tat:"TR"|"BA"|"" resmi tatiller (yoksa saat diliminden tahmin), fit:false ise Y Fit özeti gizli}
    Her etkinlik ana belgede ayrı bir alan olarak merge ile yazılır (silme: FieldValue.delete()):
    iki cihaz farklı etkinlikleri değiştirirse ikisi de kalır. Kurallar en fazla 2000 etkinliğe izin verir. */
-const TK_VIEWS=['takvim','tkliste','etkinlik','tkayar'];
+const TK_VIEWS=['takvim','tkhafta','tkliste','etkinlik','tkayar'];
+/* Son açılan sekme: form ve ayarlar oraya döner */
+let tkTab='takvim';
 const TK_COL=['#7c3aed','#2563eb','#059669','#d97706','#dc2626','#db2777'];
 const TK_COLN=['Mor','Mavi','Yeşil','Turuncu','Kırmızı','Pembe'];
 const TK_FREQ={g:'günde',h:'haftada',a:'ayda',y:'yılda'};
@@ -288,6 +290,7 @@ function tkRender(){
   $('tkToday').hidden=tkSel===t;
   tkRenderDay();
   if(location.hash==='#tkliste')tkRenderList();
+  hgRender();
 }
 function tkEvBtn(x,d,list){
   const e=x.e,meta=[];
@@ -324,7 +327,11 @@ function tkRenderDay(){
 function tkRenderDr(d){
   const l=typeof drByDay==='function'?drByDay()[d]||[]:[];
   $('tkDr').hidden=!l.length;$('tkDrL').innerHTML=l.map(x=>drOSatir(x,true)).join('');
+  /* Y Ders programı: o günün dersleri; dokununca Y Ders o günde açılır */
+  const p=typeof drGunDers==='function'?drGunDers(d):[];
+  $('tkDs').hidden=!p.length;$('tkDsL').innerHTML=p.map(({x,s})=>`<button type="button" class="tkfr"><span class="mute num">${s[1]}–${s[2]}</span><b>${esc(x.n)}${s[3]?` <span class="mute">· ${esc(s[3])}</span>`:''}</b></button>`).join('');
 }
+$('tkDsL').addEventListener('click',e=>{if(e.target.closest('button')){drG=tkSel;location.hash='ders'}});
 $('tkDrL').addEventListener('click',e=>drODokun(e));
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
 $('tkAnL').addEventListener('click',e=>{
@@ -562,7 +569,7 @@ function tkOpenForm(){
   const d=e?(edit&&TK_ISO.test(tkEdit.o||'')?tkEdit.o:e.d):(tkSel||today());
   $('tkN').value=e?e.n:'';$('tkD').value=d;$('tkDE').value=e?tkAdd(d,tkLen(e)):d;tkPrevD=d;
   $('tkAll').checked=!!e&&!e.s;
-  if(e){$('tkS').value=e.s||'';$('tkB').value=e.b||''}else{const [s,b]=tkNextHour();$('tkS').value=s;$('tkB').value=b}
+  if(e){$('tkS').value=e.s||'';$('tkB').value=e.b||''}else{const [s,b]=tkSaat?[tkSaat,tkHM(Math.min(tkMin(tkSaat)+60,1439))]:tkNextHour();$('tkS').value=s;$('tkB').value=b}
   tkPrevS=$('tkS').value;
   $('tkR').value=e&&e.r||'';$('tkI').value=e&&e.i||1;
   for(const b of document.querySelectorAll('#tkWdays [data-tkw]'))b.setAttribute('aria-pressed',!!(e&&e.r==='h'&&(e.w||[tkDate(e.d).getDay()]).includes(+b.dataset.tkw)));
@@ -571,7 +578,7 @@ function tkOpenForm(){
   $('tkErr').textContent='';$('tkScope').hidden=true;tkPend=null;
   $('tkDet').open=!!($('tkYer').value||$('tkNot').value);tkDetUI();
   tkFormUI();$('tkM').value=e&&e.m||'';tkRemUI(e&&e.h!=null?e.h:'');tkColUI();tkRemNote();
-  $('tkEditW').hidden=!edit;
+  $('tkEditW').hidden=!edit;tkSaat=null;
 }
 /* Formdan etkinlik nesnesi; hata varsa metin döner */
 function tkFromForm(){
@@ -612,7 +619,7 @@ function tkFromForm(){
 function tkDone(sel,msg,undo){
   tkSel=sel;tkMon=sel.slice(0,7);tkEdit=null;tkPend=null;
   const go=()=>{if(msg)undoBar(msg,undo)};
-  if(location.hash==='#takvim'){tkRender();go()}else{window.addEventListener('hashchange',go,{once:true});navDone('takvim',['takvim','tkliste'])}
+  if(location.hash==='#takvim'){tkRender();go()}else{window.addEventListener('hashchange',go,{once:true});navDone(tkTab,['takvim','tkhafta','tkliste'])}
 }
 $('tkForm').addEventListener('submit',ev=>{
   ev.preventDefault();
@@ -727,7 +734,7 @@ $('tkAskGo').addEventListener('click',()=>{
   tkIcsOne(id,e);$('tkAskDone').hidden=false;
 });
 $('tkAskNo').addEventListener('click',tkAskHide);
-window.addEventListener('hashchange',()=>{if(!/^#(takvim|etkinlik)$/.test(location.hash))$('tkAskDone').hidden=true});
+window.addEventListener('hashchange',()=>{if(!/^#(takvim|tkhafta|tkliste|etkinlik)$/.test(location.hash))$('tkAskDone').hidden=true});
 $('tkAskOff').addEventListener('click',()=>{try{localStorage.setItem('y-tk-ics-sorma','1')}catch(x){}tkAskHide()});
 /* Yol tarifi: haritadan seçilmiş nokta varsa ona, yoksa yazılan adrese (telefonun harita uygulaması ya da Google Haritalar açılır) */
 $('tkMap').addEventListener('click',()=>{
@@ -1018,13 +1025,16 @@ $('tkNotifGo').addEventListener('click',()=>{try{Notification.requestPermission(
 SUBS.push({screen:'tk',views:TK_VIEWS,
   open(h){
     const sub=h==='etkinlik'||h==='tkayar';
-    $('tkBack').href=sub?'#takvim':'#ana';
+    if(!sub)tkTab=h;
+    $('tkBack').href=sub?'#'+tkTab:'#ana';$('tkVaz').href='#'+tkTab;
     $('tkBack').setAttribute('aria-label',sub?'Takvime dön':'Ana menü');
+    $('tkAskW').hidden=sub;
     $('tkAdd').hidden=sub;$('tkSet').hidden=sub;$('tkTabs').hidden=sub;
     for(const a of document.querySelectorAll('#tkTabs a')){const on=a.dataset.v===h;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')}
     if(h==='etkinlik')tkOpenForm();
     else if(h==='tkayar')tkFillCfg();
     else if(h==='tkliste')tkRenderList();
+    else if(h==='tkhafta')hgRender();
     else tkRender();
     tkRemTick();
   },
