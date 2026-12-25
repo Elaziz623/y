@@ -11,7 +11,7 @@ test('ana menüde uygulamalar iki sütun, adları taşmaz', async ({ page }) => 
   await page.goto('/#ana');
   await expect(page.locator('#apps')).toHaveClass(/kisa/);
   const l = await page.locator('#apps .tile').evaluateAll(a => a.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), e.scrollWidth <= e.clientWidth]; }));
-  expect(new Set(l.map(x => x[0])).size).toBe(Math.ceil((l.length + 1) / 2));
+  expect(new Set(l.map(x => x[0])).size).toBe(Math.ceil(l.length / 2));
   expect(l.every(x => x[1])).toBe(true);
 });
 

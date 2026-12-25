@@ -24,7 +24,7 @@ a,button,summary,nav,header,h1,h2,h3{-webkit-user-select:none;user-select:none;-
 .btn:active,.ghost:active,.tile:active,.dbtn:active{transform:scale(.97);opacity:.85}
 .round:active,.htr:active,nav a:active{opacity:.55}
 /* Liste satırına dokununca bütün uygulamalarda aynı tepki: kart satırı da kart içindeki satır da uygulamanın soluk rengine döner */
-:is(.tkev,.ynk,.anlr,.ant,.btr,.drk,.alar,.fl):active,.acl>summary:active{background:var(--soft)}
+:is(.tkev,.ynk,.kwk,.anlr,.ant,.btr,.drk,.alar,.fl):active,.acl>summary:active{background:var(--soft)}
 .anr:has(.anb:active),.alr:has(.alb:active),.dro:has(.drob:active),.drr:has(.drrb:active){background:var(--soft)}
 :is(.btr,.drk,.alar,.fl,.acl>summary):active{border-radius:10px;box-shadow:0 0 0 4px var(--soft)}
 .anck:active::before,.drok:active::before,.alc:active span{transform:scale(.85)}
@@ -35,8 +35,8 @@ a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card{background:var(--card);border:1px solid transparent;border-radius:20px;padding:16px;box-shadow:var(--sh)}
 /* Renkli başlık bandı (alt uygulamalar ve Hesap): geniş ekranda da kenardan kenara, içerik 640 px sütunda */
-.hd,#cut header,#tk header,#an header,#bt header,#dr header,#al header,#yn header{max-width:none;background:var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
-.hd .mute,.hd .round,#cut header .mute,#cut header .round,#tk header .mute,#tk header .round,#an header .mute,#an header .round,#bt header .mute,#bt header .round,#dr header .mute,#dr header .round,#al header .mute,#al header .round,#yn header .mute,#yn header .round{color:#fff}
+.hd,#cut header,#tk header,#an header,#bt header,#dr header,#al header,#yn header,#kw header{max-width:none;background:var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
+.hd .mute,.hd .round,#cut header .mute,#cut header .round,#tk header .mute,#tk header .round,#an header .mute,#an header .round,#bt header .mute,#bt header .round,#dr header .mute,#dr header .round,#al header .mute,#al header .round,#yn header .mute,#yn header .round,#kw header .mute,#kw header .round{color:#fff}
 .hd :focus-visible,header :focus-visible,.htop :focus-visible{outline-color:#fff}
 .mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600;padding:0 18px}
