@@ -5,13 +5,13 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 - `docs/otomasyon.md`: GitHub Actions, sürüm verme, kural yayını, PR önizleme. **`.github/`'a dokunmadan önce.**
 
 ## Proje
-- **Y**: Recep'in (GitHub: Elaziz623) geliştirdiği, telefona kurulan bir PWA uygulama rafı. **Hedef: herkese açık bir uygulama** (Recep 2026-12-23); işi Recep'in kendi kullanımına göre değil, uygulamayı ilk kez açan biri dahil genel kullanıcıya göre seç. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Alt uygulamalar: **Y Fit** (kodda `cut-plani`/`cutplan`), **Y Takvim**, **Y Anımsatıcı**, **Y Bütçe**, **Y Ders**, **Y Alışkanlık**.
+- **Y**: Recep'in (GitHub: Elaziz623) geliştirdiği, telefona kurulan bir PWA uygulama rafı. **Hedef: herkese açık bir uygulama** (Recep 2026-12-23); işi Recep'in kendi kullanımına göre değil, uygulamayı ilk kez açan biri dahil genel kullanıcıya göre seç. E-posta + şifreyle giriş, her kullanıcının kendi verisi. Alt uygulamalar: **Y Fit** (kodda `cut-plani`/`cutplan`), **Y Takvim**, **Y Anımsatıcı**, **Y Bütçe**, **Y Ders**, **Y Alışkanlık**, **Y Notlar**.
 - Depolar: `Elaziz623/y` (bu depo, herkese açık) ve `Elaziz623/y-data` (özel: köprü, yedekler, bildirimler).
 - Yayın: https://elaziz623.github.io/y/ (`main`'e giren her şey birkaç dakikada herkesin telefonuna gider). Her PR https://elaziz623.github.io/y/onizleme/pr-<numara>/ adresinde yayınlanır; **gerçek hesap ve veriyle** çalışır. PR açıklamasına önizleme adresini ve telefonda neyin denenmesi gerektiğini yaz.
 - Kullanıcı Türkçe konuşur. Arayüz metinleri Türkçe, sade ve kısa.
 
 ## Dosyalar
-Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
+Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
 
 | Dosya | Ne yapar |
 | --- | --- |
@@ -28,6 +28,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `apps/butce/` | Y Bütçe: harcama, kategori, aylık sınır. Tutarlar kuruş (tam sayı); aylar ayrı belgede. takvim.js yardımcılarını kullanır. |
 | `apps/ders/` | Y Ders: haftalık program, devamsızlık, sınav notları ve ortalama. Tek belge; not sistemi varsayılmaz, kullanıcı seçer (1 en iyi olabilir). takvim.js yardımcılarını kullanır. |
 | `apps/aliskanlik/` | Y Alışkanlık: günlük alışkanlıklar, işaretleme, üst üste gün, ay görünümü. İşaretler ay belgelerinde. takvim.js yardımcılarını ve `drgun`/`drh` stillerini kullanır. |
+| `apps/notlar/` | Y Notlar: yazdıkça kaydedilen notlar, arama, renk, sabitleme, paylaşma. Kaydet düğmesi yok (`ynKaydet`: 3 sn durunca, ekrandan ya da uygulamadan çıkınca). Notlar `bolum/1–20` belgelerine sığdırılır (`ynYer`). takvim.js yardımcılarını kullanır. |
 | `tanitim/` | `manifest.webmanifest`'in kurulum penceresi görüntüleri (örnek veriyle) ve simge kısayollarının resimleri. |
 | `sw.js` | Uygulama telefondaki kopyadan açılır, yeni sürüm arkadan iner ve sonraki açılışta gelir (`docs/otomasyon.md`). Dosya ekler/çıkarırsan `SHELL` listesini güncelle. |
 | `firestore.rules` | Sadece bilinen yollara yazılabilir. Testler `tests/kurallar/` (`npm run test:kurallar`, Java). main'e girince köprü en geç 1 saatte yükler. |

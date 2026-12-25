@@ -14,7 +14,8 @@ for (let c = 2; c < 6; c++) AN['b' + c] = { n: 'İş ' + c, l: 'k' + c };
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 test.use({ state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, docs: {
   'users/u-recep/apps/animsatici': { v: 1, t: 1, r: J(AN), l: JSON.stringify(LISTS) },
-  'users/u-recep/apps/takvim': { v: 1, t: 1, e: J(ev) }
+  'users/u-recep/apps/takvim': { v: 1, t: 1, e: J(ev) },
+  'users/u-recep/apps/notlar/bolum/1': { t: 1, n: J(Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(c => ['n' + c, { b: 'Not ' + c, m: 'Metin', t: 1, c, p: c % 2 }]))) }
 } } });
 
 for (const tema of ['light', 'dark']) {
@@ -28,7 +29,7 @@ for (const tema of ['light', 'dark']) {
         .map(v => v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')));
       if (v.length) hata[k] = v;
     };
-    for (const h of ['takvim', 'tkhafta', 'tkliste', 'animsatici']) { await page.goto('/#' + h); await page.waitForTimeout(300); await tara(h); }
+    for (const h of ['takvim', 'tkhafta', 'tkliste', 'animsatici', 'notlar']) { await page.goto('/#' + h); await page.waitForTimeout(300); await tara(h); }
     for (const k of ['bugun', 'plan', 'tum', 'bayrak', 'k0', 'k1', 'k2', 'k3', 'k4', 'k5']) {
       await page.goto('/#animsatici');
       await page.locator(`[data-anl="${k}"]`).first().click();
