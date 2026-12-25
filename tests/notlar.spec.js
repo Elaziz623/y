@@ -124,6 +124,7 @@ test.describe('dolu veri', () => {
     expect((await bolum(page)).a.m).toBe('Bilgisayardan 2');
     await expect(kart(page, 'Telefonda yazılan')).toBeVisible();
     await kart(page, 'Bilgisayardan 2').click();
+    await expect(page.locator('#ynM')).toHaveValue('Bilgisayardan 2'); // ekran açılmadan silinirse yeni boş not açılır
     await page.evaluate(p => { const d = JSON.parse(JSON.stringify(window.__fb.docs[p])); delete d.n.a; window.__fb.put(p, d); }, BOL + '1');
     await expect(page.locator('#ynE')).toContainText('başka bir cihazda silinmiş');
     await expect(page.locator('#ynM')).toHaveValue('Bilgisayardan 2');
