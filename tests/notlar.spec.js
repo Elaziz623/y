@@ -1,0 +1,264 @@
+// Y Notlar: ilk not, kendiliğinden kaydetme, arama, renk ve sabitleme, silme/geri alma, boş not, başka cihaz, bölümlere yerleştirme.
+const { test, expect } = require('./fixtures');
+
+const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
+const DOC = 'users/u-recep/apps/notlar', BOL = DOC + '/bolum/';
+const SIMDI = new Date('2026-12-23T10:00:00+01:00'), MS = +SIMDI, GUN = 86400000;
+const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
+const bolum = (page, no = 1) => page.evaluate(d => Object.fromEntries(Object.entries((window.__fb.docs[d] || {}).n || {}).filter(([, v]) => v.length > 1).map(([k, v]) => [k, JSON.parse(v)])), BOL + no);
+const kart = (page, ad) => page.locator('.ynk', { hasText: ad });
+
+test.beforeEach(async ({ page }) => { await page.clock.install({ time: SIMDI }); });
+test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
+
+test.describe('ilk açılış', () => {
+  test.use({ state: { user: RECEP, docs: {} } });
+
+  test('ilk not yazılır, durunca kendiliğinden kaydedilir, listede görünür', async ({ page }) => {
+    await page.goto('/#ana');
+    await page.click('.tile >> text=Y Notlar');
+    await page.click('#ynIlk');
+    await expect(page.locator('#ynM')).toBeFocused();
+    await page.fill('#ynM', '<b>Süt</b> al\nEkmek');
+    await expect(page.locator('#ynSt')).toHaveText('Yazılıyor…');
+    expect(await bolum(page)).toEqual({});
+    await page.clock.runFor(3100);
+    await expect(page.locator('#ynSt')).toHaveText('Kaydedildi');
+    expect(Object.values(await bolum(page))).toEqual([{ m: '<b>Süt</b> al\nEkmek', t: expect.any(Number) }]);
+    expect(await page.evaluate(d => window.__fb.docs[d], DOC)).toMatchObject({ v: 1 });
+    // Bekleyen yazı ekrandan çıkınca hemen kaydedilir, aynı nota yazılır
+    await page.fill('#ynB', 'Market');
+    await page.click('#ynBack');
+    await expect(kart(page, 'Market').locator('b')).toHaveText('Market');
+    await expect(kart(page, 'Market').locator('span')).toContainText('<b>Süt</b> al');
+    expect(Object.values(await bolum(page))).toMatchObject([{ b: 'Market', m: '<b>Süt</b> al\nEkmek', s: expect.any(Number) }]);
+  });
+
+  test('hiç yazmadan çıkınca not oluşmaz; uygulama arka plana geçince yazılan kaydedilir', async ({ page }) => {
+    await page.goto('/#notlar');
+    await page.click('#ynAdd');
+    await expect(page.locator('#ynF')).toBeVisible();
+    await page.click('#ynBack');
+    await expect(page.locator('#ynBos')).toBeVisible();
+    expect(await bolum(page)).toEqual({});
+    await page.click('#ynAdd');
+    await page.fill('#ynM', 'Yarım kalan');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    expect(Object.values(await bolum(page))).toMatchObject([{ m: 'Yarım kalan' }]);
+  });
+
+  test('hiç durmadan yazılsa da 15 saniyede bir kaydedilir', async ({ page }) => {
+    await page.goto('/#notyaz');
+    for (let i = 0; i < 9; i++) { await page.locator('#ynM').pressSequentially('a'); await page.clock.runFor(2000); }
+    expect(Object.values(await bolum(page)).length).toBe(1);
+  });
+});
+
+test.describe('dolu veri', () => {
+  test.use({ state: { user: RECEP, docs: {
+    [DOC]: { v: 1, t: 1 },
+    [BOL + '1']: { t: 1, n: Object.assign(J({ a: { b: 'Alışveriş', m: 'Süt\nYumurta', t: MS - GUN }, b: { m: 'İzmir gezisi\nOtel ara', t: MS - 3 * GUN, s: MS - 2 * GUN, c: 2 }, c: { b: 'Eski', m: 'x', t: MS - 400 * GUN, p: 1 },
+      d: { b: 'Çift', m: 'eski hali', t: MS - 9 * GUN }, bos: { m: '  ' } }), { bozuk: '{', 'KÖTÜ id': '{}' }) },
+    [BOL + '2']: { t: 1, n: J({ d: { b: 'Çift', m: 'yeni hali', t: MS - 9 * GUN, s: MS - 8 * GUN } }) }
+  } } });
+
+  test('sıra: sabitler üstte, gerisi son değişene göre; aynı notun yenisi geçerli; bozuklar yok sayılır; arama', async ({ page }) => {
+    await page.goto('/#notlar');
+    await expect(page.locator('.ynk b')).toHaveText(['Eski', 'Alışveriş', 'İzmir gezisi', 'Çift']);
+    await expect(kart(page, 'Çift')).toContainText('yeni hali');
+    await expect(kart(page, 'Eski').locator('small')).toContainText('2025');
+    await page.fill('#ynQ', 'izmir');
+    await expect(page.locator('.ynk')).toHaveCount(1);
+    await page.evaluate(p => window.__fb.put(p, { t: 2, n: { ib: JSON.stringify({ m: 'IBAN: TR12', t: 5 }) } }, true), BOL + '2');
+    await page.fill('#ynQ', 'iban');
+    await expect(page.locator('.ynk b')).toHaveText(['IBAN: TR12']);
+    await page.fill('#ynQ', 'yumurta');
+    await expect(page.locator('.ynk b')).toHaveText(['Alışveriş']);
+    await page.fill('#ynQ', 'yok böyle');
+    await expect(page.locator('#ynL')).toHaveText('Bu aramaya uyan not yok.');
+  });
+
+  test('renk ve sabitleme hemen kaydedilir; yazılan metin de kaybolmaz', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Alışveriş').click();
+    await page.fill('#ynM', 'Süt, ekmek');
+    await page.click('[data-ync="3"]');
+    await expect(page.locator('[data-ync="3"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('#ynPin');
+    await expect(page.locator('#ynPin')).toHaveAttribute('aria-pressed', 'true');
+    expect((await bolum(page)).a).toMatchObject({ b: 'Alışveriş', m: 'Süt, ekmek', c: 3, p: 1, t: MS - GUN });
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk b').first()).toHaveText('Alışveriş');
+  });
+
+  test('sil ve geri al; içi boşaltılan not çıkınca silinir ve geri alınabilir', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Alışveriş').click();
+    await page.locator('#ynSil').evaluate(b => { b.click(); b.click(); });
+    await expect(page).toHaveURL(/#notlar$/);
+    await expect(kart(page, 'Alışveriş')).toHaveCount(0);
+    expect((await bolum(page)).a).toBeUndefined();
+    await page.click('#undoB');
+    await expect(kart(page, 'Alışveriş')).toBeVisible();
+    await kart(page, 'Alışveriş').click();
+    await page.fill('#ynB', ''); await page.fill('#ynM', '');
+    await page.clock.runFor(3100);
+    expect((await bolum(page)).a).toMatchObject({ m: 'Süt\nYumurta' });
+    await page.click('#ynBack');
+    await expect(page.locator('#undoT')).toHaveText('Boş kalan not silindi');
+    await page.click('#undoB');
+    await expect(kart(page, 'Alışveriş')).toContainText('Yumurta');
+  });
+
+  test('başka cihaz: açık not yenilenir, yazmaya başlandıysa ikisi de kalır, silindiyse yazı ekranda kalır', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Alışveriş').click();
+    const uzak = (m, s) => page.evaluate(([p, v]) => window.__fb.put(p, { t: 2, n: { a: v } }, true), [BOL + '1', JSON.stringify({ b: 'Alışveriş', m, t: MS - GUN, s })]);
+    await uzak('Bilgisayardan', MS + 10);
+    await expect(page.locator('#ynM')).toHaveValue('Bilgisayardan');
+    await page.fill('#ynM', 'Telefonda yazılan');
+    await uzak('Bilgisayardan 2', MS + 20);
+    await expect(page.locator('#ynM')).toHaveValue('Telefonda yazılan');
+    await expect(page.locator('#ynE')).toContainText('ayrı bir not');
+    await page.click('#ynBack');
+    expect((await bolum(page)).a.m).toBe('Bilgisayardan 2');
+    await expect(kart(page, 'Telefonda yazılan')).toBeVisible();
+    await kart(page, 'Bilgisayardan 2').click();
+    await page.evaluate(p => { const d = JSON.parse(JSON.stringify(window.__fb.docs[p])); delete d.n.a; window.__fb.put(p, d); }, BOL + '1');
+    await expect(page.locator('#ynE')).toContainText('başka bir cihazda silinmiş');
+    await expect(page.locator('#ynM')).toHaveValue('Bilgisayardan 2');
+  });
+
+  test('aynı not iki bölümdeyse kaydedince teke iner', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Çift').click();
+    await page.fill('#ynM', 'son hali');
+    await page.click('#ynBack');
+    expect((await bolum(page, 1)).d.m).toBe('son hali');
+    expect((await bolum(page, 2)).d).toBeUndefined();
+  });
+});
+
+test.describe('dolu bölüm', () => {
+  const dolu = Object.fromEntries(Array.from({ length: 500 }, (_, i) => ['n' + i, JSON.stringify({ m: 'Not ' + i, t: i + 1 })]));
+  const agir = J(Object.fromEntries(Array.from({ length: 22 }, (_, i) => ['b' + i, { b: 'Ağır ' + i, m: 'ş'.repeat(20000), t: 9000 + i }])));
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1 }, [BOL + '1']: { t: 1, n: dolu }, [BOL + '2']: { t: 1, n: agir } } } });
+
+  test('yeni not yeri olan bölüme yazılır; belge 1 MB sınırına yaklaşmaz', async ({ page }) => {
+    await page.goto('/#notlar');
+    await page.click('#ynAdd');
+    await page.fill('#ynM', 'ş'.repeat(15000));
+    await page.click('#ynBack');
+    expect(Object.keys(await bolum(page, 1)).length).toBe(500);
+    expect(Object.keys(await bolum(page, 2)).length).toBe(22);
+    expect(Object.values(await bolum(page, 3)).length).toBe(1);
+    // Küçük not ikinci bölüme sığar
+    await page.click('#ynAdd');
+    await page.fill('#ynM', 'küçük');
+    await page.click('#ynBack');
+    expect(Object.keys(await bolum(page, 2)).length).toBe(23);
+  });
+});
+
+test.describe('yazma reddedilirse', () => {
+  test.use({ state: { user: RECEP, docs: {}, failWrites: true } });
+  test('yazı kaybolmaz: ekranda ve listede durur, açıp çıkınca yeniden denenir', async ({ page }) => {
+    await page.goto('/#notlar');
+    await page.click('#ynAdd');
+    await page.fill('#ynM', 'Önemli');
+    await page.clock.runFor(3100);
+    await expect(page.locator('#ynE')).toContainText('Kaydedilemedi');
+    await expect(page.locator('#ynM')).toHaveValue('Önemli');
+    await page.fill('#ynM', 'Önemli iki');
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk')).toHaveCount(1);
+    await expect(kart(page, 'Önemli iki')).toContainText('yeniden dene');
+    await page.evaluate(() => { window.__TEST__.failWrites = false; });
+    await kart(page, 'Önemli iki').click();
+    await expect(page.locator('#ynM')).toHaveValue('Önemli iki');
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk')).not.toContainText('yeniden dene');
+    expect(Object.values(await bolum(page))).toMatchObject([{ m: 'Önemli iki' }]);
+  });
+});
+
+test.describe('kaydedilemeyen not', () => {
+  test.use({ state: { user: RECEP, docs: {}, failWrites: true } });
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/#notlar');
+    await page.click('#ynAdd');
+    await page.fill('#ynM', 'Telefondaki');
+    await page.click('#ynBack');
+    await expect(kart(page, 'Telefondaki')).toContainText('yeniden dene');
+  });
+
+  test('uygulama kapanıp açılınca da durur; boşaltılınca geri alınabilir, silinince geri gelmez', async ({ page }) => {
+    await page.reload();
+    await expect(kart(page, 'Telefondaki')).toContainText('yeniden dene');
+    await kart(page, 'Telefondaki').click();
+    await page.fill('#ynM', '');
+    await page.click('#ynBack');
+    await expect(page.locator('#ynBos')).toBeVisible();
+    await page.evaluate(() => { window.__TEST__.failWrites = false; });
+    await page.click('#undoB');
+    await expect(kart(page, 'Telefondaki')).toBeVisible();
+    // Reddi sonradan gelen yazma, o arada silinen notu geri getirmez
+    await page.evaluate(() => {
+      const id = Object.keys(YN)[0], eski = db.batch; let red;
+      db.batch = () => ({ set() { return this; }, commit: () => new Promise((_, r) => { red = r; }) });
+      ynPut(id, YN[id]); ynPut(id, null); db.batch = eski; red({ code: 'x' });
+    });
+    await expect(page.locator('.ynk')).toHaveCount(0);
+  });
+
+  test('aynı not başka cihazda sonradan değiştiyse ikisi de kalır', async ({ page }) => {
+    await page.evaluate(([p, s]) => window.__fb.put(p, { t: 2, n: { [Object.keys(ynTas)[0]]: JSON.stringify({ m: 'Bilgisayardaki', t: 1, s }) } }, true), [BOL + '1', MS + GUN]);
+    await expect(page.locator('.ynk')).toHaveCount(2);
+    await expect(kart(page, 'Bilgisayardaki')).not.toContainText('yeniden dene');
+    await expect(kart(page, 'Telefondaki')).toContainText('yeniden dene');
+  });
+});
+
+test.describe('internet yok, telefonda kopya da yok', () => {
+  test.use({ state: { user: RECEP, docs: { [BOL + '1']: { t: 1, n: J({ a: { m: 'Eski not', t: 1 } }) } } } });
+  test('yeni not yazılabilir; eskiler gelince ikisi de görünür, yazılan silinmez', async ({ page }) => {
+    await page.goto('/#notlar');
+    await expect(kart(page, 'Eski not')).toBeVisible();
+    await page.context().setOffline(true);
+    await page.evaluate(() => {
+      const eski = db.collection, gercek = ynRef;
+      const bol = { doc: no => gercek.collection('bolum').doc(no), onSnapshot: (o, cb) => { window.gelen = cb; return () => {}; } };
+      db.collection = () => ({ doc: () => ({ collection: () => ({ doc: () => ({ path: gercek.path, collection: () => bol }) }) }) });
+      ynStart('u-x'); db.collection = eski;
+      window.gelen({ size: 0, forEach() {}, metadata: { fromCache: true, hasPendingWrites: false } });
+    });
+    await expect(page.locator('#ynCevM')).toBeVisible();
+    await expect(page.locator('#ynBos')).toBeHidden();
+    await page.click('#ynAdd');
+    await page.fill('#ynM', 'Uçakta yazılan');
+    await page.evaluate(async p => { const l = [{ id: '1', data: () => window.__fb.docs[p] }]; window.gelen({ size: 1, forEach: f => l.forEach(f), metadata: { fromCache: false, hasPendingWrites: false } }); }, BOL + '1');
+    await expect(page.locator('#ynM')).toHaveValue('Uçakta yazılan');
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk')).toHaveCount(2);
+    expect(Object.keys(await bolum(page)).length + Object.keys(await bolum(page, 20)).length).toBe(2);
+    await page.context().setOffline(false);
+  });
+});
+
+test.describe('hiç yer yoksa', () => {
+  const dolu = J(Object.fromEntries(Array.from({ length: 500 }, (_, i) => ['n' + i, { m: 'Not ' + i, t: i + 1 }])));
+  test.use({ state: { user: RECEP, docs: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [BOL + (i + 1), { t: 1, n: i ? Object.fromEntries(Object.entries(dolu).map(([k, v]) => [k + 'b' + i, v])) : dolu }])) } });
+  test('çıkınca yazılan silinmez, bir not silinince kaydedilir', async ({ page }) => {
+    await page.goto('/#notyaz');
+    await page.fill('#ynM', 'Sığmayan');
+    await page.clock.runFor(3100);
+    await page.reload(); // uygulama arka planda kapansa da yazılan durur
+    await page.goto('/#notlar');
+    await expect(kart(page, 'Sığmayan')).toContainText('yeniden dene');
+    await page.locator('.ynk').nth(1).click();
+    await page.click('#ynSil');
+    await kart(page, 'Sığmayan').click();
+    await page.click('#ynBack');
+    await expect(kart(page, 'Sığmayan')).not.toContainText('yeniden dene');
+  });
+});

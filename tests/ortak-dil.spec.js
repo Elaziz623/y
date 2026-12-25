@@ -52,7 +52,8 @@ test('yazı alanları ve seçim kutuları bütün uygulamalarda aynı zeminde ve
   const farkli = await page.evaluate(() => {
     const o = getComputedStyle(document.querySelector('.view .fld input'));
     return [...document.querySelectorAll('.view input:not([type=checkbox]):not([type=file]), .view select, .view textarea')]
-      .filter(e => !e.closest('.fpick'))
+      // Y Notlar'ın yazma ekranı form alanı değil, kartın kendisi kâğıt
+      .filter(e => !e.closest('.fpick,.ynf'))
       .filter(e => getComputedStyle(e).backgroundColor !== o.backgroundColor || getComputedStyle(e).borderRadius !== o.borderRadius).map(e => (e.id || e.outerHTML.slice(0, 60)) + ' ' + getComputedStyle(e).borderRadius);
   });
   expect(farkli).toEqual([]);

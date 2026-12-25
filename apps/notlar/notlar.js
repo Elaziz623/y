@@ -1,0 +1,258 @@
+'use strict';
+/* Y Notlar — Y'nin alt uygulaması: kendiliğinden kaydedilen notlar, arama, renk, sabitleme, paylaşma.
+   Ortak araçlar: $, esc, db, SUBS, undoBar, homeToday (core.js); trCmp (cut.js); tkNewId, tkYmd, tkShort, TK_COL, TK_COLN (takvim.js).
+   Firestore: ana belge users/{uid}/apps/notlar : {v:1, t} (ilk notla birlikte yazılır)
+   Bölüm belgeleri users/{uid}/apps/notlar/bolum/{1–20} : {t, n:{id:"<JSON>"}}
+     not {m: metin, b?: başlık, t: oluşturma (ms), s?: son değişiklik (ms), c?: 1–6 renk, p?: 1 sabit}
+   Bir belge en fazla 1 MB olabilir: not, yeri olan ilk bölüme yazılır (ynYer). Aynı not iki bölümde kalmışsa yeni olanı geçerlidir. */
+const YN_VIEWS=['notlar','notyaz'];
+const YN_MMAX=20000,YN_BMAX=120,YN_BOLUM=20,YN_ADET=500,YN_BAYT=900000;
+/* YN: {id: not}, ynB: {bölüm: {id: ham metin}} */
+let YN={},ynB={},ynRef=null,ynUnsub=null,ynPend=false,ynOk=false,ynErr=false,ynFail=false;
+/* Açık not: ynId kimliği (yeni notta da baştan verilir), ynHam forma en son konan ya da kaydedilen hali, ynKirli: kaydedilmemiş yazı var */
+let ynId=null,ynHam='',ynKirli=false,ynRenk=0,ynSabit=0,ynT1=null,ynT2=null,ynAra='',ynBitti=false;
+/* Kaydedilemeyen notlar {id: not} (sunucu reddetti ya da yer kalmadı): listede durur, açılınca yeniden denenir.
+   Uygulama kapanınca kaybolmasın diye telefonda da durur; "y-tk-" ile başlayan anahtarlar çıkışta silinir (core.js signOutClean) */
+let ynTas={},ynTasKey='';
+/* ynSira: {id: o nota kaçıncı yazma}; eski bir yazmanın reddi, sonradan silinen ya da yeniden yazılan notu geri getirmesin.
+   ynCev: henüz hiç cevap yok (internet yok, telefonda kopya da yok); eski notlar görünmez ama yenisi yazılabilir */
+let ynSira={},ynCev=false;
+const ynHazir=()=>ynOk||ynCev;
+function ynTasYaz(id,x){
+  if(x)ynTas[id]=x;else if(ynTas[id])delete ynTas[id];else return;
+  try{if(Object.keys(ynTas).length)localStorage.setItem(ynTasKey,JSON.stringify(ynTas));else localStorage.removeItem(ynTasKey)}catch(e){/* kapalı ya da dolu: sadece bu açılışta */}
+}
+
+/* ---------- Veri ---------- */
+function ynClean(x){
+  if(!x||typeof x!=='object')return null;
+  const m=typeof x.m==='string'?x.m.slice(0,YN_MMAX):'',b=typeof x.b==='string'?x.b.replace(/\s+/g,' ').trim().slice(0,YN_BMAX):'';
+  if(!m.trim()&&!b)return null;
+  const o={m,t:Number.isFinite(x.t)&&x.t>0?x.t:1};
+  if(b)o.b=b;
+  if(Number.isFinite(x.s)&&x.s>o.t)o.s=x.s;
+  if(Number.isInteger(x.c)&&x.c>0&&x.c<=TK_COL.length)o.c=x.c;
+  if(x.p===1)o.p=1;
+  return o;
+}
+const ynSon=x=>x.s||x.t;
+function ynTopla(bol){
+  const o={};
+  for(const n of Object.values(bol))for(const [id,v] of Object.entries(n)){
+    if(!/^[a-z0-9]{1,20}$/.test(id))continue;
+    let x=null;try{x=ynClean(JSON.parse(v))}catch(e){}
+    if(x&&(!o[id]||ynSon(x)>ynSon(o[id])))o[id]=x;
+  }
+  return o;
+}
+function ynBolumler(q){const b={};q.forEach(d=>{b[d.id]=Object.assign({},(d.data()||{}).n)});return b}
+async function ynRead(r){const n=ynTopla(ynBolumler(await r.collection('bolum').get()));return Object.keys(n).length?{notlar:n}:null}
+function ynSt(){
+  const el=$('ynSt');
+  el.textContent=!ynRef?'':ynErr?'Notlar okunamadı':!ynOk?(navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…'):ynFail?'Kaydedilemedi'
+    :ynKirli?'Yazılıyor…':!navigator.onLine?(ynPend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):ynPend?'Kaydediliyor…':'Kaydedildi';
+}
+const ynBayt=s=>new Blob([s]).size;
+/* Notun yazılacağı bölüm: bulunduğu yer yetiyorsa orası, yoksa yeri olan ilk bölüm; hiç yer yoksa 0 */
+function ynYer(id,v){
+  if(ynCev)return String(YN_BOLUM); /* bölümlerin doluluğu bilinmiyor: en son dolacak olana */
+  const yeter=no=>{
+    const l=Object.entries(ynB[no]||{}).filter(([k])=>k!==id);
+    return l.length<YN_ADET&&ynBayt(l.map(([k,x])=>k+x).join(''))+ynBayt(id+v)<=YN_BAYT;
+  };
+  const eski=Object.keys(ynB).filter(no=>ynB[no][id]!==undefined);
+  for(const no of eski.concat(Array.from({length:YN_BOLUM},(_,i)=>String(i+1))))if(yeter(no))return no;
+  return 0;
+}
+/* Notu yaz (x) ya da sil (null). Yer kalmadıysa yazmaz, false döner. */
+function ynPut(id,x){
+  if(!ynRef)return false;
+  const v=x&&JSON.stringify(x),yer=x?ynYer(id,v):0;if(x&&!yer)return false;
+  const sira=ynSira[id]=(ynSira[id]||0)+1;ynTasYaz(id,null);
+  const DEL=firebase.firestore.FieldValue.delete(),b=db.batch(),bol=no=>ynRef.collection('bolum').doc(no),ilk=!Object.keys(ynB).length;
+  for(const no of Object.keys(ynB))if(no!==yer&&ynB[no][id]!==undefined){delete ynB[no][id];b.set(bol(no),{t:Date.now(),n:{[id]:DEL}},{merge:true})}
+  if(x){
+    if(ilk)b.set(ynRef,{v:1,t:Date.now()},{merge:true});
+    (ynB[yer]=ynB[yer]||{})[id]=v;YN[id]=x;b.set(bol(yer),{t:Date.now(),n:{[id]:v}},{merge:true});
+  }else delete YN[id];
+  ynRender();const p=b.commit();ynSt();
+  p.then(()=>{if(ynFail){ynFail=false;ynSt()}},()=>{
+    ynFail=true;$('undo').hidden=true;if(ynRef&&x&&ynSira[id]===sira)ynSakla(id,x);ynSt();
+  });
+  return true;
+}
+/* Silineni geri al; yer kalmadıysa not yine de listede durur */
+function ynGeri(id,x){if(!ynPut(id,x)&&ynRef){ynTasYaz(id,x);ynRender()}}
+/* Kaydedilemeyen not başka cihazda sonradan değiştiyse ikisi de kalsın: elde kalan ayrı not olur */
+function ynAyir(){
+  for(const [id,x] of Object.entries(ynTas))if(YN[id]&&ynSon(YN[id])>ynSon(x)){const y=tkNewId();ynTasYaz(y,x);ynTasYaz(id,null);if(ynId===id)ynId=y}
+}
+/* Kaydedilemeyen notu elde tut */
+function ynSakla(id,x){
+  ynTasYaz(id,x);ynAyir();ynRender();
+  if(id===ynId){ynKirli=true;ynE('Kaydedilemedi. Yazdığın burada duruyor; biraz sonra yeniden dene.')}
+}
+const ynAyni=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>typeof a[x]==='object'?!!b[x]&&ynAyni(a[x],b[x]):a[x]===b[x])};
+function ynStart(uid){
+  ynStop();
+  ynTasKey='y-tk-not-'+uid;
+  try{for(const [id,x] of Object.entries(JSON.parse(localStorage.getItem(ynTasKey)||'{}'))){const y=/^[a-z0-9]{1,20}$/.test(id)&&ynClean(x);if(y)ynTas[id]=y}}catch(e){/* bozuk ya da kapalı */}
+  ynRef=db.collection('users').doc(uid).collection('apps').doc('notlar');
+  ynUnsub=ynRef.collection('bolum').onSnapshot({includeMetadataChanges:true},q=>{
+    ynPend=q.metadata.hasPendingWrites;
+    /* İnternet yokken telefonda kopya da yoksa boş cevap gelir: not yok sanılmasın */
+    if(!q.size&&q.metadata.fromCache&&!ynOk){if(!ynCev){ynCev=true;ynRender();ynUzak()}ynSt();return}
+    const b=ynBolumler(q),ilk=!ynOk;ynOk=true;ynCev=false;
+    if(ilk||!ynAyni(b,ynB)){ynB=b;YN=ynTopla(b);ynAyir();ynRender();ynUzak()}
+    ynSt();
+  },()=>{ynErr=true;ynSt()});
+  ynSt();
+}
+function ynStop(){
+  if(ynUnsub)ynUnsub();
+  ynZaman();YN={};ynB={};ynTas={};ynSira={};ynCev=false;ynRef=ynUnsub=ynId=null;ynHam=ynAra='';$('ynQ').value='';ynPend=ynOk=ynErr=ynFail=ynKirli=false;
+  ynSt();ynRender();
+}
+for(const e of ['online','offline'])window.addEventListener(e,()=>{ynSt();ynRender()});
+
+/* ---------- Liste ---------- */
+/* Ne zaman değişti: bugün saat, bu yıl gün, eskiyse yıl da */
+function ynZamanYaz(ms){
+  const d=new Date(ms),g=ymd(d);
+  return g===today()?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):tkShort(g)+(g.slice(0,4)===today().slice(0,4)?'':' '+g.slice(0,4));
+}
+/* Başlık yoksa ilk satır başlık yerine geçer */
+function ynOzet(x){
+  const l=x.m.split('\n').map(s=>s.trim()).filter(Boolean);
+  return x.b?[x.b,l.slice(0,4).join('\n')]:[l[0]||'',l.slice(1,5).join('\n')];
+}
+/* Aramada ı ve i aynı: "iban" yazınca "IBAN" da bulunsun */
+const ynKucuk=s=>s.toLocaleLowerCase('tr-TR').replace(/ı/g,'i');
+function ynKart([id,x]){
+  const [b,m]=ynOzet(x);
+  return `<button type="button" class="ynk" data-yn="${esc(id)}"${x.c?` style="--c:${TK_COL[x.c-1]}"`:''}><b>${esc(b.slice(0,YN_BMAX))}</b>${m?`<span>${esc(m.slice(0,400))}</span>`:''}${ynTas[id]?'<small class="ynh">Kaydedilemedi · dokun, yeniden dene</small>':`<small class="mute">${esc(ynZamanYaz(ynSon(x)))}</small>`}</button>`;
+}
+function ynRender(){
+  if(typeof homeToday==='function')homeToday();
+  if(!$('yn').classList.contains('on')||location.hash!=='#notlar')return;
+  const hep=Object.entries(Object.assign({},YN,ynTas)).sort((a,b)=>ynSon(b[1])-ynSon(a[1])||trCmp(a[0],b[0])),q=ynKucuk(ynAra.trim());
+  const l=q?hep.filter(([,x])=>ynKucuk((x.b||'')+'\n'+x.m).includes(q)):hep;
+  $('ynBos').hidden=!ynOk||!!hep.length;$('ynDolu').hidden=!hep.length;$('ynCevM').hidden=!ynCev||navigator.onLine;
+  const s=l.filter(([,x])=>x.p),d=l.filter(([,x])=>!x.p);
+  $('ynL').innerHTML=(s.length?`<h3 class="sh">Sabitlenenler</h3>${s.map(ynKart).join('')}${d.length?'<h3 class="sh">Diğerleri</h3>':''}`:'')+d.map(ynKart).join('')||'<p class="mute ynyok">Bu aramaya uyan not yok.</p>';
+}
+$('ynQ').addEventListener('input',()=>{ynAra=$('ynQ').value;ynRender()});
+$('ynL').addEventListener('click',e=>{const b=e.target.closest('[data-yn]');if(b){ynId=b.dataset.yn;location.hash='notyaz'}});
+for(const id of ['ynAdd','ynIlk'])$(id).addEventListener('click',()=>{ynId=null;location.hash='notyaz'});
+
+/* ---------- Not yazma: kaydet düğmesi yok, yazdıkça kaydedilir ---------- */
+function ynBoy(){const t=$('ynM');if(t.scrollHeight>t.clientHeight)t.style.height=t.scrollHeight+2+'px'}
+function ynDoldur(){
+  const x=ynTas[ynId]||YN[ynId];
+  ynHam=x?JSON.stringify(x):'';ynRenk=x&&x.c||0;ynSabit=x&&x.p||0;
+  $('ynB').value=x&&x.b||'';$('ynM').value=x?x.m:'';$('ynM').style.height='';
+  ynFormUI();ynBoy();
+}
+function ynFormUI(){
+  const x=YN[ynId];
+  $('ynFT').textContent=x?'Son değişiklik: '+ynZamanYaz(ynSon(x)):'Yazdıkça kaydedilir.';
+  $('ynPin').setAttribute('aria-pressed',ynSabit?'true':'false');
+  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" style="background:${i?TK_COL[i-1]:'var(--card)'}" aria-label="${i?TK_COLN[i-1]:'Renksiz'}" aria-pressed="${i===ynRenk}"></button>`).join('');
+}
+function ynAc(){
+  $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
+  if(!ynId||!YN[ynId]&&!ynTas[ynId])ynId=tkNewId();
+  ynKirli=!!ynTas[ynId];ynDoldur();ynSt();
+  if(!ynHam)setTimeout(()=>{if(location.hash==='#notyaz'&&!$('ynF').contains(document.activeElement))$('ynM').focus()},50);
+}
+const ynE=s=>{$('ynE').textContent=s};
+/* Başka cihazdan gelen değişiklik: açık notta kaydedilmemiş yazı yoksa yenisi gösterilir, varsa yazılan ayrı not olur (ikisi de kalır) */
+function ynUzak(){
+  if(location.hash!=='#notyaz'||!$('yn').classList.contains('on'))return;
+  if($('ynF').hidden){ynAc();return}
+  if(!ynId)return;
+  const x=YN[ynId],v=x?JSON.stringify(x):'';if(v===ynHam)return;
+  if(ynKirli){
+    if(x&&ynHam&&ynSon(x)>ynSon(JSON.parse(ynHam))){ynId=tkNewId();ynHam='';ynE('Bu not başka bir cihazda da değişti. Yazdığın ayrı bir not olarak kaydedilecek.')}
+    return;
+  }
+  /* Yazma reddedilince önce eski hal geri gelir: ekrandaki yazı silinmesin (ardından ynSakla çalışır) */
+  if(!x){ynHam='';ynE('Bu not başka bir cihazda silinmiş. Yazmaya devam edersen yeniden kaydedilir.')}
+  else if(ynHam&&ynSon(x)<ynSon(JSON.parse(ynHam)))return;
+  else ynDoldur();
+}
+/* Kaydedilmiş notu sil; sadece telefonda duran (kaydedilemeyen) not için yazma gerekmez */
+function ynCikar(id){if(YN[id])ynPut(id,null);else{ynSira[id]=(ynSira[id]||0)+1;ynTasYaz(id,null)}}
+function ynZaman(){clearTimeout(ynT1);clearTimeout(ynT2);ynT1=ynT2=null}
+/* 3 saniye durunca, hiç durmadan yazılıyorsa 15 saniyede bir kaydedilir; ekrandan ya da uygulamadan çıkınca hemen */
+function ynDegisti(){
+  ynKirli=true;ynSt();
+  clearTimeout(ynT1);ynT1=setTimeout(ynKaydet,3000);if(!ynT2)ynT2=setTimeout(ynKaydet,15000);
+}
+function ynFormdan(){
+  const x=YN[ynId],o={m:$('ynM').value,b:$('ynB').value,t:x?x.t:Date.now(),c:ynRenk,p:ynSabit};
+  if(x)o.s=Math.max(Date.now(),ynSon(x)+1);
+  return ynClean(o);
+}
+/* true: kaydedilecek bir şey kalmadı. Boş not kaydedilmez (ekrandan çıkınca silinir, ynBirak). */
+function ynKaydet(){
+  ynZaman();
+  if(!ynKirli||!ynRef||!ynHazir()||!ynId)return true;
+  const y=ynFormdan(),x=YN[ynId];
+  if(!y){ynKirli=false;ynSt();return true}
+  if(!ynTas[ynId]&&x&&x.m===y.m&&x.b===y.b&&x.c===y.c&&x.p===y.p){ynKirli=false;ynSt();return true}
+  ynKirli=false;
+  if(!ynPut(ynId,y)){ynKirli=true;ynTasYaz(ynId,y);ynE('Notlar için ayrılan yer doldu. Eski notlardan birini silip tekrar dene.');ynSt();return false}
+  ynE('');ynHam=JSON.stringify(y);$('ynFT').textContent='Son değişiklik: '+ynZamanYaz(ynSon(y));
+  return true;
+}
+/* Not ekranından çıkınca */
+function ynBirak(){
+  if(!ynId||!ynRef||!ynHazir()){ynId=null;return}
+  const id=ynId,x=ynTas[id]||YN[id],bos=!$('ynM').value.trim()&&!$('ynB').value.trim();
+  if(bos&&x){ynZaman();ynKirli=false;ynCikar(id);undoBar('Boş kalan not silindi',()=>ynGeri(id,x))}
+  else if(!bos)ynKaydet();
+  ynKirli=false;ynId=null;ynSt();ynRender();
+}
+window.addEventListener('hashchange',()=>{if(location.hash!=='#notyaz'&&ynId)ynBirak()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ynKaydet()});
+window.addEventListener('pagehide',ynKaydet);
+$('ynF').addEventListener('submit',e=>{e.preventDefault();$('ynM').focus()});
+$('ynB').addEventListener('input',ynDegisti);
+$('ynM').addEventListener('input',()=>{ynBoy();ynDegisti()});
+$('ynC').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ync]');if(!b)return;
+  ynRenk=+b.dataset.ync;ynKirli=true;ynKaydet();ynFormUI();$('ynC').querySelector('.on').focus();
+});
+$('ynPin').addEventListener('click',()=>{if(!ynHazir()||!ynId)return;ynSabit=ynSabit?0:1;ynKirli=true;ynKaydet();ynFormUI()});
+$('ynSil').addEventListener('click',()=>{
+  if(ynBitti)return;ynBitti=true; /* ikinci dokunuş iki ekran geri götürmesin */
+  const id=ynId,x=ynHazir()&&id&&(ynFormdan()||ynTas[id]||YN[id]);
+  ynZaman();ynKirli=false;ynId=null;
+  if(x){ynCikar(id);window.addEventListener('hashchange',()=>undoBar('Not silindi',()=>ynGeri(id,x)),{once:true})}
+  navDone('notlar');
+});
+$('ynPay').addEventListener('click',async()=>{
+  const b=$('ynB').value.trim(),m=$('ynM').value.trim(),text=[b,m].filter(Boolean).join('\n\n');
+  if(!text){ynE('Paylaşmak için önce bir şey yaz.');return}
+  ynE('');
+  try{
+    if(navigator.share)await navigator.share(b?{title:b,text}:{text});
+    else{await navigator.clipboard.writeText(text);$('ynFT').textContent='Not kopyalandı.'}
+  }catch(x){if(!x||x.name!=='AbortError')ynE('Paylaşılamadı. Metni seçip kopyalayabilirsin.')}
+});
+
+/* ---------- Kayıt ---------- */
+SUBS.push({screen:'yn',views:YN_VIEWS,
+  open(h){
+    const ana=h==='notlar';ynBitti=false;
+    $('ynBack').href=ana?'#ana':'#notlar';$('ynBack').setAttribute('aria-label',ana?'Ana menü':'Notlara dön');
+    $('ynH').textContent=ana?'Y Notlar':'Not';
+    $('ynAdd').hidden=!ana;for(const id of ['ynPin','ynPay','ynSil'])$(id).hidden=ana;
+    if(ana)ynRender();else ynAc();
+  },
+  bos:()=>ynOk&&!Object.keys(YN).length&&!Object.keys(ynTas).length,
+  start(uid){ynStart(uid)},
+  stop(){ynStop()},
+  day(){ynRender()}
+});
