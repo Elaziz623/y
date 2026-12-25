@@ -38,7 +38,10 @@ async function yaziyaDokun(url, yazi) {
     k = ekranDokumu().match(new RegExp(`text="[^"]*${yazi}[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
   }
   if (!k) throw new Error(`"${yazi}" yazısı ekranda bulunamadı`);
-  const [a, b, c, d] = k.slice(1).map(Number), once = altKisim();
+  const [a, b, c, d] = k.slice(1).map(Number);
+  // Açılış geçişi bitsin: ekranın altı iki kez üst üste aynı kalana kadar bekle
+  let once = altKisim();
+  for (let i = 0, ayni = 0; i < 15 && ayni < 2; i++) { await bekle(1000); const y = altKisim(); ayni = y.equals(once) ? ayni + 1 : 0; once = y; }
   kabuk(`input tap ${Math.round(a + (c - a) / 4)} ${Math.min((b + d) >> 1, b + 40)}`);
   await bekle(3000);
   return !once.equals(altKisim());
