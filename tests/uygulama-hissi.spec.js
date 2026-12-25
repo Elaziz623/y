@@ -43,11 +43,69 @@ test('kısayoldan açılınca ok ana menüyü açar, geçmişe ekran eklemez', a
   expect(await sira(page)).toBe(ilk);
 });
 
+test('kısayoldan açılıp gezince de ana menünün altında ekran kalmaz', async ({ page }) => {
+  await page.goto('/#bugun');
+  const ilk = await sira(page);
+  await page.click('#cut header a[href="#ayarlar"]');
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  await page.click('#cut header a[href="#ana"]');
+  await expect(page.locator('#home')).toBeVisible();
+  expect(hash(page)).toBe('#ana');
+  expect(await sira(page)).toBe(ilk);
+});
+
+test('ayrıntı ekranından sekmeye geçince de geçmişte tek sekme kalır', async ({ page }) => {
+  await page.goto('/#ana');
+  const ilk = await sira(page);
+  await page.click('#apps a[href="#bugun"]');
+  await page.click('#cut nav a[data-v="plan"]');
+  await page.click('#cut header a[href="#ayarlar"]');
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  await page.click('#cut nav a[data-v="menu"]');
+  await expect(page.locator('#v-menu')).toBeVisible();
+  await expect(page.locator('#v-plan')).toBeHidden();
+  expect(await sira(page)).toBe(ilk + 1);
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+});
+
+test('Vazgeç\'e çift dokununca iki ekran geri gitmez', async ({ page }) => {
+  await page.goto('/#ana');
+  await page.click('#apps a[href="#butce"]');
+  await page.evaluate(() => { location.hash = '#btayar'; });
+  await expect(page.locator('#v-btayar')).toBeVisible();
+  await page.evaluate(() => { const a = document.querySelector('#v-btayar a[href="#butce"]'); a.click(); a.click(); });
+  await expect(page.locator('#v-butce')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(hash(page)).toBe('#butce');
+});
+
+test('kaydedince hedef ekranı açılır, geri dönüşten sonra bile alttaki başka ekran değil', async ({ page }) => {
+  await page.goto('/#ana');
+  for (const h of ['menu', 'hedef', 'ayarlar']) {
+    await page.evaluate(x => { location.hash = '#' + x; }, h);
+    await expect(page.locator('#v-' + h)).toBeVisible();
+  }
+  await page.goBack();
+  await expect(page.locator('#v-hedef')).toBeVisible();
+  await page.evaluate(() => navDone('ayarlar'));
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  // Altta gerçekten o ekran varsa geri gidilir
+  const n = await sira(page);
+  await page.evaluate(() => { location.hash = '#hedef'; });
+  await expect(page.locator('#v-hedef')).toBeVisible();
+  await page.evaluate(() => navDone('ayarlar'));
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  expect(await sira(page)).toBe(n);
+});
+
 test('Vazgeç bir önceki ekrana döner; ekran kaldığı yerden açılır, yeni açılan ekran baştan', async ({ page }) => {
   await page.goto('/#ana');
   await page.click('#apps a[href="#bugun"]');
   await page.click('#cut nav a[data-v="plan"]');
   await expect(page.locator('#v-plan')).toBeVisible();
+  // Ekran açılırken bir kare sonra başa alınır; ondan sonra kaydır
+  await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
   await page.evaluate(() => window.scrollTo(0, 300));
   const y = await page.evaluate(() => scrollY);
   expect(y).toBeGreaterThan(100);

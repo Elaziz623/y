@@ -71,7 +71,7 @@ function route(){
    Navigation API (Chrome 102+, Safari 26+) geçmişte nerede olduğumuzu söyler. Yoksa (eski telefon) bağlantılar eskisi gibi çalışır,
    sadece geri dönüşte ekranın kaldığı yer hatırlanmaz ve geçiş yönsüz olur. */
 const navKayit=()=>window.navigation&&navigation.currentEntry||null;
-const navEkran=u=>{const x=new URL(u);return x.pathname===location.pathname?x.hash.slice(1)||'ana':null};
+const navEkran=x=>x.sameDocument?new URL(x.url).hash.slice(1)||'ana':null; /* başka sayfa ya da önceki yüklenme: null */
 /* Kayıt nesnesi değil sırası ve anahtarı saklanır: replace ile değişen kaydın index'i -1 olur */
 const navAl=k=>k&&{i:k.index,key:k.key};
 let navSon=navAl(navKayit()),navYon=0,donusY=0,gecisVar=false;
@@ -93,17 +93,32 @@ function gecis(el){
   const kay=el.querySelector('.restt:not([hidden])')?0:navYon*28;
   el.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],{duration:180,easing:'ease-out'});
 }
+/* Geçmişte n. kayda dön; ekran h değilse o kaydı h ile değiştir. Dönüş bitene kadar yeni dokunuş yok sayılır (çift dokunma iki kez dönmesin). */
+let navBek=false;
+function navDon(n,h){
+  const x=navigation.entries()[n];
+  const bitti=()=>{window.removeEventListener('popstate',bitti);navBek=false;if((location.hash.slice(1)||'ana')!==h)location.replace('#'+h)};
+  const vazgec=()=>{window.removeEventListener('popstate',bitti);navBek=false};
+  navBek=true;window.addEventListener('popstate',bitti);
+  const r=navigation.traverseTo(x.key);r.committed.catch(vazgec);r.finished.catch(()=>{});
+}
 /* Geri tuşu telefon uygulamalarındaki gibi: ana menüye dönünce arkada ekran kalmaz (geri tuşu uygulamadan çıkar), az önceki
    ekrana götüren bağlantı (ok, Vazgeç) geçmişe yenisini eklemez, sekmeler arasında gezmek geri tuşunda tek tek geri alınmaz. */
 document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest&&e.target.closest('a[href^="#"]'),k=navKayit();if(!a||!k)return;
+  if(navBek){e.preventDefault();return}
   const h=a.getAttribute('href').slice(1),su=location.hash.slice(1)||'ana';
   if(h===su||su==='ana')return;
-  const l=navigation.entries().slice(0,k.index).map(x=>navEkran(x.url));
-  const i=h==='ana'?l.lastIndexOf('ana'):l[l.length-1]===h?l.length-1:-1;
-  if(i>=0){e.preventDefault();history.go(i-k.index)}
-  else if(h==='ana'||a.closest('nav')){e.preventDefault();location.replace('#'+h)}
+  /* n = dönülecek kayıt; inis: koşul sürdükçe en alttaki kayda iner */
+  const l=navigation.entries().map(navEkran),inis=ok=>{let i=k.index;while(i>0&&ok(l[i-1]))i--;return i};
+  let n=-1;
+  if(h==='ana'){n=l.lastIndexOf('ana',k.index);if(n<0)n=inis(x=>x!==null)}
+  else if(a.closest('nav')){const s=subOf(su);n=inis(x=>x!==null&&subOf(x)===s)}
+  else if(l[k.index-1]===h)n=k.index-1;
+  if(n<0)return;
+  e.preventDefault();
+  if(n===k.index)location.replace('#'+h);else navDon(n,h);
 });
 /* Önceki ekran (navFrom) route'tan önce güncellenir; böylece ekranlar open() içinde nereden gelindiğini bilir */
 let navFrom='';
@@ -135,7 +150,11 @@ $('hTodayL').addEventListener('click',e=>{
 });
 /* Kaydet/uygula sonrası dönüş: geldiğimiz ekran hedeflerden biriyse geri gidilir (telefonun geri tuşu formu yeniden açmasın),
    değilse form adresi geçmişte hedefle değiştirilir. */
-function navDone(to,from){if((from||[to]).includes(navFrom)&&history.length>1)history.back();else location.replace('#'+to)}
+function navDone(to,from){
+  /* navFrom geri dönüşten sonra bir üstteki ekranı gösterir; geçmiş okunabiliyorsa gerçekten altta ne olduğuna bakılır */
+  const k=navKayit(),x=k&&navigation.entries()[k.index-1],alt=k?x&&navEkran(x):history.length>1&&navFrom;
+  if((from||[to]).includes(alt))history.back();else location.replace('#'+to);
+}
 
 /* ---------- Uygulamayı yükle ve paylaş ----------
    Android/Chrome: tarayıcı kurulabilir sayfada beforeinstallprompt verir; saklayıp düğmeye basınca tek dokunuşla kurulum açılır.
