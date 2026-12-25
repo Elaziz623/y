@@ -249,7 +249,7 @@ function openPanel(kind,opt={}){
     P.innerHTML=`<div class="card fpan">${panelHead('Bugün ne yesem?')}<div id="onerB" aria-live="polite"></div></div>`;
     onerRows();
   }else if(kind==='fav'){
-    P.innerHTML=`<div class="card fpan">${panelHead('Yemeklerim')}<input class="fin" id="favQ" type="search" placeholder="Ara" aria-label="Yemeklerimde ara"><ul class="favl" id="favL"></ul><div class="f2" style="margin-top:8px"><button class="ghost" type="button" id="favNew">+ Yeni yemek</button><button class="ghost" type="button" id="favTarif">+ Tarif oluştur</button></div></div>`;
+    P.innerHTML=`<div class="card fpan">${panelHead('Yemeklerim')}<input class="fin" id="favQ" type="search" placeholder="Ara" aria-label="Yemeklerimde ara"><div class="adds"><button class="lk" type="button" id="favNew">+ Yeni yemek</button><button class="lk" type="button" id="favTarif">+ Tarif oluştur</button></div><ul class="favl" id="favL"></ul></div>`;
     favRows();
   }else if(kind==='tarif'){
     const list=foodsList();

@@ -57,3 +57,18 @@ test('yazı alanları ve seçim kutuları bütün uygulamalarda aynı zeminde ve
   });
   expect(farkli).toEqual([]);
 });
+
+test('"+ … ekle" düğmeleri bütün uygulamalarda aynı biçimde, başlığın sağında', async ({ page }) => {
+  await page.goto('/#ana');
+  const farkli = await page.evaluate(() => [...document.querySelectorAll('.view button')]
+    .filter(e => /^\+ .*ekle$/i.test(e.textContent.trim()) && !e.matches('.lk')).map(e => e.id || e.textContent));
+  expect(farkli).toEqual([]);
+  for (const [adres, id] of [['animsatici', '#anLAdd'], ['ayarlar', '#cAddWk']]) {
+    await page.goto('/#' + adres);
+    const d = page.locator(id);
+    await expect(d).toBeVisible();
+    const [boy, ayni] = await d.evaluate(e => { const r = e.getBoundingClientRect(), h = e.parentElement.querySelector('h3').getBoundingClientRect(); return [r.height, Math.abs((r.top + r.bottom) - (h.top + h.bottom)) / 2 < 6 && r.left >= h.right]; });
+    expect(boy, id).toBeGreaterThanOrEqual(40);
+    expect(ayni, id + ' başlıkla aynı satırda').toBe(true);
+  }
+});
