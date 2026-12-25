@@ -1,0 +1,24 @@
+// Her adımdan sonra ekranda bir insanın "bozuk" diyeceği şeyler. Tarayıcıda çalışır (page.evaluate); dönen liste boş olmalı.
+module.exports = () => {
+  const out = [], W = document.documentElement.clientWidth;
+  const gorunur = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const ad = e => e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '');
+  const ekran = [...document.querySelectorAll('.screen')].filter(gorunur);
+  if (ekran.length !== 1) out.push('açık ekran sayısı ' + ekran.length);
+  else {
+    const g = [...ekran[0].querySelectorAll('.view')];
+    if (g.length && g.filter(gorunur).length !== 1) out.push('açık görünüm sayısı ' + g.filter(gorunur).length + ' (' + location.hash + ')');
+  }
+  const kayar = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
+  // Ekran geçişi sürerken görünüm bilerek kayıktır
+  const geciste = document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.matches('.view,.screen'));
+  if (!geciste) for (const e of document.querySelectorAll('body *')) {
+    if (!gorunur(e)) continue;
+    const r = e.getBoundingClientRect();
+    if ((r.right > W + 1 || r.left < -1) && !kayar(e)) { out.push('ekrandan taşıyor: ' + ad(e)); break; }
+  }
+  // Kullanıcının kendi yazdığı metin değil, uygulamanın ürettiği bozuk değerler
+  const m = document.body.innerText.match(/.{0,30}(\bNaN\b|\bundefined\b|\bnull\b|\[object |Invalid Date|\bInfinity\b).{0,30}/);
+  if (m) out.push('bozuk yazı: ' + m[0]);
+  return out;
+};

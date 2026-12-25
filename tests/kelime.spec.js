@@ -243,3 +243,26 @@ test.describe('kayıt reddedilirse', () => {
     expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 1 });
   });
 });
+
+test('telefonda dilin sesi yoksa uyarı çıkar, ekran değişince ya da 6 saniyede kapanır; gelen hatırlatma kapanmaz', async ({ page }) => {
+  await page.addInitScript(() => { window.__TEST__ = { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true }, docs: { 'users/u-recep/apps/kelime': { v: 1, t: 1, cfg: '{"d":"de"}' } } }; });
+  await page.goto('/#kelime');
+  await page.click('#kwL [data-kwk=e]');
+  await page.evaluate(() => { speechSynthesis.getVoices = () => [{ lang: 'tr-TR', localService: true }]; });
+  const dinle = page.locator('#kwKL [data-kws]').first(), uyari = page.locator('#tkToast');
+  await dinle.click();
+  await expect(uyari).toContainText('Almanca sesi yok');
+  await page.click('#kwBack');
+  await expect(page.locator('#v-kelime')).toBeVisible();
+  await expect(uyari).toBeHidden();
+  await page.click('#kwL [data-kwk=e]');
+  await dinle.click();
+  await expect(uyari).toBeVisible();
+  await page.clock.runFor(6100);
+  await expect(uyari).toBeHidden();
+  await dinle.click();
+  await page.evaluate(() => { document.getElementById('tkToastT').textContent = 'Toplantı'; });
+  await page.evaluate(() => { location.hash = 'kelime'; });
+  await expect(page.locator('#v-kelime')).toBeVisible();
+  await expect(uyari).toBeVisible();
+});

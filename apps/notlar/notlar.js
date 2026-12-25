@@ -85,7 +85,7 @@ function ynPut(id,x){
 function ynGeri(id,x){if(!ynPut(id,x)&&ynRef){ynTasYaz(id,x);ynRender()}}
 /* Kaydedilemeyen not başka cihazda sonradan değiştiyse ikisi de kalsın: elde kalan ayrı not olur */
 function ynAyir(){
-  for(const [id,x] of Object.entries(ynTas))if(YN[id]&&ynSon(YN[id])>ynSon(x)){const y=tkNewId();ynTasYaz(y,x);ynTasYaz(id,null);if(ynId===id)ynId=y}
+  for(const [id,x] of Object.entries(ynTas))if(YN[id]&&ynSon(YN[id])>ynSon(x)){const y=tkNewId();ynTasYaz(y,x);ynTasYaz(id,null);if(ynId===id){ynId=y;ynOturum(y)}}
 }
 /* Kaydedilemeyen notu elde tut */
 function ynSakla(id,x){
@@ -251,9 +251,13 @@ function ynFormUI(){
   $('ynPin').setAttribute('aria-pressed',ynSabit?'true':'false');
   $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" style="background:${i?TK_COL[i-1]:'var(--card)'}" aria-label="${i?TK_COLN[i-1]:'Renksiz'}" aria-pressed="${i===ynRenk}"></button>`).join('');
 }
+/* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
+function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
 function ynAc(){
   $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
+  if(!ynId)try{ynId=sessionStorage.getItem('y-yn')}catch(e){/* kapalı */}
   if(!ynId||!YN[ynId]&&!ynTas[ynId])ynId=tkNewId();
+  ynOturum(ynId);
   ynKirli=!!ynTas[ynId];ynDoldur(true);ynSt();
   if(!ynHam)setTimeout(()=>{if(location.hash==='#notyaz'&&!$('ynF').contains(document.activeElement))$('ynM').focus()},50);
 }
@@ -265,7 +269,7 @@ function ynUzak(){
   if(!ynId)return;
   const x=YN[ynId],v=x?JSON.stringify(x):'';if(v===ynHam)return;
   if(ynKirli){
-    if(x&&ynHam&&ynSon(x)>ynSon(JSON.parse(ynHam))){ynId=tkNewId();ynHam='';ynE('Bu not başka bir cihazda da değişti. Yazdığın ayrı bir not olarak kaydedilecek.')}
+    if(x&&ynHam&&ynSon(x)>ynSon(JSON.parse(ynHam))){ynId=tkNewId();ynOturum(ynId);ynHam='';ynE('Bu not başka bir cihazda da değişti. Yazdığın ayrı bir not olarak kaydedilecek.')}
     return;
   }
   /* Yazma reddedilince önce eski hal geri gelir: ekrandaki yazı silinmesin (ardından ynSakla çalışır) */
@@ -307,7 +311,7 @@ function ynBirak(){
   else if(!bos)ynKaydet();
   ynKirli=false;ynId=null;ynSt();ynRender();
 }
-window.addEventListener('hashchange',()=>{if(location.hash!=='#notyaz'&&ynId)ynBirak()});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#notyaz'){ynOturum(null);if(ynId)ynBirak()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ynKaydet()});
 window.addEventListener('pagehide',ynKaydet);
 $('ynF').addEventListener('submit',e=>{e.preventDefault();if(ynOku)ynYaz();else $('ynM').focus()});

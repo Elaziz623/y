@@ -366,3 +366,19 @@ test.describe('kontrol listesi ve bağlantılar', () => {
     await expect(page.locator('#ynM')).toHaveValue('a'.repeat(19999));
   });
 });
+
+test.describe('telefon sayfayı yenilerse', () => {
+  const N = { n1: { m: 'Eski not', t: MS - GUN } };
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1 }, [BOL + '1']: { t: 1, n: J(N) } } } });
+
+  test('açık not yine açık kalır; geri dönüp yeni not açınca boş gelir', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Eski not').click();
+    await expect(page.locator('#ynM')).toHaveValue('Eski not');
+    await page.reload();
+    await expect(page.locator('#ynM')).toHaveValue('Eski not');
+    await page.click('#ynBack');
+    await page.click('#ynAdd');
+    await expect(page.locator('#ynM')).toHaveValue('');
+  });
+});

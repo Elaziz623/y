@@ -1,5 +1,8 @@
 // Testleri çalıştır: npm test
-const { defineConfig, devices } = require('@playwright/test');
+const fs = require('fs');
+const { defineConfig, devices, webkit } = require('@playwright/test');
+// iPhone'un tarayıcı motoru (WebKit): CI'daki imajda hep var. Kurulu olmayan bilgisayarda o deneme atlanır (kurmak için: npx playwright install webkit)
+const webkitVar = !!process.env.CI || fs.existsSync(webkit.executablePath());
 module.exports = defineConfig({
   testDir: 'tests',
   timeout: 20000,
@@ -22,6 +25,7 @@ module.exports = defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.25, animations: 'disabled', caret: 'hide' } },
   projects: [
     { name: 'telefon', use: { ...devices['Pixel 7'] }, testIgnore: /eski-telefon\.spec/ },
+    ...(webkitVar ? [{ name: 'iphone', testMatch: /(kullanici|smoke)\.spec/, use: { ...devices['iPhone 14'] } }] : []),
     // Eski ve zayıf Android telefon: küçük ekran, Android 10 Chrome, yavaş işlemci ve ağ (tests/eski-telefon.spec.js içinde).
     // Gerçek telefonun yerini tutmaz ama küçük ekranda taşma, yavaşlıkta zamanlama hatası ve eski tarayıcıya özel dalları yakalar.
     {
