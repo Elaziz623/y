@@ -191,7 +191,7 @@ function drStop(){
   drUnsub=null;drRef=null;DR=drBos();drRaw=drBos();drCfg={};drCfgRaw=null;drPend=drLoaded=drFail=drErr=false;drG=null;drId=null;drSlot=[];drTaslak=null;drMenu='';drOId=drOTaslak=null;drOTum=drOEski=false;
   drSt();drRender();
 }
-window.addEventListener('online',drSt);window.addEventListener('offline',drSt);
+for(const ad of ['online','offline'])window.addEventListener(ad,()=>{drSt();$('drOY').textContent=yukYazi();if(!drLoaded&&location.hash==='#ders')drRenderAna()});
 
 /* ---------- Hesaplar ---------- */
 /* O günün dersleri, saat sırasıyla: [{id, x, s, yok}]; hepsi: iptal edilenler de (yok: iptal kayıtları) */
@@ -304,7 +304,7 @@ function drRenderAna(){
   if(!drG)drG=today();
   const t=today(),l=drSirali(),var_=l.length;drRenderGec();
   $('drBos').hidden=!!var_;$('drDolu').hidden=!var_;
-  $('drBosT').textContent=drLoaded?'Derslerini ekle: haftalık programını, devamsızlığını ve notlarını burada gör.':'Yükleniyor…';$('drIlk').hidden=!drLoaded;
+  $('drBosT').textContent=drLoaded?'Derslerini ekle: haftalık programını, devamsızlığını ve notlarını burada gör.':yukYazi();$('drIlk').hidden=!drLoaded;
   if(!var_)return;
   const h=drHafta();
   $('drHT').textContent=h.includes(t)?'Bu hafta':tkShort(h[0])+' – '+tkShort(h[6]);$('drBu').hidden=drG===t;
@@ -476,8 +476,8 @@ $('drOK').addEventListener('click',e=>{const b=e.target.closest('[data-drok]');i
 /* Dersin t gününden sonraki ilk günü (3 hafta içinde): ödev çoğunlukla sonraki derse verilir. Ders saati yoksa yarın. */
 function drSonraki(id,t=today()){for(let i=1;i<=21;i++)if(drGunSlot(id,tkAdd(t,i)).length)return tkAdd(t,i);return tkAdd(t,1)}
 function drOpenOdev(){
-  /* Veri gelmeden form görünmez (başlıkta "Yükleniyor…"): yazılan silinmesin, ders listesi boş görünmesin */
-  $('drOF').hidden=!!drRef&&!drLoaded;
+  /* Veri gelmeden form görünmez: yazılan silinmesin, ders listesi boş görünmesin */
+  $('drOF').hidden=!!drRef&&!drLoaded;$('drOY').hidden=!$('drOF').hidden;$('drOY').textContent=yukYazi();
   const tas=drOTaslak&&drOTaslak[0]===(drOId||null)&&drOTaslak;drOTaslak=null;
   const o=drOId&&DR.o[drOId],v=tas?tas[1]:o,ders=v?v.d:drOGeri==='drders'&&DR.d[drId]?drId:'';if(!o)drOId=null;
   drOUid=o?drOId:tas&&tas[2]||tkNewId();

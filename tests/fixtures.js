@@ -9,13 +9,13 @@ exports.test = base.test.extend({
   page: async ({ page, state }, use) => {
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
-    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Failed to preconnect/.test(m.text())) errors.push(m.text()); });
     await page.addInitScript(s => { window.__TEST__ = s; }, state);
     await page.route('**/firebasejs/**', r => r.fulfill({
       contentType: 'text/javascript',
       body: r.request().url().includes('app-compat') ? stub : ''
     }));
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '' }));
+    await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ contentType: 'text/css', body: '' }));
     page.errors = errors;
     await use(page);
   }

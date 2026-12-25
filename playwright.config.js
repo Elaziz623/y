@@ -1,11 +1,14 @@
 // Testleri çalıştır: npm test
-const { defineConfig, devices } = require('@playwright/test');
+const fs = require('fs');
+const { defineConfig, devices, webkit } = require('@playwright/test');
+// iPhone'un tarayıcı motoru (WebKit): CI'daki imajda hep var. Kurulu olmayan bilgisayarda o deneme atlanır (kurmak için: npx playwright install webkit)
+const webkitVar = !!process.env.CI || fs.existsSync(webkit.executablePath());
 module.exports = defineConfig({
   testDir: 'tests',
   timeout: 20000,
   retries: process.env.CI ? 1 : 0,
-  // Yerelde bütün çekirdekler (4 çekirdekte 2 dk yerine 1,2 dk); CI'da Playwright'ın varsayılanı
-  workers: process.env.CI ? undefined : '100%',
+  // Yerelde bütün çekirdekler; CI'da biri boş kalır (varsayılan yarısıdır, 10 dakikalık sınıra yaklaşıyordu)
+  workers: process.env.CI ? '75%' : '100%',
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
@@ -22,6 +25,7 @@ module.exports = defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.25, animations: 'disabled', caret: 'hide' } },
   projects: [
     { name: 'telefon', use: { ...devices['Pixel 7'] }, testIgnore: /eski-telefon\.spec/ },
+    ...(webkitVar ? [{ name: 'iphone', testMatch: /(kullanici|smoke)\.spec/, use: { ...devices['iPhone 14'] } }] : []),
     // Eski ve zayıf Android telefon: küçük ekran, Android 10 Chrome, yavaş işlemci ve ağ (tests/eski-telefon.spec.js içinde).
     // Gerçek telefonun yerini tutmaz ama küçük ekranda taşma, yavaşlıkta zamanlama hatası ve eski tarayıcıya özel dalları yakalar.
     {

@@ -120,7 +120,7 @@ function kwStop(){
   kwMainOk=kwDilOk=kwDilBos=kwMainOn=kwErr=kwFail=false;kwK=kwF=kwO=null;
   kwSt();kwRender();
 }
-window.addEventListener('online',kwSt);window.addEventListener('offline',kwSt);
+for(const ad of ['online','offline'])window.addEventListener(ad,()=>{kwSt();if(!kwLoaded())kwRender()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)kwYaz()});
 window.addEventListener('pagehide',kwYaz);
 
@@ -158,10 +158,20 @@ function kwSesBul(d){
   for(const k of d==='bs'?['bs','hr','sr']:[d]){const v=l.find(x=>x.lang.toLowerCase().slice(0,2)===k);if(v)return v}
   return l.length?null:undefined;
 }
+/* Uyarı kendiliğinden kapanır: açık kalınca diğer ekranların başlığındaki düğmeleri de kapatıyordu */
+let kwUyari='',kwUyariT=0;
+function kwSesUyar(){
+  kwUyari='Telefonunda '+kwDilAd()+' sesi yok. Telefonun metin okuma ayarından ekleyebilirsin.';
+  $('tkToastT').textContent=kwUyari;$('tkToast').hidden=false;
+  clearTimeout(kwUyariT);kwUyariT=setTimeout(kwUyariSil,6000);
+}
+/* Bu arada bir hatırlatma geldiyse o kalır */
+function kwUyariSil(){if(kwUyari&&$('tkToastT').textContent===kwUyari)$('tkToast').hidden=true;kwUyari=''}
+window.addEventListener('hashchange',kwUyariSil);
 function kwSoyle(w){
   if(!kwSesVar)return;
   const v=kwSesBul(KWC.d);
-  if(v===null){$('tkToastT').textContent='Telefonunda '+kwDilAd()+' sesi yok. Telefonun metin okuma ayarından ekleyebilirsin.';$('tkToast').hidden=false;return}
+  if(v===null){kwSesUyar();return}
   const u=new SpeechSynthesisUtterance(kwYalin(w)||w);
   u.lang=v?v.lang:KW_DIL.find(x=>x[0]===KWC.d)[2];if(v)u.voice=v;u.rate=.9;
   speechSynthesis.cancel();speechSynthesis.speak(u);
@@ -179,7 +189,7 @@ $('kwYeni').innerHTML=KW_YENI.map(n=>`<option value="${n}">${n} kelime</option>`
 function kwRenderAna(){
   const y=kwLoaded(),d=KWC.d;
   $('kwBos').hidden=!!d&&y;$('kwDolu').hidden=!d||!y;$('kwAdd').hidden=!d||!y||location.hash!=='#kelime';
-  $('kwBosT').textContent=y?'Hangi dilde kelime çalışmak istiyorsun? Sonradan değiştirebilir, birden çok dil çalışabilirsin.':'Yükleniyor…';$('kwDilB').hidden=!y;
+  $('kwBosT').textContent=y?'Hangi dilde kelime çalışmak istiyorsun? Sonradan değiştirebilir, birden çok dil çalışabilirsin.':yukYazi();$('kwDilB').hidden=!y;
   if(!d||!y)return;
   $('kwDil').value=d;$('kwYeni').value=kwYeniHak();
   const l=kwHepsi(),b=kwBugun(l),n=Math.min(b.yeni.length,b.hak),dr=kwDurumlar();
@@ -209,7 +219,7 @@ function kwRenderKonu(){
   if(!kwK)try{kwK=sessionStorage.getItem('y-kw')||null}catch(e){/* kapalı */}
   if(!kwKonuAd(kwK))kwK='ben';
   const y=kwLoaded()&&!!KWC.d,ben=kwK==='ben';
-  $('kwKK').hidden=!y;$('kwKY').hidden=y;if(!y){$('kwKY').textContent=kwLoaded()?'Önce bir dil seç.':'Yükleniyor…';return}
+  $('kwKK').hidden=!y;$('kwKY').hidden=y;if(!y){$('kwKY').textContent=kwLoaded()?'Önce bir dil seç.':yukYazi();return}
   const c=kwKonu(kwK),dr=kwDurumlar(),q=ben?kwSade($('kwQ').value,true):'',l=q?c.filter(x=>kwSade(x.w+' '+x.m,true).includes(q)):c;
   $('kwKT').textContent=kwKonuAd(kwK);
   $('kwKGo').hidden=!c.length;$('kwKGo').textContent=ben?'Kelimelerimi çalış':'Bu konuyu çalış';$('kwKHep').hidden=ben||!c.some(x=>!dr[x.id]);$('kwQW').hidden=!ben||c.length<10&&!$('kwQ').value;
@@ -361,7 +371,7 @@ $('kwC').addEventListener('submit',e=>{
 /* ---------- Kendi kelimen ---------- */
 $('kwFA').innerHTML=KW_ART.de.map(a=>`<button type="button" class="ghost" data-kwa="${a}">${a}</button>`).join('');
 function kwFormAc(){
-  const y=kwLoaded()&&!!KWC.d;$('kwFF').hidden=!y;$('kwFY').hidden=y;if(!y){$('kwFY').textContent=kwLoaded()?'Önce bir dil seç.':'Yükleniyor…';return}
+  const y=kwLoaded()&&!!KWC.d;$('kwFF').hidden=!y;$('kwFY').hidden=y;if(!y){$('kwFY').textContent=kwLoaded()?'Önce bir dil seç.':yukYazi();return}
   const x=kwF&&kwVeri().k[kwF]||null;if(!x)kwF=null;
   $('kwFT').textContent=x?'Kelimeyi düzenle':'Yeni kelime';$('kwFE').textContent='';
   $('kwFWL').textContent=kwDilAd()+' kelime';$('kwFW').lang=KWC.d;$('kwFW').value=x?x.w:'';$('kwFM').value=x?x.m:'';$('kwFO').value=x&&x.o||'';
@@ -412,7 +422,7 @@ function kwRender(){
   /* Süren çalışma dışarıdan gelen veriyle yeniden çizilmez; veri yeni yüklendiyse başlar */
   else if(h==='kwcalis'&&!kwO){
     if(kwLoaded()&&KWC.d)kwBasla();
-    else{$('kwPrW').hidden=true;$('kwC').innerHTML='<p class="mute">'+(kwLoaded()?'Önce bir dil seç.':'Yükleniyor…')+'</p>'}
+    else{$('kwPrW').hidden=true;$('kwC').innerHTML='<p class="mute">'+(kwLoaded()?'Önce bir dil seç.':yukYazi())+'</p>'}
   }
 }
 window.addEventListener('hashchange',()=>{if(location.hash!=='#kwcalis'&&kwO){kwO=null;kwYaz();if(kwSesVar)speechSynthesis.cancel()}});

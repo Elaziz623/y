@@ -156,7 +156,19 @@ $('hTodayL').addEventListener('click',e=>{
 });
 /* Kaydet/uygula sonrası dönüş: geldiğimiz ekran hedeflerden biriyse geri gidilir (telefonun geri tuşu formu yeniden açmasın),
    değilse form adresi geçmişte hedefle değiştirilir. */
+/* Kaydet'e çift dokununca iki kayıt oluşmasın ve iki ekran geri gidilmesin: ekran değişene kadar dokunuş yok sayılır.
+   Ekran hızlı değiştiyse ikinci dokunuş yeni ekranda aynı noktaya gelir ve oradaki satırı açardı: kısa süre o nokta da yok sayılır. */
+let navBitti=0,navTik=null,navCift=null;
+const navBittiSil=()=>{clearTimeout(navBitti);navBitti=0};
+window.addEventListener('hashchange',()=>{if(!navBitti)return;navBittiSil();navCift=navTik;setTimeout(()=>{navCift=null},400)});
+for(const tur of ['click','submit'])window.addEventListener(tur,e=>{
+  const p=tur==='click'&&e.detail?[e.clientX,e.clientY]:null;
+  if(navBitti||p&&navCift&&Math.hypot(p[0]-navCift[0],p[1]-navCift[1])<30){e.preventDefault();e.stopImmediatePropagation();return}
+  if(tur==='click'){navTik=p;navCift=null} /* arada başka yere dokunulduysa çift dokunma değildir */
+},true);
 function navDone(to,from){
+  if(navBitti)return;
+  if((location.hash.slice(1)||'ana')!==to)navBitti=setTimeout(navBittiSil,1000);
   /* navFrom geri dönüşten sonra bir üstteki ekranı gösterir; geçmiş okunabiliyorsa gerçekten altta ne olduğuna bakılır */
   const k=navKayit(),x=k&&navigation.entries()[k.index-1],alt=k?x&&navEkran(x):history.length>1&&navFrom;
   if((from||[to]).includes(alt))history.back();else location.replace('#'+to);
@@ -475,6 +487,9 @@ $('repForm').addEventListener('submit',async e=>{
   }catch(x){$('repMsg').textContent='Gönderilemedi. Birkaç dakika sonra tekrar dene.'}
   $('repGo').disabled=false;
 });
+
+/* Veri gelmeden ekranda duran yazı: internet yoksa boşuna beklenmesin */
+const yukYazi=()=>navigator.onLine?'Yükleniyor…':'İnternet yok. Kayıtların bağlantı gelince görünür.';
 
 /* ---------- Geri al çubuğu: silme işlemlerinden sonra birkaç saniye görünür ---------- */
 let undoFn=null,undoTimer=null;
