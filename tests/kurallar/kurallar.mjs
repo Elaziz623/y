@@ -169,6 +169,36 @@ await t('bölümde 500 not sınırı aşılamaz', assertFails(setDoc(doc(A, 'use
 await t('notlarda yanlış bölüm adı yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/notlar/bolum/0'), ntAy)));
 await t('21. not bölümü yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/notlar/bolum/21'), ntAy)));
 await t('notlarda başka alt koleksiyon yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/notlar/x/1'), { x: 1 })));
+const kw = { v: 1, t: 1, cfg: '{}', s: { '2026-12-25': 12 } }, kwD = { t: 1, k: { a: '{"w":"der Hund","m":"köpek"}' }, i: { a: '[1,"2026-12-26"]' } };
+await t('kelime ana belgesi yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime'), kw)));
+await t('kelime gün sayısı merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime'), { t: 2, s: { '2026-12-25': deleteField() } }, { merge: true })));
+await t('kelime dil belgesi yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), kwD, { merge: true })));
+await t('kelime merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), { t: 2, k: { a: deleteField() }, i: { a: deleteField() } }, { merge: true })));
+await t('kelime dillerini okur', assertSucceeds(getDocs(collection(A, 'users/a/apps/kelime/dil'))));
+await t('misafir kelime ana belgesi yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/kelime'), kw)));
+await t('misafir kelime yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/kelime/dil/en'), kwD)));
+await t('doğrulanmamış kelime ana belgesi yazamaz', assertFails(setDoc(doc(U, 'users/u/apps/kelime'), kw)));
+await t('doğrulanmamış kelime yazamaz', assertFails(setDoc(doc(U, 'users/u/apps/kelime/dil/de'), kwD)));
+await t('başkasının kelime ana belgesine yazamaz', assertFails(setDoc(doc(B, 'users/a/apps/kelime'), kw)));
+await t('başkasına kelime yazamaz', assertFails(setDoc(doc(B, 'users/a/apps/kelime/dil/de'), kwD)));
+await t('başkasının kelime ana belgesini okuyamaz', assertFails(getDoc(doc(B, 'users/a/apps/kelime'))));
+await t('başkasının kelimelerini okuyamaz', assertFails(getDoc(doc(B, 'users/a/apps/kelime/dil/de'))));
+await t('başkasının dillerini listeleyemez', assertFails(getDocs(collection(B, 'users/a/apps/kelime/dil'))));
+await t('girişsiz kelime okuyamaz', assertFails(getDoc(doc(N, 'users/a/apps/kelime/dil/de'))));
+await t('kelime ana belgesinde bilinmeyen alan olmaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { ...kw, x: 1 })));
+await t('kelime dilinde bilinmeyen alan olmaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), { ...kwD, x: 1 })));
+await t('kelime ayarı metin olmalı', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, cfg: {} })));
+await t('20000 karakterden uzun kelime ayarı olmaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, cfg: 'x'.repeat(20001) })));
+await t('kelime gün sayıları liste olamaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, s: [] })));
+await t('en fazla 800 kelime günü', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, s: btCok(800) })));
+await t('800 kelime günü sınırı aşılamaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, s: btCok(801) })));
+for (const [k, en] of [['k', 1500], ['i', 5000]]) {
+  await t(`kelime dilinde ${k} liste olamaz`, assertFails(setDoc(doc(A, 'users/a/apps/kelime/dil/it'), { t: 1, [k]: [] })));
+  await t(`kelime dilinde ${k} en fazla ${en}`, assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/it'), { t: 1, [k]: btCok(en) })));
+  await t(`kelime dilinde ${k} ${en} sınırı aşılamaz`, assertFails(setDoc(doc(A, 'users/a/apps/kelime/dil/it'), { t: 1, [k]: btCok(en + 1) })));
+}
+await t('listede olmayan dil yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime/dil/xx'), kwD)));
+await t('kelimede başka alt koleksiyon yazılamaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime/x/de'), { x: 1 })));
 const now = Date.now(), rep = c => ({ uid: 'a', email: 'a@x.com', text: 'merhaba', version: '1.13.1', view: 'bugun', ua: 'x', screen: '390x844', created: c });
 const rid = c => 'a_' + Math.floor(c / 600000);
 await t('bildirim yazılır', assertSucceeds(setDoc(doc(A, 'reports/' + rid(now)), rep(now))));
