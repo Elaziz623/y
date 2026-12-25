@@ -37,11 +37,15 @@ const SUBS=[];
 const subOf=h=>SUBS.find(s=>s.views.includes(h));
 const subsStop=()=>{for(const s of SUBS)if(s.stop)s.stop()};
 let user=null,ready=false;
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);temaCubuk()}
+function show(id){
+  const degisti=!$(id).classList.contains('on');
+  for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
+  temaCubuk();return degisti;
+}
 /* Telefonun durum çubuğu açık ekranın başlık bandıyla aynı renkte olsun */
 function temaCubuk(){
   const b=document.querySelector('.screen.on>header,.screen.on>.hd,.screen.on .htop');
-  document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:'#6d28d9';
+  document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:$('splash').classList.contains('on')?'#7c3aed':'#6d28d9';
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',temaCubuk);
 let lastView='ana';
@@ -54,13 +58,68 @@ function route(){
   const sub=subOf(h);
   kulSay('e',sub||h==='hesap'?h:'ana');
   if(sub){
-    show(sub.screen);
+    const v=$('v-'+h),yeni=show(sub.screen)||!v.classList.contains('on');
     for(const id of sub.views)$('v-'+id).classList.toggle('on',id===h);
     sub.open(h);
-  }else if(h==='hesap'){show('s-hesap');kulRender()}
-  else{show('home');homeToday()}
-  window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
+    if(yeni)gecis(v);
+  }else if(h==='hesap'){const yeni=show('s-hesap');kulRender();if(yeni)gecis($('s-hesap'))}
+  else{const yeni=show('home');homeToday();if(yeni)gecis($('home'))}
+  const y=donusY;donusY=0;
+  window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));
 }
+/* ---------- Telefon uygulaması gibi gezinme ----------
+   Navigation API (Chrome 102+, Safari 26+) geçmişte nerede olduğumuzu söyler. Yoksa (eski telefon) bağlantılar eskisi gibi çalışır,
+   sadece geri dönüşte ekranın kaldığı yer hatırlanmaz ve geçiş yönsüz olur. */
+const navKayit=()=>window.navigation&&navigation.currentEntry||null;
+const navEkran=x=>x.sameDocument?new URL(x.url).hash.slice(1)||'ana':null; /* başka sayfa ya da önceki yüklenme: null */
+/* Kayıt nesnesi değil sırası ve anahtarı saklanır: replace ile değişen kaydın index'i -1 olur */
+const navAl=k=>k&&{i:k.index,key:k.key};
+let navSon=navAl(navKayit()),navYon=0,donusY=0,gecisVar=false;
+const navY=new Map(); /* geçmiş kaydı → ekranın kaldığı yer */
+window.addEventListener('hashchange',()=>{
+  const k=navKayit();gecisVar=true;navYon=0;donusY=0;
+  if(!k)return;
+  if(navSon){
+    navY.set(navSon.key,window.scrollY);
+    navYon=Math.sign(k.index-navSon.i);
+    if(navYon<0)donusY=navY.get(k.key)||0;
+  }
+  navSon=navAl(k);
+});
+/* Ekran geçişi: ileri giderken sağdan, geri dönerken soldan hafifçe kayar; sekmede sadece belirir. Açılışta yok. */
+function gecis(el){
+  if(!gecisVar||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  /* transform, içindeki sabit çubuğu (dinlenme sayacı) yerinden oynatır: o görünürken kaydırma */
+  const kay=el.querySelector('.restt:not([hidden])')?0:navYon*28;
+  el.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],{duration:180,easing:'ease-out'});
+}
+/* Geçmişte n. kayda dön; ekran h değilse o kaydı h ile değiştir. Dönüş bitene kadar yeni dokunuş yok sayılır (çift dokunma iki kez dönmesin). */
+let navBek=false;
+function navDon(n,h){
+  const x=navigation.entries()[n];
+  const bitti=()=>{window.removeEventListener('popstate',bitti);navBek=false;if((location.hash.slice(1)||'ana')!==h)location.replace('#'+h)};
+  const vazgec=()=>{window.removeEventListener('popstate',bitti);navBek=false};
+  navBek=true;window.addEventListener('popstate',bitti);
+  const r=navigation.traverseTo(x.key);r.committed.catch(vazgec);r.finished.catch(()=>{});
+}
+/* Geri tuşu telefon uygulamalarındaki gibi: ana menüye dönünce arkada ekran kalmaz (geri tuşu uygulamadan çıkar), az önceki
+   ekrana götüren bağlantı (ok, Vazgeç) geçmişe yenisini eklemez, sekmeler arasında gezmek geri tuşunda tek tek geri alınmaz. */
+document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest&&e.target.closest('a[href^="#"]'),k=navKayit();if(!a||!k)return;
+  if(navBek){e.preventDefault();return}
+  const h=a.getAttribute('href').slice(1),su=location.hash.slice(1)||'ana';
+  if(h===su||su==='ana')return;
+  /* n = dönülecek kayıt; inis: koşul sürdükçe en alttaki kayda iner */
+  const l=navigation.entries().map(navEkran),inis=ok=>{let i=k.index;while(i>0&&ok(l[i-1]))i--;return i};
+  let n=-1;
+  if(h==='ana'){n=l.lastIndexOf('ana',k.index);if(n<0)n=inis(x=>x!==null)}
+  else if(a.closest('nav')){const s=subOf(su);n=inis(x=>x!==null&&subOf(x)===s)}
+  else if(l[k.index-1]===h)n=k.index-1;
+  if(n<0)return;
+  e.preventDefault();
+  if(n===k.index)location.replace('#'+h);else navDon(n,h);
+});
 /* Önceki ekran (navFrom) route'tan önce güncellenir; böylece ekranlar open() içinde nereden gelindiğini bilir */
 let navFrom='';
 window.addEventListener('hashchange',e=>{try{navFrom=new URL(e.oldURL).hash.slice(1)}catch(x){navFrom=''}});
@@ -91,7 +150,11 @@ $('hTodayL').addEventListener('click',e=>{
 });
 /* Kaydet/uygula sonrası dönüş: geldiğimiz ekran hedeflerden biriyse geri gidilir (telefonun geri tuşu formu yeniden açmasın),
    değilse form adresi geçmişte hedefle değiştirilir. */
-function navDone(to,from){if((from||[to]).includes(navFrom)&&history.length>1)history.back();else location.replace('#'+to)}
+function navDone(to,from){
+  /* navFrom geri dönüşten sonra bir üstteki ekranı gösterir; geçmiş okunabiliyorsa gerçekten altta ne olduğuna bakılır */
+  const k=navKayit(),x=k&&navigation.entries()[k.index-1],alt=k?x&&navEkran(x):history.length>1&&navFrom;
+  if((from||[to]).includes(alt))history.back();else location.replace('#'+to);
+}
 
 /* ---------- Uygulamayı yükle ve paylaş ----------
    Android/Chrome: tarayıcı kurulabilir sayfada beforeinstallprompt verir; saklayıp düğmeye basınca tek dokunuşla kurulum açılır.
@@ -113,6 +176,8 @@ function instUI(){
   }
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instUI()});
+/* Kuruluyken bağlantı ve düğmeye uzun basınca tarayıcının menüsü ("yeni sekmede aç") çıkmasın; yazı kutuları ve dış bağlantılar hariç */
+document.addEventListener('contextmenu',e=>{if(isStandalone()&&e.target.closest&&e.target.closest('a[href^="#"],button,summary'))e.preventDefault()});
 window.addEventListener('appinstalled',()=>{instEvt=null;instDone=true;instUI()});
 for(const b of document.querySelectorAll('.instGo'))b.addEventListener('click',async()=>{
   const e=instEvt;if(!e)return;

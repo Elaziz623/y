@@ -28,6 +28,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `apps/butce/` | Y Bütçe: harcama, kategori, aylık sınır. Tutarlar kuruş (tam sayı); aylar ayrı belgede. takvim.js yardımcılarını kullanır. |
 | `apps/ders/` | Y Ders: haftalık program, devamsızlık, sınav notları ve ortalama. Tek belge; not sistemi varsayılmaz, kullanıcı seçer (1 en iyi olabilir). takvim.js yardımcılarını kullanır. |
 | `apps/aliskanlik/` | Y Alışkanlık: günlük alışkanlıklar, işaretleme, üst üste gün, ay görünümü. İşaretler ay belgelerinde. takvim.js yardımcılarını ve `drgun`/`drh` stillerini kullanır. |
+| `tanitim/` | `manifest.webmanifest`'in kurulum penceresi görüntüleri (örnek veriyle) ve simge kısayollarının resimleri. |
 | `sw.js` | Çevrimdışı önbellek. Dosya ekler/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
 | `firestore.rules` | Sadece bilinen yollara yazılabilir. Testler `tests/kurallar/` (`npm run test:kurallar`, Java). main'e girince köprü en geç 1 saatte yükler. |
 | `tests/` | Playwright testleri, sahte Firebase (`firebase-stub.js`). `eski-telefon.spec.js` sadece `eski-android` profilinde çalışır (360 px, Android 10 Chrome, 4 kat yavaş işlemci, yavaş ağ); ESLint de uygulama kodunu ES2020'yle ve eski Chrome'da olmayan işlevler (`.at()`, `replaceAll`…) olmadan tutar. `gorsel.spec.js` ekran görüntüsü karşılaştırması (sadece Docker; bulutta önce `sudo dockerd &`; imaj sürümü `@playwright/test` ile aynı olmalı). |

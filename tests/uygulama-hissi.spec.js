@@ -1,0 +1,171 @@
+// Y kuruluyken mağazadan inen bir uygulama gibi davranır: geri tuşu, kaldığı yer, geçiş, basılı tutma, kısayollar.
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('./fixtures');
+const { ornekVeri } = require('../scripts/ekran-tara');
+
+const SALI = new Date(2026, 11, 22, 19, 0, 0);
+const hash = page => new URL(page.url()).hash;
+const sira = page => page.evaluate(() => navigation.currentEntry.index);
+test.use({ contextOptions: { reducedMotion: 'no-preference' }, viewport: { width: 360, height: 700 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, docs: ornekVeri(SALI) } });
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(SALI); });
+test.afterEach(async ({ page }) => { expect(page.errors).toEqual([]); });
+
+test('sekmeler geri tuşunda tek tek geri alınmaz, ok ana menüye geri döner', async ({ page }) => {
+  await page.goto('/#ana');
+  const ilk = await sira(page);
+  await page.click('#apps a[href="#bugun"]');
+  await expect(page.locator('#v-bugun')).toBeVisible();
+  for (const v of ['kilo', 'menu', 'plan']) {
+    await page.click(`#cut nav a[data-v="${v}"]`);
+    await expect(page.locator('#v-' + v)).toBeVisible();
+  }
+  expect(await sira(page)).toBe(ilk + 1);
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+
+  // Ayrıntıdan da ana menü okuyla dönünce arkada ekran kalmaz
+  await page.click('#apps a[href="#butce"]');
+  await page.click('#btGear');
+  await expect(page.locator('#v-btayar')).toBeVisible();
+  await page.evaluate(() => { const a = document.createElement('a'); a.href = '#ana'; a.id = 'ok'; a.textContent = 'ok'; document.querySelector('#bt header').append(a); });
+  await page.click('#ok');
+  await expect(page.locator('#home')).toBeVisible();
+  expect(await sira(page)).toBe(ilk);
+});
+
+test('kısayoldan açılınca ok ana menüyü açar, geçmişe ekran eklemez', async ({ page }) => {
+  await page.goto('/#takvim');
+  const ilk = await sira(page);
+  await page.click('#tkBack');
+  await expect(page.locator('#home')).toBeVisible();
+  expect(hash(page)).toBe('#ana');
+  expect(await sira(page)).toBe(ilk);
+});
+
+test('kısayoldan açılıp gezince de ana menünün altında ekran kalmaz', async ({ page }) => {
+  await page.goto('/#bugun');
+  const ilk = await sira(page);
+  await page.click('#cut header a[href="#ayarlar"]');
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  await page.click('#cut header a[href="#ana"]');
+  await expect(page.locator('#home')).toBeVisible();
+  expect(hash(page)).toBe('#ana');
+  expect(await sira(page)).toBe(ilk);
+});
+
+test('ayrıntı ekranından sekmeye geçince de geçmişte tek sekme kalır', async ({ page }) => {
+  await page.goto('/#ana');
+  const ilk = await sira(page);
+  await page.click('#apps a[href="#bugun"]');
+  await page.click('#cut nav a[data-v="plan"]');
+  await page.click('#cut header a[href="#ayarlar"]');
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  await page.click('#cut nav a[data-v="menu"]');
+  await expect(page.locator('#v-menu')).toBeVisible();
+  await expect(page.locator('#v-plan')).toBeHidden();
+  expect(await sira(page)).toBe(ilk + 1);
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+});
+
+test('Vazgeç\'e çift dokununca iki ekran geri gitmez', async ({ page }) => {
+  await page.goto('/#ana');
+  await page.click('#apps a[href="#butce"]');
+  await page.evaluate(() => { location.hash = '#btayar'; });
+  await expect(page.locator('#v-btayar')).toBeVisible();
+  await page.evaluate(() => { const a = document.querySelector('#v-btayar a[href="#butce"]'); a.click(); a.click(); });
+  await expect(page.locator('#v-butce')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(hash(page)).toBe('#butce');
+});
+
+test('kaydedince hedef ekranı açılır, geri dönüşten sonra bile alttaki başka ekran değil', async ({ page }) => {
+  await page.goto('/#ana');
+  for (const h of ['menu', 'hedef', 'ayarlar']) {
+    await page.evaluate(x => { location.hash = '#' + x; }, h);
+    await expect(page.locator('#v-' + h)).toBeVisible();
+  }
+  await page.goBack();
+  await expect(page.locator('#v-hedef')).toBeVisible();
+  await page.evaluate(() => navDone('ayarlar'));
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  // Altta gerçekten o ekran varsa geri gidilir
+  const n = await sira(page);
+  await page.evaluate(() => { location.hash = '#hedef'; });
+  await expect(page.locator('#v-hedef')).toBeVisible();
+  await page.evaluate(() => navDone('ayarlar'));
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  expect(await sira(page)).toBe(n);
+});
+
+test('Vazgeç bir önceki ekrana döner; ekran kaldığı yerden açılır, yeni açılan ekran baştan', async ({ page }) => {
+  await page.goto('/#ana');
+  await page.click('#apps a[href="#bugun"]');
+  await page.click('#cut nav a[data-v="plan"]');
+  await expect(page.locator('#v-plan')).toBeVisible();
+  // Ekran açılırken bir kare sonra başa alınır; ondan sonra kaydır
+  await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await page.evaluate(() => window.scrollTo(0, 300));
+  const y = await page.evaluate(() => scrollY);
+  expect(y).toBeGreaterThan(100);
+  await page.evaluate(() => { location.hash = '#ayarlar'; });
+  await expect(page.locator('#v-ayarlar')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page.locator('#v-plan')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+});
+
+test('Navigation API yoksa (eski telefon) bağlantılar yine çalışır', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'navigation', { value: undefined }));
+  await page.goto('/#ana');
+  await page.click('#apps a[href="#bugun"]');
+  await page.click('#cut nav a[data-v="kilo"]');
+  await expect(page.locator('#v-kilo')).toBeVisible();
+  await page.click('#cut header a[href="#ana"]');
+  await expect(page.locator('#home')).toBeVisible();
+});
+
+test('geçiş: ileri ve geri kayar, sekmede kaymaz, azaltılmış harekette hiç yok', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__g = [];
+    const a = Element.prototype.animate;
+    Element.prototype.animate = function (k, o) { window.__g.push([this.id, k[0].transform || '']); return a.call(this, k, o); };
+  });
+  await page.goto('/#ana');
+  await expect(page.locator('#home')).toBeVisible();
+  expect(await page.evaluate(() => window.__g)).toEqual([]);
+  await page.click('#apps a[href="#bugun"]');
+  await page.click('#cut nav a[data-v="kilo"]');
+  await expect(page.locator('#v-kilo')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  expect(await page.evaluate(() => window.__g)).toEqual([['v-bugun', 'translateX(28px)'], ['v-kilo', ''], ['home', 'translateX(-28px)']]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.click('#apps a[href="#takvim"]');
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => window.__g.length)).toBe(3);
+});
+
+test('uzun basma menüsü sadece kuruluyken ve sadece uygulama düğmelerinde kapalı', async ({ page }) => {
+  await page.goto('/#ana');
+  const kapali = sel => page.evaluate(s => !document.querySelector(s).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })), sel);
+  expect(await kapali('#apps a')).toBe(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  expect(await kapali('#apps a')).toBe(true);
+  expect(await kapali('#aMail')).toBe(false);
+});
+
+test('manifest: kısayollar bilinen ekranlara gider, görüntü ve simge dosyaları doğru boyda', async ({ page }) => {
+  const kok = path.join(__dirname, '..'), m = JSON.parse(fs.readFileSync(path.join(kok, 'manifest.webmanifest'), 'utf8'));
+  await page.goto('/#ana');
+  for (const k of m.shortcuts) expect(await page.evaluate(h => !!subOf(h), k.url.split('#')[1]), k.url).toBe(true);
+  for (const g of [...m.screenshots, ...m.shortcuts.flatMap(k => k.icons)]) {
+    const boy = await page.evaluate(async s => { const i = new Image(); i.src = s; await i.decode(); return i.naturalWidth + 'x' + i.naturalHeight; }, '/' + g.src);
+    expect(boy, g.src).toBe(g.sizes);
+  }
+  // Açılış ekranı telefonunkiyle aynı renk
+  const css = fs.readFileSync(path.join(kok, 'css/app.css'), 'utf8');
+  expect(css).toMatch(new RegExp(`#splash\\{[^}]*background:${m.background_color}`));
+});

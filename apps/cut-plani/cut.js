@@ -393,7 +393,7 @@ $('exList').addEventListener('click',e=>{
   const i=+b.querySelector('[data-exk]').dataset.exk;exDok=true;if(!exKis.delete(i))exKis.add(i);renderWorkout();
 });
 $('exList').addEventListener('focusin',e=>{if(e.target.closest('input'))exDok=true});
-window.addEventListener('hashchange',()=>{if(location.hash==='#bugun'&&exDok){exDok=false;renderWorkout()}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#bugun'&&exDok&&navYon>=0){exDok=false;renderWorkout()}});
 /* Kartın "⋯" düğmesi: Değiştir / Not / Dinlenme satırını açar; kapanınca açık kalan paneller de kapanır. */
 $('exList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-op]');if(!b)return;
