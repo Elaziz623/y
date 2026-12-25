@@ -25,10 +25,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('focus',checkDay);
 setInterval(checkDay,60000);
 window.addEventListener('online',stNow);window.addEventListener('offline',stNow);
+/* Yeni sürüm arkadan indi (sw.js haber): Hesap'ta "Yenile" çıkar. Kendiliğinden yenilenmez (yarım kalmış iş kaybolmasın); sonraki açılışta zaten gelir. */
+$('yeniVer').addEventListener('click',()=>location.reload());
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
   /* Bildirime dokunulunca service worker hangi ekrana gidileceğini söyler; sadece bilinen ekranlara gidilir */
-  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m&&m.y==='hash'&&typeof m.hash==='string'&&subOf(m.hash))location.hash=m.hash});
+  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;
+    if(m&&m.y==='surum'&&typeof m.surum==='string')$('yeniVer').hidden=m.surum===APP_VERSION;
+    if(m&&m.y==='hash'&&typeof m.hash==='string'&&subOf(m.hash))location.hash=m.hash
+  });
 }
 /* Tarayıcının #adres ile sayfayı ortadan açmasını engelle: ekranlar her zaman en üstten başlar */
 if('scrollRestoration' in history)history.scrollRestoration='manual';

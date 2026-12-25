@@ -29,7 +29,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `apps/ders/` | Y Ders: haftalık program, devamsızlık, sınav notları ve ortalama. Tek belge; not sistemi varsayılmaz, kullanıcı seçer (1 en iyi olabilir). takvim.js yardımcılarını kullanır. |
 | `apps/aliskanlik/` | Y Alışkanlık: günlük alışkanlıklar, işaretleme, üst üste gün, ay görünümü. İşaretler ay belgelerinde. takvim.js yardımcılarını ve `drgun`/`drh` stillerini kullanır. |
 | `tanitim/` | `manifest.webmanifest`'in kurulum penceresi görüntüleri (örnek veriyle) ve simge kısayollarının resimleri. |
-| `sw.js` | Çevrimdışı önbellek. Dosya ekler/çıkarırsan `SHELL` listesini ve `C` sürümünü güncelle. |
+| `sw.js` | Uygulama telefondaki kopyadan açılır, yeni sürüm arkadan iner ve sonraki açılışta gelir (`docs/otomasyon.md`). Dosya ekler/çıkarırsan `SHELL` listesini güncelle. |
 | `firestore.rules` | Sadece bilinen yollara yazılabilir. Testler `tests/kurallar/` (`npm run test:kurallar`, Java). main'e girince köprü en geç 1 saatte yükler. |
 | `tests/` | Playwright testleri, sahte Firebase (`firebase-stub.js`). `eski-telefon.spec.js` sadece `eski-android` profilinde çalışır (360 px, Android 10 Chrome, 4 kat yavaş işlemci, yavaş ağ); ESLint de uygulama kodunu ES2020'yle ve eski Chrome'da olmayan işlevler (`.at()`, `replaceAll`…) olmadan tutar. `gorsel.spec.js` ekran görüntüsü karşılaştırması (sadece Docker; bulutta önce `sudo dockerd &`; imaj sürümü `@playwright/test` ile aynı olmalı). |
 | `eslint.config.js` | ESLint; ortak adları `index.html` sırasıyla toplar, tanımsız adı yakalar. |
@@ -39,7 +39,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 ## Yeni alt uygulama eklemek
 1. `apps/<ad>/<ad>.js` + `.css`. `js/core.js` `APPS`'e `{id, doc, name, desc, open, color, icon}` (alt koleksiyon varsa `subs`, `read`).
 2. `firestore.rules`'a yazma kuralı + `tests/kurallar/` testi (önce ayrı PR; yüklenmesi 1 saati bulur, bkz. Çalışma şekli 5).
-3. `index.html`'e (core ile main arası) ve `sw.js` `SHELL`'e ekle, `C`'yi artır.
+3. `index.html`'e (core ile main arası) ve `sw.js` `SHELL`'e ekle.
 4. Uygulamanın kendi rengi: `APPS` `color` ve kendi `.css`'inde `#ekran{--acc;--on;--soft;--hd}` (açık + koyu; örnek `apps/takvim/takvim.css`); başlık bandı için seçiciyi `css/app.css`'teki `#cut header,#tk header…` listesine ekle. Kendi `.screen`'i altında `#v-<ad>` görünümleri; `SUBS.push({screen, views, open(h), start(uid), stop(), day?, today?, bos?})`; `bos()` hiç kayıt yoksa true (ana menüdeki "Hoş geldin" kartı).
 5. Testleri `tests/` altına.
 
