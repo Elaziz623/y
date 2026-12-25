@@ -85,7 +85,7 @@ function ynPut(id,x){
 function ynGeri(id,x){if(!ynPut(id,x)&&ynRef){ynTasYaz(id,x);ynRender()}}
 /* Kaydedilemeyen not başka cihazda sonradan değiştiyse ikisi de kalsın: elde kalan ayrı not olur */
 function ynAyir(){
-  for(const [id,x] of Object.entries(ynTas))if(YN[id]&&ynSon(YN[id])>ynSon(x)){const y=tkNewId();ynTasYaz(y,x);ynTasYaz(id,null);if(ynId===id){ynId=y;ynOturum(y)}}
+  for(const [id,x] of Object.entries(ynTas))if(YN[id]&&ynSon(YN[id])>ynSon(x)){const y=tkNewId();ynTasYaz(y,x);ynTasYaz(id,null);if((ynId||ynOturumda())===id){if(ynId)ynId=y;ynOturum(y)}}
 }
 /* Kaydedilemeyen notu elde tut */
 function ynSakla(id,x){
@@ -253,9 +253,10 @@ function ynFormUI(){
 }
 /* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
 function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
+const ynOturumda=()=>{try{return sessionStorage.getItem('y-yn')}catch(e){return null}};
 function ynAc(){
   $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
-  if(!ynId)try{ynId=sessionStorage.getItem('y-yn')}catch(e){/* kapalı */}
+  if(!ynId)ynId=ynOturumda();
   if(!ynId||!YN[ynId]&&!ynTas[ynId])ynId=tkNewId();
   ynOturum(ynId);
   ynKirli=!!ynTas[ynId];ynDoldur(true);ynSt();

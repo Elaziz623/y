@@ -191,7 +191,7 @@ function drStop(){
   drUnsub=null;drRef=null;DR=drBos();drRaw=drBos();drCfg={};drCfgRaw=null;drPend=drLoaded=drFail=drErr=false;drG=null;drId=null;drSlot=[];drTaslak=null;drMenu='';drOId=drOTaslak=null;drOTum=drOEski=false;
   drSt();drRender();
 }
-for(const ad of ['online','offline'])window.addEventListener(ad,()=>{drSt();if(!drLoaded&&location.hash==='#ders')drRenderAna()});
+for(const ad of ['online','offline'])window.addEventListener(ad,()=>{drSt();$('drOY').textContent=yukYazi();if(!drLoaded&&location.hash==='#ders')drRenderAna()});
 
 /* ---------- Hesaplar ---------- */
 /* O günün dersleri, saat sırasıyla: [{id, x, s, yok}]; hepsi: iptal edilenler de (yok: iptal kayıtları) */

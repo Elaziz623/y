@@ -100,7 +100,7 @@ function alStop(){
   alUnsub=[];alRef=null;AL={};alHam={};alK={};alPend={main:false,ay:false};alMainOk=alAyOk=alAyBos=alMainOn=alFail=alErr=false;alG=alId=alAy=null;
   alSt();alRender();
 }
-for(const ad of ['online','offline'])window.addEventListener(ad,()=>{alSt();if(!alLoaded())alRender()});
+for(const ad of ['online','offline'])window.addEventListener(ad,()=>{alSt();$('alFY').textContent=yukYazi();if(!alLoaded())alRender()});
 
 /* ---------- Hesaplar ---------- */
 const alRenkOf=x=>TK_COL[x.c||0];

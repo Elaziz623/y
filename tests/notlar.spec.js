@@ -381,4 +381,17 @@ test.describe('telefon sayfayı yenilerse', () => {
     await page.click('#ynAdd');
     await expect(page.locator('#ynM')).toHaveValue('');
   });
+
+  test('kaydedilemeyen yazı varken not başka cihazda da değiştiyse yenileyince yine yazılan açılır', async ({ page }) => {
+    await page.goto('/#notlar');
+    await kart(page, 'Eski not').click();
+    await expect(page.locator('#ynM')).toHaveValue('Eski not');
+    await page.evaluate(ms => localStorage.setItem('y-tk-not-u-recep', JSON.stringify({ n1: { m: 'Benim yazdığım', t: ms - 5000, s: ms - 5000 } })), MS);
+    await page.addInitScript(([d, v]) => { window.__TEST__.docs[d] = { t: 2, n: { n1: v } }; }, [BOL + '1', JSON.stringify({ m: 'Öbür cihazdaki', t: MS - GUN, s: MS - 1000 })]);
+    await page.reload();
+    await expect(page.locator('#ynM')).toHaveValue('Benim yazdığım');
+    await page.click('#ynBack');
+    await expect(kart(page, 'Öbür cihazdaki')).toBeVisible();
+    await expect(kart(page, 'Benim yazdığım')).toBeVisible();
+  });
 });

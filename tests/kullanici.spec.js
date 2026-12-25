@@ -72,7 +72,11 @@ test('internetsiz ilk açılış: hiçbir ekran boş kalmaz, bağlantı gelince 
     await page.evaluate(x => { location.hash = x; }, h);
     await expect(page.locator('#v-' + h)).toContainText('İnternet yok.');
   }
+  // Form açıkken internet giderse yazı da değişir
   await page.evaluate(() => { location.hash = 'alform'; });
+  await expect(page.locator('#alFY')).toBeVisible();
+  await page.evaluate(() => { $('alFY').textContent = ''; window.dispatchEvent(new Event('offline')); });
+  await expect(page.locator('#alFY')).toContainText('İnternet yok.');
   await context.setOffline(false);
   await expect(page.locator('#alF')).toBeVisible();
 });
