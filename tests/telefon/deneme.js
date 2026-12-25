@@ -35,11 +35,14 @@ function simgeYeri() {
   return Buffer.concat(satir);
 }
 async function yaziyaDokun(url, yazi) {
-  kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
   let k = null;
-  for (let i = 0; i < 15 && !k; i++) {
-    await bekle(2000);
-    k = ekranDokumu().match(new RegExp(`text="[^"]*${yazi}[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+  for (let tur = 0; tur < 4 && !k; tur++) {
+    if (tur) kabuk('am force-stop ' + CHROME); // Chrome bazen sayfadaki yazıları döküme vermiyor: kapatıp yeniden aç
+    kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
+    for (let i = 0; i < 6 && !k; i++) {
+      await bekle(2000);
+      k = ekranDokumu().match(new RegExp(`text="[^"]*${yazi}[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+    }
   }
   if (!k) throw new Error(`"${yazi}" yazısı ekranda bulunamadı`);
   const [a, b, c, d] = k.slice(1).map(Number);
