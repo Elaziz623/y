@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.145.2 — 2026-12-25
+- Küçük ekranlı telefonlarda (320 px): ana menü iki sütun, antrenmanda 4 set yan yana, düğme yazıları ve renkler tek satır, takvimde bugünün işaretleri rakamın üstüne binmiyor
+
 ## 1.145.1 — 2026-12-25
 - Bütün uygulamalarda dokunduğun satır aynı şekilde tepki veriyor; boş ekranlarda uygulamanın simgesi var; kapalı başlıklar aynı boyda
 
