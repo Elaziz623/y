@@ -3,6 +3,12 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.147.2 — 2026-12-25
+- Kaydet'e iki kez üst üste dokununca aynı etkinlik iki kez eklenmiyor ve bir ekran fazla geri gidilmiyor
+- Y Notlar: not açıkken başka uygulamaya geçip dönünce boş sayfa yerine aynı not açılıyor
+- Y Kelime: "ses yok" uyarısı kendiliğinden kapanıyor, diğer ekranların düğmelerini örtmüyor
+- İnternet yokken ilk kez açılan ekranlarda boş sayfa ya da "Yükleniyor…" yerine internetin olmadığı yazıyor
+
 ## 1.147.1 — 2026-12-25
 - Yazılara dokununca alttan Google araması açılmıyor. Yazı kutularında ve not okurken seçip kopyalama eskisi gibi.
 
