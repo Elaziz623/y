@@ -12,6 +12,8 @@ module.exports = defineConfig({
     serviceWorkers: 'block',
     locale: 'tr-TR',
     timezoneId: 'Europe/Sarajevo',
+    // Ekran geçişi sürerken taşma/karşıtlık ölçülmesin; geçişin kendisi tests/uygulama-hissi.spec.js'te
+    contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure'
   },
   // Ekran görüntüsü karşılaştırma (tests/gorsel.spec.js): örnekler işletim sisteminden bağımsız tek klasörde;

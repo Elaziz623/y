@@ -7,7 +7,7 @@ const { ornekVeri } = require('../scripts/ekran-tara');
 const SALI = new Date(2026, 11, 22, 19, 0, 0);
 const hash = page => new URL(page.url()).hash;
 const sira = page => page.evaluate(() => navigation.currentEntry.index);
-test.use({ viewport: { width: 360, height: 700 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, docs: ornekVeri(SALI) } });
+test.use({ contextOptions: { reducedMotion: 'no-preference' }, viewport: { width: 360, height: 700 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, docs: ornekVeri(SALI) } });
 test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(SALI); });
 test.afterEach(async ({ page }) => { expect(page.errors).toEqual([]); });
 
