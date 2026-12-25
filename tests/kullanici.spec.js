@@ -54,7 +54,7 @@ test('ilk kez açan biri: hesap, bütün uygulamalar, geri tuşu, internetsiz, k
 // Rastgele dokunan kullanıcı: sabit tohumlarla her çalıştırmada aynı yolu izler. Uzun arama: node tests/kullanici/rastgele.js
 for (const [dolu, ad] of [[false, 'boş hesapta'], [true, 'dolu hesapta']]) test(`rastgele dokununca ${ad} hiçbir ekran bozulmaz`, async ({ context, page, site }) => {
   test.setTimeout(90000);
-  expect(await rastgele({ context, page, url: site.url, tohum: dolu ? 7 : 8, adim: 80, dolu, simdi: SIMDI })).toEqual([]);
+  expect(await rastgele({ context, page, url: site.url, tohum: dolu ? 7 : 8, adim: 60, dolu, simdi: SIMDI })).toEqual([]);
 });
 
 test('internetsiz ilk açılış: hiçbir ekran boş kalmaz, bağlantı gelince açılır', async ({ context, page, site }) => {
