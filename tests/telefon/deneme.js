@@ -75,7 +75,7 @@ const hataFoto = () => { const f = path.join(CIKTI, 'hata.png'); if (!fs.existsS
 
 async function main() {
   fs.mkdirSync(CIKTI, { recursive: true });
-  const site = await baslat(PORT), hata = [];
+  const site = await baslat(PORT, { saklar: true }), hata = [];
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
   kabuk('settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; am set-debug-app --persistent ' + CHROME);
   const [cihaz] = await _android.devices();
@@ -134,7 +134,7 @@ async function main() {
   const kontrol = await yaziyaDokun(site.url + 'tests/telefon/kontrol.html', 'Sarajevo');
   foto('arama kontrol sayfası');
   if (kontrol.once.equals(kontrol.sonra)) throw new Error('Kontrol sayfasında Google araması çıkmadı: denetim çalışmıyor');
-  const eskiSite = await baslat(PORT + 1, { secilebilir: true });
+  const eskiSite = await baslat(PORT + 1, { secilebilir: true, saklar: true });
   adb('reverse', `tcp:${PORT + 1}`, `tcp:${PORT + 1}`);
   for (const [ad, url, yazi, acilmali] of [
     ['yazıları seçilebilir Y, Hesap e-postası', eskiSite.url + HESAP, POSTA, true],
@@ -187,7 +187,8 @@ async function main() {
     // Ana ekrana dön, telefon uygulamayı kapatsın, simgeden yeniden aç
     kapatAc: async () => {
       kabuk('input keyevent KEYCODE_HOME');
-      await bekle(10000); // Chrome localStorage'ı (sahte Firebase orada) telefona birkaç saniyede bir yazar
+      await bekle(2000);
+      console.log('  arkada: ' + await t.page.evaluate(() => document.visibilityState).catch(String));
       t.page = await ac(site.url);
     },
     dokun: async sel => { const [x, y] = await yer(sel); await noktaya(t.page, x, y); },
@@ -209,7 +210,7 @@ async function main() {
     }
   };
   // Yukarıdaki oturumu sil: deneme hesabı olmayan biri gibi başlasın
-  await t.page.evaluate(() => localStorage.clear());
+  site.depo = {};
   await t.page.reload();
   await olc(t.page);
 

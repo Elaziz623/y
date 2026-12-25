@@ -2,7 +2,8 @@
 <html lang="tr"><meta charset="utf-8"><title>Oturum</title>
 <!-- Sahte Firebase'de (tests/firebase-stub.js) giriş yapılmış gibi yapıp Hesap ekranını açar: tests/telefon/deneme.js -->
 <script>
-localStorage.setItem('__sahte-kayit','{}');
-localStorage.setItem('__sahte',JSON.stringify({hesaplar:[],user:{uid:'u-deneme',email:'deneme@test.com',emailVerified:true,isAnonymous:false}}));
+const koy=(k,v)=>{const x=new XMLHttpRequest();x.open('POST','/__sakla?'+k,false);x.send(v)};
+koy('__sahte-kayit','{}');
+koy('__sahte',JSON.stringify({hesaplar:[],user:{uid:'u-deneme',email:'deneme@test.com',emailVerified:true,isAnonymous:false}}));
 location.replace('../../#hesap');
 </script></html>
