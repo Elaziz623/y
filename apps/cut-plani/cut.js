@@ -65,7 +65,9 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
     }else if(plan){const n=nextW(dow);rows.push({k:'Antrenman',v:'Dinlenme günü'+(n?' · sonraki '+n.lbl:''),go:'bugun',on:()=>{sel=dow;renderWorkout()}})}
     const c=C(),f=typeof sums==='function'?sums(dayLog(t)):null;
     if(f)rows.push({k:'Beslenme',v:nk(Math.round(f.kcal))+' / '+nk(c.kcalHi)+' kcal · '+nk(Math.round(f.p))+' g protein',go:'menu',on:()=>{fDate=null;renderAll()}});
-    if(typeof SU_HEDEF==='function'){const ml=vnum(bodyOf(t).su)||0;rows.push({k:'Su',v:nf0(ml/1000)+' / '+nf0(SU_HEDEF()/1000)+' L',go:'menu',on:()=>{fDate=null;/* açık kalan ekleme paneli su kartını gizler */openPanel('');renderAll()}})}
+    if(typeof SU_HEDEF==='function'){const ml=vnum(bodyOf(t).su)||0;rows.push({k:'Su',v:nf0(ml/1000)+' / '+nf0(SU_HEDEF()/1000)+' L',go:'menu',on:()=>{fDate=null;/* açık kalan ekleme paneli su kartını gizler */openPanel('');renderAll();
+      /* Su kartı listenin altında: ekran açılınca oraya in (route başa kaydırdıktan sonra) */
+      window.addEventListener('hashchange',()=>requestAnimationFrame(()=>$('suCard').scrollIntoView({block:'center'})),{once:true})}})}
     const L=sortedW(),lw=L[L.length-1];
     if(lw)rows.push({k:'Kilo',v:lw.d===t?nf(lw.kg)+' kg · bugün':nf(lw.kg)+' kg · '+pretty(lw.d),go:'kilo'});
     else rows.push({k:'Kilo',v:'Henüz tartı yok',go:'kilo'});

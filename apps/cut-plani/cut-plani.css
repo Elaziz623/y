@@ -125,11 +125,12 @@
 .fsum .bar i.over,.fwb i.over{background:var(--bad)}
 .fsub{font-size:14px}
 .fadd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
-.fadd button{min-height:52px;border:1px solid transparent;box-shadow:var(--sh);border-radius:12px;background:var(--card);font-weight:600;font-size:14px;line-height:1.15;padding:4px}
+.fadd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fadd button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:1px solid transparent;box-shadow:var(--sh);border-radius:12px;background:var(--card);font-weight:600;font-size:13px;line-height:1.15;padding:4px 0}
 .fadd button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
-@media(max-width:360px){.fadd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.fadd{gap:4px}.fadd button{font-size:12px}}
 .fpan{margin-bottom:6px}.fpan>.btn,#manF>.btn{width:100%}
-#v-menu.pan :is(#suCard,#fWeekC,.cfgk){display:none}
+#v-menu.pan :is(#suCard,.cfgk){display:none}
 .foner{width:100%;margin:0 0 12px}
 .fikili{display:flex;gap:8px;margin:0 0 12px}.fikili .foner{flex:1;margin:0;min-width:0;padding-left:8px;padding-right:8px}
 .foner.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -394,7 +395,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .flist li.fgh .num{font-size:14px}
 .flist li.fgh h4{flex:1}
 .fgadd{min-height:36px;padding:0 10px;font-size:14px}
-.fedit #fO{flex:1;min-width:0}
+.fedit .fsel{flex:1 1 40%;min-width:0}.fedit [data-fq]{flex:1 1 100%}
 /* Vücut › geçmiş kartı: kapalı başlıklar (.acl, css/app.css) */
 #wGec .wl{margin:0}
 .wlb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

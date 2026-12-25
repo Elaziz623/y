@@ -36,6 +36,7 @@ test('panel açık kalmışken ana menüden "Su"ya dokununca su kartı görünü
   await page.evaluate(() => { location.hash = 'ana'; });
   await page.locator('#hTodayL .htr', { hasText: 'Su' }).first().click();
   await expect(page.locator('#suCard')).toBeVisible();
+  await expect(page.locator('#suPlus')).toBeInViewport();
 });
 
 test('"Elle gir" kutuları dar ekranda aynı hizada', async ({ page }) => {

@@ -268,10 +268,10 @@
     <a class="lk" id="fMacGo" href="#hedef" hidden>Yağ ve karbonhidrat hedefi ekle</a>
   </div>
   <div class="fadd" role="group" aria-label="Yemek ekle">
-    <button type="button" data-add="fav">Yemeklerim</button>
-    <button type="button" data-add="ai">Yapay zeka</button>
-    <button type="button" data-add="bar">Barkod</button>
-    <button type="button" data-add="man">Elle gir</button>
+    <button type="button" data-add="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20l-7-7a4.5 4.5 0 0 1 7-5.6A4.5 4.5 0 0 1 19 13z"/></svg>Yemeklerim</button>
+    <button type="button" data-add="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5v5M16 18h5"/></svg>Yapay zeka</button>
+    <button type="button" data-add="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M20 6v12"/></svg>Barkod</button>
+    <button type="button" data-add="man"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Elle gir</button>
   </div>
   <div class="fikili">
     <button class="ghost foner" type="button" id="fOner" aria-expanded="false">Bugün ne yesem?</button>
@@ -282,22 +282,21 @@
     <button class="ghost foner" type="button" id="fCopy" hidden></button>
     <div id="fRecW" hidden><div class="mute fsm fqh">Son yediklerin · dokun, eklensin</div><div class="fchips" id="fRecent"></div></div>
   </div>
+  <h3 class="sh" id="fListH">Yediklerin</h3>
+  <ul class="card flist" id="fList"></ul>
+  <p class="mute fsm" id="fHint" hidden>Porsiyonu ya da öğünü değiştirmek için kayda dokun.</p>
   <div class="card su" id="suCard">
     <div class="frow"><span>Su</span><b class="num" id="suN"></b></div>
     <div class="bar"><i id="suB"></i></div>
     <div class="surow"><button class="ghost" type="button" id="suMinus" aria-label="1 bardak çıkar">−</button><button class="btn" type="button" id="suPlus">+ 1 bardak</button><select id="suHedef" aria-label="Günlük su hedefi"></select></div>
     <p class="fsub mute" id="suW" hidden style="margin:8px 0 0"></p>
   </div>
-  <h3 class="sh" id="fListH">Yediklerin</h3>
-  <ul class="card flist" id="fList"></ul>
-  <p class="mute fsm" id="fHint" hidden>Porsiyonu ya da öğünü değiştirmek için kayda dokun.</p>
-  <div class="card" id="fWeekC" style="margin-top:14px">
-    <div class="vuh"><h3>Son 7 gün</h3><div class="seg sm" id="fWkM" role="group" aria-label="Grafikte gösterilen"><button type="button" data-fwm="k" class="on" aria-pressed="true">Kalori</button><button type="button" data-fwm="p" aria-pressed="false">Protein</button></div></div>
+  <div class="card aclk cfgk"><details class="acl" id="fWeekC"><summary><h3>Son 7 gün</h3><span class="mute" id="fWeekS"></span></summary><div class="aclb">
+    <div class="seg sm" id="fWkM" role="group" aria-label="Grafikte gösterilen"><button type="button" data-fwm="k" class="on" aria-pressed="true">Kalori</button><button type="button" data-fwm="p" aria-pressed="false">Protein</button></div>
     <div class="fweek" id="fWeek"></div>
-    <p class="mute" id="fWeekT" style="font-size:14px;margin:8px 0 0"></p>
+    <p class="mute fsm" id="fWeekT" style="margin:8px 0 0"></p>
     <p class="fsm" id="fStreak" hidden style="margin:6px 0 0;font-weight:600"></p>
-  </div>
-  <div class="card aclk cfgk"><details class="acl" id="fRulC"><summary><h3>Seçim kuralları</h3><span class="mute">Ne yiyeceğini seçerken kısa öneriler</span></summary><div class="aclb">
+  </div></details><details class="acl" id="fRulC"><summary><h3>Seçim kuralları</h3><span class="mute">Ne yiyeceğini seçerken kısa öneriler</span></summary><div class="aclb">
     <ul class="rules" id="fRules"></ul>
   </div></details></div>
 </section>
