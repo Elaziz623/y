@@ -394,7 +394,7 @@ function btOpenForm(){
   $('btFD').value=v.d||(ay===btDonOf(t)?t:ay<btDonOf(t)?btSon(ay):btIlk(ay));
   const ka=btKatAcik();btFKUI(btKatOf(v.k?v:{k:ka.some(k=>k[0]===btKat)?btKat:ka[0][0]})[0]);
   btTur(!!v.g);$('btFDel').hidden=!x&&!tk;$('btFDel').textContent=tk?'Tekrarı durdur':'Sil';$('btFGe').hidden=!tk;
-  btF0={gun:v.d?+v.d.slice(8):0,tek:!!(tk||x&&btTekOf(btEdit))};$('btFTek').checked=btF0.tek;
+  btF0={gun:v.d?+v.d.slice(8):0,tek:!!(tk||x&&btTekOf(btEdit))};$('btFTek').checked=btF0.tek;$('btFTN').hidden=btF0.tek; /* zaten tekrarlıyorsa açıklama gerekmez */
   if(!x&&!tk)setTimeout(()=>{if(location.hash==='#btform'&&!$('btForm').contains(document.activeElement))$('btFA').focus()},50);
 }
 /* Listeye dön ve geri al çubuğunu göster (çubuk adres değişince kapandığı için dönüşten sonra) */
