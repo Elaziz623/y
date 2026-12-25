@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.142.3 — 2026-12-25
+- Y Bütçe: kayıt formunda tutar ve gün yan yana; tekrarlayan kayıtta bütün düğmeler ekrana sığıyor
+
 ## 1.142.2 — 2026-12-25
 - Hesap: ekran kısaldı; "Şifreyi değiştir" ve "Çıkış yap" yan yana, "Uygulamayı yükle" listede bir satır
 - Paylaşma metni artık bütün uygulamaları anlatıyor
