@@ -72,6 +72,7 @@ async function main() {
   if (!cihaz) throw new Error('Bağlı telefon yok (adb devices)');
   console.log(`Telefon: ${cihaz.model()}, Android ${kabuk('getprop ro.build.version.release')}, Chrome ${kabuk(`dumpsys package ${CHROME} | grep -m1 versionName`).replace('versionName=', '')}`);
 
+  kabuk(`pm grant ${CHROME} android.permission.POST_NOTIFICATIONS`); // Chrome'un kendi bildirim sorusu araya girmesin
   await ilkAcilis();
   let no = 0, taban = null;
   const foto = ad => { fs.writeFileSync(path.join(CIKTI, `${String(++no).padStart(2, '0')}-${ad.replace(/[^\p{L}\d]+/gu, '-')}.png`), adb('exec-out', 'screencap', '-p')); };
