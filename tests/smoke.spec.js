@@ -36,7 +36,7 @@ test.describe('Dosyalar', () => {
     const shell = JSON.parse(sw.match(/const SHELL=(\[[^\]]*\])/)[1].replace(/'/g, '"')).map(s => s.replace(/^\.\//, ''));
     // Ekrana yüklenen her yerel dosya çevrimdışı önbellekte de olmalı
     const missing = local.filter(f => !shell.includes(f));
-    expect(missing, "sw.js SHELL listesine eklenmeli (ve C artırılmalı)").toEqual([]);
+    expect(missing, "sw.js SHELL listesine eklenmeli").toEqual([]);
     for (const f of shell) {
       const r = await request.get('/' + f);
       expect(r.status(), f + ' bulunamadı').toBe(200);
@@ -57,7 +57,7 @@ test.describe('Dosyalar', () => {
         w.addEventListener('statechange', () => w.state === 'activated' ? ok() : w.state === 'redundant' && no(new Error('service worker kurulamadı')));
       });
       const keys = await caches.keys();
-      const c = await caches.open(keys[0]);
+      const c = await caches.open(keys.find(k => k.startsWith('y-s-')));
       return (await c.keys()).map(r => new URL(r.url).pathname);
     });
     expect(cached).toEqual(expect.arrayContaining(['/index.html', '/js/core.js', '/js/main.js']));

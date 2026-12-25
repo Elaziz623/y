@@ -1,19 +1,23 @@
-const C='y-v22';
 const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/tema.js','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./apps/animsatici/animsatici.js','./apps/animsatici/animsatici.css','./apps/butce/butce.js','./apps/butce/butce.css','./apps/ders/ders.js','./apps/ders/ders.css','./apps/aliskanlik/aliskanlik.js','./apps/aliskanlik/aliskanlik.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
-/* Kendi dosyalarımız tarayıcının HTTP önbelleğine bakmadan sunucuya sorularak alınır (değişmediyse 304, hızlı).
-   GitHub Pages dosyaları 10 dk önbelleğe aldırdığı için, yeni sürüm çıktıktan hemen sonra eski index.html ile yeni
-   cut.js karışabiliyordu (olmayan öğeye erişip uygulama açılmıyordu). */
-const fresh=req=>fetch(req,{cache:'no-cache'});
-/* Uygulamanın kendi dosyaları (kabuk) telefondaki kopyadan (C) açılır: internet beklenmez, internetsiz de aynı hızda açılır.
-   Yeni sürüm her açılıştan sonra arkadan bütün olarak YENI'ye iner; bir sonraki açılışta, sayfa verilmeden önce C'ye geçirilir
-   (mağaza uygulamalarının güncellenmesi gibi). Açık sayfanın kopyasına hiç dokunulmaz, iki sürüm karışmaz. */
-const YENI='y-yeni',TAMAM='./tamam';
+/* Uygulamanın kendi dosyaları (SHELL) telefondaki kopyadan açılır: internet beklenmez, internetsiz de aynı hızda açılır.
+   Her sürüm kendi önbelleğinde bütün olarak durur (y-s-<zaman>) ve yazıldıktan sonra hiç değişmez. Yeni sürüm her açılıştan sonra
+   arkadan iner, bir sonraki açılışta kullanılır (mağaza uygulamalarının güncellenmesi gibi). Bir sayfanın bütün dosyaları açıldığı
+   setten gelir; eski index.html ile yeni betik karışmaz (karışınca olmayan öğeye erişilip uygulama açılmıyordu).
+   y-dis: Firebase ve yazı tipi dosyaları. y-ist: hangi açık sayfa hangi setten açıldı. */
+const SET='y-s-',DIS='y-dis',IST='y-ist',TAMAM='./tamam';
 const adres=u=>{const x=new URL(u,location.href);return x.origin+x.pathname};
 const KABUK=new Set(SHELL.map(adres));
 const YEREL=location.port==='4173'; /* geliştirme/test sunucusu: dosya saatleri birbirinden ayrı */
+/* GitHub Pages dosyaları 10 dk HTTP önbelleğine aldırır; sunucuya sorarak al (değişmediyse 304, hızlı) */
+const fresh=req=>fetch(req,{cache:'no-cache'});
+const al=(set,u)=>caches.match(u,{cacheName:set,ignoreSearch:true});
 const iz=r=>r&&(r.headers.get('etag')||r.headers.get('last-modified'));
-const surum=async r=>{const m=r&&(await r.clone().text()).match(/APP_VERSION='([^']+)'/);return m?m[1]:''};
-/* Kabuğu sunucudan indirir: [[adres, yanıt]…]. Eksik, yarım ya da iki sürümün karışığıysa hata verir. */
+/* İndirmesi bitmiş setler, en yeni başta. TAMAM en son yazılır: yoksa set yarım kalmıştır, kullanılmaz. */
+async function setler(){
+  const k=(await caches.keys()).filter(x=>x.startsWith(SET)).sort().reverse(),v=await Promise.all(k.map(x=>al(x,TAMAM)));
+  return k.filter((x,i)=>v[i]);
+}
+/* Kabuğu sunucudan indirir. Eksik, yarım ya da iki sürümün karışığıysa hata verir. */
 async function indir(){
   const l=await Promise.all(SHELL.map(async u=>{
     const r=await fresh(new Request(u));
@@ -30,36 +34,66 @@ async function indir(){
   return {l,dis:ref.filter(u=>u.startsWith('https://www.gstatic.com/firebasejs/'))};
 }
 /* Firebase dosyaları: telefonda olmayanlar iner ki yeni sürüm internetsiz de açılsın */
-const disIndir=(dis,c)=>Promise.all(dis.map(async u=>{if(!await caches.match(u))await c.put(u,await fetch(new Request(u,{mode:'no-cors'})))}));
+async function disIndir(dis){
+  const c=await caches.open(DIS);
+  await Promise.all(dis.map(async u=>{if(!await c.match(u))await c.put(u,await caches.match(u)||await fetch(new Request(u,{mode:'no-cors'})))}));
+}
+async function setYaz(l){
+  const son=(await caches.keys()).filter(x=>x.startsWith(SET)).map(x=>+x.slice(SET.length)),ad=SET+Math.max(Date.now(),...son.map(n=>n+1));
+  try{
+    const c=await caches.open(ad);
+    await Promise.all(l.map(([u,r])=>c.put(u,r)));
+    await c.put(TAMAM,new Response('1'));
+  }catch(x){await caches.delete(ad);throw x} /* ör. telefonda yer yok: eski set olduğu gibi kalır */
+}
+/* Açık sayfalara telefondaki en yeni sürümü söyler; sayfa kendi sürümüyle karşılaştırır (main.js) */
+async function haber(){
+  const [s]=await setler(),m=s&&(await (await al(s,'./js/core.js')).text()).match(/APP_VERSION='([^']+)'/);
+  if(m)for(const w of await self.clients.matchAll({type:'window',includeUncontrolled:true}))w.postMessage({y:'surum',surum:m[1]});
+}
+/* Son iki set kalır (biri hâlâ açık bir sayfanın olabilir); eskiler, 10 dakikadır yarım duranlar ve kapanmış sayfaların kayıtları silinir */
+async function temizle(){
+  const tam=await setler();
+  for(const x of await caches.keys())if(x.startsWith(SET)&&!tam.slice(0,2).includes(x)&&(tam.includes(x)||Date.now()-x.slice(SET.length)>600000))await caches.delete(x);
+  const c=await caches.open(IST);
+  for(const q of await c.keys())if(!await self.clients.get(new URL(q.url).searchParams.get('i')))await c.delete(q);
+}
 let tazeleniyor=null;
 async function tazele(){
   await new Promise(r=>setTimeout(r,3000)); /* açılan sayfa önce kendi verisini alsın */
-  const {l,dis}=await indir(),c=await caches.open(C);
-  let degisti=false;
-  for(const [u,r] of l){const o=await c.match(u);if(!o||!iz(r)||iz(o)!==iz(r))degisti=true}
-  if(!degisti)return;
-  await caches.delete(YENI);
-  const y=await caches.open(YENI);
-  await disIndir(dis,y);
-  await Promise.all(l.map(([u,r])=>y.put(u,r.clone())));
-  await y.put(TAMAM,new Response('1')); /* en son: bu yoksa yarım kalmıştır, kullanılmaz */
-  const js=l.find(([u])=>u==='./js/core.js')[1],yeni=await surum(js);
-  if(yeni!==await surum(await c.match('./js/core.js')))for(const w of await self.clients.matchAll({type:'window'}))w.postMessage({y:'surum',surum:yeni});
+  await temizle();
+  const {l,dis}=await indir(),[s]=await setler();
+  const eski=s?await Promise.all(l.map(([u])=>al(s,u))):[];
+  if(!s||l.some(([,r],i)=>!iz(r)||iz(eski[i])!==iz(r))){await disIndir(dis);await setYaz(l)}
+  await haber();
 }
-/* İnmiş yeni sürümü C'ye geçirir. Yarıda kesilirse TAMAM durduğu için sonraki açılışta baştan yapılır. */
-async function gecir(){
-  if(!await caches.has(YENI))return;
-  const y=await caches.open(YENI);if(!await y.match(TAMAM))return;
-  const c=await caches.open(C),t=adres(TAMAM);
-  await Promise.all((await y.keys()).filter(q=>q.url!==t).map(async q=>c.put(q,await y.match(q))));
-  await caches.delete(YENI);
+/* Sayfanın seti: açılışta en yenisi seçilir ve yazılır; service worker yenilense de aynı sayfa aynı setten devam eder */
+const istemci=new Map(),istU=id=>new URL('./ist?i='+encodeURIComponent(id),location.href).href;
+async function kabuktan(e){
+  let s;
+  if(e.request.mode==='navigate'){
+    [s]=await setler();
+    const id=e.resultingClientId;
+    if(s&&id){istemci.set(id,s);await caches.open(IST).then(c=>c.put(istU(id),new Response(s))).catch(()=>{})}
+  }else{
+    s=istemci.get(e.clientId);
+    if(!s&&e.clientId){const r=await caches.match(istU(e.clientId),{cacheName:IST});s=r&&await r.text()}
+    if(!s||!await caches.has(s))[s]=await setler();
+  }
+  return s&&await al(s,e.request)||fresh(e.request);
 }
-self.addEventListener('install',e=>{e.waitUntil(indir().then(async({l,dis})=>{
-  const c=await caches.open(C);await Promise.all(l.map(([u,r])=>c.put(u,r)));
-  await disIndir(dis,c).catch(()=>{});
-}));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-const cacheFirst=req=>caches.match(req).then(r=>r||fetch(req).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(req,cp));return res}));
+self.addEventListener('install',e=>{e.waitUntil(indir().then(async({l,dis})=>{await disIndir(dis).catch(()=>{});await setYaz(l)}));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  /* Eski düzenin önbelleği (y-v21 ve öncesi): Firebase ve yazı tipleri taşınır, kalanı silinir */
+  const d=await caches.open(DIS);
+  for(const x of await caches.keys())if(/^y-v\d+$/.test(x)){
+    try{const c=await caches.open(x);for(const q of await c.keys())if(new URL(q.url).origin!==location.origin&&!await d.match(q))await d.put(q,await c.match(q))}catch{/* yer yok: Firebase bir sonraki açılışta yeniden iner */}
+    await caches.delete(x);
+  }
+  await self.clients.claim();
+  await haber();
+})())});
+const cacheFirst=req=>caches.match(req).then(r=>r||fetch(req).then(res=>{const cp=res.clone();caches.open(DIS).then(c=>c.put(req,cp));return res}));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
@@ -67,16 +101,18 @@ self.addEventListener('fetch',e=>{
     /* PR önizlemeleri (/onizleme/pr-N/) bu uygulamanın parçası değil: önbelleğe alma, ağdan gelsin */
     if(u.pathname.includes('/onizleme/'))return;
     if(KABUK.has(adres(e.request.url))){
-      const nav=e.request.mode==='navigate';
-      e.respondWith((nav&&!tazeleniyor?gecir().catch(()=>{}):Promise.resolve()).then(()=>caches.open(C)).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fresh(e.request)));
-      if(nav&&!tazeleniyor){
-        tazeleniyor=tazele().catch(()=>{}).then(()=>{tazeleniyor=null});
+      e.respondWith(kabuktan(e));
+      if(e.request.mode==='navigate'){
+        if(!tazeleniyor)tazeleniyor=tazele().catch(()=>{}).then(()=>{tazeleniyor=null});
         e.waitUntil(tazeleniyor);
       }
       return;
     }
     /* Kabukta olmayan dosyalar (ör. kurulum görüntüleri) ağdan gelir; internet yoksa bilinmeyen sayfa adresi uygulamayı açar */
-    e.respondWith(fresh(e.request).catch(()=>e.request.mode==='navigate'?caches.match('./index.html').then(r=>r||Response.error()):Response.error()));
+    e.respondWith(fresh(e.request).catch(async()=>{
+      const [s]=e.request.mode==='navigate'?await setler():[];
+      return s&&await al(s,'./index.html')||Response.error();
+    }));
     return;
   }
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'||(u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'))){
