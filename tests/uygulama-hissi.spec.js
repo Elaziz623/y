@@ -177,7 +177,8 @@ test('hiçbir ekranda seçilebilir düz yazı yok (dokununca Google araması aç
   expect(ekranlar.length).toBeGreaterThan(20);
   for (const h of ekranlar) {
     await page.evaluate(x => { location.hash = '#' + x; }, h);
-    await page.waitForFunction(x => location.hash === '#' + x, h);
+    // Kayıt seçilmeden açılan form kendi listesine dönebilir; hangi ekran açıldıysa o ölçülür
+    await page.evaluate(() => new Promise(ok => setTimeout(() => requestAnimationFrame(ok), 60)));
     const secilen = await page.evaluate(() => [...document.querySelectorAll('body *')]
       .filter(e => e.getClientRects().length && !e.matches('input,textarea,option') && !e.closest('.yno') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && getComputedStyle(e).userSelect !== 'none')
       .map(e => e.id || e.className || e.tagName));
@@ -187,5 +188,5 @@ test('hiçbir ekranda seçilebilir düz yazı yok (dokununca Google araması aç
   await expect(page.locator('#accMail')).toHaveCSS('user-select', 'none');
   await page.locator('#accMail').dblclick();
   expect(await page.evaluate(() => String(getSelection()))).toBe('');
-  expect(await page.evaluate(() => ['#aMail', '#ynB', '#ynO'].map(s => getComputedStyle(document.querySelector(s)).userSelect))).toEqual(['text', 'text', 'text']);
+  expect(await page.evaluate(() => ['#aMail', '#ynB', '#ynO', '#shareMsg'].map(s => getComputedStyle(document.querySelector(s)).userSelect))).toEqual(['text', 'text', 'text', 'text']);
 });
