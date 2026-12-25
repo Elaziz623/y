@@ -30,7 +30,7 @@ const ARAMA = /contextual_search|overlay_panel|touch_to_search/i;
 const aramaPaneli = () => { const x = ekranDokumu(); return kimlikler(x).filter(k => ARAMA.test(k)); };
 
 // Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
-const ILK = /signin_fre_dismiss_button|fre_.*button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
+const ILK = /signin_fre_dismiss_button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
 async function ilkAcilis() {
   kabuk(`am start -n ${CHROME}/com.google.android.apps.chrome.Main`);
   for (let i = 0; i < 12; i++) {
@@ -42,6 +42,7 @@ async function ilkAcilis() {
     kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
   }
   console.log('  UYARI: Chrome ilk açılış ekranları geçilemedi');
+  console.log('JPG ' + adb('exec-out', 'screencap', '-j').toString('base64'));
 }
 
 async function main() {
