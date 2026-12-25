@@ -20,7 +20,7 @@
 .ynar .lk{min-height:40px;gap:6px}.ynar .lk+.lk{margin-left:auto}.ynar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Okuma görünümü: maddeler ve bağlantılar */
 .yno{min-height:42vh;font-size:16px;line-height:1.5;overflow-wrap:anywhere;cursor:text}
-.yno a{padding:6px 0;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.yno a{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;padding:6px 0;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .ynsa{white-space:pre-wrap;min-height:1.5em}
 .ynmd{display:flex;align-items:flex-start;min-height:44px;cursor:pointer}
 .ynmd span{flex:1;min-width:0;padding:10px 0;white-space:pre-wrap}

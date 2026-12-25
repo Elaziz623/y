@@ -121,33 +121,43 @@ const YN_MAD=/^(\s*)([☐☑]\uFE0F?|[-*] \[[ xX]\]) ?(.*)$/;
 const ynTamam=k=>/[☑xX]/.test(k);
 /* Bağlantı ya da telefon numarası (7+ rakam; hangisi olduğuna ynTel bakar) */
 const YN_BAG=/https?:\/\/\S+|www\.\S+|[+\d](?:[ /()-]{0,2}\d){6,}/gi;
-/* Aranabilir numara: + ya da 0 ile başlar, 9–15 rakam; IBAN, kart ve tarih numara sanılmasın */
-function ynTel(s,once,sonra){
-  if(!/^[+0]/.test(s)||/[\p{L}\d]/u.test(once+sonra))return '';
-  const t=s.replace(/^(\+[\d ]*)\(0\)/,'$1').replace(/[^+\d]/g,''),n=t.replace(/\D/g,'').length;
+/* Aranabilir numara: + ya da 0 ile başlar, 9–15 rakam; IBAN, tarih ve ikişer haneli sayı dizisi numara sanılmasın */
+function ynTel(s){
+  if(!/^[+0]/.test(s)||/\d{1,2}[/-]\d{2}[/-](19|20)\d{2}(?!\d)|^\d{2} \d{2} (19|20)\d{2} /.test(s)||/^\d{1,2}([ /()-]+\d{1,2})+$/.test(s))return '';
+  const t=s.replace(/^(\+[\d ]*)\(0(\d*)\)/,'$1$2').replace(/[^+\d]/g,''),n=t.replace(/\D/g,'').length;
   return n>8&&n<16?t:'';
+}
+/* Rakam dizisindeki numaralar: [yer, metin, numara]. Başta "1) " gibi sıra sayısı olabilir, iki numara yan yana yazılmış olabilir */
+function ynNumaralar(m,once,sonra){
+  if(/[\p{L}\d]/u.test(once+sonra))return [];
+  const bas=(/^\d{1,3}[ )/-]{1,2}(?=[+0])/.exec(m)||[''])[0].length,g=m.slice(bas),t=/^0/.test(m)?ynTel(m):'';
+  if(t)return [[0,m,t]];
+  const tek=ynTel(g);if(tek)return [[bas,g,tek]];
+  if(!/^[+0]/.test(g))return [];
+  let yer=bas;const l=[];
+  for(const k of g.split(/ (?=[+0]\d{2})/)){const n=ynTel(k);if(n)l.push([yer,k,n]);yer+=k.length+1}
+  return l;
 }
 /* Satırı parçala: [metin, adres?] */
 function ynParca(s){
   const l=[];let i=0;
+  const ekle=(yer,m,h)=>{if(yer>i)l.push([s.slice(i,yer)]);l.push([m,h]);i=yer+m.length};
   for(const e of s.matchAll(YN_BAG)){
-    let m=e[0],h='';
-    if(/^[+\d]/.test(m)){const t=ynTel(m,s.slice(0,e.index).slice(-1),s.slice(e.index+m.length).slice(0,1));if(t)h='tel:'+t}
-    else{
-      /* Cümlenin noktası, virgülü ve açılmamış parantezin kapanışı adrese girmesin */
-      let f=m.split(')').length-m.split('(').length,n=m.length;
-      for(;n;n--){const c=m[n-1];if(c===')'){if(f--<=0)break}else if(!'.,;:!?"\'’”»>'.includes(c))break}
-      m=m.slice(0,n);
-      const a=/^www/i.test(m)?'https://'+m:m;if(/^https?:\/\/[^/]*[\p{L}\d]/iu.test(a))h=a;
-    }
-    if(h){if(e.index>i)l.push([s.slice(i,e.index)]);l.push([m,h]);i=e.index+m.length}
+    let m=e[0];const yer=e.index;
+    if(/^[+\d]/.test(m)){for(const [y,k,t] of ynNumaralar(m,s.slice(0,yer).slice(-1),s.slice(yer+m.length).slice(0,1)))ekle(yer+y,k,'tel:'+t);continue}
+    /* "ornek.com'dan" eki, cümlenin noktası ve açılmamış parantezin kapanışı adrese girmesin */
+    m=m.replace(/['’]\p{L}+[.,;:!?)]*$/u,'');
+    let f=m.split(')').length-m.split('(').length,n=m.length;
+    for(;n;n--){const c=m[n-1];if(c===')'){if(f--<=0)break}else if(!'.,;:!?"\'’”»>'.includes(c))break}
+    m=m.slice(0,n);
+    const a=/^www/i.test(m)?'https://'+m:m;if(/^https?:\/\/[^/]*[\p{L}\d]/iu.test(a))ekle(yer,m,a);
   }
   if(i<s.length)l.push([s.slice(i)]);
   return l;
 }
 /* Okuma görünümü sadece gerektiğinde: notta madde, bağlantı ya da numara var mı? */
 const ynZengin=m=>m.split('\n').some(s=>YN_MAD.test(s)||ynParca(s).some(p=>p[1]));
-function ynSay(m){const l=m.split('\n').map(s=>YN_MAD.exec(s)).filter(Boolean);return [l.filter(e=>ynTamam(e[2])).length,l.length]}
+function ynSay(m){const l=m.split('\n').map(s=>YN_MAD.exec(s)).filter(e=>e&&e[3].trim());return [l.filter(e=>ynTamam(e[2])).length,l.length]}
 /* İçi yazılmamış maddeler not sayılmaz */
 const ynBosMu=(m,b)=>!b.trim()&&m.split('\n').every(s=>{const e=YN_MAD.exec(s);return !(e?e[3]:s).trim()});
 
@@ -216,7 +226,7 @@ function ynKoy(yeni,bas,son){
 }
 /* Seçili satırları madde yap; hepsi zaten maddeyse düz yazıya çevir */
 function ynListe(){
-  const t=$('ynM'),v=t.value,bas=v.lastIndexOf('\n',t.selectionStart-1)+1,z=v.indexOf('\n',t.selectionEnd),son=z<0?v.length:z;
+  const t=$('ynM'),v=t.value,bas=t.selectionStart?v.lastIndexOf('\n',t.selectionStart-1)+1:0,z=v.indexOf('\n',t.selectionEnd),son=z<0?v.length:z;
   const l=v.slice(bas,son).split('\n'),dolu=l.filter(s=>s.trim()),hepsi=dolu.length>0&&dolu.every(s=>YN_MAD.test(s));
   const y=l.map(s=>hepsi?s.replace(YN_MAD,'$1$3'):YN_MAD.test(s)||!s.trim()&&l.length>1?s:'☐ '+s.replace(/^\s*[-*•] /,'')).join('\n');
   t.focus();if(ynKoy(y,bas,son)){ynE('');ynBoy();ynArac();ynDegisti()}
@@ -292,8 +302,8 @@ function ynKaydet(){
 /* Not ekranından çıkınca */
 function ynBirak(){
   if(!ynId||!ynRef||!ynHazir()){ynId=null;return}
-  const id=ynId,x=ynTas[id]||YN[id],bos=ynBosMu($('ynM').value,$('ynB').value);
-  if(bos&&x){ynZaman();ynKirli=false;ynCikar(id);undoBar('Boş kalan not silindi',()=>ynGeri(id,x))}
+  const id=ynId,x=ynTas[id]||YN[id],h=ynHam&&JSON.parse(ynHam),ayni=h&&h.m===$('ynM').value&&(h.b||'')===$('ynB').value,bos=ynBosMu($('ynM').value,$('ynB').value);
+  if(bos&&x&&!ayni){ynZaman();ynKirli=false;ynCikar(id);undoBar('Boş kalan not silindi',()=>ynGeri(id,x))}
   else if(!bos)ynKaydet();
   ynKirli=false;ynId=null;ynSt();ynRender();
 }

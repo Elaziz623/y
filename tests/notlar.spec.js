@@ -273,7 +273,7 @@ test.describe('kontrol listesi ve bağlantılar', () => {
 
   test('listede tamamlanan sayısı; not okunur açılır, madde işaretlenir ve kaydedilir', async ({ page }) => {
     await page.goto('/#notlar');
-    await expect(kart(page, 'Market').locator('small')).toContainText('2/5 tamam');
+    await expect(kart(page, 'Market').locator('small')).toContainText('2/4 tamam');
     await expect(kart(page, 'Market').locator('span')).toHaveText('Cumartesi ☐ Süt ☑ Ekmek ☐ <b>Peynir</b>', { useInnerText: true });
     await expect(kart(page, 'Düz yazı').locator('small')).not.toContainText('tamam');
     await kart(page, 'Market').click();
@@ -311,6 +311,17 @@ test.describe('kontrol listesi ve bağlantılar', () => {
     expect((await bolum(page)).k.m).toMatch(/1200!$/);
   });
 
+  test('numara ve adres ayıklama: sıra sayısı, yan yana numaralar, tarih, parantezli alan kodu, kesme işaretli ek', async ({ page }) => {
+    await page.goto('/#notlar');
+    const adres = s => page.evaluate(x => ynParca(x).filter(p => p[1]).map(p => p[1]), s);
+    expect(await adres('1) 0532 111 22 33')).toEqual(['tel:05321112233']);
+    expect(await adres('0532 111 22 33 0533 444 55 66')).toEqual(['tel:05321112233', 'tel:05334445566']);
+    expect(await adres('+90 (0532) 123 45 67')).toEqual(['tel:+905321234567']);
+    expect(await adres("www.ornek.com'dan bak, https://ornek.com’a.")).toEqual(['https://www.ornek.com', 'https://ornek.com']);
+    for (const s of ['Randevu 01/12/2026 14:30', '01-12-2026 14:30', '01/12-05/12/2026', '01 12 2026 14:30', '04 12 19 23 31 44', '0006 1005 1978 6457 8413 26', 'BA39 1290 0794 0102 8494']) expect(await adres(s), s).toEqual([]);
+    expect(await page.evaluate(x => ynParca(x).map(p => p[0]).join(''), 'a 1) 0532 111 22 33 0533 444 55 66 b www.x.ba. c')).toBe('a 1) 0532 111 22 33 0533 444 55 66 b www.x.ba. c');
+  });
+
   test('düğme satırları maddeye çevirir, satır açınca yeni madde gelir, boş madde listeyi bitirir', async ({ page }) => {
     await page.goto('/#notyaz');
     await expect(page.locator('#ynMod')).toBeHidden();
@@ -338,7 +349,17 @@ test.describe('kontrol listesi ve bağlantılar', () => {
     await page.click('#ynLi');
     await page.click('#ynBack');
     await expect(page.locator('.ynk')).toHaveCount(3);
+    // Kayıtlı bir notta sadece boş maddeler varsa bakıp çıkmak onu silmez
+    await page.evaluate(p => window.__fb.put(p, { t: 2, n: { bm: JSON.stringify({ m: '- [ ] \n- [ ] ', t: 9 }) } }, true), BOL + '1');
+    await page.locator('.ynk').last().click();
+    await expect(page.locator('#ynO [role=checkbox]')).toHaveCount(2);
+    await page.click('#ynBack');
+    await expect(page.locator('.ynk')).toHaveCount(4);
     await page.click('#ynAdd');
+    await page.fill('#ynM', '\nabc');
+    await page.locator('#ynM').evaluate(t => t.setSelectionRange(0, 0));
+    await page.click('#ynLi');
+    await expect(page.locator('#ynM')).toHaveValue('☐ \nabc');
     await page.fill('#ynM', 'a'.repeat(19999));
     await page.click('#ynLi');
     await expect(page.locator('#ynE')).toContainText('en fazla');
