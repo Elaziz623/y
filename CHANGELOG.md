@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.148.0 — 2026-12-26
+- Form doldururken başka uygulamaya geçersen yazdıkların kaybolmaz: telefon Y'yi arkada kapatsa bile dönünce form kaldığı gibi açılır (Takvim, Anımsatıcı, Bütçe, Ders, Alışkanlık, Kelime ve Y Fit plan ayarları).
+- Telefonun geri tuşu önce açık yemek panelini ya da fotoğrafı kapatır, ekrandan çıkmaz.
+- Başka uygulamada Paylaş'a basınca listede Y de çıkar: paylaştığın yazı ya da bağlantı Y Notlar'da yeni not olur.
+
 ## 1.147.2 — 2026-12-25
 - Kaydet'e iki kez üst üste dokununca aynı etkinlik iki kez eklenmiyor ve bir ekran fazla geri gidilmiyor
 - Y Notlar: not açıkken başka uygulamaya geçip dönünce boş sayfa yerine aynı not açılıyor
