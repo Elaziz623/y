@@ -31,6 +31,10 @@ const APPS=[
 ];
 $('apps').innerHTML=APPS.map(a=>`<a class="tile" style="--c:${a.color}" href="${a.open}"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('');
 
+/* Boş ekran kartlarının (.bosk) üstüne uygulamanın simgesi */
+const bosSimge=id=>`<span class="boski" aria-hidden="true"><svg viewBox="0 0 24 24">${APPS.find(a=>a.id===id).icon}</svg></span>`;
+for(const a of APPS){const k=$('v-'+a.open.slice(1)).querySelector('.bosk');if(k)k.insertAdjacentHTML('afterbegin',bosSimge(a.id))}
+
 /* ---------- Ekranlar ve yönlendirme ----------
    Her alt uygulama kendi dosyasında SUBS.push({screen, views, open(h), start(uid), stop()}) ile kaydolur:
    screen = .screen kimliği, views = adres (#görünüm) listesi; görünüm öğeleri #v-<ad>. start/stop oturum açılınca/kapanınca çağrılır. */

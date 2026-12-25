@@ -473,7 +473,7 @@ function tkRenderList(){
   }
   const ay=4*tkLstM;
   /* Hiç kayıt yoksa (tatiller olsa da) söyle ve ekleme düğmesi göster */
-  $('tkLst').innerHTML=(n?'':!tkLoaded?'<p class="mute tkempty">Yükleniyor…</p>':q?'<p class="mute tkempty">Eşleşen etkinlik yok.</p>':`<div class="card bosk"><p>Önümüzdeki ${ay} ayda etkinlik yok.</p><button class="btn" type="button" id="tkLstAdd">Etkinlik ekle</button></div>`)+out.join('');
+  $('tkLst').innerHTML=(n?'':!tkLoaded?'<p class="mute tkempty">Yükleniyor…</p>':q?'<p class="mute tkempty">Eşleşen etkinlik yok.</p>':`<div class="card bosk">${bosSimge('takvim')}<p>Önümüzdeki ${ay} ayda etkinlik yok.</p><button class="btn" type="button" id="tkLstAdd">Etkinlik ekle</button></div>`)+out.join('');
   $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki '+ay+' ay';
   $('tkLstR').hidden=!gizli;$('tkLstR').textContent=tkLstAll?'Tekrarları kısalt':'Tüm tekrarlar';
   /* Sınır dolduysa (k sona varmadı) ya da aramasızken 2 yıla kadar */

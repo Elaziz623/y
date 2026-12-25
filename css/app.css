@@ -23,6 +23,11 @@ a,button,summary,nav,header,h1,h2,h3{-webkit-user-select:none;user-select:none;-
 .btn,.ghost,.tile,.dbtn,.round,.htr,nav a{transition:transform .12s,opacity .12s}
 .btn:active,.ghost:active,.tile:active,.dbtn:active{transform:scale(.97);opacity:.85}
 .round:active,.htr:active,nav a:active{opacity:.55}
+/* Liste satırına dokununca bütün uygulamalarda aynı tepki: kart satırı da kart içindeki satır da uygulamanın soluk rengine döner */
+:is(.tkev,.ynk,.anlr,.ant,.btr,.drk,.alar,.fl):active,.acl>summary:active{background:var(--soft)}
+.anr:has(.anb:active),.alr:has(.alb:active),.dro:has(.drob:active),.drr:has(.drrb:active){background:var(--soft)}
+:is(.btr,.drk,.alar,.fl,.acl>summary):active{border-radius:10px;box-shadow:0 0 0 4px var(--soft)}
+.anck:active::before,.drok:active::before,.alc:active span{transform:scale(.85)}
 /* Kuruluyken aşağı çekince sayfa yenilenmez */
 @media (display-mode:standalone){html{overscroll-behavior-y:contain}}
 /* Yazı içindeki bağlantı uygulamanın renginde (kart/düğme görünümlü bağlantılar kendi sınıfında ezer) */
@@ -147,6 +152,8 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 .htoday h3{margin:0 0 4px}.htoday p{margin:0;font-size:15px}
 /* Boş ekran kartı: tek cümle ve tek düğme (bütün uygulamalarda aynı) */
 .bosk{text-align:center;margin-bottom:14px}.bosk p{margin:0 0 12px}.bosk[hidden]{display:none}
+/* Uygulamanın simgesi (core.js ekler): boş ekran da kimin ekranı olduğunu söylesin */
+.boski{display:grid;place-items:center;width:64px;height:64px;margin:4px auto 12px;border-radius:18px;background:var(--hd)}.boski svg{width:36px;height:36px}
 .htr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
 .htr:first-child{border-top:0}
 .htr b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
