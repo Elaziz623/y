@@ -172,12 +172,16 @@ async function main() {
     page: await ac(site.url),
     // Klavye açıksa ilk geri tuşu sadece onu kapatır; kullanıcı bir kez daha basar
     geri: async () => {
-      const nerede = () => t.page.evaluate(() => location.hash + ' / ' + history.length + ' / ' + (window.navigation ? navigation.currentEntry.index + ' ' + navigation.entries().map(e => e.url.split('#')[1] || '').join(',') : ''));
-      const once = await nerede(), k = klavye();
-      if (k) { kabuk('input keyevent KEYCODE_BACK'); await bekle(600); }
-      kabuk('input keyevent KEYCODE_BACK');
-      await bekle(700);
-      console.log(`  geri: ${once} -> ${await nerede()}${k ? ' (klavye açıktı)' : ''}`);
+      if (klavye()) { kabuk('input keyevent KEYCODE_BACK'); await bekle(600); }
+      await t.page.evaluate(() => { window.__gezinme = 0; navigation.addEventListener('navigate', () => window.__gezinme++, { once: true }); });
+      for (let i = 0; i < 3; i++) {
+        kabuk('input keyevent KEYCODE_BACK');
+        await bekle(700);
+        if (await t.page.evaluate(() => window.__gezinme)) return;
+        // Tuş sayfaya hiç ulaşmadıysa Chrome'un kendi penceresi (ipucu balonu gibi) yutmuştur; uygulamanın yuttuğu geri dönüş burada görünür
+        console.log('  geri tuşunu Chrome yuttu, yeniden');
+      }
+      throw new Error('Geri tuşu çalışmıyor');
     },
     internet: async acik => {
       site.kapali = !acik;
@@ -187,15 +191,19 @@ async function main() {
     // Ana ekrana dön, telefon uygulamayı kapatsın, simgeden yeniden aç
     kapatAc: async () => {
       kabuk('input keyevent KEYCODE_HOME');
-      await bekle(2000);
-      console.log('  arkada: ' + await t.page.evaluate(() => document.visibilityState).catch(String));
+      // Playwright sayfayı hep görünür saydırır; Chrome'un arkaya geçerken sayfaya verdiği haber elle verilir
+      await t.page.evaluate(() => {
+        for (const [k, v] of [['hidden', true], ['visibilityState', 'hidden']]) Object.defineProperty(document, k, { value: v, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await bekle(1000);
       t.page = await ac(site.url);
     },
     dokun: async sel => { const [x, y] = await yer(sel); await noktaya(t.page, x, y); },
     // Aynı yere üst üste iki dokunma; aradaki süre yazılır (parmakla 100–300 ms)
     ciftDokun: async sel => {
       const [x, y] = await yer(sel), n = await nokta(t.page, x, y);
-      await t.page.evaluate(() => { window.__tik = []; window.addEventListener('click', e => window.__tik.push(Math.round(e.timeStamp)), true); });
+      await t.page.evaluate(() => { if (!window.__tik) window.addEventListener('pointerdown', e => window.__tik.push(Math.round(e.timeStamp)), true); window.__tik = []; });
       kabuk(`(sleep 0.15; input tap ${n}) & input tap ${n}; wait`);
       await bekle(1500);
       console.log('  çift dokunma: ' + await t.page.evaluate(() => window.__tik.map(x => x - window.__tik[0]).join(', ')) + ' ms');
