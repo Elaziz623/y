@@ -13,9 +13,8 @@ module.exports = () => {
   // Ekran geçişi sürerken görünüm bilerek kayıktır
   const geciste = document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.matches('.view,.screen'));
   if (!geciste) for (const e of document.querySelectorAll('body *')) {
-    if (!gorunur(e)) continue;
     const r = e.getBoundingClientRect();
-    if ((r.right > W + 1 || r.left < -1) && !kayar(e)) { out.push('ekrandan taşıyor: ' + ad(e)); break; }
+    if ((r.right > W + 1 || r.left < -1) && gorunur(e) && !kayar(e)) { out.push('ekrandan taşıyor: ' + ad(e)); break; }
   }
   // Kullanıcının kendi yazdığı metin değil, uygulamanın ürettiği bozuk değerler
   const m = document.body.innerText.match(/.{0,30}(\bNaN\b|\bundefined\b|\bnull\b|\[object |Invalid Date|\bInfinity\b).{0,30}/);
