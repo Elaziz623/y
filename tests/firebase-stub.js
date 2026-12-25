@@ -20,9 +20,9 @@
   if (after) calls.reloaded = (calls.reloaded || 0) + 1;
   window.__fb = { docs, calls };
 
-  const known = new Map([['recep@test.com', { password: 'dogru123', uid: 'u-recep', emailVerified: true }]]);
+  const known = new Map([['recep@test.com', { sifre: 'dogru123', uid: 'u-recep', emailVerified: true }]]);
   // Şifre saklanmaz: uygulama yeniden açılınca kayıtlı hesap her şifreyi kabul eder
-  const sifreTutar = (k, pw) => k.password === undefined || k.password === pw;
+  const sifreTutar = (k, pw) => k.sifre === undefined || k.sifre === pw;
   let current = null;
   if (sakli) for (const [m, k] of sakli.hesaplar) known.set(m, k);
   const bagli = () => !T.gercek || navigator.onLine !== false;
@@ -49,7 +49,7 @@
         agSart();
         if (!this.isAnonymous) throw { code: 'auth/provider-already-linked' };
         if (known.has(c.email)) throw { code: 'auth/email-already-in-use' };
-        known.set(c.email, { password: c.password, uid: this.uid, emailVerified: false });
+        known.set(c.email, { sifre: c.password, uid: this.uid, emailVerified: false });
         this.email = c.email; this.isAnonymous = false; calls.linked = c.email; sakla(); return { user: this };
       },
       async getIdToken() { return 'token'; },
@@ -64,7 +64,7 @@
   function setUser(u) { current = u; authApi.currentUser = u; sakla(); setTimeout(() => authCbs.forEach(cb => cb(u)), 0); }
 
   if (T.user && !(after && after.out)) {
-    if (!T.user.isAnonymous) known.set(T.user.email, { password: sakli ? undefined : T.user.password || 'dogru123', uid: T.user.uid, emailVerified: !!T.user.emailVerified });
+    if (!T.user.isAnonymous) known.set(T.user.email, { sifre: sakli ? undefined : T.user.password || 'dogru123', uid: T.user.uid, emailVerified: !!T.user.emailVerified });
     current = makeUser(Object.assign({}, T.user));
   }
 
@@ -82,7 +82,7 @@
       if (known.has(email)) throw { code: 'auth/email-already-in-use' };
       if (!pw || pw.length < 6) throw { code: 'auth/weak-password' };
       const uid = 'u-' + known.size;
-      known.set(email, { password: pw, uid, emailVerified: false });
+      known.set(email, { sifre: pw, uid, emailVerified: false });
       const u = makeUser({ uid, email, emailVerified: false }); setUser(u); return { user: u };
     },
     async signInAnonymously() {
