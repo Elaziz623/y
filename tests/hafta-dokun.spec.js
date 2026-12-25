@@ -21,6 +21,8 @@ test('hedefte kalınan gün sayısı ve güne dokununca o gün açılır', async
   });
   await expect(page.locator('#fWeekT')).toContainText('Hedefte kaldığın gün: 1 / 3.');
   await expect(page.locator('[data-fw="2026-12-09"]')).toHaveClass(/on/);
+  await expect(page.locator('#fWeekS')).toContainText('1 / 3 gün hedefte');
+  await page.click('#fWeekC summary');
   await page.locator('[data-fw="2026-12-07"]').click();
   await expect(page.locator('#fDay')).toContainText('7');
   await expect(page.locator('[data-fw="2026-12-07"]')).toHaveClass(/on/);

@@ -16,6 +16,7 @@ test('protein grafiğine geçiş, değerler ve hedef çizgisi', async ({ page })
     save();
     return k.protLo;
   });
+  await page.click('#fWeekC summary');
   const day = page.locator('[data-fw="2026-12-08"]');
   await expect(page.locator('[data-fwm="k"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(day.locator('i')).toHaveClass(/over/);

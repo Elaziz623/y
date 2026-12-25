@@ -138,10 +138,12 @@ function renderWeek(){
   $('fWeekC').hidden=!days.some(([k])=>dayLog(k).length); /* boş grafik gösterilmez */
   const sr=fStreak();
   $('fStreak').hidden=sr<2;$('fStreak').textContent=sr>=2?'Kayıt serisi: '+sr+' gün üst üste günlük tuttun.':'';
+  $('fWeekS').textContent=had.length?'Ortalama '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+fHitN(had,c)+' / '+had.length+' gün hedefte':'Henüz kayıt yok';
   $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+(pr?nk(c.protLo)+' g protein hedefi':nk(c.kcalHi)+' kcal hedef')+'.'+fHit(had,c)+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';
 }
 /* Kayıt olan günlerden kaçında kalori hedef aralığında ve protein en az alt sınırda */
-function fHit(had,c){const n=had.filter(([,s])=>s.kcal>=c.kcalLo&&s.kcal<=c.kcalHi&&s.p>=c.protLo).length;return ' Hedefte kaldığın gün: '+n+' / '+had.length+'.'}
+const fHitN=(had,c)=>had.filter(([,s])=>s.kcal>=c.kcalLo&&s.kcal<=c.kcalHi&&s.p>=c.protLo).length;
+function fHit(had,c){return ' Hedefte kaldığın gün: '+fHitN(had,c)+' / '+had.length+'.'}
 $('fWkM').addEventListener('click',e=>{const b=e.target.closest('[data-fwm]');if(!b||b.dataset.fwm===fWkM)return;fWkM=b.dataset.fwm;renderWeek()});
 $('fWeek').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b)return;fEdit=null;fDate=b.dataset.fw;renderFood();window.scrollTo(0,0)});
 $('fPrev').addEventListener('click',()=>{fEdit=null;const [y,m,d]=(fDate||today()).split('-').map(Number);fDate=fmt(new Date(y,m-1,d-1));renderFood()});
