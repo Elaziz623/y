@@ -76,7 +76,7 @@ async function ilkAcilis() {
 }
 
 // Hatadaki ekran: calistir.sh bunu günlüğe de yazar (iş ekindeki görüntüler her yerden indirilemiyor)
-const hataFoto = () => { const f = path.join(CIKTI, 'hata.png'); if (!fs.existsSync(f)) fs.writeFileSync(f, adb('exec-out', 'screencap', '-p')); };
+const hataFoto = () => { const f = path.join(CIKTI, 'hata.png'); try { fs.writeFileSync(f, adb('exec-out', 'screencap', '-p'), { flag: 'wx' }); } catch (e) { /* ilk hatanın resmi kalır */ } };
 
 async function main() {
   fs.mkdirSync(CIKTI, { recursive: true });
@@ -231,7 +231,7 @@ async function main() {
     }
   };
   // Yukarıdaki oturumu sil: deneme hesabı olmayan biri gibi başlasın
-  site.depo = {};
+  site.depo.clear();
   await t.page.reload();
   await olc(t.page);
 

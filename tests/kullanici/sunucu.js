@@ -31,11 +31,11 @@ function dosya(yol) {
 // saklar: sahte Firebase'in verisi tarayıcıda değil burada durur (/__sakla; internet kesilse de ulaşılır, telefonun diski gibi)
 async function baslat(port = 0, { secilebilir = false, saklar = false } = {}) {
   const saat = new Date(Math.floor(Date.now() / 1000) * 1000).toUTCString();
-  const d = { kapali: false, depo: {} };
+  const d = { kapali: false, depo: new Map() };
   const s = http.createServer((q, r) => {
     if (saklar && q.method === 'POST' && q.url.startsWith('/__sakla?')) {
       const k = q.url.split('?')[1], b = [];
-      q.on('data', x => b.push(x)).on('end', () => { if (b.length) d.depo[k] = Buffer.concat(b); r.end(b.length ? '' : d.depo[k] || ''); });
+      q.on('data', x => b.push(x)).on('end', () => { if (b.length) d.depo.set(k, Buffer.concat(b)); r.end(b.length ? '' : d.depo.get(k) || ''); });
       return;
     }
     if (d.kapali) { q.socket.destroy(); return; }
