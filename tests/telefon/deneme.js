@@ -159,7 +159,9 @@ async function main() {
         const orta = () => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.bottom]; };
         if (orta()[1] < 0 || orta()[2] > innerHeight) e.scrollIntoView({ block: 'center' });
         const [x, y, alt] = orta(), u = document.elementFromPoint(x, y), v = visualViewport;
-        return { x, y, ust: u && !e.contains(u) && !u.contains(e) ? u.outerHTML.slice(0, 80) : u ? '' : 'ekran dışında', disarida: y < v.offsetTop || alt > v.offsetTop + v.height, kapali: e.disabled };
+        const ust = u && !e.contains(u) && !u.contains(e) ? u.outerHTML.slice(0, 80) : u ? '' : 'ekran dışında';
+        if (ust) e.scrollIntoView({ block: 'center' }); // alttaki sabit çubuğun altında kalmış olabilir: kullanıcı kaydırır
+        return { x, y, ust, disarida: y < v.offsetTop || alt > v.offsetTop + v.height, kapali: e.disabled };
       });
       if (k.disarida && klavye()) { kabuk('input keyevent KEYCODE_BACK'); await bekle(800); continue; } // klavye örtüyor: önce onu kapatır
       neden = k.ust || (k.kapali ? 'basılamaz durumda' : 'yerinde durmuyor');
