@@ -51,6 +51,7 @@ const adG=n=>{adKur();return adCev(n,adTr)},adK=n=>{adKur();return adCev(n,adGer
 const SN_RE=/saniye|(?:^|[\d\s(])(?:sn|s|sec|sek)(?!\p{L})/iu,rpG=r=>DIL==='tr'?r:String(r==null?'':r).replace(/\bsn\b/,T('sn')).replace(/\bdk\b/,T('dk')).replace(/\/ bacak\b/,'/ '+T('bacak'));
 /* Formdan gelen birim planda Türkçe saklanır: "30–45 s" → "30–45 sn" */
 const rpK=r=>DIL==='tr'?r:r.replace(/(\d\s*)(?:s|sec|sek)(?!\p{L})/iu,'$1sn').replace(new RegExp('(\\d\\s*)'+T('dk')+'(?!\\p{L})','iu'),'$1dk').replace('/ '+T('bacak'),'/ bacak');
+for(const o of $('repLib').options)o.value=rpG(o.value);
 const shortN=n=>{n=adG(n).replace(/ vücut| body|körper| tijelo| dio/gi,'').replace(/\s+/g,'');return n.length>8?n.slice(0,7)+'…':n};
 const nk=n=>Number(n).toLocaleString(YEREL);
 /* Hedef türü (cfg.mode, 1.18.0+, isteğe bağlı): 'cut' yağ verme (varsayılan, alan yoksa), 'koru' kilo koruma, 'bulk' kas kazanma.
