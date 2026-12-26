@@ -105,7 +105,7 @@ function gecis(el){
   if(!gecisVar||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   /* transform, içindeki sabit çubuğu (dinlenme sayacı) yerinden oynatır: o görünürken kaydırma */
   const kay=el.querySelector('.restt:not([hidden])')?0:navYon*28;
-  const sure={duration:200,easing:'ease-out'},kayan=x=>x.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],sure);
+  const sure={duration:200,easing:'ease-out',id:'gecis'},kayan=x=>x.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],sure);
   const b=bantEski&&bant(),alt=b&&b.parentElement.querySelector(':scope>nav');
   if(!b){kayan(el);return}
   b.animate([{backgroundColor:bantEski},{backgroundColor:getComputedStyle(b).backgroundColor}],sure).onfinish=temaCubuk;

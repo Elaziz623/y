@@ -11,7 +11,7 @@ module.exports = () => {
   }
   const kayar = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
   // Ekran geçişi sürerken görünüm bilerek kayıktır
-  const geciste = document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.matches('.view,.screen'));
+  const geciste = document.getAnimations().some(a => a.playState === 'running' && a.id === 'gecis');
   if (!geciste) for (const e of document.querySelectorAll('body *')) {
     const r = e.getBoundingClientRect();
     if ((r.right > W + 1 || r.left < -1) && gorunur(e) && !kayar(e)) { out.push('ekrandan taşıyor: ' + ad(e)); break; }
