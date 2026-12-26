@@ -9,7 +9,7 @@
      kayıt {a: tutar (kuruş/fening, tam sayı > 0), d: gün "YYYY-AA-GG" (belgenin ayında), k?: kategori (gelirde yok), g?:1 gelir, n?: not, c?: oluşturma (ms)}
    Her kayıt h içinde ayrı alan olarak merge ile yazılır; kurallar ayda en fazla 1000 kayda izin verir. */
 const BT_VIEWS=['butce','btform','btayar'];
-const BT_MAX=1000,BT_AMAX=1e10,BT_NMAX=100,BT_ILK=6,BT_KILK=4,BT_TMAX=50,BT_GMAX=60;
+const BT_MAX=1000,BT_AMAX=1e10,BT_NMAX=100,BT_ILK=6,BT_KILK=4,BT_TILK=3,BT_TMAX=50,BT_GMAX=60;
 const BT_PB={BAM:'KM',EUR:'€',TRY:'₺',USD:'$',GBP:'£',CHF:'CHF',RSD:'RSD'};
 const BT_KAT=[['market','Market','#059669'],['yemek','Yeme içme','#d97706'],['ulasim','Ulaşım','#2563eb'],['kira','Kira, yurt','#7c3aed'],['fatura','Fatura','#0891b2'],
   ['saglik','Sağlık','#dc2626'],['okul','Okul','#4f46e5'],['giyim','Giyim','#db2777'],['eglence','Eğlence','#9333ea'],['diger','Diğer','#64748b']];
@@ -20,8 +20,9 @@ const btKatAcik=(k=btCfg.kat)=>btKats(k).filter(([i])=>!(k&&k.g||[]).includes(i)
 /* BT: {ay:{id:kayıt}}; btRaw: aynı düzende ham metinler (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
 let BT={},btRaw={},btCfg={},btCfgRaw=null,btRef=null,btUnsub=[],btPend={main:false,mon:false},btMainOk=false,btLoaded=false,btSrv=false,btFail=false,btErr=false;
 /* btHepsi: ayın bütün kayıtları gösterilsin mi (yoksa son günler, en az BT_ILK kayıt); btKHepsi: bütün kategoriler (yoksa en çok harcanan BT_KILK) */
+/* btTHepsi: bu ay eklenmemiş bütün tekrarlayanlar (yoksa ilk BT_TILK) */
 /* btBitti: form kaydedildi, ekran değişene kadar ikinci dokunuş yok sayılır */
-let btM=null,btKat='',btEdit=null,btHepsi=false,btKHepsi=false,btBitti=false;
+let btM=null,btKat='',btEdit=null,btHepsi=false,btKHepsi=false,btTHepsi=false,btBitti=false;
 /* btTk: form, bu ay henüz eklenmemiş tekrarlayan kayıt için açıldı {i,ay}; btF0: form açılırken gün ve "her ay" işareti */
 let btTk=null,btF0={gun:0,tek:false};
 
@@ -187,7 +188,7 @@ function btAyniRaw(raw){
 }
 function btStop(){
   for(const f of btUnsub)f();
-  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btMainSrv=btFail=btErr=btErkenC=false;btYeniK=null;btErken=new Set();btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
+  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btMainSrv=btFail=btErr=btErkenC=false;btYeniK=null;btErken=new Set();btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btTHepsi=btQKTum=false;btQKUst=null;
   $('btA').value='';$('btN').value='';btSt();btRender();
 }
 window.addEventListener('online',btSt);window.addEventListener('offline',btSt);
@@ -256,7 +257,9 @@ const btLim=()=>btCfg.lim||{k:{}};
 const btBar=(a,b,c)=>`<span class="btbar${a>b?' over':''}"${c?` style="--c:${c}"`:''}><i style="width:${Math.min(100,Math.round(a/b*100))}%"></i></span>`;
 function btOzetHtml(o){
   const L=btLim().t,bu=btM===btDonOf(today());
-  let h=`<span class="mute">Harcanan</span><b class="btbig num">${btTutar(o.top)}</b>`;
+  let h=`<div class="btust"><div><span class="mute">Harcanan</span><b class="btbig num">${btTutar(o.top)}</b></div>`;
+  if(o.gelir)h+=`<div class="btgk"><span>Gelir <b class="num">${btTutar(o.gelir)}</b></span><span>Kalan <b class="num">${btTutar(o.gelir-o.top)}</b></span></div>`;
+  h+='</div>';
   if(L){
     const kalan=L-o.top;
     h+=btBar(o.top,L);
@@ -266,19 +269,18 @@ function btOzetHtml(o){
       h+=`<p>Sınıra ${btTutar(kalan)} kaldı`+(bu?(g>1?`: ${g} gün için günde ${btTutar(Math.floor(kalan/g/100)*100)}.`:', ayın son günü.'):'.')+'</p>';
     }
   }
-  h+=btOnceki(o);
-  if(o.gelir)h+=`<div class="btgk"><span>Gelir <b class="num">${btTutar(o.gelir)}</b></span><span>Kalan <b class="num">${btTutar(o.gelir-o.top)}</b></span></div>`;
-  return h;
+  return h+btOnceki(o);
 }
 function btKatHtml(o){
   const lim=btLim().k||{},rows=btKats().filter(([k])=>o.kat[k]||(lim[k]&&btM===btDonOf(today()))).sort((a,b)=>(o.kat[b[0]]||0)-(o.kat[a[0]]||0));
   /* Sınırı aşılan ya da süzülen kategori kısa listede de görünür */
   const kisa=rows.filter(([k],i)=>i<BT_KILK||btKat===k||(lim[k]&&o.kat[k]>lim[k])),hep=btKHepsi||rows.length-kisa.length<2;
+  $('btKM').hidden=hep;$('btKM').textContent=`Tüm kategoriler (${rows.length})`;
   return (hep?rows:kisa).map(([k,ad,c])=>{
     const a=o.kat[k]||0,l=lim[k];
     const sag=l?`${btSayi(a)} / ${btTutar(l)}`:btTutar(a),alt=l&&a>l?`<small class="btover">Sınırı ${btTutar(a-l)} aştın</small>`:'';
     return `<button type="button" class="btk" data-btk="${k}" aria-pressed="${btKat===k}"><span class="btkr"><span class="dot" style="background:${c}"></span><span>${esc(ad)}</span><b class="num">${sag}</b></span>${btBar(a,l||o.top||1,c)}${alt}</button>`;
-  }).join('')+(hep?'':`<button class="lk btkm" type="button" data-btkm>Tüm kategoriler (${rows.length})</button>`);
+  }).join('');
 }
 function btSatir(id,x){
   const k=btKatOf(x),ad=x.g?'Gelir':k[1],alt=[x.n&&ad,btTekOf(id)&&'her ay'].filter(Boolean).join(' · ');
@@ -312,7 +314,9 @@ function btRender(){
   $('btPrev').disabled=!btGezOk(btAyAdd(btM,-1));$('btNext').disabled=!btGezOk(btAyAdd(btM,1));
   $('btQF').hidden=!bu;$('btPbL').textContent='Tutar ('+btPb()+')';
   $('btSum').innerHTML=btOzetHtml(o);btQKUI();
-  const tl=btBekleyen(btM);$('btTW').hidden=!tl.length;$('btTL').innerHTML=btTekHtml(tl);
+  const tl=btBekleyen(btM);$('btTW').hidden=!tl.length;
+  /* Ay başında uzun liste kayıtları aşağı itmesin; tek satır için düğme çıkmaz */
+  const tk=!btTHepsi&&tl.length>BT_TILK+1;$('btTT').hidden=!tk;$('btTT').textContent=`Tümü (${tl.length})`;$('btTL').innerHTML=btTekHtml(tk?tl.slice(0,BT_TILK):tl);
   const kh=btKatHtml(o);
   $('btKW').hidden=!kh;$('btK').innerHTML=kh;
   $('btLH').textContent=btKat?btKatOf({k:btKat})[1]:'Kayıtlar';$('btKX').hidden=!btKat;
@@ -320,17 +324,18 @@ function btRender(){
 }
 
 /* ---------- Ay gezinme, kategori süzme ---------- */
-function btGit(m){if(!btGezOk(m))return;btM=m;btKat='';btHepsi=btKHepsi=false;btRender()}
+function btGit(m){if(!btGezOk(m))return;btM=m;btKat='';btHepsi=btKHepsi=btTHepsi=false;btRender()}
 $('btPrev').addEventListener('click',()=>btGit(btAyAdd(btM,-1)));
 $('btNext').addEventListener('click',()=>btGit(btAyAdd(btM,1)));
 $('btMN').addEventListener('click',()=>btGit(btDonOf(today())));
 $('btK').addEventListener('click',e=>{
-  if(e.target.closest('[data-btkm]')){btKHepsi=true;btRender();const y=$('btK').querySelectorAll('[data-btk]')[BT_KILK];if(y)y.focus({preventScroll:true});return}
   const b=e.target.closest('[data-btk]');if(!b)return;
   const k=b.dataset.btk;btKat=btKat===k?'':k;btRender();
   const y=$('btK').querySelector(`[data-btk="${k}"]`);if(y)y.focus({preventScroll:true});
   if(btKat)$('btLH').scrollIntoView({block:'nearest'});
 });
+$('btKM').addEventListener('click',()=>{btKHepsi=true;btRender();const y=$('btK').querySelectorAll('[data-btk]')[BT_KILK];if(y)y.focus({preventScroll:true})});
+$('btTT').addEventListener('click',()=>{btTHepsi=true;btRender();const y=$('btTL').querySelectorAll('[data-btta]')[BT_TILK];if(y)y.focus({preventScroll:true})});
 $('btKX').addEventListener('click',()=>{btKat='';btRender()});
 $('btL').addEventListener('click',e=>{if(e.target.closest('[data-btmore]')){btHepsi=true;btRender();return}const b=e.target.closest('[data-bte]');if(b){btEdit=b.dataset.bte;location.hash='btform'}});
 
