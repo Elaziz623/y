@@ -31,23 +31,25 @@
 <div id="splash" class="screen on"><svg class="ylogo" viewBox="0 0 48 48" width="96" height="96" aria-label="Y"><rect width="48" height="48" rx="12" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg></div>
 
 <section id="auth" class="screen" aria-label="Giriş">
- <div class="hd ahero"><svg class="ylogo" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1>Y</h1><p class="mute">Uygulamaların, tek hesapta.</p></div></div>
+ <div class="hd ahero"><svg class="ylogo" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1>Y</h1><p class="mute">Günlük işlerin, tek uygulamada.</p></div><select id="aDil" aria-label="Dil"></select></div>
  <div class="wrap">
+  <div class="card aTan">
+   <ul id="aApps" aria-label="Y'deki uygulamalar"></ul>
+   <button class="btn" id="aGuest" type="button">Hesapsız dene</button>
+   <p class="mute">Ücretsiz, reklamsız; e-posta gerekmez. Hesap oluşturana kadar kayıtların sadece bu cihazda açılır.</p>
+   <div id="aGErr" role="alert"></div>
+  </div>
+  <h2 class="aBas">Hesabınla kullan</h2>
   <div class="tabs" role="tablist"><button id="tIn" class="on" type="button" role="tab" aria-selected="true">Giriş yap</button><button id="tUp" type="button" role="tab" aria-selected="false">Hesap oluştur</button></div>
   <form id="aForm" class="card" novalidate>
    <label class="fld">E-posta<input id="aMail" type="email" autocomplete="email" inputmode="email" required></label>
-   <label class="fld">Şifre<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+   <label class="fld"><span id="aPassL">Şifre</span><input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
    <label class="fld" id="aPass2W" hidden>Şifre (tekrar)<input id="aPass2" type="password" autocomplete="new-password" minlength="8"></label>
    <div id="aErr" role="alert"></div>
    <button class="btn" id="aBtn" type="submit" style="width:100%">Giriş yap</button>
    <button class="link" id="aForgot" type="button">Şifremi unuttum</button>
    <p id="aMsg" class="mute"></p>
   </form>
-  <div class="card" style="margin-top:14px">
-   <button class="ghost" id="aGuest" type="button" style="width:100%">Hesapsız devam et</button>
-   <p class="mute" style="font-size:13px;margin:10px 0 0">Hemen misafir olarak başla. Verilerin sadece bu cihazda açılır; istediğin zaman Hesap ekranından hesaba dönüştürebilirsin.</p>
-   <div id="aGErr" role="alert"></div>
-  </div>
   <div class="card inst" hidden>
    <h3>Uygulamayı yükle</h3>
    <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
@@ -56,6 +58,7 @@
    <p class="instAlt mute" data-t hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
    <button class="link instOff" type="button">Şimdi değil</button>
   </div>
+  <p class="aGiz"><a href="gizlilik.html">Gizlilik: verilerin nerede, kim görür?</a></p>
  </div>
 </section>
 

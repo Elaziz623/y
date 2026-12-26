@@ -8,7 +8,7 @@ test.afterEach(async ({ page }) => {
   expect(page.errors, 'sayfada JavaScript hatası olmamalı').toEqual([]);
 });
 
-test('giriş ekranında "Hesapsız devam et" misafir olarak ana menüyü açar', async ({ page }) => {
+test('giriş ekranında "Hesapsız dene" misafir olarak ana menüyü açar', async ({ page }) => {
   await page.goto('/');
   await page.click('#aGuest');
   await expect(page.locator('#home')).toBeVisible();

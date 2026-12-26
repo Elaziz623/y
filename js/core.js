@@ -37,6 +37,9 @@ const APPS=[
 ];
 $('apps').innerHTML=APPS.map(a=>`<a class="tile" style="--c:${a.color}" href="${a.open}"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('');
 
+/* Giriş ekranı: Y'yi ilk kez açan içinde ne olduğunu görsün */
+$('aApps').innerHTML=APPS.map(a=>`<li style="--c:${a.color}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${a.icon}</svg></span>${esc(T(a.name).replace(/^Y /,''))}</li>`).join('');
+
 /* Boş ekran kartlarının (.bosk) üstüne uygulamanın simgesi */
 const bosSimge=id=>`<span class="boski" aria-hidden="true"><svg viewBox="0 0 24 24">${APPS.find(a=>a.id===id).icon}</svg></span>`;
 for(const a of APPS){const k=$('v-'+a.open.slice(1)).querySelector('.bosk');if(k)k.insertAdjacentHTML('afterbegin',bosSimge(a.id))}
@@ -319,14 +322,14 @@ const errMsg=e=>ERR[e&&e.code]||T('Bir sorun oluştu. Tekrar dene.');
 function setMode(m){
   mode=m;$('tIn').classList.toggle('on',m==='in');$('tUp').classList.toggle('on',m==='up');
   $('tIn').setAttribute('aria-selected',m==='in');$('tUp').setAttribute('aria-selected',m==='up');
-  $('aPass2W').hidden=m!=='up';$('aBtn').textContent=m==='in'?T('Giriş yap'):T('Hesap oluştur');
+  $('aPass2W').hidden=m!=='up';$('aPassL').textContent=m==='up'?T('Şifre (en az 8 karakter)'):T('Şifre');$('aBtn').textContent=m==='in'?T('Giriş yap'):T('Hesap oluştur');
   $('aPass').autocomplete=m==='in'?'current-password':'new-password';$('aErr').textContent='';$('aMsg').textContent='';
 }
 $('tIn').addEventListener('click',()=>setMode('in'));
 $('tUp').addEventListener('click',()=>setMode('up'));
 $('aForm').addEventListener('submit',async e=>{
   e.preventDefault();$('aErr').textContent='';$('aMsg').textContent='';
-  if(!auth){$('aErr').textContent=T('Uygulama henüz hesap servisine bağlanmadı.');return}
+  if(!auth){$('aErr').textContent=T('Bağlantı kurulamadı. İnternetini kontrol edip uygulamayı yeniden aç.');return}
   const mail=$('aMail').value.trim(),pw=$('aPass').value;
   if(mode==='up'&&pw!==$('aPass2').value){$('aErr').textContent=T('Şifreler aynı değil.');return}
   /* Firebase şifre kuralıyla aynı: yeni hesapta en az 8 karakter. Eski hesaplar 6 karakterle girebilir. */
@@ -356,7 +359,7 @@ function accUI(){
 }
 $('aGuest').addEventListener('click',async()=>{
   $('aGErr').textContent='';
-  if(!auth){$('aGErr').textContent=T('Uygulama henüz hesap servisine bağlanmadı.');return}
+  if(!auth){$('aGErr').textContent=T('Bağlantı kurulamadı. İnternetini kontrol edip uygulamayı yeniden aç.');return}
   $('aGuest').disabled=true;
   try{await auth.signInAnonymously();if(!subOf(location.hash.slice(1)))location.hash='ana'}
   catch(x){$('aGErr').textContent=errMsg(x)}
@@ -430,9 +433,8 @@ $('temaSeg').addEventListener('click',e=>{
 temaRender();
 /* Dil: cihaza özel (js/dil.js). Tek dil açıkken seçim görünmez. */
 $('dilCard').hidden=DIL_ACIK.length<2&&DIL==='tr';
-$('dilSec').innerHTML=Object.entries(DILLER).filter(([d])=>DIL_ACIK.includes(d)||d===DIL).map(([d,ad])=>`<option value="${d}" lang="${d}">${ad}</option>`).join('');
-$('dilSec').value=DIL;
-$('dilSec').addEventListener('change',e=>dilSec(e.target.value));
+$('dilSec').innerHTML=$('aDil').innerHTML=Object.entries(DILLER).filter(([d])=>DIL_ACIK.includes(d)||d===DIL).map(([d,ad])=>`<option value="${d}" lang="${d}">${ad}</option>`).join('');
+for(const id of ['dilSec','aDil']){$(id).value=DIL;$(id).addEventListener('change',e=>dilSec(e.target.value))}
 /* ---------- Kullanım sayacı: hangi ekran ve düğme ne kadar kullanılıyor ----------
    Sadece bu cihazda (localStorage 'y-kullanim'), hiçbir yere gönderilmez. Hesap ekranında gösterilir;
    kullanıcı isterse metin olarak kopyalayıp geliştiriciye verir. Biçim: {since, e:{'#görünüm':sayı}, b:{'#düğmeId':sayı}}

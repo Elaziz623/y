@@ -64,11 +64,29 @@ test('Boşnakça tarih: ay ve gün adları yazılır', async ({ page }) => {
   expect(await page.evaluate(() => new Date(2026, 11, 23).toLocaleDateString(YEREL, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))).toBe('srijeda, 23. decembar 2026.');
 });
 
-test.describe('seçim yapılmamışken', () => {
-  test.use({ locale: 'fr-FR' });
-  test('açık olmayan dil kendiliğinden gelmez', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('lang', await page.evaluate(() => (DIL_ACIK.includes('en') ? 'en' : 'tr')));
+test.describe('ilk açılışta telefonun dili', () => {
+  for (const [yerel, d] of [['tr-TR', 'tr'], ['de-AT', 'de'], ['hr-HR', 'bs'], ['en-US', 'en'], ['fr-FR', 'en']]) {
+    test.describe(yerel, () => {
+      test.use({ locale: yerel });
+      test('seçilir ve sonra da aynı kalır', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.locator('html')).toHaveAttribute('lang', d);
+        await page.evaluate(() => localStorage.setItem('y-kullanim', '{}'));
+        await page.reload();
+        await expect(page.locator('html')).toHaveAttribute('lang', d);
+      });
+    });
+  }
+  test.describe('diller açılmadan önce Y kullanan', () => {
+    test.use({ locale: 'de-DE' });
+    test('Türkçe kalır, giriş ekranından değiştirir', async ({ page }) => {
+      await page.addInitScript(() => { if (!localStorage.getItem('y-kullanim')) localStorage.setItem('y-kullanim', '{}'); });
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+      await page.selectOption('#aDil', 'de');
+      await expect(page.locator('#aGuest')).toHaveText('Ohne Konto ausprobieren');
+      await expect(page.locator('#aDil')).toHaveValue('de');
+    });
   });
 });
 
@@ -79,6 +97,8 @@ for (const [d, giris, hesap, sil] of [['en', 'Sign in', 'Account', 'DELETE'], ['
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('lang', d);
       await expect(page.locator('#aBtn')).toHaveText(giris);
+      await page.setViewportSize({ width: 360, height: 760 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
     test.describe('hesap ekranı', () => {
       test.use({ state: { user: KISI } });
@@ -88,8 +108,8 @@ for (const [d, giris, hesap, sil] of [['en', 'Sign in', 'Account', 'DELETE'], ['
         await page.goto('/#hesap');
         await expect(page.locator('#s-hesap h2')).toHaveText(hesap);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-        await page.selectOption('#dilSec', 'tr').catch(() => {});
-        if (await page.locator('#dilSec option[value=tr]').count()) await expect(page.locator('#s-hesap h2')).toHaveText('Hesap');
+        await page.selectOption('#dilSec', 'tr');
+        await expect(page.locator('#s-hesap h2')).toHaveText('Hesap');
       });
       test('hesap silme onayı o dilin kelimesini ister', async ({ page }) => {
         await dilAc(page, d);
