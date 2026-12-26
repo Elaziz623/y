@@ -25,7 +25,7 @@ test('ekran 360 px telefonda tek ekrana yakın; hesap düğmeleri yan yana, eşi
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/#hesap');
   await expect(page.locator('#accOut')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(900);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(930); // 900 + dil satırı
   const [a, b] = [await page.locator('#accReset').boundingBox(), await page.locator('#accOut').boundingBox()];
   expect(a.y).toBe(b.y);
   expect(Math.abs(a.width - b.width)).toBeLessThan(2);

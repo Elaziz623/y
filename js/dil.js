@@ -2,18 +2,21 @@
    Kodda: T('Kaydet'), T`Son ${n} gün` (anahtar "Son {0} gün"). index.html'deki yazılar açılışta dilSayfa() ile çevrilir; içinde <b> gibi etiket
    olan cümleye data-t konur (anahtar içindeki HTML'dir). Kullanıcının yazdığı hiçbir şey T'den geçmez.
    Aynı Türkçe metin iki anlama geliyorsa sona ¦bağlam eklenir, index.html'de data-b: T('Notlar¦ders') → "Grades".
-   Seçim cihaza özel: localStorage 'y-dil'; yoksa telefonun dili. Dil değişince sayfa yeniden yüklenir.
+   Seçim cihaza özel: localStorage 'y-dil'; ilk açılışta telefonun dili. Dil değişince sayfa yeniden yüklenir.
    <head>'de yüklenir: sözlük diğer betiklerden önce hazır olur. */
 const DILLER={tr:'Türkçe',en:'English',de:'Deutsch',bs:'Bosanski'};
 /* Çevirisi biten, herkese açık diller. Diğerleri sadece 'y-dil' elle yazılırsa açılır (deneme). */
-const DIL_ACIK=['tr'];
+const DIL_ACIK=['tr','en','de','bs'];
 /* Sadece listedeki kodlardan biri döner; kayıttaki yazının kendisi adrese ya da sayfaya girmez */
 const dilKod=x=>Object.keys(DILLER).find(d=>d===x);
 const DIL=(()=>{
   try{const d=dilKod(localStorage.getItem('y-dil'));if(d)return d}catch(e){/* kapalı */}
   /* Türkçe, Almanca ve Bosna-Sırp-Hırvat dilleri dışındaki herkese İngilizce */
   const d=String(navigator.language||'').slice(0,2).toLowerCase(),x={tr:'tr',de:'de',bs:'bs',hr:'bs',sr:'bs',sh:'bs'}[d]||'en';
-  return DIL_ACIK.includes(x)?x:'tr';
+  /* Diller açılmadan önce Y'yi kullanmış cihaz (kullanım sayacı var) Türkçe kalır. İlk karar yazılır: sonraki açılışta sayaç yeni kullanıcıda da olur */
+  let s=DIL_ACIK.includes(x)?x:'tr';
+  try{if(localStorage.getItem('y-kullanim'))s='tr';localStorage.setItem('y-dil',s)}catch(e){/* kapalı */}
+  return s;
 })();
 /* Tarih ve sayı biçimi. Boşnakça: Chrome'da bs-BA'nın ay ve gün adları yok ("2026 M12" yazar); sr-Latn-BA aynı adları verir */
 const YEREL={tr:'tr-TR',en:'en-GB',de:'de-DE',bs:'sr-Latn-BA'}[DIL];

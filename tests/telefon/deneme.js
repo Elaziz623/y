@@ -147,7 +147,7 @@ async function main() {
   adb('reverse', `tcp:${PORT + 1}`, `tcp:${PORT + 1}`);
   for (const [ad, url, yazi, acilmali] of [
     ['yazıları seçilebilir Y, Hesap e-postası', eskiSite.url + HESAP, POSTA, true],
-    ['Y, giriş yazısı', site.url, 'tek hesapta', false],
+    ['Y, giriş yazısı', site.url, 'tek uygulamada', false],
     ['Y, Hesap e-postası', site.url + HESAP, POSTA, false]
   ]) {
     const { acildi } = await yaziyaDokun(url, yazi, kontrol.sonra);

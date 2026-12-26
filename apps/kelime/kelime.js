@@ -190,6 +190,8 @@ function kwRenderAna(){
   const y=kwLoaded(),d=KWC.d;
   $('kwBos').hidden=!!d&&y;$('kwDolu').hidden=!d||!y;$('kwAdd').hidden=!d||!y||location.hash!=='#kelime';
   $('kwBosT').textContent=y?T('Hangi dilde kelime çalışmak istiyorsun? Sonradan değiştirebilir, birden çok dil çalışabilirsin.'):yukYazi();$('kwDilB').hidden=!y;
+  /* Hazır kelimelerin anlamı uygulamanın dilinde: o dilin kendisi seçilmez (önceden seçilmişse kalır, anlamı Türkçe) */
+  for(const e of [...$('kwDilB').children,...$('kwDil').options]){const k=e.dataset.kwd||e.value;e.hidden=e.disabled=DIL!=='tr'&&k===DIL&&k!==d}
   if(!d||!y)return;
   $('kwDil').value=d;$('kwYeni').value=kwYeniHak();
   const l=kwHepsi(),b=kwBugun(l),n=Math.min(b.yeni.length,b.hak),dr=kwDurumlar();

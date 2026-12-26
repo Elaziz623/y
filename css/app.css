@@ -66,6 +66,12 @@ a.ghost{color:inherit}
 .hdt{display:flex;align-items:center;gap:2px}.hdt>.round{margin-left:-10px}.hdt h2{font-size:40px}
 .ahero h1{font-size:52px}
 .ahero p{margin:2px 0 0}
+.ahero>div{flex:1;min-width:0}
+.ahero select{align-self:flex-start;width:auto;min-height:44px;padding:0 34px 0 12px;border:1px solid rgba(255,255,255,.45);border-radius:12px;color:#fff;font-size:15px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}.ahero select option{color:var(--ink);background:var(--card)}
+.aTan{margin-bottom:22px}.aTan .btn{width:100%}.aTan>p{margin:10px 0 0;font-size:14px}
+#aApps{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px;text-align:center;font-size:13px;font-weight:600}
+#aApps .ic{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 5px;border-radius:13px;background:var(--c)}#aApps svg{width:26px;height:26px}
+.aBas{font-size:24px;margin:0 0 10px}.aGiz{margin:18px 0 0;font-size:14px;text-align:center}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--mute)}
 .tabs button.on{background:var(--acc);color:var(--on)}
@@ -167,7 +173,7 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 #delCard summary b{color:var(--bad)}
 .kul{list-style:none;margin:4px 0 12px;padding:0}
 #accMsg:empty{display:none}
-.dilL{margin-top:14px;align-items:center}.dilL[hidden]{display:none}.dilL select{width:auto;min-width:150px;min-height:44px;padding:0 38px 0 12px;border:1px solid var(--line);border-radius:12px;background-color:var(--card)}
+.dilL{margin:12px 0 0;align-items:center}.dilL[hidden]{display:none}.dilL select{width:auto;min-width:150px;min-height:44px;padding:0 38px 0 12px;border:1px solid var(--line);border-radius:12px;background-color:var(--card)}
 /* gizlilik.html */
 .giz .card{margin:14px 0}.giz h2{font-size:22px;margin:0 0 8px}.giz h1{font-size:30px}.giz ul{margin:0;padding-left:20px}.giz li{margin:6px 0}.giz p{margin:8px 0 0}
 .kul li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
