@@ -22,8 +22,16 @@ if(DIL!=='tr')document.write('<script src="js/dil/'+DIL+'.js"></script>');
 function T(s,...a){
   const k=typeof s==='string'?s:s.reduce((x,y,i)=>x+'{'+(i-1)+'}'+y);
   const c=Object.prototype.hasOwnProperty.call(SOZ,k)?SOZ[k]:k.replace(/¦.*$/,'');
-  return a.length?c.replace(/\{(\d)\}/g,(m,i)=>i in a?a[i]:m):c;
+  return a.length?c.replace(/\{(\d)(\/[^}]*)?\}/g,(m,i,b)=>b?dilCogul(a[i],b.slice(1).split('/')):i in a?a[i]:m):c;
 }
+/* Sözlükte {0/event/events}: 0. değişkenin sayısına uyan kelime (Boşnakça üç biçim: 1, 2–4, 5+). Sayının kendisi ayrıca {0} ile yazılır. */
+function dilCogul(v,b){
+  const n=Math.abs(Number(v)),o=n%10,y=n%100;
+  if(DIL!=='bs')return n===1?b[0]:b[1];
+  return b[o===1&&y!==11?0:o>=2&&o<=4&&!(y>=12&&y<=14)?1:2];
+}
+/* Sıra sayısı: "2." ya da İngilizcede "2nd" */
+const sira=n=>DIL!=='en'?n+'.':n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
 /* Sayfadaki sabit yazıları gezer: f(anahtar) çevirinin kendisini döner */
 const DIL_OZ=['placeholder','aria-label','title','alt','label'],DIL_HARF=/[A-Za-zÇĞİÖŞÜçğıöşü]{2}/;
 function dilGez(kok,f){

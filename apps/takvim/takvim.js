@@ -16,16 +16,16 @@ const TK_VIEWS=['takvim','tkhafta','tkliste','etkinlik','tkayar'];
 /* Son açılan sekme: form ve ayarlar oraya döner */
 let tkTab='takvim';
 const TK_COL=['#7c3aed','#2563eb','#059669','#d97706','#dc2626','#db2777'];
-const TK_COLN=['Mor','Mavi','Yeşil','Turuncu','Kırmızı','Pembe'];
-const TK_FREQ={g:'günde',h:'haftada',a:'ayda',y:'yılda'};
-const TK_EVERY={g:'Her gün',h:'Her hafta',a:'Her ay',y:'Her yıl'};
-const TK_DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const TK_DS=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const TK_COLN=[T('Mor'),T('Mavi'),T('Yeşil'),T('Turuncu'),T('Kırmızı'),T('Pembe')];
+const TK_FREQ={g:T('günde¦her'),h:T('haftada¦her'),a:T('ayda¦her'),y:T('yılda¦her')};
+const TK_EVERY={g:T('Her gün'),h:T('Her hafta'),a:T('Her ay'),y:T('Her yıl')};
+const TK_DAYS=[T('Pazar'),T('Pazartesi'),T('Salı'),T('Çarşamba'),T('Perşembe'),T('Cuma'),T('Cumartesi')];
+const TK_DS=[T('Paz'),T('Pzt'),T('Sal'),T('Çar'),T('Per'),T('Cum'),T('Cmt')];
 const TK_MAX=2000,TK_ISO=/^\d{4}-\d{2}-\d{2}$/,TK_HM=/^([01]\d|2[0-3]):[0-5]\d$/;
 /* Firestore belgesi en fazla 1 MB olabilir: etkinliklerin toplamı bu sınırın altında tutulur */
 const TK_BYTES=900000;
 /* Hatırlatma seçenekleri: [dakika, saatli etkinlik metni, tüm gün etkinlik metni (varsa tüm günde de gösterilir)] */
-const TK_REM=[[0,'Başladığında','O gün 09:00'],[5,'5 dk önce'],[10,'10 dk önce'],[15,'15 dk önce'],[30,'30 dk önce'],[60,'1 saat önce'],[1440,'1 gün önce','1 gün önce 09:00'],[10080,'1 hafta önce','1 hafta önce 09:00']];
+const TK_REM=[[0,T('Başladığında'),T('O gün 09:00')],[5,T('5 dk önce')],[10,T('10 dk önce')],[15,T('15 dk önce')],[30,T('30 dk önce')],[60,T('1 saat önce')],[1440,T('1 gün önce'),T('1 gün önce 09:00')],[10080,T('1 hafta önce'),T('1 hafta önce 09:00')]];
 const TK_TZ={'Europe/Sarajevo':'BA','Europe/Istanbul':'TR'};
 let TK={},tkCfg={},tkRaw={e:{},cfg:null},tkRef=null,tkUnsub=null,tkMeta=null,tkLoaded=false,tkFail=false;
 let tkMon=null,tkSel=null,tkEdit=null,tkCol=0,tkPend=null,tkLL=null;
@@ -40,10 +40,10 @@ const tkOk=d=>typeof d==='string'&&TK_ISO.test(d)&&tkS(tkN(d))===d;
 const tkDim=dt=>new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
 const tkMin=t=>+t.slice(0,2)*60+ +t.slice(3);
 const tkHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const tkLong=d=>tkDate(d).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+const tkLong=d=>tkDate(d).toLocaleDateString(YEREL,{weekday:'long',day:'numeric',month:'long'});
 /* Uzun listelerde: bu yıldan başka yıldaki gün yılıyla yazılır */
-const tkLongY=d=>d.slice(0,4)===today().slice(0,4)?tkLong(d):tkDate(d).toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const tkShort=d=>tkDate(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+const tkLongY=d=>d.slice(0,4)===today().slice(0,4)?tkLong(d):tkDate(d).toLocaleDateString(YEREL,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const tkShort=d=>tkDate(d).toLocaleDateString(YEREL,{day:'numeric',month:'short'});
 const tkC=e=>TK_COL[Number.isInteger(e.c)&&e.c>=0&&e.c<TK_COL.length?e.c:0];
 const tkFirst=()=>tkCfg.ilk===0?0:1;
 const tkTat=()=>{if(typeof tkCfg.tat==='string')return tkCfg.tat;try{return TK_TZ[Intl.DateTimeFormat().resolvedOptions().timeZone]||''}catch(e){return ''}};
@@ -118,20 +118,20 @@ function tkCmp(s1,s2,n1,n2){s1=s1||'';s2=s2||'';return s1<s2?-1:s1>s2?1:trCmp(St
 function tkRepText(e){
   if(!e.r)return '';
   const i=e.i||1,A=tkDate(e.d);
-  let t=i>1?`Her ${i} ${TK_FREQ[e.r]}`:TK_EVERY[e.r];
+  let t=i>1?T`Her ${i} ${TK_FREQ[e.r]}`:TK_EVERY[e.r];
   if(e.r==='h')t+=' · '+(e.w||[A.getDay()]).slice().sort((a,b)=>(a+6)%7-(b+6)%7).map(x=>TK_DS[x]).join(', ');
-  if(e.r==='a')t+=e.m==='n'?` · ayın ${tkNth(e.d)}. ${TK_DAYS[A.getDay()]}`:e.m==='s'?` · ayın son ${TK_DAYS[A.getDay()]}`:` · ayın ${A.getDate()}. günü`;
-  if(e.k)t+=` · ${e.k} kez`;else if(e.u)t+=` · ${tkShort(e.u)} tarihine kadar`;
+  if(e.r==='a')t+=e.m==='n'?` · ${T`ayın ${sira(tkNth(e.d))} ${TK_DAYS[A.getDay()]}`}`:e.m==='s'?` · ${T`ayın son ${TK_DAYS[A.getDay()]}`}`:` · ${T`ayın ${sira(A.getDate())} günü`}`;
+  if(e.k)t+=` · ${T`${e.k} kez`}`;else if(e.u)t+=` · ${T`${tkShort(e.u)} tarihine kadar`}`;
   return t;
 }
 function tkTimeText(x,d){
   const e=x.e,end=tkAdd(x.o,tkLen(e));
   if(e.de){
-    if(d===x.o&&e.s)return esc(e.s)+'<br>başlar';
-    if(d===end&&e.b)return esc(e.b)+'<br>biter';
-    return 'Tüm gün';
+    if(d===x.o&&e.s)return T`${esc(e.s)}<br>başlar`;
+    if(d===end&&e.b)return T`${esc(e.b)}<br>biter`;
+    return T('Tüm gün');
   }
-  return e.s?esc(e.s)+(e.b?'<br>'+esc(e.b):''):'Tüm gün';
+  return e.s?esc(e.s)+(e.b?'<br>'+esc(e.b):''):T('Tüm gün');
 }
 
 /* ---------- Resmi tatiller (yıl yıl hesaplanır, önbellekte tutulur) ---------- */
@@ -158,17 +158,17 @@ function tkHol(y){
   if(tkHolC[key])return tkHolC[key];
   const o={},add=(d,n)=>{if(d&&d.startsWith(y+'-'))o[d]=o[d]?o[d]+' · '+n:n},md=(m,d)=>y+'-'+m+'-'+d,hj=tkHijri(y);
   if(c==='TR'){
-    add(md('01','01'),'Yılbaşı');add(md('04','23'),'Ulusal Egemenlik ve Çocuk Bayramı');add(md('05','01'),'Emek ve Dayanışma Günü');
-    add(md('05','19'),"Atatürk'ü Anma, Gençlik ve Spor Bayramı");add(md('07','15'),'Demokrasi ve Milli Birlik Günü');
-    add(md('08','30'),'Zafer Bayramı');add(md('10','28'),'Cumhuriyet Bayramı arifesi');add(md('10','29'),'Cumhuriyet Bayramı');
-    for(const [k,n,g] of [['ram','Ramazan Bayramı',3],['kur','Kurban Bayramı',4]])if(hj[k]){
-      add(tkAdd(hj[k],-1),n+' arifesi');for(let j=0;j<g;j++)add(tkAdd(hj[k],j),n+' '+(j+1)+'. gün');
+    add(md('01','01'),T('Yılbaşı'));add(md('04','23'),T('Ulusal Egemenlik ve Çocuk Bayramı'));add(md('05','01'),T('Emek ve Dayanışma Günü'));
+    add(md('05','19'),T('Atatürk\'ü Anma, Gençlik ve Spor Bayramı'));add(md('07','15'),T('Demokrasi ve Milli Birlik Günü'));
+    add(md('08','30'),T('Zafer Bayramı'));add(md('10','28'),T('Cumhuriyet Bayramı arifesi'));add(md('10','29'),T('Cumhuriyet Bayramı'));
+    for(const [k,n,g] of [['ram',T('Ramazan Bayramı'),3],['kur',T('Kurban Bayramı'),4]])if(hj[k]){
+      add(tkAdd(hj[k],-1),T`${n} arifesi`);for(let j=0;j<g;j++)add(tkAdd(hj[k],j),T`${n} ${sira(j+1)} gün`);
     }
   }else if(c==='BA'){
-    add(md('01','01'),'Yeni Yıl');add(md('01','02'),'Yeni Yıl (2. gün)');add(md('01','07'),'Ortodoks Noeli');add(md('03','01'),'Bağımsızlık Günü');
-    add(md('05','01'),'İşçi Bayramı');add(md('05','02'),'İşçi Bayramı (2. gün)');add(md('11','25'),'Devlet Günü');add(md('12','25'),'Katolik Noeli');
-    add(tkEaster(y),'Katolik Paskalyası');add(tkEaster(y,true),'Ortodoks Paskalyası');
-    if(hj.ram)add(hj.ram,'Ramazan Bayramı');if(hj.kur)add(hj.kur,'Kurban Bayramı');
+    add(md('01','01'),T('Yeni Yıl'));add(md('01','02'),T('Yeni Yıl (2. gün)'));add(md('01','07'),T('Ortodoks Noeli'));add(md('03','01'),T('Bağımsızlık Günü'));
+    add(md('05','01'),T('İşçi Bayramı'));add(md('05','02'),T('İşçi Bayramı (2. gün)'));add(md('11','25'),T('Devlet Günü'));add(md('12','25'),T('Katolik Noeli'));
+    add(tkEaster(y),T('Katolik Paskalyası'));add(tkEaster(y,true),T('Ortodoks Paskalyası'));
+    if(hj.ram)add(hj.ram,T('Ramazan Bayramı'));if(hj.kur)add(hj.kur,T('Kurban Bayramı'));
   }
   return tkHolC[key]=o;
 }
@@ -178,10 +178,10 @@ async function tkRead(r){const s=await r.get();if(!s.exists)return null;const d=
 /* ---------- Kayıt ---------- */
 function tkSt(){
   const el=$('tkSt');if(!tkRef){el.textContent='';return}
-  if(!tkLoaded){el.textContent=navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…';return}
+  if(!tkLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
   const pend=tkMeta&&tkMeta.hasPendingWrites;
-  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent='Kaydedilemedi';return}
-  el.textContent=!navigator.onLine?(pend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(pend?'Kaydediliyor…':'Kaydedildi');
+  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent=T('Kaydedilemedi');return}
+  el.textContent=!navigator.onLine?(pend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(pend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 function tkWrite(o){
   if(!tkRef)return;
@@ -218,7 +218,7 @@ function tkStart(uid){
     if(ilk!==tkFirst())for(const s of SUBS)if(s.hafta)s.hafta();
     tkMeta=snap.metadata;tkLoaded=true;tkSt();tkRender();tkRemTick();
     if(location.hash==='#tkayar')tkFillCfg();
-  },()=>{$('tkSt').textContent='Veriler okunamadı'});
+  },()=>{$('tkSt').textContent=T('Veriler okunamadı')});
   tkSt();
 }
 function tkSameRaw(m){
@@ -249,9 +249,9 @@ function tkWorkout(d){
   if(d)tkWDay=d;d=tkWDay;
   const C0=$('wTk');if(!C0||!d)return;
   const ev=tkDay(d),hol=tkHolOf(d);
-  const rows=(hol?[`<div class="wtkr"><span class="tm">Tatil</span><b>${esc(hol)}</b></div>`]:[])
-    .concat(ev.slice(0,4).map(x=>`<div class="wtkr" style="--c:${tkC(x.e)}"><span class="tm num">${x.e.s&&x.o===d?esc(x.e.s):'Tüm gün'}</span><b>${esc(x.e.n)}</b></div>`));
-  if(ev.length>4)rows.push(`<div class="mute fsm">+${ev.length-4} etkinlik daha</div>`);
+  const rows=(hol?[`<div class="wtkr"><span class="tm">${T('Tatil')}</span><b>${esc(hol)}</b></div>`]:[])
+    .concat(ev.slice(0,4).map(x=>`<div class="wtkr" style="--c:${tkC(x.e)}"><span class="tm num">${x.e.s&&x.o===d?esc(x.e.s):T('Tüm gün')}</span><b>${esc(x.e.n)}</b></div>`));
+  if(ev.length>4)rows.push(`<div class="mute fsm">${T`+${ev.length-4} etkinlik daha`}</div>`);
   const h=rows.join('');
   if($('wTkL').innerHTML!==h)$('wTkL').innerHTML=h;
   C0.hidden=!rows.length;
@@ -267,7 +267,7 @@ function tkRender(){
   tkWorkout();
   if(!tkOn())return;
   const [y,m]=tkMon.split('-').map(Number),first=new Date(y,m-1,1),t=today(),f0=tkFirst();
-  $('tkMonth').textContent=first.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  $('tkMonth').textContent=first.toLocaleDateString(YEREL,{month:'long',year:'numeric'});
   $('tkWd').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${TK_DS[(i+f0)%7]}</span>`).join('');
   const off=(first.getDay()-f0+7)%7,cells=Math.ceil((off+tkDim(first))/7)*7;
   let h='',anAny=false,fitAny=false;
@@ -281,7 +281,7 @@ function tkRender(){
     const nc=ev.length+dr.length+(hol?1:0),w=nc===1?' w3':nc===2?' w2':'';
     const chips=(hol?[`<span class="ch hol${w}">${esc(hol)}</span>`]:[]).concat(ev.map((x,j)=>`<span class="ch${j||hol?'':w}" style="--c:${tkC(x.e)}">${esc(x.e.n)}</span>`),dr.map(([,o],j)=>`<span class="ch${j||ev.length||hol?'':w}" style="--c:${drRenkOf(DR.d[o.d])}">${esc(drOAd(o))}</span>`));
     const more=chips.length>3?chips.length-2:0,show=more?chips.slice(0,2):chips;
-    const lbl=dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?', '+ev.length+' etkinlik':'')+(dr.length?', '+dr.length+' ödev ya da sınav':'')+(fit?', antrenman yapıldı':'')+(an?', anımsatıcı var':'');
+    const lbl=dt.toLocaleDateString(YEREL,{day:'numeric',month:'long',weekday:'long'})+(hol?', '+hol:'')+(ev.length?`, ${T`${ev.length} etkinlik`}`:'')+(dr.length?`, ${T`${dr.length} ödev ya da sınav`}`:'')+(fit?T(', antrenman yapıldı'):'')+(an?T(', anımsatıcı var'):'');
     h+=`<button type="button" data-tkd="${d}" class="${dt.getMonth()!==m-1?'out':''}${d===t?' now':''}${d===tkSel?' sel':''}${hol?' red':''}" aria-pressed="${d===tkSel}" aria-label="${esc(lbl)}"><span class="dn"><span class="num">${dt.getDate()}</span>${fit?'<b class="fit"></b>':''}${an?'<i class="anm"></i>':''}</span>${show.join('')}${more?`<span class="more">+${more}</span>`:''}</button>`;
   }
   $('tkGrid').innerHTML=h;
@@ -296,23 +296,23 @@ function tkEvBtn(x,d,list){
   const e=x.e,meta=[];
   if(e.de)meta.push(tkShort(x.o)+' – '+tkShort(tkAdd(x.o,tkLen(e))));
   if(e.r)meta.push(tkRepText(e));
-  const tm=list?(e.s?esc(e.s):'Tüm gün'):tkTimeText(x,d);
-  return `<button type="button" class="tkev" data-tke="${esc(x.id)}" data-tko="${x.o}" style="--c:${tkC(e)}"><span class="tm num">${tm}</span><span class="tb"><b>${esc(e.n)}</b>${e.yer?`<span class="mute">Konum: ${esc(e.yer)}</span>`:''}${e.not?`<span class="mute">${esc(e.not)}</span>`:''}${meta.length?`<small class="mute">${esc(meta.join(' · '))}</small>`:''}</span></button>`;
+  const tm=list?(e.s?esc(e.s):T('Tüm gün')):tkTimeText(x,d);
+  return `<button type="button" class="tkev" data-tke="${esc(x.id)}" data-tko="${x.o}" style="--c:${tkC(e)}"><span class="tm num">${tm}</span><span class="tb"><b>${esc(e.n)}</b>${e.yer?`<span class="mute">${T`Konum: ${esc(e.yer)}`}</span>`:''}${e.not?`<span class="mute">${esc(e.not)}</span>`:''}${meta.length?`<small class="mute">${esc(meta.join(' · '))}</small>`:''}</span></button>`;
 }
 function tkRenderDay(){
   const d=tkSel,t=today(),hol=tkHolOf(d);
   /* Bugüne uzaklık: yarın/dün, en çok 1 yıl için "N gün sonra/önce" */
-  const n=tkN(d)-tkN(t),rel=n===0?'bugün':n===1?'yarın':n===-1?'dün':Math.abs(n)<=366?Math.abs(n)+' gün '+(n>0?'sonra':'önce'):'';
+  const n=tkN(d)-tkN(t),rel=n===0?T('bugün'):n===1?T('yarın'):n===-1?T('dün'):Math.abs(n)<=366?n>0?T`${n} gün sonra`:T`${-n} gün önce`:'';
   $('tkDayH').textContent=tkLong(d)+(rel?' · '+rel:'');
   $('tkHolD').textContent=hol;$('tkHolD').hidden=!hol;
   const ev=tkDay(d);
-  $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):'<p class="mute tkempty">Bu gün için etkinlik yok.</p>';
+  $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):`<p class="mute tkempty">${T('Bu gün için etkinlik yok.')}</p>`;
   /* Y Fit: yapılan antrenman, planlanan antrenman (bugün ve sonrası), kilo, beslenme */
   const f=tkFit(d),rows=[];
-  if(f.sets)rows.push(['Antrenman',f.sets+' set yapıldı'+(f.plan?' · '+f.plan.n:''),dateFor(tkDate(d).getDay())===d?'bugun':'gecmis']);
-  else if(f.plan&&d>=t)rows.push(['Antrenman',f.plan.n+(C().times[tkDate(d).getDay()]?' · '+C().times[tkDate(d).getDay()]:'')+' (plan)','bugun']);
-  if(f.kg!=null)rows.push(['Kilo',nf(f.kg)+' kg','kilo']);
-  if(f.food)rows.push(['Beslenme',nk(Math.round(f.food.kcal))+' kcal · '+nk(Math.round(f.food.p))+' g protein','menu']);
+  if(f.sets)rows.push([T('Antrenman'),T`${f.sets} set yapıldı${f.plan?' · '+f.plan.n:''}`,dateFor(tkDate(d).getDay())===d?'bugun':'gecmis']);
+  else if(f.plan&&d>=t)rows.push([T('Antrenman'),f.plan.n+(C().times[tkDate(d).getDay()]?' · '+C().times[tkDate(d).getDay()]:'')+' (plan)','bugun']);
+  if(f.kg!=null)rows.push([T('Kilo'),nf(f.kg)+' kg','kilo']);
+  if(f.food)rows.push([T('Beslenme'),T`${nk(Math.round(f.food.kcal))} kcal · ${nk(Math.round(f.food.p))} g protein`,'menu']);
   $('tkFit').hidden=!rows.length;
   $('tkFitL').innerHTML=rows.map(([k,v,go])=>`<button type="button" class="tkfr" data-tkgo="${go}"><span class="mute">${k}</span><b>${esc(v)}</b></button>`).join('');
   tkRenderDr(d);
@@ -322,7 +322,7 @@ function tkRenderDay(){
   /* Bugün ve sonrası için o güne yeni anımsatıcı (Y Anımsatıcı yüklüyse) */
   $('tkAnAdd').hidden=typeof anOfDay!=='function'||d<t;
   /* Halkaya dokununca tamamlanır (Anımsatıcı listesindeki gibi). Tekrarlananın ileriki günlerinde halka yok: o gün henüz sırası gelmedi. */
-  $('tkAnL').innerHTML=an.map(([id,x])=>`<div class="tkfr tkanr" style="--c:${anColor(anList(anLid(x)))}">${x.d===d?`<button type="button" class="anck" data-tkck="${esc(id)}" aria-label="${esc('Tamamla: '+x.n)}"></button>`:'<span class="tkanx"></span>'}<button type="button" class="tkanb" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?' <span class="anf" title="Bayraklı">⚑</span>':''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button></div>`).join('');
+  $('tkAnL').innerHTML=an.map(([id,x])=>`<div class="tkfr tkanr" style="--c:${anColor(anList(anLid(x)))}">${x.d===d?`<button type="button" class="anck" data-tkck="${esc(id)}" aria-label="${esc(T`Tamamla: ${x.n}`)}"></button>`:'<span class="tkanx"></span>'}<button type="button" class="tkanb" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?` <span class="anf" title="${T('Bayraklı')}">⚑</span>`:''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button></div>`).join('');
 }
 function tkRenderDr(d){
   const l=typeof drByDay==='function'?drByDay()[d]||[]:[];
@@ -356,7 +356,7 @@ function tkQuick(text){
   if(p.r){e.r=p.r;if(p.w)e.w=p.w}
   return e;
 }
-const tkQText=e=>tkLong(e.d)+(e.s?' '+e.s+(e.b?'–'+e.b:''):' · tüm gün')+(e.r?' · '+tkRepText(e):'');
+const tkQText=e=>tkLong(e.d)+(e.s?' '+e.s+(e.b?'–'+e.b:''):' '+T('· tüm gün'))+(e.r?' · '+tkRepText(e):'');
 $('tkQI').addEventListener('input',()=>{
   const q=$('tkQI').value.trim(),e=q?tkQuick(q):null;
   $('tkQM').textContent=e&&e.n?tkQText(e)+': '+e.n:'';
@@ -365,14 +365,14 @@ $('tkQF').addEventListener('submit',ev=>{
   ev.preventDefault();
   const q=$('tkQI').value.trim();if(!q||!tkRef)return;
   const e=tkQuick(q);
-  if(!e.n){$('tkQM').textContent='Bir başlık yaz.';return}
-  if(Object.keys(TK).length>=TK_MAX){$('tkQM').textContent='En fazla '+TK_MAX+' etkinlik kaydedebilirsin. Eskileri sil.';return}
-  if(tkBytes({yeni:e})>TK_BYTES){$('tkQM').textContent='Takvim dolu: eski etkinlikleri silip tekrar dene.';return}
+  if(!e.n){$('tkQM').textContent=T('Bir başlık yaz.');return}
+  if(Object.keys(TK).length>=TK_MAX){$('tkQM').textContent=T`En fazla ${TK_MAX} etkinlik kaydedebilirsin. Eskileri sil.`;return}
+  if(tkBytes({yeni:e})>TK_BYTES){$('tkQM').textContent=T('Takvim dolu: eski etkinlikleri silip tekrar dene.');return}
   const id=tkNewId();
   $('tkQI').value='';$('tkQM').textContent='';
   tkSel=e.d;tkMon=e.d.slice(0,7);
   tkPut(id,e);
-  undoBar('Eklendi: '+tkQText(e),()=>tkPut(id,null));
+  undoBar(T`Eklendi: ${tkQText(e)}`,()=>tkPut(id,null));
 });
 $('tkAnAdd').addEventListener('click',()=>{if(typeof AN==='undefined')return;anEdit=null;anNewFor={l:AN_DEF,d:tkSel};location.hash='anform'});
 $('tkGrid').addEventListener('click',e=>{
@@ -469,16 +469,16 @@ function tkRenderList(){
       .concat(an.map(([id,x])=>({k:x.s||'',y:1,n:x.n,h:tkAnBtn(id,x,t)})),dr.map(([id,o])=>({k:o.s||'',y:2,n:o.a,h:tkDrBtn(id,o,t)})))
       .sort((p,r)=>p.k<r.k?-1:p.k>r.k?1:p.y-r.y||trCmp(String(p.n),String(r.n)));
     /* Tatil, günün adıyla aynı satırda; o gün başka bir şey yoksa satır küçük (.bos) */
-    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' · bugün':''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.map(x=>x.h).join('')}${late.map(x=>x[1]).join('')}${lateMore?`<p class="mute tkempty">+${lateMore} gecikmiş daha (Y Anımsatıcı ve Y Ders’te)</p>`:''}`);
+    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' '+T('· bugün'):''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.map(x=>x.h).join('')}${late.map(x=>x[1]).join('')}${lateMore?`<p class="mute tkempty">${T`+${lateMore} gecikmiş daha (Y Anımsatıcı ve Y Ders’te)`}</p>`:''}`);
   }
   const ay=4*tkLstM;
   /* Hiç kayıt yoksa (tatiller olsa da) söyle ve ekleme düğmesi göster */
-  $('tkLst').innerHTML=(n?'':!tkLoaded?'<p class="mute tkempty">Yükleniyor…</p>':q?'<p class="mute tkempty">Eşleşen etkinlik yok.</p>':`<div class="card bosk">${bosSimge('takvim')}<p>Önümüzdeki ${ay} ayda etkinlik yok.</p><button class="btn" type="button" id="tkLstAdd">Etkinlik ekle</button></div>`)+out.join('');
-  $('tkLstH').textContent=q?'Arama sonuçları (geçmiş ve gelecek 2 yıl)':'Önümüzdeki '+ay+' ay';
-  $('tkLstR').hidden=!gizli;$('tkLstR').textContent=tkLstAll?'Tekrarları kısalt':'Tüm tekrarlar';
+  $('tkLst').innerHTML=(n?'':!tkLoaded?`<p class="mute tkempty">${T('Yükleniyor…')}</p>`:q?`<p class="mute tkempty">${T('Eşleşen etkinlik yok.')}</p>`:`<div class="card bosk">${bosSimge('takvim')}<p>${T`Önümüzdeki ${ay} ayda etkinlik yok.`}</p><button class="btn" type="button" id="tkLstAdd">${T('Etkinlik ekle')}</button></div>`)+out.join('');
+  $('tkLstH').textContent=q?T('Arama sonuçları (geçmiş ve gelecek 2 yıl)'):T`Önümüzdeki ${ay} ay`;
+  $('tkLstR').hidden=!gizli;$('tkLstR').textContent=tkLstAll?T('Tekrarları kısalt'):T('Tüm tekrarlar');
   /* Sınır dolduysa (k sona varmadı) ya da aramasızken 2 yıla kadar */
   const more=k<=to||(!q&&tkLstM<6);
-  $('tkLstMore').hidden=!more;$('tkLstMore').textContent=q||k<=to?'Daha fazla göster':'Sonraki 4 ayı göster';
+  $('tkLstMore').hidden=!more;$('tkLstMore').textContent=q||k<=to?T('Daha fazla göster'):T('Sonraki 4 ayı göster');
 }
 $('tkQ').addEventListener('input',()=>{tkLstM=1;tkRenderList()});
 $('tkLstR').addEventListener('click',()=>{tkLstAll=!tkLstAll;tkRenderList()});
@@ -494,14 +494,14 @@ $('tkLst').addEventListener('click',e=>{
 /* Listede anımsatıcı satırı: saat (yoksa boş), halka (dokununca tamamlanır, gün görünümündeki gibi), ad ve "Anımsatıcı" (gecikmişse günüyle).
    Listede her anımsatıcı sadece sıradaki gününde durur, o yüzden halka her satırda var. Satırın geri kalanına dokununca düzenleme açılır. */
 function tkAnBtn(id,x,t){
-  const meta=(x.d<t?'Gecikmiş · '+tkShort(x.d):'Anımsatıcı')+(x.r?' · tekrarlanır':''),c=typeof anColor==='function'?anColor(anList(anLid(x))):'var(--acc)';
-  return `<div class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><button type="button" class="anck" style="--c:${esc(c)}" data-tkck="${esc(id)}" aria-label="${esc('Tamamla: '+x.n)}"></button><button type="button" class="tb" data-tkan="${esc(id)}"><b>${esc(x.n)}</b><small class="mute">${esc(meta)}</small></button></div>`;
+  const meta=(x.d<t?T`Gecikmiş · ${tkShort(x.d)}`:T('Anımsatıcı'))+(x.r?' '+T('· tekrarlanır'):''),c=typeof anColor==='function'?anColor(anList(anLid(x))):'var(--acc)';
+  return `<div class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><button type="button" class="anck" style="--c:${esc(c)}" data-tkck="${esc(id)}" aria-label="${esc(T`Tamamla: ${x.n}`)}"></button><button type="button" class="tb" data-tkan="${esc(id)}"><b>${esc(x.n)}</b><small class="mute">${esc(meta)}</small></button></div>`;
 }
 
 /* Listede ödev/sınav satırı (Y Ders): ödevde halka (bitti), sınavda dersin renginde baklava; dokununca Y Ders'in formu açılır */
 function tkDrBtn(id,o,t){
   const x=DR.d[o.d],gec=!o.k&&o.g<t;
-  return `<div class="tkev tkanev" data-dro="${esc(id)}" style="--c:${drRenkOf(x)}"><span class="tm num">${o.s?esc(o.s):''}</span>${o.k?'<span class="anck drsnv" aria-hidden="true"></span>':`<button type="button" class="anck" data-drob="${esc(id)}" aria-label="${esc('Bitti: '+o.a)}"></button>`}<button type="button" class="tb" data-dro="${esc(id)}"><b>${esc(o.a)}</b><small class="mute">${gec?'Gecikmiş · '+tkShort(o.g)+' · ':''}${o.k?'Sınav':'Ödev'} · ${esc(x.n)}</small></button></div>`;
+  return `<div class="tkev tkanev" data-dro="${esc(id)}" style="--c:${drRenkOf(x)}"><span class="tm num">${o.s?esc(o.s):''}</span>${o.k?'<span class="anck drsnv" aria-hidden="true"></span>':`<button type="button" class="anck" data-drob="${esc(id)}" aria-label="${esc(T`Bitti: ${o.a}`)}"></button>`}<button type="button" class="tb" data-dro="${esc(id)}"><b>${esc(o.a)}</b><small class="mute">${gec?`${T`Gecikmiş · ${tkShort(o.g)} ·`} `:''}${o.k?T('Sınav'):T('Ödev')} · ${esc(x.n)}</small></button></div>`;
 }
 
 /* ---------- Etkinlik formu ---------- */
@@ -513,21 +513,21 @@ $('tkWdays').addEventListener('click',e=>{const b=e.target.closest('[data-tkw]')
 const tkAllDay=()=>$('tkAll').checked;
 function tkRemUI(keep){
   const all=tkAllDay(),v=keep!=null?keep:$('tkH').value;
-  $('tkH').innerHTML='<option value="">Yok</option>'+TK_REM.filter(r=>!all||r[2]).map(r=>`<option value="${r[0]}">${esc(all?r[2]:r[1])}</option>`).join('');
+  $('tkH').innerHTML=`<option value="">${T('Yok')}</option>${TK_REM.filter(r=>!all||r[2]).map(r=>`<option value="${r[0]}">${esc(all?r[2]:r[1])}</option>`).join('')}`;
   $('tkH').value=[...$('tkH').options].some(o=>o.value===String(v))?String(v):'';
 }
 function tkFormUI(){
   const all=tkAllDay(),r=$('tkR').value,end=$('tkUE').value,d=$('tkD').value;
   $('tkS').hidden=all;$('tkB').hidden=all;
   $('tkRepW').hidden=!r;
-  $('tkIL').textContent=r?TK_FREQ[r]+' bir':'';
+  $('tkIL').textContent=r?T`${TK_FREQ[r]} bir`:'';
   $('tkWdays').hidden=r!=='h';$('tkMW').hidden=r!=='a';
   /* Haftalık tekrarda başlangıç günü her zaman dahildir: işaretli göster */
   if(r==='h'&&TK_ISO.test(d)){const b=document.querySelector(`#tkWdays [data-tkw="${tkDate(d).getDay()}"]`);if(b&&!document.querySelector('#tkWdays [aria-pressed=true]'))b.setAttribute('aria-pressed','true')}
   $('tkU').hidden=end!=='u';$('tkKW').hidden=end!=='k';
   if(TK_ISO.test(d)){
     const A=tkDate(d),n=tkNth(d),last=A.getDate()+7>tkDim(A),cur=$('tkM').value;
-    $('tkM').innerHTML=`<option value="">Ayın ${A.getDate()}. günü</option>`+(n<5?`<option value="n">Ayın ${n}. ${TK_DAYS[A.getDay()]}</option>`:'')+(last?`<option value="s">Ayın son ${TK_DAYS[A.getDay()]}</option>`:'');
+    $('tkM').innerHTML=`<option value="">${T`Ayın ${sira(A.getDate())} günü`}</option>`+(n<5?`<option value="n">${T`Ayın ${sira(n)} ${TK_DAYS[A.getDay()]}`}</option>`:'')+(last?`<option value="s">${T`Ayın son ${TK_DAYS[A.getDay()]}`}</option>`:'');
     $('tkM').value=[...$('tkM').options].some(o=>o.value===cur)?cur:'';
   }
 }
@@ -557,7 +557,7 @@ $('tkS').addEventListener('change',()=>{
 });
 function tkNextHour(){const h=new Date().getHours()+1;return h>23?['23:00','23:59']:[tkHM(h*60),tkHM(Math.min(h*60+60,1439))]}
 /* Kapalı bölümün başlığında dolu olanlar: "Ferhadija 12 · Yeşil · Not" */
-function tkDetUI(){$('tkDetS').textContent=[$('tkYer').value.trim(),tkCol&&TK_COLN[tkCol],$('tkNot').value.trim()&&'Not'].filter(Boolean).join(' · ')||'İsteğe bağlı'}
+function tkDetUI(){$('tkDetS').textContent=[$('tkYer').value.trim(),tkCol&&TK_COLN[tkCol],$('tkNot').value.trim()&&T('Not')].filter(Boolean).join(' · ')||T('İsteğe bağlı')}
 $('tkDet').addEventListener('toggle',tkDetUI);
 /* Formu doldur. tkEdit: null (yeni) | {id, o:açılan tekrarın günü} | {copy:etkinlik} */
 function tkOpenForm(){
@@ -565,7 +565,7 @@ function tkOpenForm(){
   if(tkEdit&&tkEdit.copy)e=tkEdit.copy;
   else if(tkEdit){e=TK[tkEdit.id];if(!e)tkEdit=null}
   const edit=!!(tkEdit&&tkEdit.id);
-  $('tkFormH').textContent=edit?'Etkinliği düzenle':tkEdit&&tkEdit.copy?'Kopya etkinlik':'Yeni etkinlik';
+  $('tkFormH').textContent=edit?T('Etkinliği düzenle'):tkEdit&&tkEdit.copy?T('Kopya etkinlik'):T('Yeni etkinlik');
   const d=e?(edit&&TK_ISO.test(tkEdit.o||'')?tkEdit.o:e.d):(tkSel||today());
   $('tkN').value=e?e.n:'';$('tkD').value=d;$('tkDE').value=e?tkAdd(d,tkLen(e)):d;tkPrevD=d;
   $('tkAll').checked=!!e&&!e.s;
@@ -583,18 +583,18 @@ function tkOpenForm(){
 /* Formdan etkinlik nesnesi; hata varsa metin döner */
 function tkFromForm(){
   const n=$('tkN').value.trim(),d=$('tkD').value,de=$('tkDE').value,all=tkAllDay(),s=$('tkS').value,b=$('tkB').value,r=$('tkR').value;
-  if(!n)return 'Bir başlık yaz.';
-  if(!TK_ISO.test(d))return 'Başlangıç tarihini seç.';
-  if(!TK_ISO.test(de)||de<d)return 'Bitiş tarihi başlangıçtan önce olamaz.';
-  if(tkN(de)-tkN(d)>366)return 'Etkinlik en fazla 1 yıl sürebilir.';
-  if(!all&&!TK_HM.test(s))return "Başlangıç saatini seç ya da Tüm gün'ü aç.";
-  if(!all&&b&&de===d&&b<=s)return 'Bitiş saati başlangıçtan sonra olmalı.';
+  if(!n)return T('Bir başlık yaz.');
+  if(!TK_ISO.test(d))return T('Başlangıç tarihini seç.');
+  if(!TK_ISO.test(de)||de<d)return T('Bitiş tarihi başlangıçtan önce olamaz.');
+  if(tkN(de)-tkN(d)>366)return T('Etkinlik en fazla 1 yıl sürebilir.');
+  if(!all&&!TK_HM.test(s))return T('Başlangıç saatini seç ya da Tüm gün\'ü aç.');
+  if(!all&&b&&de===d&&b<=s)return T('Bitiş saati başlangıçtan sonra olmalı.');
   const e={n:n.slice(0,80),d};
   if(de>d)e.de=de;
   if(!all){e.s=s;if(TK_HM.test(b))e.b=b}
   if(r){
     e.r=r;const i=+$('tkI').value;
-    if(!Number.isInteger(i)||i<1||i>99)return 'Tekrar aralığı 1 ile 99 arasında olmalı.';
+    if(!Number.isInteger(i)||i<1||i>99)return T('Tekrar aralığı 1 ile 99 arasında olmalı.');
     if(i>1)e.i=i;
     if(r==='h'){
       const dow=tkDate(d).getDay(),w=[...document.querySelectorAll('#tkWdays [aria-pressed=true]')].map(x=>+x.dataset.tkw);
@@ -603,10 +603,10 @@ function tkFromForm(){
     }
     if(r==='a'&&$('tkM').value)e.m=$('tkM').value;
     const gap={g:1,h:7,a:28,y:365}[r]*(e.i||1);
-    if(tkLen(e)>0&&tkLen(e)>=(e.w?1:gap))return 'Çok günlü etkinlik, bir sonraki tekrarından önce bitmeli.';
+    if(tkLen(e)>0&&tkLen(e)>=(e.w?1:gap))return T('Çok günlü etkinlik, bir sonraki tekrarından önce bitmeli.');
     const end=$('tkUE').value;
-    if(end==='u'){const u=$('tkU').value;if(!TK_ISO.test(u))return 'Tekrarın son gününü seç.';if(u<d)return 'Tekrarın son günü başlangıçtan önce olamaz.';e.u=u}
-    if(end==='k'){const k=+$('tkK').value;if(!Number.isInteger(k)||k<1||k>999)return 'Tekrar sayısı 1 ile 999 arasında olmalı.';e.k=k;const u=tkCountEnd(e,k);if(u)e.u=u}
+    if(end==='u'){const u=$('tkU').value;if(!TK_ISO.test(u))return T('Tekrarın son gününü seç.');if(u<d)return T('Tekrarın son günü başlangıçtan önce olamaz.');e.u=u}
+    if(end==='k'){const k=+$('tkK').value;if(!Number.isInteger(k)||k<1||k>999)return T('Tekrar sayısı 1 ile 999 arasında olmalı.');e.k=k;const u=tkCountEnd(e,k);if(u)e.u=u}
   }
   if(tkCol)e.c=tkCol;
   if($('tkH').value!=='')e.h=+$('tkH').value;
@@ -628,13 +628,13 @@ $('tkForm').addEventListener('submit',ev=>{
   $('tkErr').textContent='';
   if(e.h!=null)tkAskNotify();
   const id=tkEdit&&tkEdit.id,old=id&&TK[id];
-  if(!old&&Object.keys(TK).length>=TK_MAX){$('tkErr').textContent='En fazla '+TK_MAX+' etkinlik kaydedebilirsin. Eskileri sil.';return}
-  if(tkBytes({[id||'yeni']:e})>TK_BYTES){$('tkErr').textContent='Takvim dolu: notları uzun eski etkinlikleri silip tekrar dene.';return}
-  if(old&&old.r){tkPend={k:'kaydet',e};tkScopeUI('Değişiklik hangi tekrarlara uygulansın?');return}
+  if(!old&&Object.keys(TK).length>=TK_MAX){$('tkErr').textContent=T`En fazla ${TK_MAX} etkinlik kaydedebilirsin. Eskileri sil.`;return}
+  if(tkBytes({[id||'yeni']:e})>TK_BYTES){$('tkErr').textContent=T('Takvim dolu: notları uzun eski etkinlikleri silip tekrar dene.');return}
+  if(old&&old.r){tkPend={k:'kaydet',e};tkScopeUI(T('Değişiklik hangi tekrarlara uygulansın?'));return}
   const nid=old?id:tkNewId();
   tkPut(nid,e);
   tkAskIcs(nid,e,old);
-  tkDone(e.d,old?'Etkinlik güncellendi.':null,old?()=>tkPut(id,old):null);
+  tkDone(e.d,old?T('Etkinlik güncellendi.'):null,old?()=>tkPut(id,old):null);
 });
 /* Tekrarlanan etkinlik: kapsam seçimi (sadece bu / bu ve sonrakiler / tümü) */
 function tkScopeUI(q){
@@ -654,7 +654,7 @@ $('tkScope').addEventListener('click',ev=>{
   if(p.k==='sil'){
     ch[id]=sc==='bu'?exc:later?stop:null;
     tkPutMany(ch);
-    tkDone(o,sc==='bu'?'Sadece bu gün silindi.':later?'Bu ve sonraki tekrarlar silindi.':'Etkinlik silindi.',()=>tkPutMany(undo));
+    tkDone(o,sc==='bu'?T('Sadece bu gün silindi.'):later?T('Bu ve sonraki tekrarlar silindi.'):T('Etkinlik silindi.'),()=>tkPutMany(undo));
     return;
   }
   const e=p.e;
@@ -678,13 +678,13 @@ $('tkScope').addEventListener('click',ev=>{
   }
   tkPutMany(ch);
   if(ch[ask])tkAskIcs(ask,ch[ask],old);
-  tkDone(e.d,'Etkinlik güncellendi.',()=>tkPutMany(undo));
+  tkDone(e.d,T('Etkinlik güncellendi.'),()=>tkPutMany(undo));
 });
 $('tkDel').addEventListener('click',()=>{
   const id=tkEdit&&tkEdit.id,old=id&&TK[id];if(!old)return;
-  if(old.r){tkPend={k:'sil'};tkScopeUI('Hangi tekrarlar silinsin?');return}
+  if(old.r){tkPend={k:'sil'};tkScopeUI(T('Hangi tekrarlar silinsin?'));return}
   tkPutMany({[id]:null});
-  tkDone(old.d,'Etkinlik silindi.',()=>tkPut(id,old));
+  tkDone(old.d,T('Etkinlik silindi.'),()=>tkPut(id,old));
 });
 $('tkCopy').addEventListener('click',()=>{
   const id=tkEdit&&tkEdit.id,old=id&&TK[id];if(!old)return;
@@ -696,15 +696,15 @@ function tkIcsOne(id,e){tkDownload(tkIcs({[id]:e}),(e.n.replace(/[^\p{L}\p{N}]+/
 $('tkIcs1').addEventListener('click',()=>{
   const id=tkEdit&&tkEdit.id,e=id&&TK[id];if(!e)return;
   tkIcsOne(id,e);
-  $('tkIcsMsg').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; hatırlatmayı da o takvim verir.';
+  $('tkIcsMsg').textContent=T('Dosya indirildi. Açınca telefonunun takvimine eklenir; hatırlatmayı da o takvim verir.');
 });
 /* Etkinliği metin olarak paylaş (WhatsApp vb.): ad, gün ve saat (tekrarda açılan gün), tekrar, konum (+ harita bağlantısı), not */
 function tkShareText(e,o){
   const d=TK_ISO.test(o||'')?o:e.d,end=e.de?tkAdd(d,tkLen(e)):null;
-  const tm=e.s?e.s+(e.b?'–'+e.b:''):'tüm gün';
+  const tm=e.s?e.s+(e.b?'–'+e.b:''):T('tüm gün');
   const L=[e.n,tkLong(d)+(end&&end!==d?' – '+tkLong(end):'')+' · '+tm];
   if(e.r)L.push(tkRepText(e));
-  if(e.yer)L.push('Konum: '+e.yer);
+  if(e.yer)L.push(T`Konum: ${e.yer}`);
   if(Array.isArray(e.ll)&&e.ll.length===2)L.push('https://www.openstreetmap.org/?mlat='+e.ll[0]+'&mlon='+e.ll[1]+'#map=17/'+e.ll[0]+'/'+e.ll[1]);
   if(e.not)L.push(e.not);
   return L.join('\n');
@@ -714,8 +714,8 @@ $('tkShare').addEventListener('click',async()=>{
   const txt=tkShareText(e,tkEdit.o);
   try{
     if(navigator.share){await navigator.share({title:e.n,text:txt});return}
-    await navigator.clipboard.writeText(txt);$('tkIcsMsg').textContent='Etkinlik kopyalandı.';
-  }catch(x){if(!(x&&x.name==='AbortError'))$('tkIcsMsg').textContent='Paylaşılamadı.'}
+    await navigator.clipboard.writeText(txt);$('tkIcsMsg').textContent=T('Etkinlik kopyalandı.');
+  }catch(x){if(!(x&&x.name==='AbortError'))$('tkIcsMsg').textContent=T('Paylaşılamadı.')}
 });
 /* Hatırlatmalı etkinlik kaydedilince "Telefon takvimine ekle" önerilir: telefon (özellikle Android) arka plandaki Y'nin
    bildirimlerini geciktirir, telefonun kendi takvimi ise hatırlatmayı her zaman verir. Sadece hatırlatma, tarih ya da saat
@@ -763,7 +763,7 @@ async function tkNom(path){
   const w=1100-(Date.now()-tkNomT);if(w>0)await new Promise(r=>setTimeout(r,w));
   tkNomT=Date.now();
   const r=await fetch(TK_NOM+path+'&format=jsonv2&addressdetails=1&accept-language=tr',{headers:{Accept:'application/json'}});
-  if(!r.ok)throw new Error('nominatim '+r.status);
+  if(!r.ok)throw new Error(`nominatim ${r.status}`);
   return r.json();
 }
 /* Nominatim sonucundan kısa ad: "Yer adı (ya da cadde + no), şehir" */
@@ -777,23 +777,23 @@ const tkMapMsg=t=>{$('tkMapSel').textContent=t};
 function tkSetPin(ll,name){
   tkPickLL=[tkR5(ll[0]),tkR5(ll[1])];tkPickName=name||'';
   if(tkMk)tkMk.setLatLng(ll);else tkMk=L.marker(ll,{icon:L.divIcon({className:'tkpin',iconSize:[26,26],iconAnchor:[13,26]}),keyboard:false}).addTo(tkMapObj);
-  tkMapMsg(name?'Seçilen: '+name:'Seçilen nokta: '+tkPickLL.join(', '));
+  tkMapMsg(name?T`Seçilen: ${name}`:T`Seçilen nokta: ${tkPickLL.join(', ')}`);
 }
 async function tkReverse(ll){
-  tkSetPin(ll,'');tkMapMsg('Adres bulunuyor…');
+  tkSetPin(ll,'');tkMapMsg(T('Adres bulunuyor…'));
   const want=tkPickLL.join();
   try{const x=await tkNom(`reverse?lat=${ll[0]}&lon=${ll[1]}&zoom=18`);if(want!==tkPickLL.join())return;tkSetPin(ll,x&&!x.error?tkPlaceName(x):'')}
   catch(e){if(want===tkPickLL.join())tkSetPin(ll,'')}
 }
 async function tkMapSearch(q){
   const box=$('tkMapR');q=q.trim();if(q.length<2){box.innerHTML='';return}
-  $('tkMapGo').disabled=true;box.innerHTML='<p class="mute tknote">Aranıyor…</p>';
+  $('tkMapGo').disabled=true;box.innerHTML=`<p class="mute tknote">${T('Aranıyor…')}</p>`;
   try{
     const b=tkMapObj.getBounds(),vb=[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',');
     const list=await tkNom('search?q='+encodeURIComponent(q)+'&limit=6&viewbox='+vb);
     tkRes=Array.isArray(list)?list.filter(x=>Number.isFinite(+x.lat)&&Number.isFinite(+x.lon)):[];
-    box.innerHTML=tkRes.length?tkRes.map((x,i)=>`<button type="button" class="tkmapi" data-tkr="${i}"><b>${esc(tkPlaceName(x))}</b><span class="mute">${esc(String(x.display_name||'').slice(0,140))}</span></button>`).join(''):'<p class="mute tknote">Sonuç bulunamadı. Başka bir şekilde yaz ya da haritaya dokun.</p>';
-  }catch(e){box.innerHTML='<p class="tknote" style="color:var(--bad)">Arama yapılamadı. İnternet bağlantını kontrol et.</p>'}
+    box.innerHTML=tkRes.length?tkRes.map((x,i)=>`<button type="button" class="tkmapi" data-tkr="${i}"><b>${esc(tkPlaceName(x))}</b><span class="mute">${esc(String(x.display_name||'').slice(0,140))}</span></button>`).join(''):`<p class="mute tknote">${T('Sonuç bulunamadı. Başka bir şekilde yaz ya da haritaya dokun.')}</p>`;
+  }catch(e){box.innerHTML=`<p class="tknote" style="color:var(--bad)">${T('Arama yapılamadı. İnternet bağlantını kontrol et.')}</p>`}
   $('tkMapGo').disabled=false;
 }
 let tkRes=[];
@@ -808,20 +808,20 @@ $('tkPick').addEventListener('click',async()=>{
   katAc(tkMapClose);
   const yer=$('tkYer').value.trim();
   $('tkMapQ').value=tkLL?'':yer;$('tkMapR').innerHTML='';tkPickLL=null;tkPickName='';
-  tkMapMsg('Harita yükleniyor…');
-  try{await tkLoadLeaflet()}catch(e){tkMapMsg('Harita yüklenemedi. İnternet bağlantını kontrol et.');return}
+  tkMapMsg(T('Harita yükleniyor…'));
+  try{await tkLoadLeaflet()}catch(e){tkMapMsg(T('Harita yüklenemedi. İnternet bağlantını kontrol et.'));return}
   if(w.hidden)return;
   const tat=tkTat(),def=tat==='BA'?[[43.8563,18.4131],13]:tat==='TR'?[[41.0082,28.9784],11]:[[44,18],4];
   if(!tkMapObj){
     tkMapObj=L.map('tkMapM',{zoomControl:true,attributionControl:true});
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(tkMapObj);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:`&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${'OpenStreetMap'}</a>`}).addTo(tkMapObj);
     tkMapObj.attributionControl.setPrefix(false);
     tkMapObj.on('click',ev=>tkReverse([ev.latlng.lat,ev.latlng.lng]));
   }
   if(tkMk){tkMk.remove();tkMk=null}
   tkMapObj.invalidateSize();
   if(tkLL){tkMapObj.setView(tkLL,17);tkSetPin(tkLL,yer)}
-  else{tkMapObj.setView(def[0],def[1]);tkMapMsg('Haritaya dokunarak ya da arayarak bir yer seç.');if(yer)tkMapSearch(yer)}
+  else{tkMapObj.setView(def[0],def[1]);tkMapMsg(T('Haritaya dokunarak ya da arayarak bir yer seç.'));if(yer)tkMapSearch(yer)}
   setTimeout(()=>tkMapObj&&tkMapObj.invalidateSize(),200);
 });
 function tkMapClose(){$('tkMapW').hidden=true;document.body.classList.remove('tknoscroll')}
@@ -829,15 +829,15 @@ function tkMapBack(){tkMapClose();katBirak()}
 window.addEventListener('hashchange',tkMapClose);
 $('tkMapX').addEventListener('click',tkMapBack);
 $('tkMapOk').addEventListener('click',()=>{
-  if(!tkPickLL){tkMapMsg('Önce haritaya dokunarak ya da arayarak bir yer seç.');return}
+  if(!tkPickLL){tkMapMsg(T('Önce haritaya dokunarak ya da arayarak bir yer seç.'));return}
   tkLL=tkPickLL;$('tkYer').value=tkPickName||$('tkYer').value.trim()||tkPickLL.join(', ');tkYerUI();
   tkMapBack();
 });
 $('tkMapMe').addEventListener('click',()=>{
-  if(!navigator.geolocation){tkMapMsg('Bu cihazda konum bulunamıyor.');return}
-  tkMapMsg('Konumun bulunuyor…');
+  if(!navigator.geolocation){tkMapMsg(T('Bu cihazda konum bulunamıyor.'));return}
+  tkMapMsg(T('Konumun bulunuyor…'));
   navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(tkMapObj){tkMapObj.setView(ll,17);tkReverse(ll)}},
-    ()=>tkMapMsg('Konumun alınamadı. Telefonun konum iznini kontrol et ya da haritaya dokun.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+    ()=>tkMapMsg(T('Konumun alınamadı. Telefonun konum iznini kontrol et ya da haritaya dokun.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 });
 $('tkH').addEventListener('change',tkRemNote);
 function tkRemNote(){$('tkRemNote').hidden=$('tkH').value===''}
@@ -862,7 +862,7 @@ function tkRemTick(){
   if(ch)try{localStorage.setItem('y-tk-fired',JSON.stringify(fired))}catch(e){}
 }
 function tkNotify(e,d){
-  const body=(d===today()?'Bugün':tkLong(d))+(e.s?' '+e.s:'')+(e.yer?' · '+e.yer:'');
+  const body=(d===today()?T('Bugün'):tkLong(d))+(e.s?' '+e.s:'')+(e.yer?' · '+e.yer:'');
   $('tkToastT').textContent=e.n+' · '+body;$('tkToast').hidden=false;
   try{
     if(window.Notification&&Notification.permission==='granted'){
@@ -950,7 +950,7 @@ function tkIcsParse(text){
   for(const v of out){
     if(!v.DTSTART||!v.SUMMARY||(v.STATUS||'').toUpperCase()==='CANCELLED')continue;
     const rid=v['RECURRENCE-ID'];
-    const st=v.DTSTART,e={n:tkIU(v.SUMMARY).slice(0,80)||'Etkinlik',d:st.d};
+    const st=v.DTSTART,e={n:tkIU(v.SUMMARY).slice(0,80)||T('Etkinlik'),d:st.d};
     if(st.s)e.s=st.s;
     if(v.DTEND){
       const en=v.DTEND;
@@ -987,9 +987,9 @@ const tkHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(Math.imul(h,33)^s.char
 $('tkImp').addEventListener('change',async()=>{
   const f=$('tkImp').files[0];$('tkImp').value='';if(!f)return;
   const msg=$('tkIoMsg');
-  if(f.size>3e6){msg.textContent='Dosya çok büyük (en fazla 3 MB).';return}
+  if(f.size>3e6){msg.textContent=T('Dosya çok büyük (en fazla 3 MB).');return}
   let list=[];try{list=tkIcsParse(await f.text())}catch(e){}
-  if(!list.length){msg.textContent='Dosyada etkinlik bulunamadı. .ics (iCalendar) dosyası seç.';return}
+  if(!list.length){msg.textContent=T('Dosyada etkinlik bulunamadı. .ics (iCalendar) dosyası seç.');return}
   const ch={};let n=0,skip=0,size=tkBytes();const enc=new TextEncoder();
   /* Aynı dosya iki kez aktarılırsa etkinlikler çoğalmaz: kimlik dosyadaki UID'den türetilir */
   for(const [uid,e] of list){
@@ -1000,18 +1000,18 @@ $('tkImp').addEventListener('change',async()=>{
     size+=add;ch[id]=e;
   }
   if(Object.keys(ch).length)tkPutMany(ch);
-  msg.textContent=`${Object.keys(ch).length} etkinlik aktarıldı.`+(skip?` ${skip} etkinlik, takvim dolduğu için alınmadı (en fazla ${TK_MAX} etkinlik).`:'');
+  msg.textContent=T`${Object.keys(ch).length} etkinlik aktarıldı.`+(skip?` ${T`${skip} etkinlik, takvim dolduğu için alınmadı (en fazla ${TK_MAX} etkinlik).`}`:'');
 });
 $('tkExp').addEventListener('click',()=>{
   const msg=$('tkIoMsg');
-  if(!Object.keys(TK).length){msg.textContent='Henüz etkinlik yok.';return}
-  tkDownload(tkIcs(TK),'y-takvim-'+today()+'.ics');msg.textContent='Dosya indirildi. Açınca etkinlikler telefonunun takvimine eklenir.';
+  if(!Object.keys(TK).length){msg.textContent=T('Henüz etkinlik yok.');return}
+  tkDownload(tkIcs(TK),'y-takvim-'+today()+'.ics');msg.textContent=T('Dosya indirildi. Açınca etkinlikler telefonunun takvimine eklenir.');
 });
 
 /* ---------- Ayarlar ---------- */
 function tkNotifUI(){
   const ok=window.Notification&&Notification.permission;
-  $('tkNotifSt').textContent=!ok?'Bu tarayıcı bildirimleri desteklemiyor; hatırlatmalar sadece uygulama içinde görünür.':ok==='granted'?'Bildirimler açık.':ok==='denied'?'Bildirimler engelli. Telefon ayarlarından Y için bildirimlere izin ver.':'Bildirim izni henüz verilmedi.';
+  $('tkNotifSt').textContent=!ok?T('Bu tarayıcı bildirimleri desteklemiyor; hatırlatmalar sadece uygulama içinde görünür.'):ok==='granted'?T('Bildirimler açık.'):ok==='denied'?T('Bildirimler engelli. Telefon ayarlarından Y için bildirimlere izin ver.'):T('Bildirim izni henüz verilmedi.');
   $('tkNotifGo').hidden=ok!=='default';
 }
 /* Veri yüklenmeden ayar değişirse ilk gelen kayıt onu ezerdi: yüklenene kadar ayarlar kapalı */
@@ -1034,7 +1034,7 @@ SUBS.push({screen:'tk',views:TK_VIEWS,
     const sub=h==='etkinlik'||h==='tkayar';
     if(!sub)tkTab=h;
     $('tkBack').href=sub?'#'+tkTab:'#ana';$('tkVaz').href='#'+tkTab;
-    $('tkBack').setAttribute('aria-label',sub?'Takvime dön':'Ana menü');
+    $('tkBack').setAttribute('aria-label',sub?T('Takvime dön'):T('Ana menü'));
     $('tkAskW').hidden=sub;
     $('tkAdd').hidden=sub;$('tkSet').hidden=sub;$('tkTabs').hidden=sub;
     for(const a of document.querySelectorAll('#tkTabs a')){const on=a.dataset.v===h;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')}
@@ -1052,14 +1052,14 @@ SUBS.push({screen:'tk',views:TK_VIEWS,
     const t=today(),ev=tkDay(t),hol=tkHolOf(t),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
     let v,go=t;
     const nx=ev.find(x=>x.o===t&&x.e.s&&x.e.s>=hm);
-    if(!ev.length)v=hol||'Etkinlik yok';
-    else v=ev.length+' etkinlik'+(nx?' · sıradaki '+nx.e.s+' '+nx.e.n:'');
+    if(!ev.length)v=hol||T('Etkinlik yok');
+    else v=`${T`${ev.length} etkinlik${nx?` · ${T`sıradaki ${nx.e.s} ${nx.e.n}`}`:''}`}`;
     /* Bugün sırada etkinlik kalmadıysa önümüzdeki 14 günde başlayan ilk etkinlik; dokununca o gün açılır */
     if(!nx)for(let k=1;k<=14;k++){
       const d=tkAdd(t,k),x=tkDay(d).find(y=>y.o===d);
-      if(x){v+=' · sonraki '+(k===1?'yarın':k<7?TK_DAYS[tkDate(d).getDay()]:tkShort(d))+(x.e.s?' '+x.e.s:'')+' '+x.e.n;go=d;break}
+      if(x){v+=` · ${T`sonraki ${k===1?T('yarın'):k<7?TK_DAYS[tkDate(d).getDay()]:tkShort(d)}${x.e.s?' '+x.e.s:''} ${x.e.n}`}`;go=d;break}
     }
-    return [{k:'Takvim',v,go:'takvim',on:()=>{tkSel=go;tkMon=go.slice(0,7)}}];
+    return [{k:T('Takvim'),v,go:'takvim',on:()=>{tkSel=go;tkMon=go.slice(0,7)}}];
   },
   start(uid){tkStart(uid)},
   stop(){tkStop()},

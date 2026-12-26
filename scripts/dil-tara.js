@@ -27,8 +27,8 @@ function sozluk(d) {
   new Function('dilYukle', fs.readFileSync(path.join(kok, 'js/dil', d + '.js'), 'utf8'))(x => { o = x; });
   return o;
 }
-// Değişken yerleri ve etiketler çeviride de aynı olmalı (sıraları değişebilir)
-const yerler = s => [...s.matchAll(/\{\d\}|<[^>]*>/g)].map(m => m[0]).sort().join(' ');
+// Değişken yerleri ve etiketler çeviride de aynı olmalı (sıraları değişebilir); {0/event/events} çoğul seçimi sayılmaz
+const yerler = s => [...s.replace(/\{\d\/[^}]*\}/g, '').matchAll(/\{\d\}|<[^>]*>/g)].map(m => m[0]).sort().join(' ');
 
 module.exports = { DILLER, kodAnahtar, sozluk, yerler };
 

@@ -66,3 +66,33 @@ for (const [d, giris, hesap, sil] of [['en', 'Sign in', 'Account', 'DELETE'], ['
     });
   });
 }
+
+test.describe('hızlı ekleme o dilde anlaşılır', () => {
+  test.use({ state: { user: KISI } });
+  // 2026-12-09 çarşamba (sahte saat)
+  const D = {
+    en: [['friday 18:00 dentist', 'dentist', '2026-12-11', '18:00'], ['tomorrow at 6pm take out the bins', 'take out the bins', '2026-12-10', '18:00'], ['dentist day after tomorrow', 'dentist', '2026-12-11'], ['party December 20th', 'party', '2026-12-20'], ['water plants every monday', 'water plants', '2026-12-14', undefined, 'h'], ['maybe call mum', 'maybe call mum']],
+    de: [['freitag 18:00 zahnarzt', 'zahnarzt', '2026-12-11', '18:00'], ['morgen um 9 müll', 'müll', '2026-12-10', '09:00'], ['übermorgen 18 uhr sport', 'sport', '2026-12-11', '18:00'], ['Feier am 20. Dezember', 'Feier', '2026-12-20'], ['jeden montag blumen', 'blumen', '2026-12-14', undefined, 'h']],
+    bs: [['petak 18:00 zubar', 'zubar', '2026-12-11', '18:00'], ['sutra u 9 izbaci smeće', 'izbaci smeće', '2026-12-10', '09:00'], ['u srijedu trening', 'trening', '2026-12-09'], ['slava 20. decembra', 'slava', '2026-12-20'], ['svaki ponedjeljak cvijeće', 'cvijeće', '2026-12-14', undefined, 'h']]
+  };
+  for (const d of Object.keys(D)) {
+    test(d, async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-09T12:00:00'));
+      await dilAc(page, d);
+      await page.goto('/#animsatici');
+      for (const [yazi, n, gun, saat, r] of D[d]) {
+        const x = await page.evaluate(y => { const q = anQuick(y); return { n: q.n, d: q.d, s: q.s, r: q.r }; }, yazi);
+        expect(x, yazi).toEqual({ n, d: gun, s: saat, r });
+      }
+    });
+  }
+});
+
+test('çoğul ve sıra sayısı', async ({ page }) => {
+  await dilAc(page, 'bs');
+  await page.goto('/');
+  expect(await page.evaluate(() => [1, 2, 5, 11, 21, 23].map(n => T`${n} etkinlik`))).toEqual(['1 događaj', '2 događaja', '5 događaja', '11 događaja', '21 događaj', '23 događaja']);
+  await page.evaluate(() => localStorage.setItem('y-dil', 'en'));
+  await page.reload();
+  expect(await page.evaluate(() => [T`${1} etkinlik`, T`${3} etkinlik`, sira(1), sira(2), sira(11), sira(23)])).toEqual(['1 event', '3 events', '1st', '2nd', '11th', '23rd']);
+});

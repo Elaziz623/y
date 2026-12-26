@@ -18,7 +18,7 @@ function hgGun(d,drD){
   if(typeof drGunDers==='function')for(const {id,x,s} of drGunDers(d))
     kutu.push({n:x.n,c:drRenkOf(x),t:'hgd',ac:`data-hgd="${esc(id)}" data-hgg="${d}"`,yer:s[3],s:tkMin(s[1]),b:Math.max(tkMin(s[2]),tkMin(s[1])+15),saat:s[1]+'–'+s[2]});
   for(const [id,o] of drD[d]||[]){
-    const x={n:(o.k?'Sınav: ':'')+drOAd(o),c:drRenkOf(DR.d[o.d]),t:'ev',ac:`data-dro="${esc(id)}"`};
+    const x={n:(o.k?T('Sınav:')+' ':'')+drOAd(o),c:drRenkOf(DR.d[o.d]),t:'ev',ac:`data-dro="${esc(id)}"`};
     if(o.s)kutu.push(Object.assign(x,{s:tkMin(o.s),b:Math.min(1440,tkMin(o.s)+60),saat:o.s}));else ust.push(x);
   }
   if(typeof anOfDay==='function')for(const [id,a] of anOfDay(d))if(a.s)
@@ -53,18 +53,17 @@ function hgRender(){
   const v=g.map(d=>hgGun(d,drD)),hep=v.flatMap(x=>x.kutu);
   /* Saat aralığı: en az 8–18, erken ya da geç kayıt varsa genişler */
   const a=Math.min(8,...hep.map(x=>Math.floor(x.s/60))),z=Math.max(18,...hep.map(x=>Math.ceil(x.b/60)));
-  $('hgT').textContent=bu?'Bu hafta':tkShort(g[0])+' – '+tkShort(g[6]);$('hgBu').hidden=bu;
-  $('hgBas').innerHTML='<span></span>'+g.map(d=>`<button type="button" data-hgay="${d}" class="${d===t?'bu':''}${tkHolOf(d)?' red':''}" aria-label="${esc(tkLong(d))}${d===t?', bugün':''}: günü aç"><span>${TK_DS[tkDate(d).getDay()]}</span><b class="num">${+d.slice(8)}</b></button>`).join('');
+  $('hgT').textContent=bu?T('Bu hafta'):tkShort(g[0])+' – '+tkShort(g[6]);$('hgBu').hidden=bu;
+  $('hgBas').innerHTML='<span></span>'+g.map(d=>`<button type="button" data-hgay="${d}" class="${d===t?'bu':''}${tkHolOf(d)?' red':''}" aria-label="${T`${esc(tkLong(d))}${d===t?T(', bugün'):''}: günü aç`}"><span>${TK_DS[tkDate(d).getDay()]}</span><b class="num">${+d.slice(8)}</b></button>`).join('');
   const ustVar=v.some(x=>x.ust.length);
   $('hgUst').hidden=!ustVar;
-  $('hgUst').innerHTML=ustVar?'<span></span>'+v.map((x,i)=>`<div>${x.ust.slice(0,3).map(u=>u.ac?`<button type="button" class="hgu" style="--c:${u.c}" ${u.ac}>${esc(u.n)}</button>`:`<span class="hgu hol">${esc(u.n)}</span>`).join('')}${x.ust.length>3?`<button type="button" class="hgu cok" data-hgay="${g[i]}" aria-label="${x.ust.length-3} kayıt daha">+${x.ust.length-3}</button>`:''}</div>`).join(''):'';
+  $('hgUst').innerHTML=ustVar?'<span></span>'+v.map((x,i)=>`<div>${x.ust.slice(0,3).map(u=>u.ac?`<button type="button" class="hgu" style="--c:${u.c}" ${u.ac}>${esc(u.n)}</button>`:`<span class="hgu hol">${esc(u.n)}</span>`).join('')}${x.ust.length>3?`<button type="button" class="hgu cok" data-hgay="${g[i]}" aria-label="${T`${x.ust.length-3} kayıt daha`}">+${x.ust.length-3}</button>`:''}</div>`).join(''):'';
   const y=m=>(m-a*60)/60*HG_PX;
   $('hgG').style.height=(z-a)*HG_PX+'px';
-  $('hgG').innerHTML='<div class="hgs" aria-hidden="true">'+Array.from({length:z-a},(_,i)=>`<span style="top:${i*HG_PX}px">${String(a+i).padStart(2,'0')}</span>`).join('')+'</div>'
-    +v.map((x,i)=>`<div class="hgk${g[i]===t?' bu':''}" data-hgk="${g[i]}">${x.kutu.map(k=>{
+  $('hgG').innerHTML=`<div class="hgs" aria-hidden="true">${Array.from({length:z-a},(_,i)=>`<span style="top:${i*HG_PX}px">${String(a+i).padStart(2,'0')}</span>`).join('')}</div>${v.map((x,i)=>`<div class="hgk${g[i]===t?' bu':''}" data-hgk="${g[i]}">${x.kutu.map(k=>{
       const boy=y(k.b)-y(k.s)-1,yer=k.yer&&k.k===1&&k.b-k.s>=75,st=`top:${y(k.s)}px;height:${boy}px;left:${k.l/k.k*100}%;width:${100/k.k}%`;
-      return k.t==='cok'?`<button type="button" class="hgb cok" data-hgay="${g[i]}" style="${st}" aria-label="${k.n.slice(1)} kayıt daha">${k.n}</button>`
-        :`<button type="button" class="hgb ${k.t}" ${k.ac} style="--c:${k.c};${st}" aria-label="${esc(tkLong(g[i])+' '+k.saat+' '+k.n+(k.t==='hgd'?', ders':k.t==='an'?', anımsatıcı':''))}"><b style="-webkit-line-clamp:${Math.max(1,Math.floor((boy-4-(yer?16:0))/13))}">${esc(k.n)}</b>${yer?`<small>${esc(k.yer)}</small>`:''}</button>`}).join('')}${g[i]===t?'<i class="hgn" hidden></i>':''}</div>`).join('');
+      return k.t==='cok'?`<button type="button" class="hgb cok" data-hgay="${g[i]}" style="${st}" aria-label="${T`${k.n.slice(1)} kayıt daha`}">${k.n}</button>`
+        :`<button type="button" class="hgb ${k.t}" ${k.ac} style="--c:${k.c};${st}" aria-label="${esc(tkLong(g[i])+' '+k.saat+' '+k.n+(k.t==='hgd'?T(', ders'):k.t==='an'?T(', anımsatıcı'):''))}"><b style="-webkit-line-clamp:${Math.max(1,Math.floor((boy-4-(yer?16:0))/13))}">${esc(k.n)}</b>${yer?`<small>${esc(k.yer)}</small>`:''}</button>`}).join('')}${g[i]===t?'<i class="hgn" hidden></i>':''}</div>`).join('')}`;
   $('hgG').dataset.a=a;hgCizgi();
 }
 /* Şu anki saat çizgisi: ekran açık kaldıkça dakikada bir ve uygulamaya dönünce yerini bulur */
