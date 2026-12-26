@@ -8,8 +8,10 @@
 .btm{display:flex;align-items:center;gap:4px;margin:0 0 8px}
 .btm .ghost{min-height:40px;padding:0 12px;font-size:15px}
 .btsum p{margin:8px 0 0;font-size:15px}
-.btbig{display:block;font:700 46px/1.05 "Barlow Condensed",sans-serif}
-.btgk{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:15px}
+.btbig{display:block;font:700 44px/1.05 "Barlow Condensed",sans-serif}
+/* Gelir ve Kalan: yer varsa toplamın sağında alt alta, tutar uzunsa altında yan yana */
+.btust{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px}
+.btgk{display:flex;flex-wrap:wrap;flex:1 1 0;min-width:min-content;gap:2px 20px;padding-bottom:3px;font-size:15px}.btgk span{display:flex;gap:6px;white-space:nowrap}.btgk b{font-weight:600}
 .btbar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
 .btbar i{display:block;height:100%;border-radius:4px;background:var(--c,var(--acc))}
 .btbar.over i{background:var(--bad)}
@@ -23,9 +25,8 @@
 .btqk .btqt{background:none;color:var(--acc)}
 .btqm{margin:10px 0 0;font-size:14px}
 .btqm:empty{display:none}
-.btlh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.btkw{padding:4px 16px}
-.btk{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;text-align:left;font-size:15px}
+.btkw{padding:2px 16px}.btkw .btbar{height:5px;margin-top:5px}
+.btk{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;text-align:left;font-size:15px}
 .btk:last-child{border-bottom:0}
 .btkr{display:flex;align-items:center;gap:10px}
 .btkr>span:nth-child(2){flex:1}
@@ -33,20 +34,23 @@
 .btk small{display:block;margin-top:4px;font-size:13px}
 .btlst{padding:4px 16px 8px}
 /* Kayıt listesi: solda gün, sağda o günün kayıtları */
-.btgn{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line);padding:4px 0}.btgn:first-child{border-top:0}
-.btgh{font:500 13px/18px Barlow,sans-serif;color:var(--mute);margin:0;padding:8px 0}
+.btgn{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line);padding:2px 0}.btgn:first-child{border-top:0}
+.btgh{font:500 13px/18px Barlow,sans-serif;color:var(--mute);margin:0;padding:6px 0}
 .btgh b,.btgh span{display:block}.btgh b{font-size:14px;font-weight:600;color:var(--ink)}
 .btgt{display:flex;justify-content:space-between;gap:10px;margin:0;padding:2px 0 6px 24px;font-size:13px;color:var(--mute)}
 .btr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left}
 .btrt{flex:1;min-width:0}
 .btr b{font-weight:600;overflow-wrap:anywhere}
+/* Uzun not iki satırda kesilir; tamamı kayda dokununca */
+.btrt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .btr small{display:block;font-size:13px}
-.btt1{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}
-.btt1 .btr{flex:1;min-width:0}.btt1 .btrt b{display:block}
+.btt1{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:2px 0}
+.btt1 .btr{flex:1;min-width:0}.btt1 .lk{min-height:40px;flex:none}
 .bttn{margin:8px 0;font-size:14px}
-.btkm{margin:8px 0}
 .btgel{color:var(--acc)}
 .btmore{width:100%;margin-top:10px}
+/* Düğmesi olmayan başlık fazladan yer tutmasın */
+#v-butce .bh:not(:has(>.lk:not([hidden]))){min-height:0}
 .btempty{margin:8px 0;font-size:15px}
 .btf2{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}#bt #btFD{padding:0 8px}
 .seg.btt{grid-template-columns:1fr 1fr;margin-bottom:14px}
