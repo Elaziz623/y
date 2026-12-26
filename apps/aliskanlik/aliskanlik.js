@@ -11,7 +11,7 @@
 const AL_VIEWS=['aliskanlik','aldetay','alform'];
 const AL_MAX=100,AL_NMAX=60,AL_KMAX=20,AL_EMAX=20;
 /* İlk açılışta tek dokunuşla eklenen örnekler: [ad, renk, günde kaç kez] */
-const AL_ORNEK=[['Su iç',1,8],['Kitap oku',0],['Yürüyüş yap',2],['Erken yat',4],['Diş ipi kullan',5]];
+const AL_ORNEK=[[T('Su iç'),1,8],[T('Kitap oku'),0],[T('Yürüyüş yap'),2],[T('Erken yat'),4],[T('Diş ipi kullan'),5]];
 /* AL: {id: alışkanlık}, alK: {ay:{"id_GG": sayı}}; alHam: AL'nin ham metinleri (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
 let AL={},alHam={},alK={},alRef=null,alUnsub=[],alPend={main:false,ay:false},alMainOk=false,alAyOk=false,alAyBos=false,alMainOn=false,alFail=false,alErr=false;
 /* alG: seçili gün; alId: açık alışkanlık; alAy: ayrıntıdaki ay; alGeri: formun döndüğü ekran; alBitti: form kaydedildi, ikinci dokunuş yok sayılır */
@@ -49,11 +49,11 @@ async function alRead(r){
 const alLoaded=()=>alMainOk&&alAyOk;
 function alSt(){
   const el=$('alSt');if(!alRef){el.textContent='';return}
-  if(alErr){el.textContent='Veriler okunamadı';return}
-  if(!alLoaded()){el.textContent=navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…';return}
-  if(alFail){el.textContent='Kaydedilemedi';return}
+  if(alErr){el.textContent=T('Veriler okunamadı');return}
+  if(!alLoaded()){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
+  if(alFail){el.textContent=T('Kaydedilemedi');return}
   const p=alPend.main||alPend.ay;
-  el.textContent=!navigator.onLine?(p?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(p?'Kaydediliyor…':'Kaydedildi');
+  el.textContent=!navigator.onLine?(p?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(p?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 /* Alışkanlıkları yaz (x) ya da sil (null) ve işaretleri yaz (sayı) ya da sil (0), hepsi tek seferde: h={id:x|null}, k={ay:{"id_GG":n}} */
 function alPut(h,k){
@@ -137,34 +137,34 @@ function alSeri(id,en){
   if(simdi<0)simdi=n;
   return {simdi,en:Math.max(best,n,simdi)};
 }
-const alSikYaz=x=>(x.w?x.w.slice().sort((a,b)=>(a-tkFirst()+7)%7-(b-tkFirst()+7)%7).map(g=>TK_DS[g]).join(', '):x.hf?'Haftada '+x.hf+' gün':'Her gün')+(x.k?' · günde '+x.k+' kez':'');
-const alBirim=x=>x.hf?'hafta':x.w?'kez':'gün';
+const alSikYaz=x=>(x.w?x.w.slice().sort((a,b)=>(a-tkFirst()+7)%7-(b-tkFirst()+7)%7).map(g=>TK_DS[g]).join(', '):x.hf?T`Haftada ${x.hf} gün`:T('Her gün'))+(x.k?` · ${T`günde ${x.k} kez`}`:'');
+const alBirim=(x,n)=>x.hf?T`${n} hafta üst üste`:x.w?T`${n} kez üst üste`:T`${n} gün üst üste`,alBirim1=x=>x.hf?T('hafta'):x.w?T('kez'):T('gün');
 
 /* ---------- Ana ekran ---------- */
 function alSatir(id,x,g){
   const n=alSay(id,g),k=alHedef(x,g).k||1,ok=n>=k,s=alSeri(id).simdi;
-  const alt=[x.hf?(g>=alHaftaBas(today())?'Bu hafta ':'O hafta ')+alHaftaSay(id,g)+' / '+alHaftaHf(x,g):s<2&&alSikYaz(alHedef(x,g)),s>1&&s+' '+alBirim(x)+' üst üste'].filter(Boolean).join(' · ');
-  return `<div class="alr${ok?' ok':''}" style="--c:${alRenkOf(x)}"><button type="button" class="alb" data-ald="${id}"><b>${esc(x.n)}</b><small class="mute">${esc(alt)}</small></button><button type="button" class="alc" data-alk="${id}" aria-pressed="${ok}" aria-label="${esc(x.n)}: ${k>1?n+' / '+k:ok?'yapıldı':'yapılmadı'}" style="--p:${Math.min(100,Math.round(n/k*100))}%"><span class="num">${ok?'':k>1?n+'/'+k:''}</span></button></div>`;
+  const alt=[x.hf?(g>=alHaftaBas(today())?T('Bu hafta')+' ':T('O hafta')+' ')+alHaftaSay(id,g)+' / '+alHaftaHf(x,g):s<2&&alSikYaz(alHedef(x,g)),s>1&&alBirim(x,s)].filter(Boolean).join(' · ');
+  return `<div class="alr${ok?' ok':''}" style="--c:${alRenkOf(x)}"><button type="button" class="alb" data-ald="${id}"><b>${esc(x.n)}</b><small class="mute">${esc(alt)}</small></button><button type="button" class="alc" data-alk="${id}" aria-pressed="${ok}" aria-label="${esc(x.n)}: ${k>1?n+' / '+k:ok?T('yapıldı'):T('yapılmadı')}" style="--p:${Math.min(100,Math.round(n/k*100))}%"><span class="num">${ok?'':k>1?n+'/'+k:''}</span></button></div>`;
 }
 function alRenderAna(){
   const t=today();if(!alG||alG>t)alG=t;
   const l=alSirali(),ar=alSirali(true),y=alLoaded();
   $('alBos').hidden=!!l.length;$('alDolu').hidden=!l.length;
-  $('alBosT').textContent=!y?yukYazi():'Her gün yapmak istediğin küçük şeyleri ekle, yaptıkça dokun. Birine dokunarak başla ya da kendin yaz:';
+  $('alBosT').textContent=!y?yukYazi():T('Her gün yapmak istediğin küçük şeyleri ekle, yaptıkça dokun. Birine dokunarak başla ya da kendin yaz:');
   $('alOrn').hidden=$('alIlkB').hidden=!y;
   $('alArW').hidden=!ar.length;$('alArL').innerHTML=ar.map(([id,x])=>`<button type="button" class="alar" data-ald="${id}"><span class="dot" style="background:${alRenkOf(x)}"></span><b>${esc(x.n)}</b></button>`).join('');
-  $('alArS').textContent=ar.length+' alışkanlık';
+  $('alArS').textContent=T`${ar.length} alışkanlık`;
   if(!l.length)return;
   const h=alHafta(alG);
-  $('alHT').textContent=h.includes(t)?'Bu hafta':tkShort(h[0])+' – '+tkShort(h[6]);$('alBu').hidden=alG===t;$('alNext').disabled=h[6]>=t;
+  $('alHT').textContent=h.includes(t)?T('Bu hafta'):tkShort(h[0])+' – '+tkShort(h[6]);$('alBu').hidden=alG===t;$('alNext').disabled=h[6]>=t;
   $('alGun').innerHTML=h.map(g=>{
     const d=l.filter(([id])=>alBek(id,g)),ok=d.filter(([id])=>alTam(id,g)).length,bir=l.some(([id])=>alSay(id,g)),hep=d.length&&ok===d.length;
-    return `<button type="button" data-alg="${g}" class="${g===alG?'on':''}${g===t?' bu':''}" aria-pressed="${g===alG}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}${g>t?'':hep?', hepsi yapıldı':bir?', bir kısmı yapıldı':', yapılan yok'}"><span>${TK_DS[tkDate(g).getDay()]}</span><b class="num">${+g.slice(8)}</b><i class="${g>t||!bir?'yok':hep?'':'yari'}"></i></button>`}).join('');
+    return `<button type="button" data-alg="${g}" class="${g===alG?'on':''}${g===t?' bu':''}" aria-pressed="${g===alG}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}${g>t?'':hep?', '+T('hepsi yapıldı'):bir?', '+T('bir kısmı yapıldı'):', '+T('yapılan yok')}"><span>${TK_DS[tkDate(g).getDay()]}</span><b class="num">${+g.slice(8)}</b><i class="${g>t||!bir?'yok':hep?'':'yari'}"></i></button>`}).join('');
   /* O gün beklenenler; diğerleri altta (yine de işaretlenebilir) */
   const bek=l.filter(([id])=>alBek(id,alG)),dig=l.filter(([id])=>!alBek(id,alG)),n=bek.filter(([id])=>alTam(id,alG)).length;
-  $('alGT').textContent=alG===t?'Bugün':tkLong(alG);
-  $('alSay').textContent=!bek.length?'':n===bek.length?'Hepsi tamam':n+' / '+bek.length;
-  $('alL').innerHTML=bek.map(([id,x])=>alSatir(id,x,alG)).join('')||'<p class="mute drempty">Bu gün için alışkanlık yok.</p>';
+  $('alGT').textContent=alG===t?T('Bugün'):tkLong(alG);
+  $('alSay').textContent=!bek.length?'':n===bek.length?T('Hepsi tamam'):n+' / '+bek.length;
+  $('alL').innerHTML=bek.map(([id,x])=>alSatir(id,x,alG)).join('')||`<p class="mute drempty">${T('Bu gün için alışkanlık yok.')}</p>`;
   $('alDigW').hidden=!dig.length;$('alDig').innerHTML=dig.map(([id,x])=>alSatir(id,x,alG)).join('');
 }
 function alRender(){
@@ -177,7 +177,7 @@ function alRender(){
 function alDokun(id,g){
   const x=AL[id];if(!x||!alRef||!alLoaded()||g>today())return;
   const n=alSay(id,g),k=alHedef(x,g).k||1,ay=g.slice(0,7),a=id+'_'+g.slice(8),yaz=v=>alPut(null,{[ay]:{[a]:v}});
-  if(n>=k){yaz(0);undoBar('İşaret kaldırıldı: '+x.n,()=>{if(AL[id])yaz(n)})}
+  if(n>=k){yaz(0);undoBar(T`İşaret kaldırıldı: ${x.n}`,()=>{if(AL[id])yaz(n)})}
   else yaz(n+1);
 }
 /* Yeniden çizimden sonra dokunulan düğme odakta kalsın (klavye ve ekran okuyucu) */
@@ -195,7 +195,7 @@ $('alOrn').innerHTML=AL_ORNEK.map(([n],i)=>`<button type="button" class="lk" dat
 $('alOrn').addEventListener('click',e=>{
   const b=e.target.closest('[data-alo]');if(!b||!alLoaded())return;
   const [n,c,k]=AL_ORNEK[b.dataset.alo],id=tkNewId();
-  alPut({[id]:alClean({n,c,k,b:today(),t:Date.now()})});undoBar('Eklendi: '+n,()=>alPut({[id]:null}));
+  alPut({[id]:alClean({n,c,k,b:today(),t:Date.now()})});undoBar(T`Eklendi: ${n}`,()=>alPut({[id]:null}));
 });
 
 /* ---------- Ayrıntı: seri, ay görünümü ---------- */
@@ -208,7 +208,7 @@ function alYukle(){
 function alRenderDet(){
   alYukle();
   const x=AL[alId];$('alDK').hidden=!x;$('alDY').hidden=!!x;
-  if(!x){$('alDY').textContent=alMainOk?'Alışkanlık bulunamadı. Geri dönüp listeden seç.':yukYazi();return}
+  if(!x){$('alDY').textContent=alMainOk?T('Alışkanlık bulunamadı. Geri dönüp listeden seç.'):yukYazi();return}
   const t=today(),s=alSeri(alId,true),ay=alAy=alAy||t.slice(0,7),ilk=ay+'-01',son=tkDim(tkDate(ilk));
   $('alDK').style.setProperty('--c',alRenkOf(x));
   $('alDN').textContent=x.n;$('alDS').textContent=alSikYaz(x)+(x.ar?' · bitirildi':'');
@@ -216,12 +216,12 @@ function alRenderDet(){
   /* Son 30 gün: başlamadan önceki günler beklenen sayılmaz */
   const bas=alIlk(alId);let yap=0,bek=0;
   for(let i=0;i<30;i++){const g=tkAdd(t,-i);if(g<bas)break;const ok=alTam(alId,g);if(ok)yap++;if(!x.hf&&(ok||alVar(x,g)&&g!==t))bek++}
-  $('alDO').innerHTML=[[s.simdi,'Şimdi ('+alBirim(x)+')'],[s.en,'En uzun ('+alBirim(x)+')'],[x.hf?yap:yap+' / '+bek,'Son 30 gün']].map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('');
-  $('alDM').textContent=tkDate(ilk).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});$('alDNx').disabled=ay>=t.slice(0,7);$('alDPv').disabled=ay<='2020-01';
+  $('alDO').innerHTML=[[s.simdi,T`Şimdi (${alBirim1(x)})`],[s.en,T`En uzun (${alBirim1(x)})`],[x.hf?yap:yap+' / '+bek,T('Son 30 gün')]].map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('alDM').textContent=tkDate(ilk).toLocaleDateString(YEREL,{month:'long',year:'numeric'});$('alDNx').disabled=ay>=t.slice(0,7);$('alDPv').disabled=ay<='2020-01';
   const bos=(tkDate(ilk).getDay()-tkFirst()+7)%7;
   $('alDG').innerHTML=[0,1,2,3,4,5,6].map(i=>`<i aria-hidden="true">${TK_DS[(i+tkFirst())%7]}</i>`).join('')+'<span></span>'.repeat(bos)+Array.from({length:son},(_,i)=>{
     const g=ay+'-'+String(i+1).padStart(2,'0'),n=alSay(alId,g),ok=alTam(alId,g);
-    return `<button type="button" data-alt="${g}" class="${ok?'ok':n?'yari':''}${g===t?' bu':''}${alVar(x,g)?'':' dis'}" aria-pressed="${ok}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}: ${ok?'yapıldı':n?n+' / '+alHedef(x,g).k:'yapılmadı'}">${i+1}</button>`}).join('');
+    return `<button type="button" data-alt="${g}" class="${ok?'ok':n?'yari':''}${g===t?' bu':''}${alVar(x,g)?'':' dis'}" aria-pressed="${ok}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}: ${ok?T('yapıldı'):n?n+' / '+alHedef(x,g).k:T('yapılmadı')}">${i+1}</button>`}).join('');
 }
 $('alDG').addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(!b)return;alDokun(alId,b.dataset.alt);alOdak('alDG',`[data-alt="${b.dataset.alt}"]`)});
 function alAyGit(k){const [y,m]=alAy.split('-').map(Number),n=y*12+m-1+k;alAy=Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');alRenderDet()}
@@ -233,18 +233,18 @@ $('alDE').addEventListener('click',()=>{alGeri='aldetay';alSakla();location.hash
 const AL_HM=$('alHM').textContent;
 $('alHB').addEventListener('click',()=>{
   const x=AL[alId],s=$('alHS').value;if(!x)return;
-  if(!TK_HM.test(s)){$('alHM').textContent='Saat seç.';$('alHS').focus();return}
+  if(!TK_HM.test(s)){$('alHM').textContent=T('Saat seç.');$('alHS').focus();return}
   const simdi=new Date();let d=today();
   if(tkMin(s)<=simdi.getHours()*60+simdi.getMinutes())d=tkAdd(d,1);
   while(x.w&&!x.w.includes(tkDate(d).getDay()))d=tkAdd(d,1);
   tkIcsOne(alId+'-al',Object.assign({n:x.n,d,s,b:tkHM(Math.min(tkMin(s)+15,1439)),h:0,r:x.w?'h':'g'},x.w&&{w:x.w}));
-  $('alHM').textContent=`Dosya indirildi. Açınca telefonunun takvimine eklenir; ${x.w?alSikYaz({w:x.w})+' günleri':'her gün'} ${s} için hatırlatır. Bırakınca etkinliği o takvimden sil.`;
+  $('alHM').textContent=T`Dosya indirildi. Açınca telefonunun takvimine eklenir; ${x.w?T`${alSikYaz({w:x.w})} günleri`:T('her gün')} ${s} için hatırlatır. Bırakınca etkinliği o takvimden sil.`;
 });
 
 /* ---------- Form ---------- */
 $('alFC').innerHTML=TK_COL.map((c,i)=>`<button type="button" data-alc="${i}" style="background:${c}" aria-label="${TK_COLN[i]}"></button>`).join('');
-$('alFH').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}">Haftada ${n} gün</option>`).join('');
-$('alFK').innerHTML=Array.from({length:AL_KMAX},(_,i)=>`<option value="${i+1}">${i?i+1+' kez':'1 kez'}</option>`).join('');
+$('alFH').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}">${T`Haftada ${n} gün`}</option>`).join('');
+$('alFK').innerHTML=Array.from({length:AL_KMAX},(_,i)=>`<option value="${i+1}">${i?T`${i+1} kez`:T('1 kez')}</option>`).join('');
 function alFormUI(){
   const sec=(kok,ad,f)=>{for(const b of $(kok).querySelectorAll('['+ad+']')){const on=f(b.getAttribute(ad));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
   sec('alFC','data-alc',v=>+v===alRenk);sec('alFS','data-als',v=>v===alSik);
@@ -258,20 +258,20 @@ function alOpenForm(){
   /* Veri gelmeden form görünmez: başka cihazdaki alışkanlığın üstüne boş form yazılmasın */
   $('alF').hidden=!!alRef&&!alMainOk;$('alFY').hidden=!$('alF').hidden;$('alFY').textContent=yukYazi();
   alYukle();const x=alGeri==='aldetay'&&alId&&AL[alId]||null;if(!x&&alMainOk)alGeri='aliskanlik';
-  $('alFT').textContent=x?'Alışkanlığı düzenle':'Yeni alışkanlık';$('alFE').textContent='';
+  $('alFT').textContent=x?T('Alışkanlığı düzenle'):T('Yeni alışkanlık');$('alFE').textContent='';
   $('alFN').value=x?x.n:'';alRenk=x?x.c||0:Object.keys(AL).length%TK_COL.length;
   alSik=x&&x.w?'w':x&&x.hf?'h':'g';alGun=x&&x.w?x.w.slice():[];$('alFH').value=x&&x.hf||3;$('alFK').value=x&&x.k||1;
-  $('alFVaz').href='#'+alGeri;$('alFX').hidden=!x;$('alFAr').textContent=x&&x.ar?'Yeniden başlat':'Bitir';
+  $('alFVaz').href='#'+alGeri;$('alFX').hidden=!x;$('alFAr').textContent=x&&x.ar?T('Yeniden başlat'):T('Bitir');
   alFormUI();
   if(!x)setTimeout(()=>{if(location.hash==='#alform'&&!$('alF').contains(document.activeElement))$('alFN').focus()},50);
 }
 $('alF').addEventListener('submit',e=>{
   e.preventDefault();if(!alRef||!alMainOk||alBitti)return;
   const er=s=>{$('alFE').textContent=s},n=$('alFN').value.trim(),eski=alGeri==='aldetay'&&AL[alId]||null;
-  if(alGeri==='aldetay'&&!eski)return er('Bu alışkanlık başka bir cihazda silinmiş.');
-  if(!n)return er('Alışkanlığın adını yaz. Örnek: Kitap oku');
-  if(alSik==='w'&&!alGun.length)return er('En az bir gün seç.');
-  if(!eski&&Object.keys(alHam).length>=AL_MAX)return er(`En fazla ${AL_MAX} alışkanlık olabilir.`);
+  if(alGeri==='aldetay'&&!eski)return er(T('Bu alışkanlık başka bir cihazda silinmiş.'));
+  if(!n)return er(T('Alışkanlığın adını yaz. Örnek: Kitap oku'));
+  if(alSik==='w'&&!alGun.length)return er(T('En az bir gün seç.'));
+  if(!eski&&Object.keys(alHam).length>=AL_MAX)return er(T`En fazla ${AL_MAX} alışkanlık olabilir.`);
   const h=alHedefTmz({w:alSik==='w'?alGun:null,hf:alSik==='h'?+$('alFH').value:0,k:+$('alFK').value}),t=today(),onc=!eski?[]:JSON.stringify(h)===JSON.stringify(alHedefTmz(eski))?eski.e:alOnceki(alId);
   const x=alClean(Object.assign({n,c:alRenk,e:onc,b:eski?eski.b:t,t:eski?eski.t:Date.now(),ar:eski&&eski.ar},h));
   alBitti=true;alPut({[eski?alId:tkNewId()]:x});navDone(alGeri);
@@ -287,14 +287,14 @@ function alDon(to,text,fn){window.addEventListener('hashchange',()=>undoBar(text
 $('alFAr').addEventListener('click',()=>{
   const id=alId,x=AL[id];if(!x||alBitti)return;
   const y=alClean(Object.assign({},x,{e:alOnceki(id),ar:x.ar?0:1}));
-  alBitti=true;alPut({[id]:y});alDon('aliskanlik',(x.ar?'Yeniden başladı: ':'Bitirildi: ')+x.n,()=>alPut({[id]:x}));
+  alBitti=true;alPut({[id]:y});alDon('aliskanlik',(x.ar?T('Yeniden başladı:')+' ':T('Bitirildi:')+' ')+x.n,()=>alPut({[id]:x}));
 });
 $('alFDel').addEventListener('click',()=>{
   const id=alId,x=AL[id];if(!x||alBitti||!alAyOk)return;
   /* İşaretleri de silinir; geri al ikisini de getirir */
   const eski={},bos={};
   for(const [ay,l] of Object.entries(alK))for(const [a,n] of Object.entries(l))if(a.startsWith(id+'_')){(eski[ay]=eski[ay]||{})[a]=n;(bos[ay]=bos[ay]||{})[a]=0}
-  alBitti=true;alPut({[id]:null},bos);alDon('aliskanlik','Silindi: '+x.n,()=>alPut({[id]:x},eski));
+  alBitti=true;alPut({[id]:null},bos);alDon('aliskanlik',T`Silindi: ${x.n}`,()=>alPut({[id]:x},eski));
 });
 
 /* ---------- Kayıt ---------- */
@@ -306,7 +306,7 @@ SUBS.push({screen:'al',views:AL_VIEWS,
   open(h){
     const ana=h==='aliskanlik';alBitti=false;
     if(h==='alform')alOpenForm();
-    $('alBack').href=ana?'#ana':h==='alform'?'#'+alGeri:'#aliskanlik';$('alBack').setAttribute('aria-label',ana?'Ana menü':'Geri');
+    $('alBack').href=ana?'#ana':h==='alform'?'#'+alGeri:'#aliskanlik';$('alBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
     $('alAdd').hidden=!ana;
     if(h!=='alform')alRender();
   },
@@ -316,7 +316,7 @@ SUBS.push({screen:'al',views:AL_VIEWS,
   today(){
     const t=today(),l=alLoaded()?alSirali().filter(([id])=>alBek(id,t)):[];if(!l.length)return [];
     const k=l.filter(([id])=>!alTam(id,t));
-    return [{k:'Alışkanlık',v:k.length?`${l.length-k.length} / ${l.length} · sıradaki ${k[0][1].n}`:'Hepsi tamam',go:'aliskanlik',on(){alG=t}}];
+    return [{k:T('Alışkanlık'),v:k.length?T`${l.length-k.length} / ${l.length} · sıradaki ${k[0][1].n}`:T('Hepsi tamam'),go:'aliskanlik',on(){alG=t}}];
   },
   start(uid){alStart(uid)},
   stop(){alStop()},

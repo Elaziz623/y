@@ -22,10 +22,10 @@ const EXL={
  cardio:[['Kardiyo: tempolu yürüyüş, bisiklet ya da eliptik','gdb',0,'']]
 };
 /* Kas grubu (Antrenman geçmişi › son 7 gün): önce hareket kütüphanesi, yoksa addan tahmin; bilinmiyorsa null */
-const KAS_GRUP={squat:'Bacak',lunge:'Bacak',legx:'Bacak',hinge:'Kalça ve arka bacak',calf:'Baldır',hpush:'Göğüs',vpush:'Omuz',delt:'Omuz',hpull:'Sırt',vpull:'Sırt',bi:'Kol',tri:'Kol',core:'Karın'};
-const KAS_SIRA=['Göğüs','Sırt','Omuz','Kol','Bacak','Kalça ve arka bacak','Baldır','Karın'];
+const KAS_GRUP={squat:T('Bacak'),lunge:T('Bacak'),legx:T('Bacak'),hinge:T('Kalça ve arka bacak'),calf:T('Baldır'),hpush:T('Göğüs'),vpush:T('Omuz'),delt:T('Omuz'),hpull:T('Sırt'),vpull:T('Sırt'),bi:T('Kol'),tri:T('Kol'),core:T('Karın')};
+const KAS_SIRA=[T('Göğüs'),T('Sırt'),T('Omuz'),T('Kol'),T('Bacak'),T('Kalça ve arka bacak'),T('Baldır'),T('Karın')];
 const KAS_AD=new Map(Object.entries(EXL).flatMap(([g,xs])=>KAS_GRUP[g]?xs.map(x=>[x[0].toLocaleLowerCase('tr-TR'),KAS_GRUP[g]]):[]));
-const KAS_RE=[[/calf|baldır/,'Baldır'],[/deadlift|hip thrust|glute|kalça|leg curl/,'Kalça ve arka bacak'],[/squat|leg press|lunge|leg ext|bacak|step-up/,'Bacak'],[/bench|chest|göğüs|şınav|push-?up|fly|dips/,'Göğüs'],[/row|pulldown|pull-?up|chin|barfiks|sırt/,'Sırt'],[/shoulder|omuz|overhead|lateral|raise|face pull/,'Omuz'],[/curl|triceps|biceps|kol/,'Kol'],[/plank|crunch|karın|abs|leg raise|dead bug/,'Karın']];
+const KAS_RE=[[/calf|baldır|waden|listov/,T('Baldır')],[/deadlift|hip thrust|glute|kalça|leg curl/,T('Kalça ve arka bacak')],[/squat|leg press|lunge|leg ext|bacak|step-up/,T('Bacak')],[/bench|chest|göğüs|şınav|push-?up|fly|dips|liegest|sklek/,T('Göğüs')],[/row|pulldown|pull-?up|chin|barfiks|sırt|klimmz|zgib/,T('Sırt')],[/shoulder|omuz|overhead|lateral|raise|face pull/,T('Omuz')],[/curl|triceps|biceps|kol/,T('Kol')],[/plank|crunch|karın|abs|leg raise|dead bug/,T('Karın')]];
 function kasOf(n){
   const k=String(n||'').trim().toLocaleLowerCase('tr-TR');if(!k)return null;
   if(KAS_AD.has(k))return KAS_AD.get(k);
@@ -76,25 +76,25 @@ const DAYSET={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6],6:[1,2,3,4,5,6]};
 
 /* Sorular. Cevaplar: {goal, lv, n, eq, dur, inj:[]} */
 const PQ=[
- {k:'goal',q:'Hedefin ne?',o:[['yag','Yağ yakmak','Kilo verirken kasını korumak'],['kas','Kas yapmak','Daha dolgun ve şekilli görünmek'],['guc','Güçlenmek','Daha ağır kaldırmak'],['saglik','Genel sağlık','Fit ve hareketli kalmak']]},
- {k:'lv',q:'Ne kadar süredir spor yapıyorsun?',o:[[0,'Hiç ya da çok az','Hareketleri yeni öğreneceğim'],[1,'1 yıldan az','Temel hareketleri biliyorum'],[2,'1 yıldan fazla','Düzenli antrenman yapıyorum']]},
- {k:'n',q:'Haftada kaç gün antrenman yapabilirsin?',o:[[2,'2 gün'],[3,'3 gün','Yeni başlayana en uygunu'],[4,'4 gün'],[5,'5 gün'],[6,'6 gün']]},
- {k:'eq',q:'Nerede antrenman yapacaksın?',o:[['g','Spor salonu','Makineler, halter, dambıl'],['d','Evde dambılla','Bir çift dambıl yeter'],['b','Evde ekipmansız','Sadece vücut ağırlığı']]},
- {k:'dur',q:'Bir antrenman ne kadar sürsün?',o:[[30,'30 dakika'],[45,'45 dakika'],[60,'1 saat'],[75,'1 saat 15 dakika']]},
- {k:'inj',q:'Ağrı ya da sakatlık var mı?',multi:true,o:[['bel','Bel'],['diz','Diz'],['omuz','Omuz']]}
+ {k:'goal',q:T('Hedefin ne?'),o:[['yag',T('Yağ yakmak'),T('Kilo verirken kasını korumak')],['kas',T('Kas yapmak'),T('Daha dolgun ve şekilli görünmek')],['guc',T('Güçlenmek'),T('Daha ağır kaldırmak')],['saglik',T('Genel sağlık'),T('Fit ve hareketli kalmak')]]},
+ {k:'lv',q:T('Ne kadar süredir spor yapıyorsun?'),o:[[0,T('Hiç ya da çok az'),T('Hareketleri yeni öğreneceğim')],[1,T('1 yıldan az'),T('Temel hareketleri biliyorum')],[2,T('1 yıldan fazla'),T('Düzenli antrenman yapıyorum')]]},
+ {k:'n',q:T('Haftada kaç gün antrenman yapabilirsin?'),o:[[2,T('2 gün')],[3,T('3 gün'),T('Yeni başlayana en uygunu')],[4,T('4 gün')],[5,T('5 gün')],[6,T('6 gün')]]},
+ {k:'eq',q:T('Nerede antrenman yapacaksın?'),o:[['g',T('Spor salonu'),T('Makineler, halter, dambıl')],['d',T('Evde dambılla'),T('Bir çift dambıl yeter')],['b',T('Evde ekipmansız'),T('Sadece vücut ağırlığı')]]},
+ {k:'dur',q:T('Bir antrenman ne kadar sürsün?'),o:[[30,T('30 dakika')],[45,T('45 dakika')],[60,T('1 saat')],[75,T('1 saat 15 dakika')]]},
+ {k:'inj',q:T('Ağrı ya da sakatlık var mı?'),multi:true,o:[['bel',T('Bel¦ağrı')],['diz',T('Diz')],['omuz',T('Omuz')]]}
 ];
 const PGOAL={yag:'Yağ yakma',kas:'Kas yapma',guc:'Güç',saglik:'Genel sağlık'};
 const PEQ={g:'spor salonu',d:'evde dambıl',b:'ekipmansız'};
 
 /* Hazır programlar: bir cevap seti + açıklama */
 const PRESETS=[
- {n:'Yeni başlayan: tüm vücut',d:'Haftada 3 gün, spor salonu, 45 dk',a:{goal:'saglik',lv:0,n:3,eq:'g',dur:45,inj:[]}},
- {n:'Yağ yakma',d:'Haftada 3 gün, salon + kardiyo, 45 dk',a:{goal:'yag',lv:0,n:3,eq:'g',dur:45,inj:[]}},
- {n:'Üst / alt vücut',d:'Haftada 4 gün, spor salonu, 1 saat',a:{goal:'kas',lv:1,n:4,eq:'g',dur:60,inj:[]}},
- {n:'İtiş / çekiş / bacak',d:'Haftada 6 gün, deneyimli, 1 saat',a:{goal:'kas',lv:2,n:6,eq:'g',dur:60,inj:[]}},
- {n:'Güç',d:'Haftada 4 gün, ağır temel hareketler, 1 saat',a:{goal:'guc',lv:1,n:4,eq:'g',dur:60,inj:[]}},
- {n:'Evde dambılla',d:'Haftada 3 gün, bir çift dambıl, 45 dk',a:{goal:'kas',lv:0,n:3,eq:'d',dur:45,inj:[]}},
- {n:'Evde ekipmansız',d:'Haftada 3 gün, sadece vücut ağırlığı, 30 dk',a:{goal:'saglik',lv:0,n:3,eq:'b',dur:30,inj:[]}}
+ {n:T('Yeni başlayan: tüm vücut'),d:T('Haftada 3 gün, spor salonu, 45 dk'),a:{goal:'saglik',lv:0,n:3,eq:'g',dur:45,inj:[]}},
+ {n:T('Yağ yakma'),d:T('Haftada 3 gün, salon + kardiyo, 45 dk'),a:{goal:'yag',lv:0,n:3,eq:'g',dur:45,inj:[]}},
+ {n:T('Üst / alt vücut'),d:T('Haftada 4 gün, spor salonu, 1 saat'),a:{goal:'kas',lv:1,n:4,eq:'g',dur:60,inj:[]}},
+ {n:T('İtiş / çekiş / bacak'),d:T('Haftada 6 gün, deneyimli, 1 saat'),a:{goal:'kas',lv:2,n:6,eq:'g',dur:60,inj:[]}},
+ {n:T('Güç'),d:T('Haftada 4 gün, ağır temel hareketler, 1 saat'),a:{goal:'guc',lv:1,n:4,eq:'g',dur:60,inj:[]}},
+ {n:T('Evde dambılla'),d:T('Haftada 3 gün, bir çift dambıl, 45 dk'),a:{goal:'kas',lv:0,n:3,eq:'d',dur:45,inj:[]}},
+ {n:T('Evde ekipmansız'),d:T('Haftada 3 gün, sadece vücut ağırlığı, 30 dk'),a:{goal:'saglik',lv:0,n:3,eq:'b',dur:30,inj:[]}}
 ];
 
 /* Bir gruptan uygun hareketler: ekipman, seviye ve sakatlığa göre süzülür. */
@@ -155,33 +155,33 @@ function openProgram(){pStep=0;pAns={inj:[]};pProg=null;pAi=false;progRender()}
 function progRender(){
   const el=$('pBody');
   if(pStep===0){
-    el.innerHTML=`<p class="mute" style="margin:0 0 12px">Hazır bir program seç ya da birkaç soruya cevap ver, sana özel hazırlayalım. Sonra istediğin gibi değiştirebilirsin.</p>
-      <button class="btn" type="button" data-pstart style="width:100%">Bana özel hazırla (6 soru)</button>
-      <h3 class="sh">Hazır programlar</h3>
+    el.innerHTML=`<p class="mute" style="margin:0 0 12px">${T('Hazır bir program seç ya da birkaç soruya cevap ver, sana özel hazırlayalım. Sonra istediğin gibi değiştirebilirsin.')}</p>
+      <button class="btn" type="button" data-pstart style="width:100%">${T('Bana özel hazırla (6 soru)')}</button>
+      <h3 class="sh">${T('Hazır programlar')}</h3>
       <div class="plist">${PRESETS.map((p,i)=>`<button type="button" class="card popt" data-preset="${i}"><b>${esc(p.n)}</b><span class="mute">${esc(p.d)}</span></button>`).join('')}</div>`;
     return;
   }
   if(pStep<=PQ.length){
     const q=PQ[pStep-1],cur=pAns[q.k];
-    el.innerHTML=`<div class="pq"><div class="mute fsm">Soru ${pStep} / ${PQ.length}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${pStep/PQ.length*100}%"></i></div>
+    el.innerHTML=`<div class="pq"><div class="mute fsm">${T`Soru ${pStep} / ${PQ.length}`}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${pStep/PQ.length*100}%"></i></div>
       <h3 style="margin:0 0 10px">${esc(q.q)}</h3>
-      <div class="plist">${q.multi?`<button type="button" class="card popt${cur.length?'':' on'}" data-pnone aria-pressed="${!cur.length}"><b>Yok</b></button>`:''}${q.o.map(([v,l,d])=>{const on=q.multi?cur.includes(v):cur===v;return `<button type="button" class="card popt${on?' on':''}" data-pv="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d?`<span class="mute">${esc(d)}</span>`:''}</button>`}).join('')}</div>
-      <div class="sbar"><button class="ghost" type="button" data-pback>Geri</button>${q.multi?'<button class="btn" type="button" data-pnext style="flex:1">Programı hazırla</button>':''}</div></div>`;
+      <div class="plist">${q.multi?`<button type="button" class="card popt${cur.length?'':' on'}" data-pnone aria-pressed="${!cur.length}"><b>${T('Yok')}</b></button>`:''}${q.o.map(([v,l,d])=>{const on=q.multi?cur.includes(v):cur===v;return `<button type="button" class="card popt${on?' on':''}" data-pv="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d?`<span class="mute">${esc(d)}</span>`:''}</button>`}).join('')}</div>
+      <div class="sbar"><button class="ghost" type="button" data-pback>${T('Geri')}</button>${q.multi?`<button class="btn" type="button" data-pnext style="flex:1">${T('Programı hazırla')}</button>`:''}</div></div>`;
     return;
   }
   progPreview();
 }
 function progPreview(msg){
   const P=pProg,ids=Object.keys(P.workouts);
-  const dayL=[1,2,3,4,5,6,0].map(d=>`<span class="pday${P.days[d]?' on':''}"><b>${SHORT[d]}</b>${P.days[d]?esc(shortN(P.workouts[P.days[d]].n)):'Dinlen'}</span>`).join('');
-  $('pBody').innerHTML=`<h3 style="margin:0 0 4px">Programın hazır</h3>
-    <p class="mute" style="margin:0 0 10px">${pAi?'Yapay zeka düzenledi. ':''}Kontrol et; beğenmezsen sonra Planımı düzenle'den değiştirebilirsin.</p>
+  const dayL=[1,2,3,4,5,6,0].map(d=>`<span class="pday${P.days[d]?' on':''}"><b>${SHORT[d]}</b>${P.days[d]?esc(shortN(P.workouts[P.days[d]].n)):T('Dinlen')}</span>`).join('');
+  $('pBody').innerHTML=`<h3 style="margin:0 0 4px">${T('Programın hazır')}</h3>
+    <p class="mute" style="margin:0 0 10px">${(pAi?T('Yapay zeka düzenledi.')+' ':'')+T('Kontrol et; beğenmezsen sonra Planımı düzenle\'den değiştirebilirsin.')}</p>
     <div class="pdays">${dayL}</div>
-    ${ids.map(id=>{const w=P.workouts[id];return `<div class="card pw"><div class="exh"><h3>${esc(w.n)}</h3><span class="mute fsm">${esc(w.s||'')}</span></div><ol>${w.x.map(e=>`<li><span>${esc(e[0])}</span> ${yerTag(e)}<span class="num">${esc(e[1])} × ${esc(e[2])}</span></li>`).join('')}</ol></div>`}).join('')}
-    <p class="mute fsm" style="margin:6px 0 12px">İlk haftalarda hafif başla, hareketi doğru yapmayı öğren. Ağrı olursa hareketi bırak. Sağlık sorunun varsa önce doktoruna danış.</p>
-    <div class="card"><label class="fld" style="margin:0">Değiştirmek istediğin bir şey var mı?<textarea id="pNote" rows="2" maxlength="300" placeholder="Örn. karın hareketi ekle, squat yerine başka hareket"></textarea></label>
-    <button class="ghost" type="button" id="pAiGo" style="margin-top:8px;width:100%">Yapay zeka ile düzenle</button><p id="pMsg" class="ferr" role="status">${esc(msg||'')}</p></div>
-    <div class="sbar"><button class="ghost" type="button" data-prestart>Baştan</button><button class="btn" type="button" id="pUse" style="flex:1">Bu programı kullan</button></div>`;
+    ${ids.map(id=>{const w=P.workouts[id];return `<div class="card pw"><div class="exh"><h3>${esc(adG(w.n))}</h3><span class="mute fsm">${esc(adG(w.s))}</span></div><ol>${w.x.map(e=>`<li><span>${esc(adG(e[0]))}</span> ${yerTag(e)}<span class="num">${esc(e[1])} × ${esc(rpG(e[2]))}</span></li>`).join('')}</ol></div>`}).join('')}
+    <p class="mute fsm" style="margin:6px 0 12px">${T('İlk haftalarda hafif başla, hareketi doğru yapmayı öğren. Ağrı olursa hareketi bırak. Sağlık sorunun varsa önce doktoruna danış.')}</p>
+    <div class="card"><label class="fld" style="margin:0">${T('Değiştirmek istediğin bir şey var mı?')}<textarea id="pNote" rows="2" maxlength="300" placeholder="${T('Örn. karın hareketi ekle, squat yerine başka hareket')}"></textarea></label>
+    <button class="ghost" type="button" id="pAiGo" style="margin-top:8px;width:100%">${T('Yapay zeka ile düzenle')}</button><p id="pMsg" class="ferr" role="status">${esc(msg||'')}</p></div>
+    <div class="sbar"><button class="ghost" type="button" data-prestart>${T('Baştan')}</button><button class="btn" type="button" id="pUse" style="flex:1">${T('Bu programı kullan')}</button></div>`;
 }
 /* Programı kaydeder. Eski antrenmanlar ve günler geri alınabilir. */
 function progApply(P){
@@ -191,7 +191,7 @@ function progApply(P){
   const base=c.hy?{meals:c.meals}:{goalLo:c.goalLo,goalHi:c.goalHi,kcalLo:c.kcalLo,kcalHi:c.kcalHi,protLo:c.protLo,protHi:c.protHi,lossLo:c.lossLo,lossHi:c.lossHi,meals:c.meals};
   S.cfg=Object.assign({},old||{},base,{workouts:P.workouts,days:P.days,times,saved:true});
   sel=new Date().getDay();save();
-  window.addEventListener('hashchange',()=>undoBar('Yeni programın kaydedildi.',()=>{if(old)S.cfg=old;else delete S.cfg;save()}),{once:true});
+  window.addEventListener('hashchange',()=>undoBar(T('Yeni programın kaydedildi.'),()=>{if(old)S.cfg=old;else delete S.cfg;save()}),{once:true});
   navDone('bugun');
 }
 $('pBody').addEventListener('click',async e=>{
@@ -211,15 +211,15 @@ $('pBody').addEventListener('click',async e=>{
   if(t.id==='pUse'){progApply(pProg);return}
   if(t.id==='pAiGo'){
     const note=$('pNote').value.trim();
-    if(!note){$('pMsg').textContent='Ne değişsin, kısaca yaz.';return}
-    t.disabled=true;t.textContent='Düzenleniyor…';$('pMsg').textContent='';
+    if(!note){$('pMsg').textContent=T('Ne değişsin, kısaca yaz.');return}
+    t.disabled=true;t.textContent=T('Düzenleniyor…');$('pMsg').textContent='';
     try{
       const r=await aiProgram(pAns,pProg,note);
-      if(!r){$('pMsg').textContent='Yapay zeka geçerli bir program vermedi. Notunu değiştirip tekrar dene.';t.disabled=false;t.textContent='Yapay zeka ile düzenle';return}
+      if(!r){$('pMsg').textContent=T('Yapay zeka geçerli bir program vermedi. Notunu değiştirip tekrar dene.');t.disabled=false;t.textContent=T('Yapay zeka ile düzenle');return}
       /* Yapay zeka yer bilgisini bilmez: aynı adlı hareketlerin yeri korunur */
       const yer={};for(const w of Object.values(pProg.workouts))for(const x of w.x)if(x[3])yer[x[0]]=x[3];
       for(const w of Object.values(r.prog.workouts))for(const x of w.x)if(yer[x[0]]&&!x[3])x[3]=yer[x[0]];
       pProg=r.prog;pAi=true;progPreview(r.not);
-    }catch(x){$('pMsg').textContent=aiErrMsg(x);t.disabled=false;t.textContent='Yapay zeka ile düzenle'}
+    }catch(x){$('pMsg').textContent=aiErrMsg(x);t.disabled=false;t.textContent=T('Yapay zeka ile düzenle')}
   }
 });

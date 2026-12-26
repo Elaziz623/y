@@ -36,6 +36,7 @@
 /* Kayıt listesi: solda gün, sağda o günün kayıtları */
 .btgn{display:grid;grid-template-columns:56px minmax(0,1fr);border-top:1px solid var(--line);padding:2px 0}.btgn:first-child{border-top:0}
 .btgh{font:500 13px/18px Barlow,sans-serif;color:var(--mute);margin:0;padding:6px 0}
+:root:not([lang=tr]) .btgn{grid-template-columns:68px minmax(0,1fr)} /* "Yesterday" sığsın */
 .btgh b,.btgh span{display:block}.btgh b{font-size:14px;font-weight:600;color:var(--ink)}
 .btgt{display:flex;justify-content:space-between;gap:10px;margin:0;padding:2px 0 6px 24px;font-size:13px;color:var(--mute)}
 .btr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left}
