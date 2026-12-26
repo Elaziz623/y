@@ -16,6 +16,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | Dosya | Ne yapar |
 | --- | --- |
 | `index.html` | Tüm ekranların HTML'i (`#home`, `#s-hesap`, `#cut`, `#tk`, `#an`, `#bt`, `#dr`…; görünümler `#v-<ad>`), CSP. |
+| `gizlilik.html` | Herkese açık gizlilik sayfası (Hesap'tan açılır). Saklanan veri, dış adres ya da yedek süresi değişirse burayı da güncelle. |
 | `css/app.css` | Çekirdek stiller; renkler `:root`'ta. Açık ve koyu tema birlikte çalışmalı. |
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, `$`/`esc`, `APPS` rafı, `SUBS` kaydı, `route`, giriş/kayıt, hesap silme, ana menü "Bugün" kartı. |
 | `js/hata.js` | Uygulama içi hata kaydı → `errors/`. Core'dan önce yüklenir. |

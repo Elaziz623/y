@@ -170,10 +170,10 @@ function aiErrMsg(e){
   const msg=String(e&&e.message||e||''),code=String(e&&e.code||''),st=aiStatus(e);
   const detail=' (Ayrıntı: '+(code?code+' ':'')+(st?st+' ':'')+msg.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').slice(0,140).trim()+')';
   let t;
-  if(/app.?check|appCheck/i.test(msg+code))t='Uygulama doğrulaması (App Check) başarısız oldu. Sayfayı yenileyip tekrar dene; sürerse sorunu bildir.';
+  if(/app.?check|appCheck/i.test(msg+code))t='Yapay zekâ şu an açılamadı. Uygulamayı kapatıp yeniden aç; sürerse Hesap › Bize yaz\'dan haber ver.';
   else if(/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(msg+code))t='Yapay zeka henüz açılmamış. Uygulamanın sahibi Firebase\'de yapay zeka özelliğini açmalı.';
   else if(st===403||/PERMISSION_DENIED|referer|API_KEY/i.test(msg))t='Yapay zeka isteği reddedildi (izin ya da API anahtarı kısıtlaması).';
-  else if(aiYogun(e))t='Gemini şu an çok yoğun (Google tarafında, senin kotan dolmadı). Birkaç dakika sonra tekrar dene ya da elle gir.';
+  else if(aiYogun(e))t='Yapay zekâ şu an çok yoğun. Birkaç dakika sonra tekrar dene ya da elle gir.';
   else if(st===429||/quota|RESOURCE_EXHAUSTED/i.test(msg))t='Yapay zekanın ücretsiz kullanım sınırı şimdilik doldu. Biraz sonra tekrar dene ya da elle gir.';
   else if(st===404)t='Yapay zeka modeli bulunamadı.';
   else if(st===400)t='Yapay zeka isteği kabul etmedi.';

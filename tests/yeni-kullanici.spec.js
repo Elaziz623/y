@@ -115,6 +115,22 @@ test.describe('Y Bütçe para birimi', () => {
       await expect.poll(async () => (await btCfg(page) || {}).pb).toBe('TRY');
     });
   });
+  test.describe('aylar gelmeden ayar yazılırsa', () => {
+    test.use({ state: { user: RECEP }, timezoneId: 'Europe/Istanbul' });
+    test('her ay tekrarlanan ilk kayıt para birimini KM yapmaz', async ({ page }) => {
+      await page.goto('/#butce');
+      await expect(page.locator('#btSt')).toHaveText('Kaydedildi');
+      await page.evaluate(() => {
+        btYeniK = null; btSrv = false;
+        const x = { a: 500000, k: 'ev', d: '2026-12-09', c: 1 };
+        btPut('x', x, Object.assign({}, btCfg, { tek: [{ i: 'x', a: 500000, k: 'ev', gn: 9, b: '2026-12' }] }));
+      });
+      await page.evaluate(() => { btSrv = true; btKarar(); });
+      await expect.poll(async () => (await btCfg(page) || {}).pb).toBe('TRY');
+      expect((await btCfg(page)).tek).toHaveLength(1);
+      await expect(page.locator('#btPbL')).toHaveText('Tutar (₺)');
+    });
+  });
   test.describe('Almanya', () => {
     test.use({ state: { user: RECEP }, timezoneId: 'Europe/Berlin' });
     test('avro ile başlar, ayar ekranında da seçili', async ({ page }) => {

@@ -1,4 +1,4 @@
-const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/tema.js','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/haftagor.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./apps/animsatici/animsatici.js','./apps/animsatici/animsatici.css','./apps/butce/butce.js','./apps/butce/butce.css','./apps/ders/ders.js','./apps/ders/ders.css','./apps/aliskanlik/aliskanlik.js','./apps/aliskanlik/aliskanlik.css','./apps/notlar/notlar.js','./apps/notlar/notlar.css','./apps/kelime/kelimeler.js','./apps/kelime/kelime.js','./apps/kelime/kelime.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg'];
+const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/tema.js','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/haftagor.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./apps/animsatici/animsatici.js','./apps/animsatici/animsatici.css','./apps/butce/butce.js','./apps/butce/butce.css','./apps/ders/ders.js','./apps/ders/ders.css','./apps/aliskanlik/aliskanlik.js','./apps/aliskanlik/aliskanlik.css','./apps/notlar/notlar.js','./apps/notlar/notlar.css','./apps/kelime/kelimeler.js','./apps/kelime/kelime.js','./apps/kelime/kelime.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg','./gizlilik.html'];
 /* Uygulamanın kendi dosyaları (SHELL) telefondaki kopyadan açılır: internet beklenmez, internetsiz de aynı hızda açılır.
    Her sürüm kendi önbelleğinde bütün olarak durur (y-s-<zaman>) ve yazıldıktan sonra hiç değişmez. Yeni sürüm her açılıştan sonra
    arkadan iner, bir sonraki açılışta kullanılır (mağaza uygulamalarının güncellenmesi gibi). Bir sayfanın bütün dosyaları açıldığı
@@ -136,7 +136,10 @@ self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const h=(e.notification.data&&e.notification.data.hash)||'',url=new URL('./'+(h?'#'+h:''),self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
-    for(const c of list)if(new URL(c.url).origin===location.origin&&'focus' in c)return c.focus().then(w=>{(w||c).postMessage({y:'hash',hash:h})});
+    const l=list.filter(c=>new URL(c.url).origin===location.origin&&'focus' in c),yan=c=>c.url.includes('/gizlilik.html');
+    /* Gizlilik sayfasında bildirimi dinleyen yok: uygulama açık değilse o pencere uygulamaya gider */
+    if(l.length&&l.every(yan))return l[0].focus().then(w=>(w||l[0]).navigate(url)).catch(()=>self.clients.openWindow(url));
+    for(const c of l)if(!yan(c))return c.focus().then(w=>{(w||c).postMessage({y:'hash',hash:h})});
     return self.clients.openWindow?self.clients.openWindow(url):null;
   }));
 });
