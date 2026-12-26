@@ -11,7 +11,7 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 - Kullanıcı Türkçe konuşur. Arayüz metinleri Türkçe, sade ve kısa.
 
 ## Dosyalar
-Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → kelime → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
+Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil; sonra hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → kelime → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
 
 | Dosya | Ne yapar |
 | --- | --- |
@@ -21,6 +21,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (hata → core → ai �
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, `$`/`esc`, `APPS` rafı, `SUBS` kaydı, `route`, giriş/kayıt, hesap silme, ana menü "Bugün" kartı. |
 | `js/hata.js` | Uygulama içi hata kaydı → `errors/`. Core'dan önce yüklenir. |
 | `js/tema.js` | Görünüm (Sistem/Açık/Koyu), `<head>`'de yüklenir. |
+| `js/dil.js`, `js/dil/<dil>.js` | Diller (Türkçe, İngilizce, Almanca, Boşnakça). Kullanıcının gördüğü her yeni metin kodda `T('…')` ya da ``T`… ${x} …` `` ile yazılır (anahtar Türkçe metindir), `index.html`'dekiler kendiliğinden çevrilir (cümlenin içinde `<b>` gibi etiket varsa `data-t` koy); çevirisi üç sözlüğe de eklenir (`node scripts/dil-tara.js` eksikleri yazar, test de yakalar). Kullanıcının yazdığı şey `T`'den geçmez. Tarih ve sayı biçimi `YEREL`. Henüz `T`'ye geçmemiş dosyalar var; bitince diller `DIL_ACIK`'a eklenir. |
 | `js/ai.js` | Firebase AI Logic (modüler SDK, ilk kullanımda yüklenir), `AI_MODELS` sırayla denenir, App Check. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker. |
 | `apps/cut-plani/` | Y Fit: `cut.js` (veri `S`, antrenman, kilo, plan, geçmiş), `food.js` (Beslenme, barkod: Open Food Facts), `hafta.js` (yapay zekâ haftalık plan), `vucut.js` (su, uyku, ölçü; fotoğraflar sadece cihazda, IndexedDB), `program.js` (program oluşturma, `EXL`). |
