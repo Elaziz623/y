@@ -2,11 +2,8 @@
    Form öğeleri Y Takvim'in sınıflarını (tk2, tkrep, tkinl, tkchk, tkrow, tkbtns, tkcols, tkdel, tknote) da kullanır.
    Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
 #an{padding-bottom:40px;--acc:light-dark(#c2410c,#ffa270);--on:light-dark(#ffffff,#341002);--soft:light-dark(#fff0e6,#47230f);--hd:light-dark(#c2410c,#8a2f0a)}
-#an header .top{display:flex;align-items:center;gap:2px}
-#an header h1{font-size:40px;flex:1}
-#an header .sub{font-size:14px;min-height:21px}
 #an .round[hidden],#an [hidden]{display:none}
-#an select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+#an select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 10px}
 .anq{margin:4px 0 12px}
 .anq input{min-height:48px}
 .ants{display:grid;grid-template-columns:1fr 1fr;gap:10px}

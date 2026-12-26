@@ -1,11 +1,8 @@
 /* Y Notlar stilleri: not kartları ve yazma ekranı. Renk düğmeleri Y Takvim'in (tkcols), uyarı Y Anımsatıcı'nın (anerr) sınıfı. */
 #yn{padding-bottom:40px;--acc:light-dark(#8a5a06,#f2cd62);--on:light-dark(#ffffff,#2b2003);--soft:light-dark(#fdf6e3,#40320f);--hd:light-dark(#8a5a06,#6b4406)}
-#yn header .top{display:flex;align-items:center;gap:2px}
-#yn header h1{font-size:40px;flex:1}
-#yn header .sub{font-size:14px;min-height:21px}
 #yn [hidden]{display:none}
 #ynPin[aria-pressed=true]{background:rgb(255 255 255/.25)}#ynPin[aria-pressed=true] svg{fill:currentColor}
-.ynk{display:flex;flex-direction:column;gap:4px;width:100%;min-height:64px;padding:12px 14px;margin-bottom:8px;border:0;border-left:5px solid var(--c,transparent);border-radius:14px;background:var(--card);box-shadow:var(--sh);color:var(--ink);text-align:left}
+.ynk{display:flex;flex-direction:column;gap:4px;width:100%;min-height:64px;padding:12px 14px 12px 19px;margin-bottom:8px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--sh);color:var(--ink);text-align:left}
 .ynk b{font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ynk span{font-size:15px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .ynk small{font-size:13px}

@@ -220,7 +220,7 @@
   <details class="acl vu" id="uyCard"><summary><b>Uyku</b><span class="mute" id="uyS"></span></summary><div class="aclb">
     <div class="vuh"><p class="mute fsm">Bu sabah biten gece. Kaç saat uyudun, nasıldı?</p><input id="uyDate" type="date" aria-label="Uyku tarihi"></div>
     <div class="uyrow"><div class="step"><button type="button" data-uy="-0.5" aria-label="Yarım saat azalt">−</button><b id="uyH" class="num">–</b><button type="button" data-uy="0.5" aria-label="Yarım saat artır">+</button></div><span class="mute">saat</span></div>
-    <div class="seg" id="uyQ" role="group" aria-label="Uyku kalitesi"></div>
+    <div class="seg ayri" id="uyQ" role="group" aria-label="Uyku kalitesi"></div>
     <p class="mute fsm" id="uySum" style="margin:8px 0 0"></p>
     <div class="fweek uyw" id="uyW" hidden aria-label="Son 7 gecenin uykusu"></div>
   </div></details>
@@ -524,7 +524,7 @@
    <h2 class="pt" id="anFormH">Yeni anımsatıcı</h2>
    <label class="fld">Başlık<input id="anN" type="text" maxlength="200" autocomplete="off" required></label>
    <div class="tk2"><label class="fld">Gün<input id="anD" type="date"></label><label class="fld">Saat<input id="anS" type="time"></label></div>
-   <div class="seg anqd" id="anQD" role="group" aria-label="Hızlı gün seç"><button type="button" data-qd="0">Bugün</button><button type="button" data-qd="1">Yarın</button><button type="button" data-qd="hs">Hafta sonu</button><button type="button" data-qd="ph">Haftaya</button></div>
+   <div class="seg ayri anqd" id="anQD" role="group" aria-label="Hızlı gün seç"><button type="button" data-qd="0">Bugün</button><button type="button" data-qd="1">Yarın</button><button type="button" data-qd="hs">Hafta sonu</button><button type="button" data-qd="ph">Haftaya</button></div>
    <button class="lk andx" type="button" id="anDX" hidden>Günü ve saati kaldır</button>
    <p id="anRemNote" class="mute tknote" hidden>Saat seçmezsen o gün 09:00'da hatırlatır. Bildirim Y açıkken gelir; kapalıyken de gelsin istersen <b>Telefon takvimine ekle</b>'ye dokun.</p>
    <label class="fld">Tekrar<select id="anR"><option value="">Tekrarlanmaz</option><option value="g">Her gün</option><option value="hi">Hafta içi her gün</option><option value="h">Her hafta</option><option value="a">Her ay</option><option value="y">Her yıl</option></select></label>

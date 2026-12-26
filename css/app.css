@@ -3,7 +3,8 @@
    PICTURE: üstte dolu renkli başlık bandı; ana ekranda dolu renkli uygulama kartları. COLOUR: her uygulamanın kendi rengi var: Y Fit ve çekirdek mor, Y Takvim yeşil, Y Anımsatıcı turuncu, Y Bütçe mavi, Y Ders pembe.
    Renk değişkenleri: --hd başlık bandı (üstünde beyaz yazı), --acc vurgu, --on vurgunun üstündeki yazı, --soft açık vurgu zemini; alt uygulama kendi #ekran'ında ezer (js/core.js APPS color = açık temadaki --hd).
    TYPE: Barlow Condensed başlık + Barlow metin. LAYOUT: tek sütun telefon uygulaması, uygulama içinde alt sekme çubuğu. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f2f6,#121015);--card:light-dark(#ffffff,#1f1c24);--ink:light-dark(#17141c,#f3f0f7);--mute:light-dark(#5f5968,#aaa3b5);--line:light-dark(#e1dde8,#37323f);--acc:light-dark(#6d28d9,#b79cff);--on:light-dark(#ffffff,#1c0b3d);--soft:light-dark(#ece4fc,#30244f);--bad:light-dark(#c2273b,#ff7a88);--hd:light-dark(#6d28d9,#4c1d95);--sh:0 1px 2px rgb(30 15 60/.07),0 4px 14px rgb(30 15 60/.06)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f2f6,#121015);--card:light-dark(#ffffff,#1f1c24);--ink:light-dark(#17141c,#f3f0f7);--mute:light-dark(#5f5968,#aaa3b5);--line:light-dark(#e1dde8,#37323f);--acc:light-dark(#6d28d9,#b79cff);--on:light-dark(#ffffff,#1c0b3d);--soft:light-dark(#ece4fc,#30244f);--bad:light-dark(#c2273b,#ff7a88);--hd:light-dark(#6d28d9,#4c1d95);--sh:0 1px 2px rgb(30 15 60/.07),0 4px 14px rgb(30 15 60/.06),inset 0 0 0 1px light-dark(transparent,rgb(255 255 255/.06));
+ --golge:linear-gradient(160deg,transparent 35%,rgb(0 0 0/.2))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -35,11 +36,20 @@ input,textarea,.yno,#shareMsg{-webkit-user-select:text;user-select:text;-webkit-
 @media (display-mode:standalone){html{overscroll-behavior-y:contain}}
 /* Yazı içindeki bağlantı uygulamanın renginde (kart/düğme görünümlü bağlantılar kendi sınıfında ezer) */
 a{color:var(--acc)}
+/* Seçim kutusunun oku her telefonda aynı; kutular zemini background-color ile verir ki ok silinmesin */
+select{-webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857d92' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 8px center/16px no-repeat}
+/* Kaydın rengi: kartın içinde, sol kenardan ayrı yuvarlak çizgi (etkinlik, ders, alışkanlık, not, cevap) */
+:is(.tkev,.alr,.drr,.ynk,.kwg){position:relative}
+:is(.tkev,.alr,.drr,.ynk,.kwg)::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c,transparent)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card{background:var(--card);border:1px solid transparent;border-radius:20px;padding:16px;box-shadow:var(--sh)}
 /* Renkli başlık bandı (alt uygulamalar ve Hesap): geniş ekranda da kenardan kenara, içerik 640 px sütunda */
-.hd,#cut header,#tk header,#an header,#bt header,#dr header,#al header,#yn header,#kw header{max-width:none;background:var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
-.hd .mute,.hd .round,#cut header .mute,#cut header .round,#tk header .mute,#tk header .round,#an header .mute,#an header .round,#bt header .mute,#bt header .round,#dr header .mute,#dr header .round,#al header .mute,#al header .round,#yn header .mute,#yn header .round,#kw header .mute,#kw header .round{color:#fff}
+.hd,.screen>header{max-width:none;background:var(--golge) var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
+.hd :is(.mute,.round),.screen>header :is(.mute,.round){color:#fff}
+/* Ok, ekranın sol kenarıyla; altındaki satır uygulamanın adıyla hizalı */
+.screen>header .top{display:flex;align-items:center;gap:2px;margin:0 -10px}
+.screen>header h1{font-size:40px;flex:1}
+.screen>header .sub{font-size:14px;min-height:21px;padding-left:36px}
 .hd :focus-visible,header :focus-visible,.htop :focus-visible{outline-color:#fff}
 .mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600;padding:0 18px}
@@ -53,7 +63,7 @@ a.ghost{color:inherit}
 .ylogo{display:block}
 #auth{min-height:100vh;padding:0 0 32px}
 .hd.ahero{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:28px}
-.hdt{display:flex;align-items:center;gap:6px}.hdt h2{font-size:40px}
+.hdt{display:flex;align-items:center;gap:2px}.hdt>.round{margin-left:-10px}.hdt h2{font-size:40px}
 .ahero h1{font-size:52px}
 .ahero p{margin:2px 0 0}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
@@ -87,7 +97,7 @@ a.ghost{color:inherit}
 .link{background:none;border:0;color:var(--acc);font-weight:600;padding:12px 0;min-height:44px}
 
 #home{padding:0 0 40px}
-.htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 calc(50% - 50vw) -54px;padding:calc(22px + env(safe-area-inset-top)) max(16px,calc(50vw - 304px)) 78px;background:var(--hd);color:#fff;border-radius:0 0 30px 30px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 calc(50% - 50vw) -54px;padding:calc(22px + env(safe-area-inset-top)) max(16px,calc(50vw - 304px)) 78px;background:var(--golge) var(--hd);color:#fff;border-radius:0 0 30px 30px}
 .htop .mute,.htop .round{color:#fff}
 .htop .who{display:flex;align-items:center;gap:12px}
 .htop h1{font-size:40px}
@@ -95,7 +105,7 @@ a.ghost{color:inherit}
 button.round{border:0;background:none}.round:disabled{opacity:.4}
 .round svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;text-decoration:none;color:#fff;background:light-dark(var(--c),color-mix(in srgb,var(--c) 70%,#000));border-radius:22px;padding:16px;min-height:158px}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;text-decoration:none;color:#fff;background:var(--golge) light-dark(var(--c),color-mix(in srgb,var(--c) 70%,#000));border-radius:22px;padding:16px;min-height:158px}
 /* Uygulama sayısı tekse ilki iki sütunu kaplar, boş köşe kalmaz */
 @media(max-width:480px){.tile:first-child:nth-last-child(odd){grid-column:1/-1;min-height:128px}}
 .tile .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgb(255 255 255/.2)}
@@ -162,12 +172,18 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 .kul li span{overflow-wrap:anywhere}
 /* Ana menü › Bugün kartı */
 .htoday{position:relative;margin-bottom:14px;padding:12px 16px}
-.htoday h3{margin:0 0 4px}.htoday p{margin:0;font-size:15px}
+.htoday h3{margin:0 0 4px}#hToday h3{margin-bottom:10px}.htoday p{margin:0;font-size:15px}
 /* Boş ekran kartı: tek cümle ve tek düğme (bütün uygulamalarda aynı) */
 .bosk{text-align:center;margin-bottom:14px}.bosk p{margin:0 0 12px}.bosk[hidden]{display:none}
 /* Uygulamanın simgesi (core.js ekler): boş ekran da kimin ekranı olduğunu söylesin */
 .boski{display:grid;place-items:center;width:64px;height:64px;margin:4px auto 12px;border-radius:18px;background:var(--hd)}.boski svg{width:36px;height:36px}
-.htr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
-.htr:first-child{border-top:0}
-.htr b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+/* Günün özeti: her kutu kendi uygulamasının renginde ve simgesiyle; asıl bilgi büyük, ayrıntısı altında */
+#hTodayL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 -4px 4px}
+.htr{--v:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff));display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;padding:9px 11px 10px;border:0;border-radius:14px;background:light-dark(color-mix(in srgb,var(--c) 8%,var(--card)),color-mix(in srgb,var(--c) 30%,var(--card)));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.htr:last-child:nth-child(odd){grid-column:1/-1}
+.hta{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.3;color:var(--v)}
+.hta svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hta svg *{stroke:currentColor}.hta svg [fill="#fff"]{fill:currentColor}
+.htr b{font-weight:600;font-size:16px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.htr b small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--mute)}
+.htr .ara{position:absolute;opacity:0}
 .seg.tema{grid-template-columns:repeat(3,minmax(0,1fr))}

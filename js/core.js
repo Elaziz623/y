@@ -145,13 +145,16 @@ const hiText=h=>h>=5&&h<11?'Günaydın':h>=11&&h<18?'İyi günler':h>=18&&h<22?'
 function homeToday(){
   if(!$('home').classList.contains('on'))return;
   $('hHi').textContent=hiText(new Date().getHours());
-  const rows=user?SUBS.flatMap(s=>typeof s.today==='function'?(s.today()||[]):[]):[];
+  const rows=user?SUBS.flatMap(s=>{const a=APPS.find(x=>s.views.includes(x.open.slice(1)));return typeof s.today==='function'?(s.today()||[]).map(r=>({...r,a})):[]}):[];
   homeRows=rows;
   $('hToday').hidden=!rows.length;
   $('hIlk').hidden=!user||!!rows.length||!SUBS.every(s=>typeof s.bos!=='function'||s.bos());
   /* Yeni kullanıcı büyük ve açıklamalı kartları görür; kayıt eklemiş olan (ya da veri yüklenirken) kısa olanları */
   $('apps').classList.toggle('kisa',$('hIlk').hidden);
-  $('hTodayL').innerHTML=rows.map((r,i)=>`<button type="button" class="htr" data-htr="${i}"><span class="mute">${esc(r.k)}</span><b>${esc(r.v)}</b></button>`).join('');
+  $('hTodayL').innerHTML=rows.map((r,i)=>{
+    /* "Asıl bilgi · ayrıntı": ilk parça büyük, kalanı altında küçük */
+    const [v,...alt]=r.v.split(' · '),sekme=document.querySelector(`nav a[href="#${r.go}"] svg`); /* Y Fit satırları alt menüdeki sekmelerinin simgesiyle */
+    return `<button type="button" class="htr" style="--c:${r.a.color}" data-htr="${i}"><span class="hta"><svg viewBox="0 0 24 24" aria-hidden="true">${sekme?sekme.innerHTML:r.a.icon}</svg>${esc(r.k)}</span> <b>${esc(v)}${alt.length?`<small><span class="ara"> · </span>${esc(alt.join(' · '))}</small>`:''}</b></button>`}).join('');
 }
 let homeRows=[];
 $('hTodayL').addEventListener('click',e=>{

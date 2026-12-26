@@ -2,11 +2,8 @@
    Form öğeleri Y Takvim'in (tk2, tkbtns, tkdel, tknote) ve Y Anımsatıcı'nın (anerr) sınıflarını da kullanır.
    Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
 #bt{padding-bottom:40px;--acc:light-dark(#1d4ed8,#9dbcff);--on:light-dark(#ffffff,#0a1c45);--soft:light-dark(#dfe8fd,#1d2f5c);--hd:light-dark(#1d4ed8,#1e3a8a)}
-#bt header .top{display:flex;align-items:center;gap:2px}
-#bt header h1{font-size:40px;flex:1}
-#bt header .sub{font-size:14px;min-height:21px}
 #bt [hidden]{display:none}
-#bt select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+#bt select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 10px}
 #bt .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .btm{display:flex;align-items:center;gap:4px;margin:0 0 8px}
 .btm .ghost{min-height:40px;padding:0 12px;font-size:15px}
