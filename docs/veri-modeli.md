@@ -2,7 +2,7 @@
 
 CLAUDE.md'den taşındı. Veriyi okuyan/yazan koda, `firestore.rules`'a ya da köprüye dokunmadan önce oku.
 - `users/{uid}`: `{email, created}`
-- `reports/{uid}_{created/600000}`: `{uid, email, text, version, view, ua, screen, created}` — Sorun bildir formu. İstemci sadece oluşturur, okuyamaz; belge adı yüzünden kullanıcı başına 10 dakikada 1 bildirim; köprü saatlik olarak `y-data/reports/` klasörüne aktarır.
+- `reports/{uid}_{created/600000}`: `{uid, email, text, version, view, ua, screen, created}` — Sorun bildir formu; misafirde `email` boş metindir. İstemci sadece oluşturur, okuyamaz; belge adı yüzünden kullanıcı başına 10 dakikada 1 bildirim; köprü saatlik olarak `y-data/reports/` klasörüne aktarır.
 - `errors/{uid}_{created/3600000}`: `{uid, version, ua, list:"<JSON>", created}` — uygulama içi hata kaydı (`js/hata.js`, core'dan önce yüklenir). `list`: `[{m:mesaj, s:"fonksiyon@dosya:satır:sütun < …", v:ekran, n:kaç kez, t:ilk zaman}]`, en fazla 10 hata / 4000 karakter. Mesajdaki tırnak içi metin, e-posta ve uzun sayılar silinir; internet hataları ve başka kaynaklı hatalar kaydedilmez. Saatte en fazla 1 belge; istemci sadece oluşturur. Köprü (`bridge/hatalar.js`) saatlik olarak `y-data/hatalar/YYYY-AA.json`'a toplar (uid yazmaz) ve belgeleri siler. Yeni bir hata türü görürsen düzelt.
 - Yedekler: `y-data` deposunda `backups/daily` (30 gün) ve `backups/monthly` (süresiz), AES-256-GCM ile şifreli; anahtar yalnızca `BACKUP_KEY` secret'ında. Geri yükleme: o depodaki **Geri yükle** workflow'u.
 - Y Fit (Cut Planı) verisi (1.9.0+, biçim v2) bölünmüş durur; uygulama içinde hepsi tek `S` nesnesinde birleşir: `{t, w:[{d,kg}], sets:{tarih:{hareket:[bool]}}, kg:{hareket:sayı}, meals:{tarih:[bool]}, cfg:{...}, log, foods}`.
