@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.150.0 — 2026-12-26
+- Y Fit: yeni kullanıcıya örnek kalori ve kilo hedefi gösterilmiyor. "Hedefimi hesapla" ile birkaç soruda kendi hedefin çıkıyor.
+- Y Fit: hedef hesaplayınca geldiğin ekrana dönüyorsun.
+- Y Bütçe: para birimi ilk açılışta ülkene göre seçiliyor; ayarlardan değiştirebilirsin.
+
 ## 1.149.2 — 2026-12-26
 - Hazırlık: hesapsız (misafir) kullananların da uygulamanın içinden mesaj gönderebilmesi için erişim kuralı.
 
