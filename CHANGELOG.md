@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.149.1 — 2026-12-26
+- Uygulamalar arasında geçerken üstteki renkli başlık ve alttaki menü artık sayfayla birlikte yumuşakça değişiyor.
+
 ## 1.149.0 — 2026-12-26
 - Ana menüdeki "Bugün" kartı yenilendi: her özet kendi uygulamasının renginde ve simgesiyle ayrı bir kutuda.
 - Başlıklar, uygulama kartları, seçim düğmeleri, açılır kutular ve renkli kayıt satırları bütün uygulamalarda aynı ve daha düzenli görünüyor.
