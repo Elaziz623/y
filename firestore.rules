@@ -2,10 +2,10 @@
 // main'e girince otomatik yüklenir: y-data köprüsü (bridge/kurallar.js) saatte bir, sadece main'de "kurallar" testi yeşilse.
 // Testler: npm run test:kurallar (Firestore emülatörü, Java gerekir); CI'da "kurallar" işi.
 // - users: herkes yalnızca kendi verisini okur/siler; yazmak için e-postası doğrulanmış olmalı.
-//   Misafir (anonim giriş) kendi uygulama verisini yazabilir; users/{uid} belgesine ve reports'a yazamaz.
+//   Misafir (anonim giriş) kendi uygulama verisini yazabilir; users/{uid} belgesine yazamaz.
 //   Sadece uygulamanın kullandığı yollara yazılabilir (ücretsiz kotayı rastgele belgelerle doldurmayı engeller).
 //   Yeni alt uygulama eklerken yolunu buraya ekle.
-// - reports: doğrulanmış kullanıcı yalnızca kendi adına, belirli alanlarla bildirim oluşturabilir; kimse okuyamaz
+// - reports: doğrulanmış kullanıcı ya da misafir (e-postası boş) yalnızca kendi adına, belirli alanlarla bildirim oluşturabilir; kimse okuyamaz
 //   (bildirimleri sunucu tarafındaki köprü okur). Belge adı "uid_10dakika" olduğu için kullanıcı başına
 //   10 dakikada en fazla 1 bildirim yazılabilir.
 // - errors: uygulamanın kendiliğinden gönderdiği hata kaydı (js/hata.js). Giriş yapmış herkes (misafir dahil)
@@ -158,10 +158,11 @@ service cloud.firestore {
 
     match /reports/{id} {
       allow create: if request.auth != null
-                    && request.auth.token.email_verified == true
+                    && (request.auth.token.get('email_verified', false) == true
+                        && request.resource.data.email == request.auth.token.email
+                        || guest(request.auth.uid) && request.resource.data.email == '')
                     && request.resource.data.keys().hasOnly(['uid', 'email', 'text', 'version', 'view', 'ua', 'screen', 'created'])
                     && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.email == request.auth.token.email
                     && request.resource.data.text is string && request.resource.data.text.size() <= 1000
                     && request.resource.data.ua is string && request.resource.data.ua.size() <= 300
                     && request.resource.data.version is string && request.resource.data.version.size() <= 20

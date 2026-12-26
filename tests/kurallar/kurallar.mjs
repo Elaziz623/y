@@ -47,7 +47,17 @@ await t('misafir başkasınınkine yazamaz', assertFails(setDoc(doc(G, 'users/a/
 await t('misafir başkasınınkini okuyamaz', assertFails(getDoc(doc(G, 'users/a/apps/cutplan'))));
 await t('misafir rastgele belge yazamaz', assertFails(setDoc(doc(G, 'users/g/apps/cop'), { x: 1 })));
 await t('misafir kullanıcı belgesi yazamaz', assertFails(setDoc(doc(G, 'users/g'), { created: 1 })));
-await t('misafir bildirim yazamaz', assertFails(setDoc(doc(G, 'reports/g_' + Math.floor(Date.now() / 600000)), { uid: 'g', email: '', text: 'merhaba', version: '1', view: 'x', ua: 'x', screen: 'x', created: Date.now() })));
+const gRep = (x = {}) => ({ uid: 'g', email: '', text: 'merhaba', version: '1', view: 'x', ua: 'x', screen: 'x', created: Date.now(), ...x });
+const gRid = () => 'reports/g_' + Math.floor(Date.now() / 600000);
+await t('misafir e-posta uydurarak bildirim yazamaz', assertFails(setDoc(doc(G, gRid()), gRep({ email: 'a@x.com' }))));
+await t('misafir başkası adına bildirim yazamaz', assertFails(setDoc(doc(G, 'reports/a_' + Math.floor(Date.now() / 600000)), gRep({ uid: 'a' }))));
+await t('misafir fazladan alanla bildirim yazamaz', assertFails(setDoc(doc(G, gRid()), gRep({ x: 1 }))));
+await t('misafir e-postasız bildirim yazar', assertSucceeds(setDoc(doc(G, gRid()), gRep())));
+await t('misafir aynı 10 dakikada ikinci bildirim yazamaz', assertFails(setDoc(doc(G, gRid()), gRep())));
+await t('misafir bildirimini okuyamaz', assertFails(getDoc(doc(G, gRid()))));
+await t('doğrulanmamış hesap bildirim yazamaz', assertFails(setDoc(doc(U, 'reports/u_' + Math.floor(Date.now() / 600000)), gRep({ uid: 'u', email: 'u@x.com' }))));
+await t('doğrulanmamış hesap e-postasız da bildirim yazamaz', assertFails(setDoc(doc(U, 'reports/u_' + Math.floor(Date.now() / 600000)), gRep({ uid: 'u' }))));
+await t('hesaplı kullanıcı e-postasını boş bırakamaz', assertFails(setDoc(doc(A, 'reports/a_' + Math.floor(Date.now() / 600000)), gRep({ uid: 'a' }))));
 await t('misafir kendi verisini siler', assertSucceeds(deleteDoc(doc(G, 'users/g/apps/cutplan/ay/2026-12'))));
 const tk = { v: 1, t: 1, e: { abc: '{"n":"Diş","d":"2026-12-10"}' } };
 await t('takvim yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/takvim'), tk)));
