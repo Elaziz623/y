@@ -43,14 +43,19 @@ const SUBS=[];
 const subOf=h=>SUBS.find(s=>s.views.includes(h));
 const subsStop=()=>{for(const s of SUBS)if(s.stop)s.stop()};
 let user=null,ready=false;
+/* Açık ekranın renkli başlık bandı (giriş ve doğrulama öncesi yok) */
+const bant=()=>document.querySelector('.screen.on>header,.screen.on>.hd,.screen.on .htop');
+let bantEski=''; /* ekran değiştiyse önceki bandın rengi: geçişte yeni renge döner */
 function show(id){
-  const degisti=!$(id).classList.contains('on');
+  const degisti=!$(id).classList.contains('on'),b=bant();
+  if(degisti&&b&&b.getAnimations)for(const a of b.getAnimations())a.cancel(); /* geçiş bitmeden yine geçildi: ara renk okunmasın */
+  bantEski=degisti&&b?getComputedStyle(b).backgroundColor:'';
   for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
   temaCubuk();return degisti;
 }
 /* Telefonun durum çubuğu açık ekranın başlık bandıyla aynı renkte olsun */
 function temaCubuk(){
-  const b=document.querySelector('.screen.on>header,.screen.on>.hd,.screen.on .htop');
+  const b=bant();
   document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:$('splash').classList.contains('on')?'#7c3aed':'#6d28d9';
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',temaCubuk);
@@ -94,11 +99,20 @@ window.addEventListener('hashchange',()=>{
   navSon=navAl(k);
 });
 /* Ekran geçişi: ileri giderken sağdan, geri dönerken soldan hafifçe kayar; sekmede sadece belirir. Açılışta yok. */
+/* Ekran (uygulama) değişince başlık bandı ve alt menü de geçişe katılır: bandın zemini eski renkten yeniye döner, içindekiler sayfayla
+   birlikte kayar, alt menü aşağıdan gelir. Aynı uygulamanın sekmeleri arasında bant ve menü yerinde durur. */
 function gecis(el){
   if(!gecisVar||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   /* transform, içindeki sabit çubuğu (dinlenme sayacı) yerinden oynatır: o görünürken kaydırma */
   const kay=el.querySelector('.restt:not([hidden])')?0:navYon*28;
-  el.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],{duration:180,easing:'ease-out'});
+  const sure={duration:200,easing:'ease-out',id:'gecis'},kayan=x=>x.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],sure);
+  const b=bantEski&&bant(),alt=b&&b.parentElement.querySelector(':scope>nav');
+  if(!b){kayan(el);return}
+  b.animate([{backgroundColor:bantEski},{backgroundColor:getComputedStyle(b).backgroundColor}],sure).onfinish=temaCubuk;
+  /* Bant ekranın içindeyse (ana menü, Hesap) ekranın bütünü değil, banttan başka parçaları kayar */
+  for(const x of b.children)kayan(x);
+  for(const x of el.contains(b)?b.parentElement.children:[el])if(x!==b)kayan(x);
+  if(alt)alt.animate([{transform:'translateY(100%)'},{transform:'none'}],sure);
 }
 /* Geçmişte n. kayda dön; ekran h değilse o kaydı h ile değiştir. Dönüş bitene kadar yeni dokunuş yok sayılır (çift dokunma iki kez dönmesin). */
 let navBek=false;

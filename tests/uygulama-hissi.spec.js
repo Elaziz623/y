@@ -127,25 +127,40 @@ test('Navigation API yoksa (eski telefon) bağlantılar yine çalışır', async
   await expect(page.locator('#home')).toBeVisible();
 });
 
-test('geçiş: ileri ve geri kayar, sekmede kaymaz, azaltılmış harekette hiç yok', async ({ page }) => {
+test('geçiş: başlık ve alt menü sayfayla birlikte değişir, sekmede yerinde durur, azaltılmış harekette hiç yok', async ({ page }) => {
   await page.addInitScript(() => {
     window.__g = [];
     const a = Element.prototype.animate;
-    Element.prototype.animate = function (k, o) { window.__g.push([this.id, k[0].transform || '']); return a.call(this, k, o); };
+    Element.prototype.animate = function (k, o) { window.__g.push([this.id || this.className || this.tagName, k[0].transform || k[0].backgroundColor || '']); return a.call(this, k, o); };
   });
+  const al = () => page.evaluate(() => window.__g.splice(0));
   await page.goto('/#ana');
   await expect(page.locator('#home')).toBeVisible();
-  expect(await page.evaluate(() => window.__g)).toEqual([]);
-  await page.click('#apps a[href="#bugun"]');
-  await page.click('#cut nav a[data-v="kilo"]');
-  await expect(page.locator('#v-kilo')).toBeVisible();
+  expect(await al()).toEqual([]);
+  // Başka uygulama: bandın rengi eskisinden başlar, içi ve sayfa birlikte kayar, alt menü aşağıdan gelir
+  await page.click('#apps a[href="#butce"]');
+  await expect(page.locator('#v-butce')).toBeVisible();
+  expect(await al()).toEqual([['wrap', 'rgb(109, 40, 217)'], ['top', 'translateX(28px)'], ['sub mute', 'translateX(28px)'], ['v-butce', 'translateX(28px)']]);
   await page.goBack();
   await expect(page.locator('#home')).toBeVisible();
-  expect(await page.evaluate(() => window.__g)).toEqual([['v-bugun', 'translateX(28px)'], ['v-kilo', ''], ['home', 'translateX(-28px)']]);
+  const geri = await al();
+  expect(geri[0]).toEqual(['htop', 'rgb(29, 78, 216)']);
+  expect(geri.slice(1).every(x => x[1] === 'translateX(-28px)')).toBe(true);
+  expect(geri.map(x => x[0])).toContain('apps');
+  await page.click('#apps a[href="#bugun"]');
+  await expect(page.locator('#v-bugun')).toBeVisible();
+  expect(await al()).toContainEqual(['NAV', 'translateY(100%)']);
+  // Aynı uygulamanın sekmesi: sadece sayfa, kaymadan
+  await page.click('#cut nav a[data-v="kilo"]');
+  await expect(page.locator('#v-kilo')).toBeVisible();
+  expect(await al()).toEqual([['v-kilo', '']]);
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  await al();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.click('#apps a[href="#takvim"]');
   await expect(page.locator('#v-takvim')).toBeVisible();
-  expect(await page.evaluate(() => window.__g.length)).toBe(3);
+  expect(await al()).toEqual([]);
 });
 
 test('uzun basma menüsü sadece kuruluyken ve sadece uygulama düğmelerinde kapalı', async ({ page }) => {
