@@ -189,7 +189,8 @@
   <form class="wform" id="wForm"><input id="wDate" type="date" aria-label="Tarih"><input id="wIn" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Kilo"><button class="btn" type="submit">Kaydet</button></form>
   <p id="wErr" class="ferr" role="alert"></p>
   <p class="mute" id="wBos" hidden style="margin:0 0 14px"></p>
-  <div class="stats" id="wStats"><div><b class="num" id="stLast">–</b><span>Son tartı</span></div><div><b class="num" id="stAvg">–</b><span>7 gün ort.</span></div><div><b class="num" id="stLeft">–</b><span id="stLeftL">Hedefe</span></div></div>
+  <div class="stats" id="wStats"><div><b class="num" id="stLast">–</b><span>Son tartı</span></div><div><b class="num" id="stAvg">–</b><span>7 gün ort.</span></div><div id="stLeftB"><b class="num" id="stLeft">–</b><span id="stLeftL">Hedefe</span></div></div>
+  <a class="lk wHy" id="wHy" href="#hedef" hidden>Hedefimi hesapla</a>
   <p class="wnew" id="wNew" role="status" hidden></p>
   <div id="wProg" class="wprog" hidden><p class="fsm" id="wProgT" style="margin:0"></p><div class="bar wpb" id="wProgB"><i id="wProgI" style="width:0"></i><span id="wProgK"></span></div><p class="fsm" id="wProgM" hidden style="margin:6px 0 0;font-weight:600"></p></div>
   <p class="mute fsm" id="wEta" hidden style="margin:-4px 0 14px"></p>
@@ -263,6 +264,7 @@
     <div class="frow" style="margin-top:12px"><span>Protein</span><b class="num" id="fP"></b></div>
     <div class="bar"><i id="fPb"></i></div>
     <div class="fsub" id="fPr"></div>
+    <div class="fhy" id="fHy" hidden><p>Günde ne kadar yemen gerektiğini birkaç soruyla hesaplayalım.</p><a class="btn flink" href="#hedef">Hedefimi hesapla</a></div>
     <div id="fMac"></div>
     <div class="fsub mute" id="fCF" style="margin-top:8px"></div>
     <div class="fsub mute" id="fPct" hidden></div>
@@ -304,6 +306,7 @@
 <section id="v-plan" class="view" aria-label="Plan">
   <h2 class="pt">Plan</h2>
   <p style="margin:0 0 12px" id="planLead"></p>
+  <a class="btn flink" id="planHy" href="#hedef" hidden style="margin:0 0 14px">Hedefimi hesapla</a>
   <p class="mute" id="planOr" hidden style="margin:0 0 12px">Bu örnek bir plan. Kendi programını oluştur ya da bunu düzenle.</p>
   <div class="card"><table class="tg"><tbody id="planT"></tbody></table></div>
   <div class="f2" id="planD" style="margin-top:14px"><a class="btn plbtn" href="#ayarlar" id="planEd">Planımı düzenle</a><a class="ghost plbtn" href="#program" id="planYeni">Yeni program</a></div>

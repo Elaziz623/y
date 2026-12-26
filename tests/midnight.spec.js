@@ -7,7 +7,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test.describe('Gece yarısı', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('açık kalan uygulama yeni güne geçer', async ({ page }) => {
     // Çarşamba 9 Aralık 2026, 23:58 (Europe/Sarajevo)

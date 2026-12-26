@@ -73,11 +73,13 @@ function renderFood(){
   $('fDay').textContent=dayLabel(fDate);
   $('fNext').disabled=fDate>=today();
   $('fPick').max=today();$('fPick').value=fDate;$('fToday').hidden=fDate>=today();
-  $('fK').textContent=nk(s.kcal)+' / '+nk(c.kcalHi)+' kcal';
+  $('fK').textContent=nk(s.kcal)+(c.hy?'':' / '+nk(c.kcalHi))+' kcal';
   $('fKb').style.width=Math.min(100,s.kcal/Math.max(1,c.kcalHi)*100)+'%';
   $('fKb').classList.toggle('over',s.kcal>c.kcalHi);
   $('fKr').textContent=s.kcal>c.kcalHi?'Hedefin '+nk(s.kcal-c.kcalHi)+' kcal üstündesin.':'Kalan: '+nk(c.kcalHi-s.kcal)+' kcal (hedef '+nk(c.kcalLo)+'–'+nk(c.kcalHi)+')';
-  $('fP').textContent=nk(s.p)+' / '+nk(c.protLo)+' g';
+  $('fP').textContent=nk(s.p)+(c.hy?'':' / '+nk(c.protLo))+' g';
+  /* Hedef yoksa çubuk ve "kalan" yok, yerine hedef hesaplama düğmesi */
+  for(const b of ['fKb','fPb'])$(b).parentElement.hidden=!!c.hy;$('fKr').hidden=$('fPr').hidden=!!c.hy;$('fHy').hidden=!cpHedefSor();
   $('fPb').style.width=Math.min(100,s.p/Math.max(1,c.protLo)*100)+'%';
   $('fPr').textContent=s.p>=c.protLo?'Protein hedefine ulaştın.':'Kalan: '+nk(c.protLo-s.p)+' g protein (hedef '+nk(c.protLo)+'–'+nk(c.protHi)+')';
   /* Yağ/karbonhidrat: hedef varsa kalori/protein gibi çubuk (aralık hedefi: altı "kalan", içi "aralıkta", üstü kırmızı).
@@ -89,7 +91,7 @@ function renderFood(){
   const miss=arr.filter(e=>e.c==null&&e.f==null).length;
   $('fCF').textContent=mac.length?(mac.length<2&&s.cf?(mac[0][0]==='carb'?'Yağ '+nk(s.f)+' g':'Karbonhidrat '+nk(s.c)+' g'):'')+(miss&&arr.length?(mac.length<2&&s.cf?' · ':'')+miss+' kayıtta yağ/karbonhidrat bilgisi yok.':'')
     :s.cf?'Karbonhidrat '+nk(s.c)+' g · Yağ '+nk(s.f)+' g':'';
-  $('fMacGo').hidden=mac.length>0;
+  $('fMacGo').hidden=mac.length>0||!!c.hy;
   /* Kalorinin makrolara dağılımı (protein ve karbonhidrat 4, yağ 9 kcal/g); sadece karb/yağ bilgisi olan kayıtlardan */
   const pc=s.cf?fPct(sums(arr.filter(e=>e.c!=null||e.f!=null))):'';$('fPct').hidden=!pc;$('fPct').textContent=pc;
   $('fListH').textContent=fDate===today()?'Bugün yediklerin':dayLabel(fDate)+' yediklerin';
@@ -129,17 +131,17 @@ function renderWeek(){
   const c=C(),days=[];
   for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=fmt(d);days.push([k,sums(dayLog(k))])}
   /* Kalori: çizgi üst sınır, üstü kırmızı. Protein: çizgi alt sınır (hedef en az o kadar), kırmızı yok. */
-  const pr=fWkM==='p',val=s=>pr?Math.round(s.p):s.kcal,goal=pr?c.protLo:c.kcalHi;
+  const pr=fWkM==='p',val=s=>pr?Math.round(s.p):s.kcal,goal=c.hy?0:pr?c.protLo:c.kcalHi;
   for(const b of $('fWkM').querySelectorAll('[data-fwm]')){const on=b.dataset.fwm===fWkM;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-  const max=Math.max(goal*1.2,...days.map(([,s])=>val(s)));
+  const max=Math.max(goal*1.2,1,...days.map(([,s])=>val(s)));
   $('fWeek').innerHTML=days.map(([k,s])=>{const [y,m,dd]=k.split('-').map(Number);const wd=SHORT[new Date(y,m-1,dd).getDay()],v=val(s);
-    return `<button type="button" class="fwc${k===(fDate||today())?' on':''}" data-fw="${k}" aria-label="${esc(pretty(k))} günlüğü"><span class="fwv num">${v?nk(v)+(pr?' g':''):''}</span><div class="fwb"><i class="${!pr&&v>goal?'over':''}" style="height:${v/max*100}%"></i><em style="bottom:${goal/max*100}%"></em></div><span class="fwd">${wd}</span></button>`}).join('');
+    return `<button type="button" class="fwc${k===(fDate||today())?' on':''}" data-fw="${k}" aria-label="${esc(pretty(k))} günlüğü"><span class="fwv num">${v?nk(v)+(pr?' g':''):''}</span><div class="fwb"><i class="${goal&&!pr&&v>goal?'over':''}" style="height:${v/max*100}%"></i>${goal?`<em style="bottom:${goal/max*100}%"></em>`:''}</div><span class="fwd">${wd}</span></button>`}).join('');
   const had=days.filter(([,s])=>s.kcal>0);
   $('fWeekC').hidden=!days.some(([k])=>dayLog(k).length); /* boş grafik gösterilmez */
   const sr=fStreak();
   $('fStreak').hidden=sr<2;$('fStreak').textContent=sr>=2?'Kayıt serisi: '+sr+' gün üst üste günlük tuttun.':'';
-  $('fWeekS').textContent=had.length?'Ortalama '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+fHitN(had,c)+' / '+had.length+' gün hedefte':'Henüz kayıt yok';
-  $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein. Çizgi: '+(pr?nk(c.protLo)+' g protein hedefi':nk(c.kcalHi)+' kcal hedef')+'.'+fHit(had,c)+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';
+  $('fWeekS').textContent=had.length?'Ortalama '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal'+(c.hy?'':' · '+fHitN(had,c)+' / '+had.length+' gün hedefte'):'Henüz kayıt yok';
+  $('fWeekT').textContent=had.length?'Kayıt olan '+had.length+' günün ortalaması: '+nk(Math.round(had.reduce((a,[,s])=>a+s.kcal,0)/had.length))+' kcal · '+nk(Math.round(had.reduce((a,[,s])=>a+s.p,0)/had.length))+' g protein.'+(c.hy?'':' Çizgi: '+(pr?nk(c.protLo)+' g protein hedefi':nk(c.kcalHi)+' kcal hedef')+'.'+fHit(had,c))+' Güne dokununca günlüğü açılır.':'Henüz kayıt yok.';
 }
 /* Kayıt olan günlerden kaçında kalori hedef aralığında ve protein en az alt sınırda */
 const fHitN=(had,c)=>had.filter(([,s])=>s.kcal>=c.kcalLo&&s.kcal<=c.kcalHi&&s.p>=c.protLo).length;
@@ -597,6 +599,8 @@ function suggestFoods(rem,foods,n){
 }
 function onerRows(){
   const B=$('onerB');if(!B)return;
+  if(C().hy&&!cpHedefSor()){onerList=[];B.innerHTML='<p id="onerNone">'+esc(yukYazi())+'</p>';return}
+  if(C().hy){onerList=[];B.innerHTML='<p id="onerNone">Ne kadar yiyebileceğini bilmem için önce kalori ve protein hedefin gerekli.</p><a class="btn flink" href="#hedef">Hedefimi hesapla</a>';return}
   const c=C(),s=sums(dayLog(today())),rem=onerRem(c,s),foods=foodsList(),n=mealsLeft(new Date().getHours());
   const g=v=>nk(Math.max(0,r0(v)));
   const head=`<p class="fcalc num" id="onerRem">Kalan: ${g(rem.kcal)} kcal · ${rem.p>0?g(rem.p)+' g protein':'protein tamam'}${rem.cHi!=null?' · karb. en çok '+g(rem.cHi)+' g':''}${rem.fHi!=null?' · yağ en çok '+g(rem.fHi)+' g':''}</p>`;

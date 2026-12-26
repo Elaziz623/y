@@ -132,7 +132,7 @@ test.describe('Hedef hesabı', () => {
 });
 
 test.describe('Ayarlarda hedef türü ve makrolar', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('hedef türü değişince haftalık satır değişir; yağ/karb boş bırakılabilir; bilinmeyen alanlar korunur', async ({ page }) => {
     await page.goto('/#ayarlar');

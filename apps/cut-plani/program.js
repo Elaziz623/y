@@ -186,8 +186,9 @@ function progPreview(msg){
 /* Programı kaydeder. Eski antrenmanlar ve günler geri alınabilir. */
 function progApply(P){
   const old=S.cfg?JSON.parse(JSON.stringify(S.cfg)):null,c=C();
-  const times={};for(const d of Object.keys(P.days))if(P.days[d]&&c.times[d])times[d]=c.times[d];
-  const base={goalLo:c.goalLo,goalHi:c.goalHi,kcalLo:c.kcalLo,kcalHi:c.kcalHi,protLo:c.protLo,protHi:c.protHi,lossLo:c.lossLo,lossHi:c.lossHi,meals:c.meals};
+  /* Örnek planın saatleri ve hedefleri kullanıcının programına yazılmaz; sadece kendi yazdıkları taşınır */
+  const times={};if(old&&old.times)for(const d of Object.keys(P.days))if(P.days[d]&&c.times[d])times[d]=c.times[d];
+  const base=c.hy?{meals:c.meals}:{goalLo:c.goalLo,goalHi:c.goalHi,kcalLo:c.kcalLo,kcalHi:c.kcalHi,protLo:c.protLo,protHi:c.protHi,lossLo:c.lossLo,lossHi:c.lossHi,meals:c.meals};
   S.cfg=Object.assign({},old||{},base,{workouts:P.workouts,days:P.days,times,saved:true});
   sel=new Date().getDay();save();
   window.addEventListener('hashchange',()=>undoBar('Yeni programın kaydedildi.',()=>{if(old)S.cfg=old;else delete S.cfg;save()}),{once:true});

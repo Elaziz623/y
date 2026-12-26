@@ -20,7 +20,10 @@ const blank=()=>({t:0,w:[],sets:{},kg:{},meals:{},body:{}});
 const DEF={goalLo:72,goalHi:74,kcalLo:2200,kcalHi:2400,protLo:150,protHi:170,lossLo:0.5,lossHi:0.7,
  days:{0:'',1:'',2:'UA',3:'LA',4:'',5:'UB',6:'LB'},times:{2:'16:00–17:15',3:'11:00–12:15',5:'11:00–12:15',6:''},
  meals:[['Kahvaltı','3 yumurta, 2 dilim ekmek, 30 g peynir, domates-salatalık',460,31],['Öğle','Izgara tavuk (~150 g), salata, küçük porsiyon pilav',650,50],['Ara öğün','250 g süzme yoğurt, 1 muz',250,26],['Akşam','Izgara köfte, bol salata, yarım ekmek',650,32],['Gece','1 kutu ton balığı (suda), 1 dilim ekmek',250,27]]};
-const C=()=>{const c=S.cfg||{};return Object.assign({},DEF,c,{days:Object.assign({},DEF.days,c.days||{}),times:Object.assign({},c.days?{}:DEF.times,c.times||{}),meals:Array.isArray(c.meals)?c.meals:DEF.meals})};
+/* Kalori, protein ve kilo hedefi kullanıcının mı: hesapladı ya da elle yazdı. Değilse DEF'teki sayılar onun hedefi gibi gösterilmez (hy: hedef yok);
+   hedef gerektirmeyen yerler kilo koruma gibi davranır. */
+const hedefVar=()=>{const c=S.cfg;return !!c&&(!!c.mode||['goalHi','kcalHi','protLo'].some(k=>typeof c[k]==='number'))};
+const C=()=>{const c=S.cfg||{};return Object.assign({},DEF,hedefVar()?{}:{mode:'koru',hy:true},c,{days:Object.assign({},DEF.days,c.days||{}),times:Object.assign({},c.days?{}:DEF.times,c.times||{}),meals:Array.isArray(c.meals)?c.meals:DEF.meals})};
 /* Kaydedilmiş antrenman listesi boş olabilir (kullanıcı hepsini sildiyse); örnek antrenmanlar sadece hiç liste yoksa kullanılır */
 const WK=()=>(S.cfg&&S.cfg.workouts&&typeof S.cfg.workouts==='object'&&(S.cfg.saved||Object.keys(S.cfg.workouts).length))?S.cfg.workouts:W;
 /* Hareketin yeri (cfg.workouts[id].x[i][3], isteğe bağlı): 's' salon, 'se' salon ya da ev, 'e' ev.
@@ -65,7 +68,7 @@ SUBS.push({screen:'cut',views:CUT_VIEWS,
       rows.push({k:'Antrenman',v:w.n+' · '+ok+' / '+tot+' set',go:'bugun',on:()=>{sel=dow;renderWorkout()}});
     }else if(plan){const n=nextW(dow);rows.push({k:'Antrenman',v:'Dinlenme günü'+(n?' · sonraki '+n.lbl:''),go:'bugun',on:()=>{sel=dow;renderWorkout()}})}
     const c=C(),f=typeof sums==='function'?sums(dayLog(t)):null;
-    if(f)rows.push({k:'Beslenme',v:nk(Math.round(f.kcal))+' / '+nk(c.kcalHi)+' kcal · '+nk(Math.round(f.p))+' g protein',go:'menu',on:()=>{fDate=null;renderAll()}});
+    if(f)rows.push({k:'Beslenme',v:nk(Math.round(f.kcal))+(c.hy?'':' / '+nk(c.kcalHi))+' kcal · '+nk(Math.round(f.p))+' g protein',go:'menu',on:()=>{fDate=null;renderAll()}});
     if(typeof SU_HEDEF==='function'){const ml=vnum(bodyOf(t).su)||0;rows.push({k:'Su',v:nf0(ml/1000)+' / '+nf0(SU_HEDEF()/1000)+' L',go:'menu',on:()=>{fDate=null;/* açık kalan ekleme paneli su kartını gizler */openPanel('');renderAll();
       /* Su kartı listenin altında: ekran açılınca oraya in (route başa kaydırdıktan sonra) */
       window.addEventListener('hashchange',()=>requestAnimationFrame(()=>$('suCard').scrollIntoView({block:'center'})),{once:true})}})}
@@ -182,6 +185,8 @@ const cpYok=()=>cpHazir()&&!S.cfg&&!S.hplan&&!(S.w||[]).length&&!(S.foods||[]).l
 /* Yeni kullanıcı: kayıt yok ve sunucu bunu bu oturumda onayladı (cpSrv). Çevrimdışı boş önbellek yetmez. */
 let cpSrv=false;
 const cpBos=()=>cpSrv&&cpYok();
+/* Hedefi gerçekten yok mu: çevrimdışı boş kopyada bilinmez, hedefi olana "hesapla" denmez ve ayarının üstüne yazılmaz */
+const cpHedefSor=()=>cpHazir()&&(cpSrv||!!cpMain)&&!hedefVar();
 /* Program kullanıcının mı: kaydetti ya da set işaretledi. Değilse örnek plan ana menüde ve takvimde onun planı gibi görünmez. */
 const cpPlanVar=()=>!!(S.cfg&&S.cfg.saved)||cpSetVar();
 let cpMain,cpMon,cpBase={},cpMeta={main:{},mon:{}},cpFail=false;
@@ -246,8 +251,10 @@ function listen(uid){
       ref.set({eski:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{cleaned=false});
     }
     stNow();
-    if(same){if(ilk)homeToday();return}
-    drawn=true;renderAll();
+    if(same){if(ilk){homeToday();if(!hedefVar())renderAll()}return}
+    const ilkCizim=!drawn;drawn=true;renderAll();
+    /* Ayarlar veri gelmeden açıldıysa (ekran o sırada dokunuşa kapalı) form şimdi kullanıcının verisiyle dolar */
+    if(ilkCizim&&location.hash==='#ayarlar')fillCfg();
   };
   const err=()=>st('Veriler okunamadı');
   const u1=ref.onSnapshot({includeMetadataChanges:true},snap=>{
@@ -1007,7 +1014,7 @@ function kalKontrol(L,c){
 }
 let kkV=null;
 function renderKK(L,c){
-  const R=L.length?kalKontrol(L,c):null;kkV=R&&R.v;
+  const R=L.length&&!c.hy?kalKontrol(L,c):null;kkV=R&&R.v;
   $('kkCard').hidden=!R;if(!R)return;
   $('kkTxt').textContent=R.msg||R.txt;$('kkOner').textContent=R.oner||'';$('kkOner').hidden=!R.oner;$('kkUse').hidden=!kkV;
 }
@@ -1051,12 +1058,12 @@ function renderWeight(){
   /* Boş kutu ve boş grafik yerine tek cümle: 0 tartıda sayılar, 2'den az tartıda grafik gizli */
   $('wStats').hidden=!L.length;$('wChC').hidden=L.length<2;$('wBos').hidden=L.length>=2;
   $('wBos').textContent=!cpHazir()?'Yükleniyor…':L.length?'Bir gün daha tartıl, grafiğin burada çıksın.':'Kilonu yaz; ikinci tartıdan sonra grafiğin burada çıkar. En doğrusu sabah, tuvaletten sonra, aç karnına.';
-  if(!L.length){aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
+  if(!L.length){$('wHy').hidden=true;aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
-  $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';
-  const eta=goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
+  $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';$('stLeftB').hidden=!!c.hy;$('wHy').hidden=!cpHedefSor();
+  const eta=c.hy?'':goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
   const bmi=wBmi(a);$('wBmi').textContent=bmi;$('wBmi').hidden=!bmi;
   const pg=wProgress(L,c);$('wProg').hidden=!pg;
   if(pg){
@@ -1165,11 +1172,11 @@ function drawChart(){
   const t0=+new Date(L[0].d),t1=+new Date(L[L.length-1].d);
   /* Hedef, kaydedilen aralıktan çok uzaksa eksene katılmaz: yoksa çizgi bir kenara sıkışır ve değişim okunmaz.
      O zaman bant yerine alt satırda yönüyle birlikte "Hedef 72–74 kg ↓" yazar. */
-  const cg=C(),ks=L.map(p=>p.kg),mn=Math.min(...ks),mx=Math.max(...ks),uzak=Math.max(mn-cg.goalHi,cg.goalLo-mx)>Math.max(4,mx-mn);
-  const lo=Math.floor((uzak?mn:Math.min(mn,cg.goalLo))-1),hi=Math.ceil((uzak?mx:Math.max(mx,cg.goalHi))+1);
+  const cg=C(),ks=L.map(p=>p.kg),mn=Math.min(...ks),mx=Math.max(...ks),uzak=!cg.hy&&Math.max(mn-cg.goalHi,cg.goalLo-mx)>Math.max(4,mx-mn),bant=!uzak&&!cg.hy;
+  const lo=Math.floor((!bant?mn:Math.min(mn,cg.goalLo))-1),hi=Math.ceil((!bant?mx:Math.max(mx,cg.goalHi))+1);
   const X=d=>pl+(new Date(d)-t0)/((t1-t0)||1)*(Wd-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
-  let g=uzak?'':`<rect x="${pl}" y="${Y(cg.goalHi)}" width="${Wd-pl-pr}" height="${Math.max(0,Y(cg.goalLo)-Y(cg.goalHi))}" fill="var(--acc)" opacity=".14"/>`;
-  if($('bandW'))$('bandW').hidden=uzak;
+  let g=!bant?'':`<rect x="${pl}" y="${Y(cg.goalHi)}" width="${Wd-pl-pr}" height="${Math.max(0,Y(cg.goalLo)-Y(cg.goalHi))}" fill="var(--acc)" opacity=".14"/>`;
+  if($('bandW'))$('bandW').hidden=!bant;
   const step=hi-lo>20?5:hi-lo>8?2:1;
   for(let v=lo;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--mute)" style="font-size:11px">${v}</text>`;
   g+=`<polyline fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 3" points="${L.map(p=>X(p.d)+','+Y(p.kg)).join(' ')}"/>`;
@@ -1231,10 +1238,11 @@ function renderLabels(){
   const m=MODE(c),gr=hasRange(c,'gain');
   const L=sortedW(),avg=L.length?avg7(L,L.length-1):null;
   $('stLeftL').textContent='Hedefe ('+nk(m==='bulk'||(m==='koru'&&avg!=null&&avg<c.goalLo)?c.goalLo:c.goalHi)+' kg)';$('bandL').textContent=r(c.goalLo,c.goalHi)+' kg';
-  $('planLead').textContent=m==='koru'?'Hedef: kilonu '+r(c.goalLo,c.goalHi)+' kg arasında korumak.'
+  $('planLead').textContent=c.hy?(cpHedefSor()?'Kalori, protein ve kilo hedefin henüz yok. Birkaç soruyla hesaplayabilirsin.':yukYazi()):m==='koru'?'Hedef: kilonu '+r(c.goalLo,c.goalHi)+' kg arasında korumak.'
     :m==='bulk'?'Hedef: '+r(c.goalLo,c.goalHi)+' kg, kas kazanarak'+(gr?' haftada '+r(c.gainLo,c.gainHi)+' kg artış.':' yavaşça kilo almak.')
     :'Hedef: '+r(c.goalLo,c.goalHi)+' kg'+(c.lossHi>0?', haftada '+r(c.lossLo,c.lossHi)+' kg kayıp.':'.');
-  const rows=[['Kalori',r(c.kcalLo,c.kcalHi)+' kcal/gün'],['Protein',r(c.protLo,c.protHi)+' g/gün']];
+  $('planHy').hidden=!cpHedefSor();$('planRD').hidden=!!c.hy;
+  const rows=c.hy?[]:[['Kalori',r(c.kcalLo,c.kcalHi)+' kcal/gün'],['Protein',r(c.protLo,c.protHi)+' g/gün']];
   if(hasRange(c,'fat'))rows.push(['Yağ',r(c.fatLo,c.fatHi)+' g/gün']);
   if(hasRange(c,'carb'))rows.push(['Karbonhidrat',r(c.carbLo,c.carbHi)+' g/gün']);
   if(m==='cut')rows.push(['Kilo kaybı',c.lossHi>0?r(c.lossLo,c.lossHi)+' kg/hafta':'—']);
@@ -1337,10 +1345,10 @@ function renameHistory(pairs,workouts){
 }
 function fillCfg(){
   const c=C();
-  const set=(id,v)=>{$(id).value=v};
+  const set=(id,v)=>{$(id).value=c.hy?'':v}; /* hedefi olmayanda kutular boş */
   set('cGLo',c.goalLo);set('cGHi',c.goalHi);set('cKLo',c.kcalLo);set('cKHi',c.kcalHi);set('cPLo',c.protLo);set('cPHi',c.protHi);
   const opt=k=>hasRange(c,k)?[c[k+'Lo'],c[k+'Hi']]:['',''];[$('cFLo').value,$('cFHi').value]=opt('fat');[$('cCLo').value,$('cCHi').value]=opt('carb');
-  $('cMode').value=MODE(c);cfgMode();
+  $('cMode').value=c.hy?'cut':MODE(c);cfgMode();
   $('cRest').value=String(REST());if(!$('cRest').value){const o=document.createElement('option');o.value=o.textContent=String(REST());$('cRest').appendChild(o);$('cRest').value=o.value}
   /* Taslakta her satır [ad, set, tekrar, yer ('' = otomatik), kayıtlı ad]. Kayıtlı ad: kaydederken ad değiştiyse geçmiş (kg, setler) yeni ada taşınır */
   draftW=JSON.parse(JSON.stringify(WK()));for(const w of Object.values(draftW))for(const e of w.x){e[4]=e[0];if(!YER[e[3]])e[3]=''}
@@ -1351,9 +1359,10 @@ function fillCfg(){
   $('cErr').textContent='';
 }
 /* Kapalı başlıkların özeti: hedefler (formdaki değerler) ve antrenman günleri */
+const cfgHyBos=()=>C().hy&&$('cMode').value==='cut'&&+$('cLLo').value===DEF.lossLo&&+$('cLHi').value===DEF.lossHi&&['cGLo','cGHi','cKLo','cKHi','cPLo','cPHi','cFLo','cFHi','cCLo','cCHi'].every(i=>!String($(i).value).trim());
 function cfgSum(){
   const v=id=>String($(id).value).trim().replace('.',','),r=(a,b,u)=>v(a)&&v(b)?(v(a)===v(b)?v(a):v(a)+'–'+v(b))+' '+u:'';
-  $('cHdS').textContent=[$('cMode').selectedOptions[0].textContent,r('cGLo','cGHi','kg'),r('cKLo','cKHi','kcal')].filter(Boolean).join(' · ');
+  $('cHdS').textContent=cfgHyBos()?'Henüz belirlenmedi':[$('cMode').selectedOptions[0].textContent,r('cGLo','cGHi','kg'),r('cKLo','cKHi','kcal')].filter(Boolean).join(' · ');
   const g=[1,2,3,4,5,6,0].filter(d=>{const el=$('cDays').querySelector(`select[data-day="${d}"]`);return el&&el.value}).map(d=>SHORT[d]);
   $('cPrS').textContent=g.length?g.length+' gün: '+g.join(', '):'Antrenman günü yok';
 }
@@ -1386,13 +1395,13 @@ const CFG_RANGES=[['goalLo','goalHi','Hedef kilo'],['kcalLo','kcalHi','Kalori'],
 $('cfgForm').addEventListener('submit',e=>{
   e.preventDefault();
   const num=id=>{const x=String($(id).value).trim();return x===''?NaN:parseFloat(x.replace(',','.'))};
-  const mode=$('cMode').value;
-  const v={goalLo:num('cGLo'),goalHi:num('cGHi'),kcalLo:num('cKLo'),kcalHi:num('cKHi'),protLo:num('cPLo'),protHi:num('cPHi'),fatLo:num('cFLo'),fatHi:num('cFHi'),carbLo:num('cCLo'),carbHi:num('cCHi')};
-  const ch=mode==='koru'?[]:[[mode==='bulk'?'gainLo':'lossLo',mode==='bulk'?'gainHi':'lossHi',mode==='bulk'?'Haftalık artış':'Haftalık kayıp']];
+  const mode=$('cMode').value,hyBos=cfgHyBos(); /* hedef belirlenmemiş ve dokunulmamış: sadece antrenmanlar kaydedilir */
+  const v=hyBos?{}:{goalLo:num('cGLo'),goalHi:num('cGHi'),kcalLo:num('cKLo'),kcalHi:num('cKHi'),protLo:num('cPLo'),protHi:num('cPHi'),fatLo:num('cFLo'),fatHi:num('cFHi'),carbLo:num('cCLo'),carbHi:num('cCHi')};
+  const ch=hyBos||mode==='koru'?[]:[[mode==='bulk'?'gainLo':'lossLo',mode==='bulk'?'gainHi':'lossHi',mode==='bulk'?'Haftalık artış':'Haftalık kayıp']];
   if(ch.length){v[ch[0][0]]=num('cLLo');v[ch[0][1]]=num('cLHi')}
-  const err=cfgCheck(v,CFG_RANGES.concat(ch),['fatLo','carbLo']);if(err){$('cHd').open=true;$('cErr').textContent=err;return}
-  if(mode!=='cut'){v.lossLo=0;v.lossHi=0}
-  v.mode=mode;v.rest=+$('cRest').value||0;
+  const err=hyBos?'':cfgCheck(v,CFG_RANGES.concat(ch),['fatLo','carbLo']);if(err){$('cHd').open=true;$('cErr').textContent=err;return}
+  if(!hyBos){if(mode!=='cut'){v.lossLo=0;v.lossHi=0}v.mode=mode}
+  v.rest=+$('cRest').value||0;
   const workouts={};
   for(const [id,w] of Object.entries(draftW)){
     const n=String(w.n||'').trim().slice(0,30);

@@ -10,7 +10,7 @@ test.describe('dolu hesap', () => {
   const w = {}, body = {};
   for (let i = 1; i <= 22; i++) w[g(i)] = 84 - i / 10;
   for (const i of [2, 7, 12, 17, 22]) body[g(i)] = JSON.stringify({ bel: 90 - i / 10 });
-  test.use({ state: { user: RECEP, docs: { [kok]: { v: 2, t: 1, w, kg: '{}', foods: '[]' }, [kok + '/ay/2026-12']: { t: 1, body } } } });
+  test.use({ state: { user: RECEP, hedef: true, docs: { [kok]: { v: 2, t: 1, w, kg: '{}', foods: '[]' }, [kok + '/ay/2026-12']: { t: 1, body } } } });
   test('geçmiş kapalı başlıklarda özetle durur, açılınca içi görünür', async ({ page }) => {
     await page.goto('/#kilo');
     await expect(page.locator('#wLsS')).toHaveText('22 tartı · en düşük 81,8 kg');

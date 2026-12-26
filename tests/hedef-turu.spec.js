@@ -6,7 +6,7 @@ const PERSEMBE = new Date(2026, 11, 10, 12, 0, 0);
 const BULK = { mode: 'bulk', goalLo: 80, goalHi: 82, kcalLo: 2800, kcalHi: 3000, protLo: 150, protHi: 170, lossLo: 0, lossHi: 0, gainLo: 0.1, gainHi: 0.25 };
 
 test.afterEach(async ({ page }) => { expect(page.errors, 'sayfada JavaScript hatası olmamalı').toEqual([]); });
-test.use({ state: { user: RECEP } });
+test.use({ state: { user: RECEP, hedef: true } });
 
 test('kas kazanmada hedef bandı grafikte görünür', async ({ page }) => {
   await page.clock.setFixedTime(PERSEMBE);

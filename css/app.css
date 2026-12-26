@@ -147,7 +147,7 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 /* Ortak: ay/hafta gezinme satırı (.drh), özet kutuları (.stats), ay takvimi (.ayt; i = gün adı, .bu = bugün) */
 .drh{display:flex;align-items:center;gap:4px;margin:0 0 8px}
 .stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 14px}
-.card+.stats{margin-top:14px}.stats[hidden]{display:none}
+.card+.stats{margin-top:14px}.stats[hidden],.stats div[hidden]{display:none}
 .stats div{background:var(--card);border-radius:14px;padding:11px;box-shadow:var(--sh)}
 .stats b{display:block;font:700 clamp(24px,7vw,32px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .stats span{font-size:13px;color:var(--mute)}

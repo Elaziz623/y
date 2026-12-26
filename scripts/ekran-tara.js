@@ -28,7 +28,7 @@ function ornekVeri(simdi) {
   const gun = n => { const d = new Date(simdi); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`; };
   const kok = 'users/u-recep/apps/', docs = {}, w = {};
   for (let i = -60; i <= 0; i += 2) w[gun(i)] = Math.round((84 - i * 0.06 + Math.sin(i) * 0.4) * 10) / 10;
-  docs[kok + 'cutplan'] = { v: 2, t: 1, w, kg: JSON.stringify({ Squat: 80, 'Leg press': 120, 'Barbell row': 55 }), foods: JSON.stringify([
+  docs[kok + 'cutplan'] = { v: 2, t: 1, w, cfg: JSON.stringify({ goalLo: 72, goalHi: 74, kcalLo: 2200, kcalHi: 2400, protLo: 150, protHi: 170, lossLo: 0.5, lossHi: 0.7 }), kg: JSON.stringify({ Squat: 80, 'Leg press': 120, 'Barbell row': 55 }), foods: JSON.stringify([
     { id: 'a', n: 'Yulaf, süt, muz', d: '80 g yulaf', kcal: 520, p: 22, c: 80, f: 10 }, { id: 'b', n: 'Tavuk pilav', d: '200 g tavuk', kcal: 650, p: 50, c: 70, f: 14 }]) };
   // Dolu haftalık plan: 7 gün, 5 öğün, market listesi
   const ogun = [['Kahvaltı', 'Yulaf lapası, muz ve yoğurt', '80 g yulaf, 1 muz, 150 g yoğurt', 560, 28, 84, 11], ['Öğle', 'Tavuklu pilav ve mevsim salatası', '180 g tavuk göğsü, 90 g pirinç, salata', 690, 52, 78, 15, 1], ['Akşam', 'Fırında somon, patates ve brokoli', '160 g somon, 250 g patates, 150 g brokoli', 640, 44, 52, 26], ['Ara öğün', 'Lor peyniri ve elma', '200 g lor, 1 elma', 260, 27, 28, 4]];

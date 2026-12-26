@@ -9,7 +9,7 @@ const WED = new Date('2026-12-09T10:00:00+01:00'); // Çarşamba: örnek planda 
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test.describe('İyileştirmeler', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('çevrimdışı olunca başlıkta görünür, bağlanınca kalkar', async ({ page, context }) => {
     await page.goto('/#bugun');

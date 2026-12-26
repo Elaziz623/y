@@ -14,7 +14,7 @@ const todayOf = page => page.evaluate(() => today());
 test.afterEach(async ({ page }) => { expect(page.errors, 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test.describe('Beslenme günlüğü', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('yağ/karbonhidrat hedefi varsa çubuklar gösterilir; yoksa hedef ekleme bağlantısı', async ({ page }) => {
     await page.goto('/#menu');
@@ -131,6 +131,7 @@ test.describe('Beslenme günlüğü', () => {
     await page.goto('/#ayarlar');
     await expect(page.locator('#cMeals')).toHaveCount(0);
     await page.click('#cfgForm button[type=submit]');
+    await expect(page.locator('#v-bugun')).toBeVisible();
     const d = await readCut(page);
     expect(d.cfg.meals.length).toBe(5);
   });
@@ -138,7 +139,7 @@ test.describe('Beslenme günlüğü', () => {
 
 const TODAY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Sarajevo' }).format(new Date());
 test.describe('Eski menü işaretleri', () => {
-  test.use({ state: { user: RECEP, docs: { [DOC]: { data: JSON.stringify({ t: 1, w: [], sets: {}, kg: {}, meals: { [TODAY]: [true, false, true] } }), t: 1 } } } });
+  test.use({ state: { user: RECEP, hedef: true, docs: { [DOC]: { data: JSON.stringify({ t: 1, w: [], sets: {}, kg: {}, meals: { [TODAY]: [true, false, true] } }), t: 1 } } } });
   test('eski işaretli öğünler günlükte görünür, yeni kayıtla günlüğe taşınır', async ({ page }) => {
     await page.goto('/#menu');
     await expect(page.locator('#fList li.fe')).toHaveCount(2);
@@ -154,7 +155,7 @@ test.describe('Eski menü işaretleri', () => {
 });
 
 test.describe('Barkod', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('ürün bulunur, miktara göre hesaplanır ve eklenir', async ({ page }) => {
     await page.route('https://world.openfoodfacts.org/**', r => {
@@ -219,7 +220,7 @@ test.describe('Barkod', () => {
 });
 
 test.describe('Barkod bulunamazsa', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
   const stubAi = async page => {
     const dir = path.join(__dirname, 'stubs');
     for (const m of ['app', 'app-check', 'ai']) await page.route(`**/firebasejs/13.4.0/firebase-${m}.js`, r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(dir, `firebase-${m}-mod.js`), 'utf8') }));
@@ -296,7 +297,7 @@ test.describe('Barkod bulunamazsa', () => {
 });
 
 test.describe('Yapay zeka', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
   const stubAi = async page => {
     const dir = path.join(__dirname, 'stubs');
     await page.route('**/firebasejs/13.4.0/firebase-app.js', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(dir, 'firebase-app-mod.js'), 'utf8') }));

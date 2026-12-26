@@ -2,7 +2,7 @@
 // Plan'daki iki düğme dar telefonda tek satır.
 const { test, expect } = require('./fixtures');
 
-test.use({ viewport: { width: 360, height: 740 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' } } });
+test.use({ viewport: { width: 360, height: 740 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, hedef: true } });
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test('seçim kutusu, yazı alanı ve düğmeler aynı yazı tipinde', async ({ page }) => {

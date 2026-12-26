@@ -6,7 +6,7 @@ const AKSAM = new Date(2026, 11, 10, 20, 0, 0);
 test.afterEach(async ({ page }) => { expect(page.errors, 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test.describe('Bugün ne yesem?', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('öneri mantığı: kalana sığar, protein öne alınır, yağ hedefi aşılmaz', async ({ page }) => {
     await page.goto('/#menu');

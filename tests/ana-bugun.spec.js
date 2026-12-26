@@ -10,7 +10,7 @@ const J = o => JSON.stringify(o);
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test.describe('Ana menü Bugün kartı', () => {
-  test.use({ state: { user: RECEP, docs: {
+  test.use({ state: { user: RECEP, hedef: true, docs: {
     [DOC]: { v: 2, t: 9, w: { '2026-12-07': 80.4 }, data: '{}' },
     [DOC + '/ay/2026-12']: { t: 9,
       sets: { '2026-12-09': J({ Squat: [true, true, false] }) },

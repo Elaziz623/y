@@ -16,7 +16,7 @@ const seed = (page, todayList) => page.evaluate(tl => {
 }, todayList);
 
 test.describe('Beslenme: hızlı ekleme', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('dünkünü ekle: bugünde olmayanları kopyalar, geri al hepsini kaldırır', async ({ page }) => {
     await page.goto('/#menu');

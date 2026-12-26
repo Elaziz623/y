@@ -131,6 +131,10 @@ test.describe('Giriş yapılmışken', () => {
     await page.click('#cHd > summary');
     await page.fill('#cGLo', '65');
     await page.fill('#cGHi', '68');
+    await page.fill('#cKLo', '2000');
+    await page.fill('#cKHi', '2200');
+    await page.fill('#cPLo', '120');
+    await page.fill('#cPHi', '140');
     await page.click('#cAddWk');
     const wk = page.locator('.wk').last();
     await wk.locator('input[data-wf="n"]').fill('Full Body');
