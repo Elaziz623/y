@@ -3,6 +3,12 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.152.0 — 2026-12-27
+- Giriş ekranı Y'nin içinde hangi uygulamalar olduğunu gösteriyor; "Hesapsız dene" en üstte.
+- Hesap oluştururken şifrenin en az 8 karakter olması gerektiği baştan yazıyor.
+- Giriş ekranından gizlilik sayfasına ulaşılıyor.
+- Y artık İngilizce, Almanca ve Boşnakça da kullanılabiliyor. İlk açılışta telefonun dili seçilir; dil giriş ekranından ya da Hesap ekranından değişir. Y'yi zaten kullanan cihazlar Türkçe kalır.
+
 ## 1.151.2 — 2026-12-27
 - İngilizce, Almanca ve Boşnakça için hazırlık: uygulamanın yazıları çevrilebilir hale geliyor. Çeviriler bitince dil seçimi Hesap ekranında açılacak.
 - Aramalar büyük I harfini de buluyor: "ikea" yazınca "IKEA" çıkar.
