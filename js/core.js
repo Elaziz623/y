@@ -348,7 +348,7 @@ function accUI(){
   const g=isGuest(),mail=g?T('Misafir'):(user&&user.email)||'';
   $('hMail').textContent=mail;$('accMail').textContent=mail;
   $('gCard').hidden=!g;$('accReset').hidden=g;$('repMis').hidden=!g;$('repHes').hidden=g;$('delPassW').hidden=$('dataHes').hidden=g;
-  $('accMailL').textContent=g?T('Oturum'):'E-posta';
+  $('accMailL').textContent=g?T('Oturum'):T('E-posta');
   $('accOut').textContent=g?T('Misafir oturumunu kapat'):T('Çıkış yap');
   repKoy();
 }
@@ -526,7 +526,7 @@ $('delForm').addEventListener('submit',async e=>{
   e.preventDefault();$('delMsg').textContent='';
   if(!user)return;
   if($('delWord').value.trim().toLocaleUpperCase(DIL==='tr'?'tr-TR':'en')!==T('SİL')){$('delMsg').textContent=T('Onay kutusuna SİL yaz.');return}
-  $('delGo').disabled=true;$('delMsg').textContent='Siliniyor…';
+  $('delGo').disabled=true;$('delMsg').textContent=T('Siliniyor…');
   let wiping=false;
   try{
     if(!isGuest())await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,$('delPass').value));

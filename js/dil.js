@@ -1,6 +1,7 @@
 /* Arayüz dili. Türkçe metin kodda durur ve anahtardır; diğer diller js/dil/<dil>.js sözlüğünden gelir, sözlükte olmayan metin Türkçe kalır.
    Kodda: T('Kaydet'), T`Son ${n} gün` (anahtar "Son {0} gün"). index.html'deki yazılar açılışta dilSayfa() ile çevrilir; içinde <b> gibi etiket
    olan cümleye data-t konur (anahtar içindeki HTML'dir). Kullanıcının yazdığı hiçbir şey T'den geçmez.
+   Aynı Türkçe metin iki anlama geliyorsa sona ¦bağlam eklenir, index.html'de data-b: T('Notlar¦ders') → "Grades".
    Seçim cihaza özel: localStorage 'y-dil'; yoksa telefonun dili. Dil değişince sayfa yeniden yüklenir.
    <head>'de yüklenir: sözlük diğer betiklerden önce hazır olur. */
 const DILLER={tr:'Türkçe',en:'English',de:'Deutsch',bs:'Bosanski'};
@@ -20,7 +21,7 @@ function dilYukle(o){SOZ=o}
 if(DIL!=='tr')document.write('<script src="js/dil/'+DIL+'.js"></script>');
 function T(s,...a){
   const k=typeof s==='string'?s:s.reduce((x,y,i)=>x+'{'+(i-1)+'}'+y);
-  const c=Object.prototype.hasOwnProperty.call(SOZ,k)?SOZ[k]:k;
+  const c=Object.prototype.hasOwnProperty.call(SOZ,k)?SOZ[k]:k.replace(/¦.*$/,'');
   return a.length?c.replace(/\{(\d)\}/g,(m,i)=>i in a?a[i]:m):c;
 }
 /* Sayfadaki sabit yazıları gezer: f(anahtar) çevirinin kendisini döner */
@@ -34,7 +35,8 @@ function dilGez(kok,f){
   for(const n of l){
     const s=duz(n.data);
     if(!DIL_HARF.test(s)||n.parentElement.closest('script,style,[data-t]'))continue;
-    n.data=n.data.replace(/^(\s*)[\s\S]*?(\s*)$/,(m,x,y)=>x+f(s)+y);
+    const b=n.parentElement.dataset.b;
+    n.data=n.data.replace(/^(\s*)[\s\S]*?(\s*)$/,(m,x,y)=>x+f(b?s+'¦'+b:s)+y);
   }
 }
 /* Seçim yazılır, sayfa yeni sözlükle baştan açılır */

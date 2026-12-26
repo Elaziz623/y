@@ -575,5 +575,7 @@ dilYukle({
 'Yapay zeka isteği kabul etmedi.':'The AI didn\'t accept the request.',
 'Yapay zeka servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.':'The AI service isn\'t responding. Try again later.',
 'Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.':'Couldn\'t reach the AI. Check your internet connection.',
-'Tahmin yapılamadı. Tekrar dene ya da elle gir.':'Couldn\'t make an estimate. Try again or enter it by hand.'
+'Tahmin yapılamadı. Tekrar dene ya da elle gir.':'Couldn\'t make an estimate. Try again or enter it by hand.',
+'Siliniyor…':'Deleting…',
+'Notlar¦ders':'Grades'
 });

@@ -170,7 +170,7 @@ $('hpBody').addEventListener('click',async e=>{
     S.hplan={d:start,t:Date.now(),n:redo?(S.hplan.n||1)+1:1,u:ul,og,fav,nt,o:O,g:r.g,l:r.l,not:r.not};
     hpForm=false;hpMsg='';hpDraft=null;hpSel=0;
     save();
-  }catch(x){hpMsg=aiErrMsg(x).replace('Tahmin yapılamadı','Plan hazırlanamadı')}
+  }catch(x){hpMsg=aiErrMsg(x,'Plan hazırlanamadı. Tekrar dene.')}
   finally{hpBusy=false;renderHafta()}
 });
 /* Seçili ülke: kod (BA, TR…) ya da "Başka ülke" için yazılan ad */

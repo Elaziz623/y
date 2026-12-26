@@ -575,5 +575,7 @@ dilYukle({
 'Yapay zeka isteği kabul etmedi.':'AI nije prihvatio zahtjev.',
 'Yapay zeka servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.':'AI servis trenutno ne odgovara. Pokušaj malo kasnije.',
 'Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.':'AI nije dostupan. Provjeri internet vezu.',
-'Tahmin yapılamadı. Tekrar dene ya da elle gir.':'Procjena nije uspjela. Pokušaj ponovo ili unesi ručno.'
+'Tahmin yapılamadı. Tekrar dene ya da elle gir.':'Procjena nije uspjela. Pokušaj ponovo ili unesi ručno.',
+'Siliniyor…':'Brisanje…',
+'Notlar¦ders':'Ocjene'
 });

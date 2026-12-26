@@ -165,7 +165,8 @@ async function aiLabel(imageB64){
 }
 
 function aiStatus(e){const m=String(e&&e.message||'').match(/\[(\d{3})/);return m?+m[1]:0}
-function aiErrMsg(e){
+/* genel: nedeni bilinmeyen hatada söylenecek */
+function aiErrMsg(e,genel=T('Tahmin yapılamadı. Tekrar dene ya da elle gir.')){
   if(e&&e.code==='y/guest')return T('Yapay zeka için hesap gerekiyor. Hesap ekranından ücretsiz hesap oluşturabilirsin; verilerin korunur.');
   const msg=String(e&&e.message||e||''),code=String(e&&e.code||''),st=aiStatus(e);
   const detail=` ${T`(Ayrıntı: ${code?code+' ':''}${st?st+' ':''}${msg.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').slice(0,140).trim()})`}`;
@@ -179,7 +180,7 @@ function aiErrMsg(e){
   else if(st===400)t=T('Yapay zeka isteği kabul etmedi.');
   else if(st>=500)t=T('Yapay zeka servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.');
   else if(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|dynamically imported|import/i.test(msg))t=T('Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.');
-  else t=T('Tahmin yapılamadı. Tekrar dene ya da elle gir.');
+  else t=genel;
   return t+detail;
 }
 

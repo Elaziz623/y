@@ -575,5 +575,7 @@ dilYukle({
 'Yapay zeka isteği kabul etmedi.':'Die KI hat die Anfrage nicht angenommen.',
 'Yapay zeka servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.':'Der KI-Dienst antwortet gerade nicht. Versuche es später erneut.',
 'Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.':'Die KI ist nicht erreichbar. Prüfe deine Internetverbindung.',
-'Tahmin yapılamadı. Tekrar dene ya da elle gir.':'Schätzung nicht möglich. Versuche es erneut oder gib es selbst ein.'
+'Tahmin yapılamadı. Tekrar dene ya da elle gir.':'Schätzung nicht möglich. Versuche es erneut oder gib es selbst ein.',
+'Siliniyor…':'Wird gelöscht…',
+'Notlar¦ders':'Noten'
 });
