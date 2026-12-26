@@ -379,18 +379,20 @@ function anQuick(text,base){
   const cut=(m)=>{n=n.replace(m,' ')};
   /* Günün bölümü (Türkçe dışında): "tonight at 9", "um 8 abends", "Montag morgen", "every evening". Güne bağlıysa saat olmasa da çıkar, tek başınaysa sadece saatle.
      a sabah, o öğle, p öğleden sonra ve akşam, g gece */
-  const V=Q.v||{};let bol='',er=0;
+  const V=Q.v||{};let bol='',er=0,bagli=0;
   for(const k in V){
     const g=n.match(new RegExp('\\s((?:'+Q.gun.join('|')+'|'+GUN+')|(?:'+Q.her+'))\\s+(?:'+V[k][1]+')(?=\\s)','iu')),b=!g&&V[k][0]&&n.match(anQRe(V[k][0]));
-    if(g||b){n=n.replace((g||b)[0],' '+(b?Q.bu:anQRe(Q.her).test(' '+g[1]+' ')?Q.hg:g[1]));bol=k;break}
+    if(g||b){n=n.replace((g||b)[0],' '+(b?Q.bu:anQRe(Q.her).test(' '+g[1]+' ')?Q.hg:g[1]));bol=k;bagli=1;break}
   }
+  /* "abends 8", "navečer 8": bölümün hemen ardındaki yalın sayı da saattir */
+  const VAK=Object.keys(V).map(k=>V[k][2]).concat(Q.vak).join('|');
   /* Tekrar: "her gün", "her hafta", "her ay", "her yıl", "her cuma", "hafta içi (her gün)". Gün yoksa ilk uygun gün. */
   const t0=today(),dow=new Date().getDay(),hm=n.match(anQRe(Q.hi)),gm=!hm&&n.match(anQRe(Q.her+'\\s+('+GUN+')'));
   if(hm){rep={r:'h',w:[1,2,3,4,5]};d=tkAdd(t0,dow===6?2:dow===0?1:0);cut(hm[0])}
   else if(gm){rep={r:'h'};d=tkAdd(t0,(anQSira(Q.wd,kucuk(gm[1]))-dow+7)%7);cut(gm[0])}
   else for(const r of ['g','h','a','y']){const m=n.match(anQRe(Q.r[r]));if(m){rep={r};cut(m[0]);break}}
   const repD=!!d;
-  const tm=[...n.matchAll(new RegExp('\\s(?:('+Q.vak+')\\s+)?(?:('+Q.saat+')\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?('+Q.son+')?(?=\\s)','giu'))].find(m=>m[1]||m[2]||m[4]||m[5]);
+  const tm=[...n.matchAll(new RegExp('\\s(?:('+VAK+')\\s+)?(?:('+Q.saat+')\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?('+Q.son+')?(?=\\s)','giu'))].find(m=>m[1]||m[2]||m[4]||m[5]);
   if(tm){
     let h=+tm[3];const mi=tm[4]?+tm[4]:0,ek=tm[1]||tm[5]||'';
     if(Q.pm.test(ek)&&h<12)h+=12;
@@ -399,10 +401,11 @@ function anQuick(text,base){
       let vm=null;if(!bol)for(const k in V)if((vm=n.match(anQRe(V[k][2])))){bol=k;break}
       if(bol==='p'&&h<12||bol==='o'&&h<7||bol==='g'&&h>5&&h<12)h+=12;
       else if((bol==='a'||bol==='g')&&h===12)h=0;
-      if(bol==='g'&&h<6)er=1;
-      if(vm&&!vm[0].includes(tm[0].trim()))cut(vm[0]);
+      if(vm)cut(vm[0]);
     }
-    if(h<24&&mi<60){s=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');cut(tm[0])}
+    /* Sadece güne bağlı gece ("tonight at 1am", "Friday night at 1") ertesi güne geçer; "morgen um 2 nachts" yarındır */
+    if(bagli&&bol==='g'&&h<6)er=1;
+    if(h<24&&mi<60){s=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');cut(n.includes(tm[0])?tm[0]:tm[0].slice(tm[1].length+1))}
   }
   /* "20 aralık", "3 Ocak 2027", "15 mayısta", "1 Nisan'da", "20. Dezember", "December 20th": yıl yazılmazsa geçmişte kalıyorsa gelecek yıl */
   const AY='('+Q.ay.join('|')+')',yil='(?:,?\\s+(\\d{4}))?';
