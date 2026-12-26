@@ -3,7 +3,7 @@ const { test, expect } = require('./fixtures');
 const { ornekVeri } = require('../scripts/ekran-tara');
 
 const SALI = new Date(2026, 11, 22, 19, 0, 0);
-test.use({ viewport: { width: 360, height: 700 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, docs: ornekVeri(SALI) } });
+test.use({ viewport: { width: 360, height: 700 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, hedef: true, docs: ornekVeri(SALI) } });
 
 test('açık sekmeye dokununca başa döner', async ({ page }) => {
   await page.clock.setFixedTime(SALI);

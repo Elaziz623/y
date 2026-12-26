@@ -250,7 +250,9 @@ function listen(uid){
     }
     stNow();
     if(same){if(ilk)homeToday();return}
-    drawn=true;renderAll();
+    const ilkCizim=!drawn;drawn=true;renderAll();
+    /* Ayarlar veri gelmeden açıldıysa (ekran o sırada dokunuşa kapalı) form şimdi kullanıcının verisiyle dolar */
+    if(ilkCizim&&location.hash==='#ayarlar')fillCfg();
   };
   const err=()=>st('Veriler okunamadı');
   const u1=ref.onSnapshot({includeMetadataChanges:true},snap=>{

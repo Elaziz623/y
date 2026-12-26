@@ -71,6 +71,14 @@ test.describe('Y Fit hedefi', () => {
   });
 });
 
+test.describe('kendi hedefi olan kullanıcı', () => {
+  test.use({ state: { user: RECEP, docs: { [FIT]: { v: 2, t: 1, cfg: JSON.stringify({ kcalLo: 1800, kcalHi: 1900, saved: true }) } } } });
+  test('ayarlar doğrudan açılınca form kendi değerleriyle dolar', async ({ page }) => {
+    await page.goto('/#ayarlar');
+    await expect(page.locator('#cKHi')).toHaveValue('1900');
+  });
+});
+
 test.describe('Y Bütçe para birimi', () => {
   test.describe('Türkiye', () => {
     test.use({ state: { user: RECEP }, timezoneId: 'Europe/Istanbul' });
