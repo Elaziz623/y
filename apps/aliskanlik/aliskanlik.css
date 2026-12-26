@@ -2,18 +2,15 @@
    Hafta şeridi Y Ders'in (drgun), form öğeleri Y Takvim'in (tkbtns, tkcols, tkdel, tkwdays) ve Y Anımsatıcı'nın (anerr) sınıflarını kullanır.
    Renkler css/app.css :root değişkenlerinden; açık ve koyu temada çalışır. */
 #al{padding-bottom:40px;--acc:light-dark(#4d7c0f,#b8dc6e);--on:light-dark(#ffffff,#1c2a05);--soft:light-dark(#f5faea,#2c3c12);--hd:light-dark(#4d7c0f,#365314)}
-#al header .top{display:flex;align-items:center;gap:2px}
-#al header h1{font-size:40px;flex:1}
-#al header .sub{font-size:14px;min-height:21px}
 #al .drgun :disabled{opacity:.4}
 #al [hidden]{display:none}
-#al select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+#al select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 10px}
 #al .dot{width:12px;height:12px;border-radius:50%;flex:none}
 #al .drgun .yari{opacity:.45}
 .alorn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}.alorn .lk{min-height:44px}
 .algb{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.alr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);border-left:5px solid var(--c);padding:4px 8px 4px 0;margin-bottom:8px}
-.alb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:56px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0 4px 12px}
+.alr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:4px 8px 4px 0;margin-bottom:8px}
+.alb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:56px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0 4px 19px}
 .alb b{font-weight:600;overflow-wrap:anywhere}
 .alb small{font-size:13px}
 .alr.ok .alb b{color:var(--mute)}

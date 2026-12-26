@@ -1,10 +1,8 @@
 /* Y Fit (Y alt uygulaması) stilleri: antrenman, kilo, plan, ayarlar, alt menü, Beslenme. Ortak değişkenler ve bileşenler css/app.css içinde. */
 #cut{padding-bottom:84px}
-#cut header .top{display:flex;align-items:center;gap:6px}
-#cut header h1{font-size:40px;flex:1}
-#cut header .sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+#cut header .sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 0 12px}
-.days button{min-width:0;padding:0;min-height:56px;border-radius:12px;border:1px solid transparent;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.15}
+.days button{min-width:0;padding:0;min-height:56px;border-radius:14px;border:1px solid transparent;background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.15}
 .days button small{font-size:11px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .days button.tr{background:var(--soft)}
 .days button.sel{background:var(--acc);color:var(--on)}
@@ -63,14 +61,14 @@
 .tg td{padding:10px 0;border-bottom:1px solid var(--line)}.tg td:last-child{text-align:right;font-weight:600}.tg tr:last-child td{border-bottom:0}.card>.tg{margin:-8px 0}
 #cut nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);box-shadow:0 -4px 18px rgb(30 15 60/.1);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #cut nav a{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
-#cut nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cut nav a svg{width:52px;height:28px;padding:3px 0;border-radius:999px;transition:background-color .18s;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #cut nav a.on{color:var(--acc)}
-#cut nav a.on svg{width:52px;height:28px;padding:3px 0;border-radius:999px;background:var(--acc);color:var(--on)}
+#cut nav a.on svg{background:var(--acc);color:var(--on)}
 
 .set h3{margin-bottom:8px}
 .pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px}
 .pair span{font-size:14px;color:var(--mute);align-self:center}
-.set input,.set select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px}
+.set input,.set select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 10px}.set select{padding-right:26px}
 .drow{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
 .mrow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:grid;gap:6px}
 .mrow .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
@@ -127,6 +125,7 @@
 .fsum .bar i.over,.fwb i.over{background:var(--bad)}
 .fsub{font-size:14px}
 .fadd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.fadd button:not(.on) svg{color:var(--acc)}
 .fadd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fadd button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:1px solid transparent;box-shadow:var(--sh);border-radius:12px;background:var(--card);font-weight:600;font-size:13px;line-height:1.15;padding:4px 0}
 .fadd button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -139,7 +138,7 @@
 #onerRem{white-space:normal;overflow-wrap:anywhere}
 .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .fin{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
-.fsel{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px}
+.fsel{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 8px}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f2 .fld{margin-bottom:8px}
 #fPanel{scroll-margin-top:12px}
@@ -231,7 +230,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .su .bar{margin:6px 0 10px}
 .su .bar i{background:#0ea5e9}
 .surow{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px}
-.surow select{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px;font-size:15px;min-width:0}
+.surow select{min-height:48px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 8px;font-size:15px;min-width:0}
 .vu{margin-top:14px;scroll-margin-top:12px}.acl.vu{margin-top:0}
 .vugit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .vugit .ghost{min-height:44px;padding:0 4px;font-size:15px}
@@ -242,9 +241,11 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .uyrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .uyrow .step{grid-template-columns:48px 64px 48px}
 .uyrow .step b{text-align:center;font:700 28px/1 "Barlow Condensed",sans-serif}
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.seg button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;padding:0 2px;line-height:1.1}
-.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+/* Seçim çubuğu: birinden biri seçili (.seg). Seçili olmayabilen ya da hemen iş yapan düğmeler ayrı durur (.seg.ayri) */
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;border-radius:13px;background:var(--soft)}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:14px;font-weight:600;padding:0 2px;line-height:1.1}
+.seg button.on{background:var(--acc);color:var(--on)}
+.seg.ayri{gap:4px;padding:0;background:none}.seg.ayri button:not(.on){background:var(--soft)}.seg.ayri button{font-size:13px}
 .seg.sm{grid-template-columns:repeat(2,auto)}
 .seg.sm button{min-height:36px;padding:0 12px}
 .olf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
