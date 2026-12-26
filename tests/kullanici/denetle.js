@@ -1,5 +1,6 @@
 // Her adımdan sonra ekranda bir insanın "bozuk" diyeceği şeyler. Tarayıcıda çalışır (page.evaluate); dönen liste boş olmalı.
 module.exports = () => {
+  if (document.readyState === 'loading') return []; // dil değişti ya da sayfa yenilendi: daha yükleniyor
   const out = [], W = document.documentElement.clientWidth;
   const gorunur = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const ad = e => e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '');
