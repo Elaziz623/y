@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.149.2 — 2026-12-26
+- Hazırlık: hesapsız (misafir) kullananların da uygulamanın içinden mesaj gönderebilmesi için erişim kuralı.
+
 ## 1.149.1 — 2026-12-26
 - Uygulamalar arasında geçerken üstteki renkli başlık ve alttaki menü artık sayfayla birlikte yumuşakça değişiyor.
 
