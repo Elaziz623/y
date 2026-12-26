@@ -7,8 +7,10 @@
 const DILLER={tr:'Türkçe',en:'English',de:'Deutsch',bs:'Bosanski'};
 /* Çevirisi biten, herkese açık diller. Diğerleri sadece 'y-dil' elle yazılırsa açılır (deneme). */
 const DIL_ACIK=['tr'];
+/* Sadece listedeki kodlardan biri döner; kayıttaki yazının kendisi adrese ya da sayfaya girmez */
+const dilKod=x=>Object.keys(DILLER).find(d=>d===x);
 const DIL=(()=>{
-  try{const d=localStorage.getItem('y-dil');if(d&&DILLER[d])return d}catch(e){/* kapalı */}
+  try{const d=dilKod(localStorage.getItem('y-dil'));if(d)return d}catch(e){/* kapalı */}
   /* Türkçe, Almanca ve Bosna-Sırp-Hırvat dilleri dışındaki herkese İngilizce */
   const d=String(navigator.language||'').slice(0,2).toLowerCase(),x={tr:'tr',de:'de',bs:'bs',hr:'bs',sr:'bs',sh:'bs'}[d]||'en';
   return DIL_ACIK.includes(x)?x:'tr';
@@ -49,7 +51,7 @@ function dilGez(kok,f){
 }
 /* Seçim yazılır, sayfa yeni sözlükle baştan açılır */
 function dilSec(d){
-  if(!DILLER[d]||d===DIL)return;
+  if(!dilKod(d)||d===DIL)return;
   try{localStorage.setItem('y-dil',d)}catch(e){return}
   location.reload();
 }

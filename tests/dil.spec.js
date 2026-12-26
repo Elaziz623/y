@@ -26,6 +26,12 @@ test('sözlüklerde koddaki ve sayfadaki her metin var; {0} ve etiketler aynı',
   }
 });
 
+test('bozuk dil kaydı yok sayılır', async ({ page }) => {
+  await dilAc(page, 'constructor');
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+});
+
 test('gizlilik sayfası seçilen dilde açılır, sığar', async ({ page }) => {
   await dilAc(page, 'de');
   await page.goto('/gizlilik.html');
