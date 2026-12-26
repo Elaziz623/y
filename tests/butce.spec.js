@@ -332,8 +332,8 @@ test.describe('çok kategori', () => {
     await page.goto('/#butce');
     await expect(page.locator('#btK .btk')).toHaveCount(5);
     await expect(page.locator('#btK .btk').last()).toContainText('Sınırı');
-    await expect(page.locator('[data-btkm]')).toHaveText('Tüm kategoriler (7)');
-    await page.click('[data-btkm]');
+    await expect(page.locator('#btKM')).toHaveText('Tüm kategoriler (7)');
+    await page.click('#btKM');
     await expect(page.locator('#btK .btk')).toHaveCount(7);
     // Tek günde birden çok harcama: günün toplamı en altta
     await expect(page.locator('#btL .btgt')).toContainText('49');
@@ -383,4 +383,20 @@ test.describe('aynı adlı gizli kategori', () => {
     const c = await cfg(page);
     expect([c.pb, c.kat]).toEqual(['EUR', { e: [{ i: 'x1', n: 'Spor' }, { i: 'x2', n: 'Spor' }], g: ['x2'] }]);
   });
+});
+
+test.describe('özet kartında gelir', () => {
+  for (const [ad, w, a, yan] of [['kısa tutar', 360, 12300, true], ['uzun tutar', 360, 123456789, false], ['küçük telefon', 320, 65495, false]]) {
+    test.describe(ad, () => {
+      test.use({ viewport: { width: w, height: 760 }, state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: '{"pb":"TRY"}' }, [AY + '2026-12']: { t: 1, h: J({ g: { a: a * 2, d: '2026-12-01', g: 1, c: 1 }, h: { a, d: '2026-12-02', k: 'kira', c: 2 } }) } } } });
+      test(yan ? 'toplamın yanında' : 'sığmayınca altında, taşma yok', async ({ page }) => {
+        await page.goto('/#butce');
+        await page.evaluate(() => document.fonts.ready);
+        const t = await page.locator('#btSum .btbig').boundingBox(), g = await page.locator('#btSum .btgk').boundingBox(), k = await page.locator('#btSum').boundingBox();
+        expect(g.y < t.y + t.height - 1).toBe(yan);
+        for (const b of await page.locator('#btSum .btgk b').all()) { const r = await b.boundingBox(); expect(r.x + r.width).toBeLessThanOrEqual(k.x + k.width - 8); }
+        expect(await page.locator('#btSum').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+      });
+    });
+  }
 });

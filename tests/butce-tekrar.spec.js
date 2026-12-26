@@ -237,3 +237,34 @@ test.describe('form boyu', () => {
     await expect(page.locator('#btFTN'), 'yeni kayıtta açıklama durur').toBeVisible();
   });
 });
+
+test.describe('çok tekrarlayan', () => {
+  const tek = n => Array.from({ length: n }, (_, i) => ({ i: 's' + i, a: 1000 + i, k: 'fatura', n: 'Fatura ' + i, gn: i + 1, b: '2026-10' }));
+  test.describe('altı kayıt', () => {
+    test.use({ state: { user: RECEP, docs: docs({ tek: tek(6) }, { '2026-12': {} }) } });
+    test('ilk üçü görünür, gerisi "Tümü" ile; eklenince sıradaki gelir', async ({ page }) => {
+      await page.goto('/#butce');
+      const s = page.locator('#btTL .btt1');
+      await expect(s).toHaveCount(3);
+      await expect(page.locator('#btTT')).toHaveText('Tümü (6)');
+      await page.click('[data-btte="s0"]');
+      await expect(page.locator('#btTT')).toHaveText('Tümü (5)');
+      await expect(s.last()).toContainText('Fatura 3');
+      await page.click('#btTT');
+      await expect(s).toHaveCount(5);
+      await expect(page.locator('#btTT')).toBeHidden();
+      await expect(page.locator('[data-btta="s4"]')).toBeFocused();
+      // Başka aya geçince yeniden kısa
+      await page.click('#btPrev');
+      await expect(s).toHaveCount(3);
+    });
+  });
+  test.describe('dört kayıt', () => {
+    test.use({ state: { user: RECEP, docs: docs({ tek: tek(4) }, { '2026-12': {} }) } });
+    test('tek satır için düğme çıkmaz', async ({ page }) => {
+      await page.goto('/#butce');
+      await expect(page.locator('#btTL .btt1')).toHaveCount(4);
+      await expect(page.locator('#btTT')).toBeHidden();
+    });
+  });
+});

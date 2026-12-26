@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.151.1 — 2026-12-26
+- Y Bütçe ana ekranı kısaldı: gelir ve kalan toplamın yanında, kategoriler ve kayıtlar daha sık satırlarda
+- Y Bütçe: çok sayıda "her ay tekrarlayan" varsa ilk üçü görünür, gerisi "Tümü" düğmesiyle açılır
+
 ## 1.151.0 — 2026-12-26
 - Hesap ekranındaki "Sorun bildir" artık "Bize yaz": sorun, soru ya da önerini yazabilirsin. Hesap açmadan kullananlar da yazabilir.
 - Yeni gizlilik sayfası: hangi verinin nerede durduğunu, kimin görebildiğini ve ne kadar saklandığını sade bir dille anlatır (Hesap ekranının altında).
