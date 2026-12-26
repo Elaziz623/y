@@ -89,6 +89,10 @@ function renderHafta(){
     el.innerHTML=`<div class="card"><p style="margin:0 0 10px" id="hpGuest">Haftalık plan yapay zekâ ile hazırlanır; bunun için hesap gerekiyor. Hesap ekranından ücretsiz hesap oluşturabilirsin, verilerin korunur.</p><a class="btn flink" href="#hesap">Hesap oluştur</a></div>`+back;
     return;
   }
+  if(c.hy&&i<0){
+    el.innerHTML='<div class="card"><p style="margin:0 0 10px" id="hpHy">Plan, kalori ve protein hedefine göre hazırlanır. Önce birkaç soruyla hedefini hesaplayalım.</p><a class="btn flink" href="#hedef">Hedefimi hesapla</a></div>'+back;
+    return;
+  }
   if(i<0||hpForm){
     const redo=i>=0,d=hpDraft||{ul:P&&P.u||hpGuessUl(),og:P&&P.og||4,fav:P?P.fav!==false:true,nt:P&&P.nt||'',o:Object.assign({},HP_O0,P&&P.o||{})},hasFav=foodsList().length>0,O=d.o;
     el.innerHTML=`<div class="card">
@@ -118,7 +122,7 @@ function renderHafta(){
   const day=P.g[hpSel]||[],wd=hpWd(P.d,hpSel),s=sums(day);
   const done=new Set(dayLog(today()).filter(e=>e.src==='plan').map(e=>e.n));
   const chips=P.g.slice(0,7).map((_,k)=>{const dd=hpAdd(P.d,k);return `<button type="button" class="pday${k===hpSel?' on':''}" data-hpd="${k}" aria-pressed="${k===hpSel}"><b>${SHORT[hpWd(P.d,k)]}</b>${k===i?'Bugün':+dd.slice(8)}</button>`}).join('');
-  const off=s.kcal<c.kcalLo-150?'Günün toplamı hedefin biraz altında; bir ara öğün ekleyebilirsin.':s.kcal>c.kcalHi+150?'Günün toplamı hedefin biraz üstünde; porsiyonları küçültebilirsin.':'';
+  const off=c.hy?'':s.kcal<c.kcalLo-150?'Günün toplamı hedefin biraz altında; bir ara öğün ekleyebilirsin.':s.kcal>c.kcalHi+150?'Günün toplamı hedefin biraz üstünde; porsiyonları küçültebilirsin.':'';
   /* Günlüğe ekleme sadece bugünün sekmesinde: başka günün öğünü yanlışlıkla bugüne yazılmasın */
   const isT=hpSel===i;
   const meals=day.map((m,k)=>{const added=isT&&done.has(m.n);return `<li data-hpm="${k}"><div class="fl"><span class="mute fsm">${esc(m.o)}${m.x?' · Dışarıda':''}</span><br><b>${esc(m.n)}</b>${m.i?`<div class="fsm">${esc(m.i)}</div>`:''}<div class="mute fsm">${hpVals(m)}</div></div>${isT?`<div class="favc"><button class="lk" type="button" data-hpadd aria-label="${esc(m.n)}: ${added?'eklendi':'günlüğe ekle'}"${added?' disabled':''}>${added?'Eklendi':'Ekle'}</button></div>`:''}</li>`}).join('');

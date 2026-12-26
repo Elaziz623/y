@@ -2,7 +2,7 @@
 /* Y Bütçe — Y'nin alt uygulaması: harcama takibi. Tutarı yaz, kategoriye dokun; aylık özet, kategoriler, isteğe bağlı aylık sınırlar.
    Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today (cut.js); tkOk, tkAdd, tkN, tkLong, tkShort, tkDate, tkDim, TK_DS (takvim.js).
    Firestore: ana belge users/{uid}/apps/butce : {v:1, t, cfg?:"<JSON>"}
-     cfg {pb: para birimi kodu (yoksa BAM), ab?: ayın başladığı gün 2-28 (yoksa 1; sadece gösterim, kayıtlar yine takvim ayının belgesinde), kat?:{e?:[{i: id, n: ad, c?: 0–5 renk}] eklenen kategoriler, g?:[id] gizlenenler (eski kayıtlarda adı görünür)}, lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
+     cfg {pb: para birimi kodu (yoksa BAM; hiç kaydı olmayana telefonun ülkesinden tahmin edilir ve ilk kayıtla birlikte yazılır), ab?: ayın başladığı gün 2-28 (yoksa 1; sadece gösterim, kayıtlar yine takvim ayının belgesinde), kat?:{e?:[{i: id, n: ad, c?: 0–5 renk}] eklenen kategoriler, g?:[id] gizlenenler (eski kayıtlarda adı görünür)}, lim?:{t?: aylık toplam sınır, k?:{kategori: aylık sınır}} (sınırlar kuruş),
           tek?:[{i: ilk kaydın id'si, a: tutar, k?|g?, n?, gn: ayın günü 1-31, b: önerilecek ilk ay "YYYY-AA"}]} her ay tekrarlayanlar.
           Kendiliğinden kayıt açılmaz: ayda bir "Ekle" ile eklenir, eklenen kaydın id'si <i>_<YYYYAA> (iki cihaz eklese de tek kayıt).
    Ay belgeleri users/{uid}/apps/butce/ay/{YYYY-AA} : {t, h:{<id>:"<JSON>"}}
@@ -18,7 +18,7 @@ const BT_KMAX=20,BT_KTOP=60,BT_KN=24; /* eklenen kategori: görünen en fazla, g
 const btKats=(k=btCfg.kat)=>{const e=(k&&k.e||[]).map(x=>[x.i,x.n,TK_COL[x.c||0]]);return [...BT_KAT.slice(0,-1),...e,BT_KAT[BT_KAT.length-1]]};
 const btKatAcik=(k=btCfg.kat)=>btKats(k).filter(([i])=>!(k&&k.g||[]).includes(i));
 /* BT: {ay:{id:kayıt}}; btRaw: aynı düzende ham metinler (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
-let BT={},btRaw={},btCfg={},btCfgRaw=null,btRef=null,btUnsub=[],btPend={main:false,mon:false},btMainOk=false,btLoaded=false,btFail=false,btErr=false;
+let BT={},btRaw={},btCfg={},btCfgRaw=null,btRef=null,btUnsub=[],btPend={main:false,mon:false},btMainOk=false,btLoaded=false,btSrv=false,btFail=false,btErr=false;
 /* btHepsi: ayın bütün kayıtları gösterilsin mi (yoksa son günler, en az BT_ILK kayıt); btKHepsi: bütün kategoriler (yoksa en çok harcanan BT_KILK) */
 /* btBitti: form kaydedildi, ekran değişene kadar ikinci dokunuş yok sayılır */
 let btM=null,btKat='',btEdit=null,btHepsi=false,btKHepsi=false,btBitti=false;
@@ -32,7 +32,15 @@ function btPara(s){
   const a=+m[1].replace(/[.,]/g,'')*100+ +((m[2]||'')+'00').slice(0,2);
   return a>0&&a<=BT_AMAX?a:null;
 }
-const btPb=()=>BT_PB[btCfg.pb]||BT_PB.BAM;
+/* Hiç kaydı ve ayarı olmayan kişiye telefonun saat dilimine, o yoksa diline göre para birimi. Kaydı olup pb'si olmayan eski kullanıcıda BAM kalır. */
+const BT_TZ={'Europe/Sarajevo':'BAM','Europe/Istanbul':'TRY','Europe/Belgrade':'RSD','Europe/Zurich':'CHF','Europe/London':'GBP'},BT_UL={BA:'BAM',TR:'TRY',RS:'RSD',CH:'CHF',GB:'GBP',US:'USD'};
+function btTahmin(){
+  let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){/* bilinmiyor */}
+  return BT_TZ[z]||(/^Europe\//.test(z)?'EUR':BT_UL[String(navigator.language||'').split('-')[1]]||'EUR');
+}
+const btYeni=()=>btMainOk&&btSrv&&!btCfgRaw&&!Object.values(BT).some(m=>Object.keys(m).length);
+const btPbK=()=>btCfg.pb||(btYeni()?btTahmin():'BAM');
+const btPb=()=>BT_PB[btPbK()];
 const btSayi=a=>(a/100).toLocaleString('tr-TR',{minimumFractionDigits:a%100?2:0,maximumFractionDigits:2});
 const btTutar=a=>btSayi(a)+'\u00a0'+btPb();
 /* Forma yazılacak hâli: binlik ayracı olmadan */
@@ -123,6 +131,7 @@ function btSonuc(p){btSt();return p.then(()=>{if(btFail){btFail=false;btSt()}ret
 /* Kaydı yaz (x) ya da sil (null). Gün başka aya taşındıysa eski aydan silinip yenisine yazılır, ikisi tek seferde. cfg: ayar da değiştiyse aynı seferde. */
 function btPut(id,x,cfg){
   if(!btRef)return Promise.resolve(false);
+  if(x&&btYeni())cfg=Object.assign({pb:btTahmin()},cfg||btCfg);
   const DEL=firebase.firestore.FieldValue.delete(),w={};
   for(const ay of Object.keys(BT))if(BT[ay][id]&&(!x||btAyOf(x.d)!==ay)){delete BT[ay][id];delete btRaw[ay][id];w[ay]=DEL}
   if(x){const ay=btAyOf(x.d),s=JSON.stringify(x);(BT[ay]=BT[ay]||{})[id]=x;(btRaw[ay]=btRaw[ay]||{})[id]=s;w[ay]=s}
@@ -151,7 +160,8 @@ function btStart(uid){
   btUnsub.push(btRef.collection('ay').onSnapshot({includeMetadataChanges:true},q=>{
     const raw={};q.forEach(d=>{raw[d.id]=Object.assign({},(d.data()||{}).h)});
     btPend.mon=q.metadata.hasPendingWrites;
-    const ayni=btLoaded&&btAyniRaw(raw);btLoaded=true;
+    /* btSrv: aylar sunucudan geldi (telefondaki boş kopya "hiç kayıt yok" demek değildir) */
+    const ayni=btLoaded&&btAyniRaw(raw)&&(btSrv||q.metadata.fromCache);btLoaded=true;if(!q.metadata.fromCache)btSrv=true;
     if(!ayni){btRaw=raw;BT=btParse(raw);btRender()}
     btSt();
   },hata));
@@ -166,7 +176,7 @@ function btAyniRaw(raw){
 }
 function btStop(){
   for(const f of btUnsub)f();
-  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btFail=btErr=false;btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
+  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btFail=btErr=false;btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
   $('btA').value='';$('btN').value='';btSt();btRender();
 }
 window.addEventListener('online',btSt);window.addEventListener('offline',btSt);
@@ -485,7 +495,7 @@ $('btSA').addEventListener('click',()=>{$('btSE2').textContent=btKatEkle()});
 $('btSN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('btSA').click()}});
 function btOpenAyar(){
   const l=btLim();
-  $('btSE').textContent='';$('btSP').value=btCfg.pb||'BAM';$('btSB').value=btB0=btBas();$('btST').value=btYaz(l.t);
+  $('btSE').textContent='';$('btSP').value=btPbK();$('btSB').value=btB0=btBas();$('btST').value=btYaz(l.t);
   btKB=btKopya(btCfg.kat);btKD=Object.assign(btKopya(btCfg.kat),{l:Object.fromEntries(Object.entries(l.k||{}).map(([k,a])=>[k,btYaz(a)]))});btKC=btKD.e.length%TK_COL.length;
   $('btSN').value='';$('btSE2').textContent='';$('btSKD').open=false;btSKUI();
 }

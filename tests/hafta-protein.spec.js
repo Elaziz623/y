@@ -5,7 +5,7 @@ const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, pa
 const WED = new Date('2026-12-09T10:00:00+01:00');
 
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
-test.use({ state: { user: RECEP } });
+test.use({ state: { user: RECEP, hedef: true } });
 
 test('protein grafiğine geçiş, değerler ve hedef çizgisi', async ({ page }) => {
   await page.clock.install({ time: WED });

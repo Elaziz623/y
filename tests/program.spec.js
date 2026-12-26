@@ -74,7 +74,8 @@ test.describe('Program oluştur', () => {
     const cfg = await page.evaluate(() => S.cfg);
     expect(cfg.saved).toBe(true);
     expect(cfg.days).toEqual({ 0: '', 1: 'P1', 2: '', 3: 'P2', 4: '', 5: 'P3', 6: '' });
-    expect(cfg.goalHi).toBe(74); // hedefler korunur
+    expect(cfg.goalHi).toBeUndefined(); // örnek planın hedefleri ve saatleri kullanıcının olmaz
+    expect(cfg.times).toEqual({});
     await page.click('#undoB');
     await expect(page.locator('#sample')).toBeVisible();
     await expect(page.locator('#wName')).toHaveText('Lower A');

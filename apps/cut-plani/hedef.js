@@ -60,10 +60,11 @@ function hedefCalc(a){
 }
 
 /* ---------- Ekran ---------- */
-let hStep=0,hAns={},hRes=null;
+let hStep=0,hAns={},hRes=null,hNer='ayarlar'; /* hNer: bitince ya da vazgeçince dönülecek ekran */
 const hKey=()=>'y-hedef-'+(typeof user!=='undefined'&&user?user.uid:'');
 function hLastKg(){const w=S.w.slice().sort((a,b)=>a.d<b.d?-1:1);return w.length?w[w.length-1].kg:null}
 function openHedef(){
+  hNer=['menu','plan','kilo','hafta'].includes(navFrom)?navFrom:'ayarlar';
   let saved={};try{saved=JSON.parse(localStorage.getItem(hKey())||'{}')||{}}catch(x){}
   hAns={sex:saved.sex||'',age:saved.age||'',cm:saved.cm||'',kg:hLastKg()||saved.kg||'',act:saved.act,goal:saved.goal,hiz:saved.hiz};
   hStep=1;hRes=null;hedefRender();
@@ -83,7 +84,7 @@ function hedefRender(){
       <label class="fld">Kilo (kg)<input id="hKg" type="text" inputmode="decimal" value="${esc(hAns.kg===''?'':String(hAns.kg).replace('.',','))}"></label></div>
       <p class="mute fsm" style="margin:0">Bu bilgiler sadece hesap için; buluta kaydedilmez.</p>
       <p id="hErr" class="ferr" role="alert"></p>
-      <div class="sbar"><a class="ghost" href="#ayarlar" style="display:inline-flex;align-items:center;text-decoration:none">Vazgeç</a><button class="btn" type="button" data-hnext style="flex:1">Devam</button></div></div>`;
+      <div class="sbar"><a class="ghost" id="hVaz" href="#${hNer}" style="display:inline-flex;align-items:center;text-decoration:none">Vazgeç</a><button class="btn" type="button" data-hnext style="flex:1">Devam</button></div></div>`;
     return;
   }
   const cur=hAns[q.k];
@@ -125,12 +126,12 @@ function hedefApply(){
   for(const k of ['fatLo','fatHi','carbLo','carbHi','gainLo','gainHi'])delete nc[k];
   S.cfg=Object.assign(nc,v);save();
   window.addEventListener('hashchange',()=>undoBar('Yeni hedeflerin kaydedildi.',()=>{if(old)S.cfg=old;else delete S.cfg;save()}),{once:true});
-  navDone('ayarlar');
+  navDone(hNer);
 }
 $('hBody').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.hsex){hAns.sex=t.dataset.hsex;for(const b of $('hBody').querySelectorAll('[data-hsex]')){const on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}return}
-  if(t.hasAttribute('data-hback')){if(hStep<=1){location.hash='ayarlar';return}hStep=hStep>hSteps()?hSteps():hStep-1;hedefRender();return}
+  if(t.hasAttribute('data-hback')){if(hStep<=1){navDone(hNer);return}hStep=hStep>hSteps()?hSteps():hStep-1;hedefRender();return}
   if(t.hasAttribute('data-hnext')){
     const age=parseInt($('hAge').value,10),cm=parseFloat(String($('hCm').value).replace(',','.')),kg=parseFloat(String($('hKg').value).replace(',','.'));
     const err=!hAns.sex?'Cinsiyetini seç (formül için gerekli).':!(age>=18&&age<=90)?'Bu hesap 18–90 yaş için. Yaşını yaz.':!(cm>=130&&cm<=230)?'Boyunu cm olarak yaz (130–230).':!(kg>=35&&kg<=250)?'Kilonu yaz (35–250 kg).':'';

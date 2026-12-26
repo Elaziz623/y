@@ -16,7 +16,7 @@ const stubAi = async page => {
 test.afterEach(async ({ page }) => { expect(page.errors, 'sayfada JavaScript hatası olmamalı').toEqual([]); });
 
 test.describe('Haftalık plan', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP, hedef: true } });
 
   test('plan hazırlanır, saklanır, öğün eklenir, market listesi işaretlenir', async ({ page }) => {
     await stubAi(page);
@@ -157,7 +157,7 @@ test.describe('Haftalık plan', () => {
 });
 
 test.describe('Haftalık plan · ülke', () => {
-  test.use({ state: { user: RECEP }, timezoneId: 'Europe/Istanbul' });
+  test.use({ state: { user: RECEP, hedef: true }, timezoneId: 'Europe/Istanbul' });
   test('ülke telefondan tahmin edilir, başka ülke yazılabilir', async ({ page }) => {
     await stubAi(page);
     await page.goto('/#hafta');

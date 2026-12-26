@@ -204,7 +204,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .pair[hidden]{display:none}
 #fMacGo{margin-top:8px}
 /* Haftalık plan */
-.flink{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.flink{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.flink[hidden]{display:none}
+.fhy{margin-top:12px}.fhy p{margin:0 0 10px;font-size:15px}.wHy{margin:0 0 14px;min-height:40px}
 .hpg{font-size:15px;margin:14px 0 0;color:var(--mute)}
 .hpl{list-style:none;padding:0;margin:4px 0 0}
 .hpl li{border-bottom:1px solid var(--line)}
