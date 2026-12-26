@@ -32,6 +32,9 @@ const APPS=[
 ];
 $('apps').innerHTML=APPS.map(a=>`<a class="tile" style="--c:${a.color}" href="${a.open}"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('');
 
+/* Giriş ekranı: Y'yi ilk kez açan içinde ne olduğunu görsün */
+$('aApps').innerHTML=APPS.map(a=>`<li style="--c:${a.color}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${a.icon}</svg></span>${esc(a.name.replace(/^Y /,''))}</li>`).join('');
+
 /* Boş ekran kartlarının (.bosk) üstüne uygulamanın simgesi */
 const bosSimge=id=>`<span class="boski" aria-hidden="true"><svg viewBox="0 0 24 24">${APPS.find(a=>a.id===id).icon}</svg></span>`;
 for(const a of APPS){const k=$('v-'+a.open.slice(1)).querySelector('.bosk');if(k)k.insertAdjacentHTML('afterbegin',bosSimge(a.id))}
@@ -314,14 +317,14 @@ const errMsg=e=>ERR[e&&e.code]||'Bir sorun oluştu. Tekrar dene.';
 function setMode(m){
   mode=m;$('tIn').classList.toggle('on',m==='in');$('tUp').classList.toggle('on',m==='up');
   $('tIn').setAttribute('aria-selected',m==='in');$('tUp').setAttribute('aria-selected',m==='up');
-  $('aPass2W').hidden=m!=='up';$('aBtn').textContent=m==='in'?'Giriş yap':'Hesap oluştur';
+  $('aPass2W').hidden=m!=='up';$('aPassL').textContent=m==='up'?'Şifre (en az 8 karakter)':'Şifre';$('aBtn').textContent=m==='in'?'Giriş yap':'Hesap oluştur';
   $('aPass').autocomplete=m==='in'?'current-password':'new-password';$('aErr').textContent='';$('aMsg').textContent='';
 }
 $('tIn').addEventListener('click',()=>setMode('in'));
 $('tUp').addEventListener('click',()=>setMode('up'));
 $('aForm').addEventListener('submit',async e=>{
   e.preventDefault();$('aErr').textContent='';$('aMsg').textContent='';
-  if(!auth){$('aErr').textContent='Uygulama henüz hesap servisine bağlanmadı.';return}
+  if(!auth){$('aErr').textContent='Bağlantı kurulamadı. İnternetini kontrol edip uygulamayı yeniden aç.';return}
   const mail=$('aMail').value.trim(),pw=$('aPass').value;
   if(mode==='up'&&pw!==$('aPass2').value){$('aErr').textContent='Şifreler aynı değil.';return}
   /* Firebase şifre kuralıyla aynı: yeni hesapta en az 8 karakter. Eski hesaplar 6 karakterle girebilir. */
@@ -351,7 +354,7 @@ function accUI(){
 }
 $('aGuest').addEventListener('click',async()=>{
   $('aGErr').textContent='';
-  if(!auth){$('aGErr').textContent='Uygulama henüz hesap servisine bağlanmadı.';return}
+  if(!auth){$('aGErr').textContent='Bağlantı kurulamadı. İnternetini kontrol edip uygulamayı yeniden aç.';return}
   $('aGuest').disabled=true;
   try{await auth.signInAnonymously();if(!subOf(location.hash.slice(1)))location.hash='ana'}
   catch(x){$('aGErr').textContent=errMsg(x)}

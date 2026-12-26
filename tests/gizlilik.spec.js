@@ -15,7 +15,7 @@ test('Hesap ekranından açılır, ekrana sığar, Hesap\'a geri dönülür; yar
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   // Geliştiricinin adresi görünmez; ulaşma yolu "Bize yaz"
   await expect(page.locator('body')).not.toContainText('@');
-  await page.click('a[aria-label="Hesap ekranına dön"]');
+  await page.click('a[aria-label="Geri"]');
   await expect(page.locator('#s-hesap')).toBeVisible();
   await expect(page.locator('#repText')).toHaveValue('Yarım kalan mesajım');
   await page.click('#repGo');
