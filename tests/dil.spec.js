@@ -64,6 +64,16 @@ test('Y Fit: hazır ad ve etiketler çevrili; planda Türkçe ad saklanır', asy
   for (const d of DILLER) { const s = sozluk(d), v = ad.slice(0, -10).map(k => s[k] || k); expect(v.filter((x, i) => v.indexOf(x) !== i && ad[v.indexOf(x)] !== ad[i]), d).toEqual([]); }
 });
 
+test.describe('Y Kelime dil seçimi', () => {
+  test.use({ state: { user: KISI } });
+  test('uygulamanın kendi dili çıkmaz', async ({ page }) => {
+    await dilAc(page, 'en');
+    await page.goto('/#kelime');
+    await expect(page.locator('[data-kwd=de]')).toBeVisible();
+    await expect(page.locator('[data-kwd=en]')).toBeHidden();
+  });
+});
+
 test('Boşnakça tarih: ay ve gün adları yazılır', async ({ page }) => {
   await dilAc(page, 'bs');
   await page.goto('/');

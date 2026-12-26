@@ -762,7 +762,7 @@ function tkLoadLeaflet(){
 async function tkNom(path){
   const w=1100-(Date.now()-tkNomT);if(w>0)await new Promise(r=>setTimeout(r,w));
   tkNomT=Date.now();
-  const r=await fetch(TK_NOM+path+'&format=jsonv2&addressdetails=1&accept-language=tr',{headers:{Accept:'application/json'}});
+  const r=await fetch(TK_NOM+path+'&format=jsonv2&addressdetails=1&accept-language='+DIL,{headers:{Accept:'application/json'}});
   if(!r.ok)throw new Error(`nominatim ${r.status}`);
   return r.json();
 }

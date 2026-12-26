@@ -39,7 +39,7 @@ async function baslat(port = 0, { secilebilir = false, saklar = false } = {}) {
       return;
     }
     if (d.kapali) { q.socket.destroy(); return; }
-    const yol = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), ham = saklar && yol === '/' + SAHTE ? Buffer.concat([Buffer.from('window.__TEST__={sunucuda:true};\n'), dosya(yol)]) : dosya(yol);
+    const yol = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'), ham = saklar && yol === '/js/dil.js' ? Buffer.concat([Buffer.from("if(!localStorage.getItem('y-dil'))localStorage.setItem('y-dil','tr'); /* sanal telefon İngilizce, deneme Türkçe yazı arar */\n"), dosya(yol)]) : saklar && yol === '/' + SAHTE ? Buffer.concat([Buffer.from('window.__TEST__={sunucuda:true};\n'), dosya(yol)]) : dosya(yol);
     const b = secilebilir && ham && yol === '/css/app.css' ? Buffer.from(String(ham).replace('body{-webkit-user-select:none;user-select:none;', 'body{')) : ham;
     if (!b) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'content-type': TUR[path.extname(yol)] || 'application/octet-stream', 'last-modified': saat, 'cache-control': 'max-age=600' });

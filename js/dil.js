@@ -6,13 +6,9 @@
    <head>'de yüklenir: sözlük diğer betiklerden önce hazır olur. */
 const DILLER={tr:'Türkçe',en:'English',de:'Deutsch',bs:'Bosanski'};
 /* Çevirisi biten, herkese açık diller. Diğerleri sadece 'y-dil' elle yazılırsa açılır (deneme). */
-<<<<<<< HEAD
 const DIL_ACIK=['tr','en','de','bs'];
-=======
-const DIL_ACIK=['tr'];
 /* Sadece listedeki kodlardan biri döner; kayıttaki yazının kendisi adrese ya da sayfaya girmez */
 const dilKod=x=>Object.keys(DILLER).find(d=>d===x);
->>>>>>> claude/project-thread-605t4p
 const DIL=(()=>{
   try{const d=dilKod(localStorage.getItem('y-dil'));if(d)return d}catch(e){/* kapalı */}
   /* Türkçe, Almanca ve Bosna-Sırp-Hırvat dilleri dışındaki herkese İngilizce */
