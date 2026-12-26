@@ -48,7 +48,9 @@ const adKur=()=>{
 const adCev=(n,m)=>{n=String(n==null?'':n);return m.get(n)||n.split(' · ').map(p=>m.get(p)||p).join(' · ')};
 const adG=n=>{adKur();return adCev(n,adTr)},adK=n=>{adKur();return adCev(n,adGeri)};
 /* Tekrar alanı: "45–60 sn", "8–10 / bacak" */
-const SN_RE=/\b(sn|saniye|s|sec|sek)\b/i,rpG=r=>DIL==='tr'?r:String(r==null?'':r).replace(/\bsn\b/,T('sn')).replace(/\bdk\b/,T('dk')).replace(/\/ bacak\b/,'/ '+T('bacak'));
+const SN_RE=/saniye|(?:^|[\d\s(])(?:sn|s|sec|sek)(?!\p{L})/iu,rpG=r=>DIL==='tr'?r:String(r==null?'':r).replace(/\bsn\b/,T('sn')).replace(/\bdk\b/,T('dk')).replace(/\/ bacak\b/,'/ '+T('bacak'));
+/* Formdan gelen birim planda Türkçe saklanır: "30–45 s" → "30–45 sn" */
+const rpK=r=>DIL==='tr'?r:r.replace(/(\d\s*)(?:s|sec|sek)(?!\p{L})/iu,'$1sn').replace(new RegExp('(\\d\\s*)'+T('dk')+'(?!\\p{L})','iu'),'$1dk').replace('/ '+T('bacak'),'/ bacak');
 const shortN=n=>{n=adG(n).replace(/ vücut| body|körper| tijelo| dio/gi,'').replace(/\s+/g,'');return n.length>8?n.slice(0,7)+'…':n};
 const nk=n=>Number(n).toLocaleString(YEREL);
 /* Hedef türü (cfg.mode, 1.18.0+, isteğe bağlı): 'cut' yağ verme (varsayılan, alan yoksa), 'koru' kilo koruma, 'bulk' kas kazanma.
@@ -571,7 +573,7 @@ const agDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).
 /* Kademeli artış ipucu: geçen sefer tüm setlerde hedef tekrarın üst sınırına ulaştıysan ve kg'ı henüz artırmadıysan.
    Hedef "5–6" → 6; süreli hareketlerde yok. Artış: bar hareketlerinde 2,5 kg, diğerlerinde 1–2 kg (önerilen değer yuvarlanır). */
 function agUp(o,n,x){
-  if(!o||!x||/\bsn\b|saniye/.test(String(x[2]||'')))return '';
+  if(!o||!x||SN_RE.test(String(x[2]||'')))return '';
   const nums=String(x[2]||'').match(/\d+/g),top=nums?+nums[nums.length-1]:0,s=+x[1]||0;if(!top||!s)return '';
   const pr=rpDay(o.p[0],n).reps,last=o.p[1],cur=typeof S.kg[n]==='number'?S.kg[n]:last;
   if(pr.length<s||pr.some(r=>r<top)||cur>last)return '';
@@ -1300,7 +1302,7 @@ function dayRows(c){
 $('cWk').addEventListener('input',e=>{
   const card=e.target.closest('.wk');if(!card)return;const w=draftW[card.dataset.w];
   if(e.target.dataset.wf){w[e.target.dataset.wf]=adK(e.target.value);if(e.target.dataset.wf==='n')wkSums();return}
-  const r=e.target.closest('.erow');if(!r)return;const x=w.x[+r.dataset.e];x[+e.target.dataset.ef]=e.target.dataset.ef==='0'?adK(e.target.value):e.target.value;r.querySelector('summary').innerHTML=erSum(x);
+  const r=e.target.closest('.erow');if(!r)return;const x=w.x[+r.dataset.e];x[+e.target.dataset.ef]=e.target.dataset.ef==='0'?adK(e.target.value):e.target.dataset.ef==='2'?rpK(e.target.value):e.target.value;r.querySelector('summary').innerHTML=erSum(x);
   /* Yer elle seçilmediyse hareket adına göre güncellenir */
   if(e.target.dataset.ef==='0'&&!x[3])r.querySelector('select[data-ef="3"]').value=yerDef(x[0]);
 });

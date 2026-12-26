@@ -310,10 +310,10 @@ function favUse(){
   return o;
 }
 function favRows(){
-  const q=($('favQ')&&$('favQ').value||'').toLocaleLowerCase('tr-TR').trim();
+  const q=araKucuk($('favQ')&&$('favQ').value||'').trim();
   /* Son 30 günde en sık yenen önce (aynı ad = aynı yemek); eşitse kayıt sırası */
   const use=favUse(),u=f=>use[fKey(f.n)]||0;
-  const list=foodsList().filter(f=>!q||f.n.toLocaleLowerCase('tr-TR').includes(q)).map((f,i)=>[f,i]).sort((a,b)=>u(b[0])-u(a[0])||a[1]-b[1]).map(x=>x[0]);
+  const list=foodsList().filter(f=>!q||araKucuk(f.n).includes(q)).map((f,i)=>[f,i]).sort((a,b)=>u(b[0])-u(a[0])||a[1]-b[1]).map(x=>x[0]);
   $('favL').innerHTML=list.length?list.map(f=>`<li data-fid="${esc(f.id)}"><div class="fl"><b>${esc(f.n)}</b><div class="mute fsm">${f.b?T('Barkodlu')+' · ':''}${T`1 porsiyon · ${nk(f.kcal)} kcal · ${nk(f.p)} g protein${f.d?' · '+esc(f.d):''}${u(f)?` · ${T`son 30 günde ${u(f)} gün`}`:''}`}</div></div><div class="favc">${qSelect('q-'+esc(f.id))}<button class="btn" type="button" data-fav-add>${T('Ekle')}</button><button class="x" type="button" data-fav-del aria-label="${T`${esc(f.n)} yemeğini listeden sil`}">×</button></div></li>`).join('')
     :`<li class="mute fempty">${q?T('Bulunamadı.'):T('Listen boş. Sık yediklerini kaydet, tek dokunuşla ekle.')}</li>`;
 }
@@ -352,7 +352,7 @@ function tarifSum(){
 }
 $('fPanel').addEventListener('input',e=>{
   if(fPanel!=='tarif')return;
-  if(e.target.id==='tQ'){const q=e.target.value.toLocaleLowerCase('tr-TR').trim();for(const li of document.querySelectorAll('#tL [data-tid]'))li.hidden=!!q&&!li.querySelector('b').textContent.toLocaleLowerCase('tr-TR').includes(q);return}
+  if(e.target.id==='tQ'){const q=araKucuk(e.target.value).trim();for(const li of document.querySelectorAll('#tL [data-tid]'))li.hidden=!!q&&!araKucuk(li.querySelector('b').textContent).includes(q);return}
   tarifSum();
 });
 $('fPanel').addEventListener('click',e=>{

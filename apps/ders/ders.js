@@ -257,7 +257,7 @@ function drByDay(q){
   const r={};if(!drLoaded)return r;
   for(const [id,o] of Object.entries(DR.o)){
     const x=DR.d[o.d];if(!x||x.p||o.b)continue;
-    if(q&&![o.a,x.n,o.n].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)))continue;
+    if(q&&![o.a,x.n,o.n].some(s=>s&&araKucuk(s).includes(q)))continue;
     (r[o.g]=r[o.g]||[]).push([id,o]);
   }
   for(const l of Object.values(r))l.sort(drOSira);
@@ -596,11 +596,11 @@ $('drFDel').addEventListener('click',()=>{
 /* ---------- Ayarlar: not sistemi ---------- */
 $('drAS').innerHTML=`<option value="">${T('Kendim yazacağım')}</option>${DR_NS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}`;
 function drHazir(){
-  const v=['drAK','drAI'].map(i=>drSayi($(i).value)),h=drHarfYaz(drHarfOku($('drAH').value)),i=DR_NS.findIndex(s=>s[1]===v[0]&&s[2]===v[1]&&(s[4]||'')===h);
+  const v=['drAK','drAI'].map(i=>drSayi($(i).value)),h=drHarfYaz(drHarfOku($('drAH').value)),i=DR_NS.findIndex(s=>s[1]===v[0]&&s[2]===v[1]&&drHarfYaz(drHarfOku(s[4]||''))===h);
   $('drAS').value=i<0?'':String(i);
 }
 function drOpenAyar(){const n=drCfg.ns||{};$('drAE').textContent='';$('drAK').value=drYaz(n.k);$('drAI').value=drYaz(n.i);$('drAG').value=drYaz(n.g);$('drAH').value=drHarfYaz(n.h);drHazir();$('drBE').textContent='';$('drBitD').open=false;$('drBT').value='';$('drBit').hidden=!drSirali().length}
-$('drAS').addEventListener('change',()=>{const s=DR_NS[+$('drAS').value];if($('drAS').value===''||!s)return;['drAK','drAI','drAG'].forEach((id,i)=>{$(id).value=drYaz(s[i+1])});$('drAH').value=s[4]||''});
+$('drAS').addEventListener('change',()=>{const s=DR_NS[+$('drAS').value];if($('drAS').value===''||!s)return;['drAK','drAI','drAG'].forEach((id,i)=>{$(id).value=drYaz(s[i+1])});$('drAH').value=drHarfYaz(drHarfOku(s[4]||''))});
 for(const id of ['drAK','drAI','drAH'])$(id).addEventListener('input',drHazir);
 $('drSet').addEventListener('submit',e=>{
   e.preventDefault();if(drBitti)return;

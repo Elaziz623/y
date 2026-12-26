@@ -439,9 +439,9 @@ function tkLstPick(e,t,past){
   };
 }
 function tkRenderList(){
-  const q=$('tkQ').value.trim().toLocaleLowerCase('tr-TR'),t=today(),tn=tkN(t),cap=150*tkLstM;
+  const q=araKucuk($('tkQ').value.trim()),t=today(),tn=tkN(t),cap=150*tkLstM;
   const from=q?tn-730:tn,to=q?tn+730:tn+120*tkLstM,out=[];let n=0,k=from,gizli=false;
-  const match=e=>!q||[e.n,e.yer,e.not].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q));
+  const match=e=>!q||[e.n,e.yer,e.not].some(s=>s&&araKucuk(s).includes(q));
   const evs=Object.entries(TK).filter(([,e])=>match(e)).map(([id,e])=>[id,e,tkLstPick(e,t,!!q)]),anD=typeof anByDay==='function'?anByDay(q):{},drD=typeof drByDay==='function'?drByDay(q):{};
   for(;k<=to&&n<cap;k++){
     const d=tkS(k),hol=q?'':tkHolOf(d),items=[];

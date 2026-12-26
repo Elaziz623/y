@@ -112,9 +112,13 @@ test.describe('hızlı ekleme o dilde anlaşılır', () => {
   test.use({ state: { user: KISI } });
   // 2026-12-09 çarşamba (sahte saat)
   const D = {
-    en: [['friday 18:00 dentist', 'dentist', '2026-12-11', '18:00'], ['tomorrow at 6pm take out the bins', 'take out the bins', '2026-12-10', '18:00'], ['dentist day after tomorrow', 'dentist', '2026-12-11'], ['party December 20th', 'party', '2026-12-20'], ['water plants every monday', 'water plants', '2026-12-14', undefined, 'h'], ['maybe call mum', 'maybe call mum']],
-    de: [['freitag 18:00 zahnarzt', 'zahnarzt', '2026-12-11', '18:00'], ['morgen um 9 müll', 'müll', '2026-12-10', '09:00'], ['übermorgen 18 uhr sport', 'sport', '2026-12-11', '18:00'], ['Feier am 20. Dezember', 'Feier', '2026-12-20'], ['jeden montag blumen', 'blumen', '2026-12-14', undefined, 'h']],
-    bs: [['petak 18:00 zubar', 'zubar', '2026-12-11', '18:00'], ['sutra u 9 izbaci smeće', 'izbaci smeće', '2026-12-10', '09:00'], ['u srijedu trening', 'trening', '2026-12-09'], ['slava 20. decembra', 'slava', '2026-12-20'], ['svaki ponedjeljak cvijeće', 'cvijeće', '2026-12-14', undefined, 'h']]
+    en: [['friday 18:00 dentist', 'dentist', '2026-12-11', '18:00'], ['tomorrow at 6pm take out the bins', 'take out the bins', '2026-12-10', '18:00'], ['dentist day after tomorrow', 'dentist', '2026-12-11'], ['party December 20th', 'party', '2026-12-20'], ['water plants every monday', 'water plants', '2026-12-14', undefined, 'h'], ['maybe call mum', 'maybe call mum'],
+      ['call mom tonight at 9', 'call mom', '2026-12-09', '21:00'], ['run at 6 in the morning', 'run', '2026-12-10', '06:00'], ['friday evening at 7 dinner', 'dinner', '2026-12-11', '19:00'], ['every evening at 8 pills', 'pills', '2026-12-09', '20:00', 'g'],
+      ['taxi friday night at 1', 'taxi', '2026-12-12', '01:00'], ['evening class at 18:30', 'evening class', '2026-12-09', '18:30'], ['lunch tomorrow at 12', 'lunch', '2026-12-10', '12:00']],
+    de: [['freitag 18:00 zahnarzt', 'zahnarzt', '2026-12-11', '18:00'], ['morgen um 9 müll', 'müll', '2026-12-10', '09:00'], ['übermorgen 18 uhr sport', 'sport', '2026-12-11', '18:00'], ['Feier am 20. Dezember', 'Feier', '2026-12-20'], ['jeden montag blumen', 'blumen', '2026-12-14', undefined, 'h'],
+      ['um 8 abends Kino', 'Kino', '2026-12-09', '20:00'], ['Montag morgen um 9 Arzt', 'Arzt', '2026-12-14', '09:00'], ['heute morgen um 10 Arzt', 'Arzt', '2026-12-09', '10:00'], ['morgen Abend um 7 Essen', 'Essen', '2026-12-10', '19:00'], ['Kino heute Abend', 'Kino', '2026-12-09'], ['jeden Abend um 8 Tabletten', 'Tabletten', '2026-12-09', '20:00', 'g']],
+    bs: [['petak 18:00 zubar', 'zubar', '2026-12-11', '18:00'], ['sutra u 9 izbaci smeće', 'izbaci smeće', '2026-12-10', '09:00'], ['u srijedu trening', 'trening', '2026-12-09'], ['slava 20. decembra', 'slava', '2026-12-20'], ['svaki ponedjeljak cvijeće', 'cvijeće', '2026-12-14', undefined, 'h'],
+      ['sutra u 5 popodne zubar', 'zubar', '2026-12-10', '17:00'], ['u 8 navečer kino', 'kino', '2026-12-09', '20:00'], ['večeras u 9 film', 'film', '2026-12-09', '21:00'], ['u petak ujutro u 7 trening', 'trening', '2026-12-11', '07:00']]
   };
   for (const d of Object.keys(D)) {
     test(d, async ({ page }) => {
@@ -127,6 +131,21 @@ test.describe('hızlı ekleme o dilde anlaşılır', () => {
       }
     });
   }
+});
+
+test('arama büyük I harfini bulur; hazır liste adı ve harf notu dile bağlı kalmaz; "s" süre demek', async ({ page }) => {
+  await dilAc(page, 'en');
+  await page.goto('/');
+  const x = await page.evaluate(() => {
+    const yaz = window.anWrite; let l = null;
+    anWrite = o => { l = o.l; }; anLists = anParseLists(null); anPutMany({}, true); anWrite = yaz;
+    $('drAS').value = String(DR_NS.findIndex(s => s[4])); $('drAS').dispatchEvent(new Event('change')); const sec = $('drAS').value; drHazir();
+    return { ara: ['IKEA', 'Ice cream', 'Işık'].map(araKucuk), ad: anLists[0].n, sakli: JSON.parse(l)[0].n, harf: sec && $('drAS').value === sec,
+      sn: ['45–60 sn', '30–45 s', '45s', '8 süper', '10 sıkı', '8–12', '30 saniye'].map(r => SN_RE.test(r)),
+      geri: ['30–45 s', rpG('45–60 sn'), rpG('8–10 / bacak'), rpG('20 dk'), '8–12'].map(rpK) };
+  });
+  expect(x).toEqual({ ara: ['ikea', 'ice cream', 'işik'], ad: 'Reminders', sakli: 'Anımsatıcılar', harf: true, sn: [true, true, true, false, false, false, true],
+    geri: ['30–45 sn', '45–60 sn', '8–10 / bacak', '20 dk', '8–12'] });
 });
 
 test('çoğul ve sıra sayısı', async ({ page }) => {

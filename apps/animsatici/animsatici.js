@@ -91,7 +91,7 @@ function anByDay(q){
   const o={};if(!anLoaded)return o;
   for(const [id,x] of Object.entries(AN)){
     if(x.ok||!x.d)continue;
-    if(q&&![x.n,x.not].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)))continue;
+    if(q&&![x.n,x.not].some(s=>s&&araKucuk(s).includes(q)))continue;
     (o[x.d]=o[x.d]||[]).push([id,x]);
   }
   return o;
@@ -151,7 +151,8 @@ function anPutMany(ch,lists){
   const r={},DEL=firebase.firestore.FieldValue.delete();
   for(const [id,v] of Object.entries(ch)){if(v){AN[id]=v;r[id]=anRaw.r[id]=JSON.stringify(v)}else{delete AN[id];delete anRaw.r[id];r[id]=DEL}}
   const o={r};
-  if(lists){anRaw.l=JSON.stringify(anLists);o.l=anRaw.l}
+  if(lists){/* Hazır adı kullanıcı değiştirmediyse Türkçe saklanır: dil değişince ad da değişir */
+    anRaw.l=JSON.stringify(anLists.map(L=>L.id===AN_DEF&&L.n===T('Anımsatıcılar')?Object.assign({},L,{n:'Anımsatıcılar'}):L));o.l=anRaw.l}
   anRender();anWrite(o);
 }
 const anPut=(id,x)=>anPutMany({[id]:x});
@@ -201,13 +202,13 @@ function anRow(id,x,showList){
     `${x.not?`<span class="mute anot">${esc(x.not)}</span>`:''}${meta.length?`<small class="mute">${meta.join(' · ')}</small>`:''}</button></div>`;
 }
 function anRenderHome(){
-  const q=$('anQ').value.trim().toLocaleLowerCase('tr-TR');
+  const q=araKucuk($('anQ').value.trim());
   $('anHome').hidden=!!q;$('anRes').hidden=!q;
   /* Hiç kayıt yoksa arama yerine ilk adım */
   const bos=anLoaded&&!q&&!Object.keys(AN).length;$('anBos').hidden=!bos;
   $('anHF').hidden=bos||!anLoaded;$('anAra').hidden=bos||!anLoaded;$('anQL').hidden=bos||!(anAraAc||q);$('anAra').setAttribute('aria-expanded',$('anQL').hidden?'false':'true');
   if(q){
-    const hit=Object.entries(AN).filter(([,x])=>[x.n,x.not,...(x.a||[]).map(s=>s[0])].some(s=>s&&s.toLocaleLowerCase('tr-TR').includes(q)));
+    const hit=Object.entries(AN).filter(([,x])=>[x.n,x.not,...(x.a||[]).map(s=>s[0])].some(s=>s&&araKucuk(s).includes(q)));
     hit.sort((a,b)=>(!!a[1].ok-!!b[1].ok)||anCmp(a,b));
     $('anRes').innerHTML=hit.length?hit.slice(0,100).map(([id,x])=>anRow(id,x,true)).join(''):`<p class="mute anempty">${T('Eşleşen anımsatıcı yok.')}</p>`;
     return;
@@ -357,15 +358,18 @@ const AN_Q={
     ay:['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'],aySon:"(?:['’]?(?:da|de|ta|te|nda|nde))?"},
   en:{hi:'(?:every weekday|on weekdays|weekdays)',r:{g:'every day|daily',h:'every week|weekly',a:'every month|monthly',y:'every year|yearly'},her:'every',
     wd:['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],wdOn:'on\\s+',wdSon:'(?!)',gun:['today','tomorrow','(?:the )?day after tomorrow'],
-    vak:'(?!)',pm:/^\s?p/i,saat:'at',son:"\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)|\\s?o['’]clock",
+    vak:'(?!)',pm:/^\s?p/i,hg:'every day',bu:'today',
+    v:{a:['this morning','morning','in the morning'],p:['this (?:afternoon|evening)','afternoon|evening','in the (?:afternoon|evening)'],g:['tonight','night','at night']},saat:'at',son:"\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)|\\s?o['’]clock",
     ay:['january|jan','february|feb','march|mar','april|apr','may','june|jun','july|jul','august|aug','september|sept|sep','october|oct','november|nov','december|dec'],aySon:''},
   de:{hi:'(?:an )?werktags|jeden werktag',r:{g:'jeden tag|täglich',h:'jede woche|wöchentlich',a:'jeden monat|monatlich',y:'jedes jahr|jährlich'},her:'jeden',
     wd:['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag|sonnabend'],wdOn:'am\\s+',wdSon:'(?!)',gun:['heute','morgen','übermorgen'],
-    vak:'morgens|mittags|nachmittags|abends|nachts',pm:/nachmittags|abends/i,saat:'um',son:'\\s?uhr',
+    vak:'(?!)',pm:/(?!)/,hg:'jeden tag',bu:'heute',
+    v:{a:['','morgen|früh|vormittag','morgens|vormittags|früh|am (?:morgen|vormittag)'],o:['','mittag','mittags|am mittag'],p:['','nachmittag|abend','nachmittags|abends|am (?:nachmittag|abend)'],g:['','nacht','nachts|in der nacht']},saat:'um',son:'\\s?uhr',
     ay:['januar|jänner','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'],aySon:''},
   bs:{hi:'(?:svak(?:i|og) radn(?:i|og) dan(?:a)?|radnim danima)',r:{g:'svaki dan|svakog dana|svakodnevno',h:'svake sedmice|svaku sedmicu',a:'svaki mjesec|svakog mjeseca',y:'svake godine|svaku godinu'},her:'svak(?:i|og|e|u)',
     wd:['nedjelj[aeu]','ponedjelj(?:ak|ka)','utor(?:ak|ka)','srijed[aeu]','četvrt(?:ak|ka)','pet(?:ak|ka)','subot[aeu]'],wdOn:'u\\s+',wdSon:'(?!)',gun:['danas','sutra','prekosutra'],
-    vak:'ujutro|popodne|navečer|uveče|noću',pm:/popodne|navečer|uveče/iu,saat:'u',son:'\\s?(?:h|sati|sata|sat)',
+    vak:'(?!)',pm:/(?!)/,hg:'svaki dan',bu:'danas',
+    v:{a:['jutros','jutro|ujutr[ou]|prije ?podne','ujutr[ou]|prije ?podne'],p:['večeras','popodne|poslije podne|veče|večer|navečer|uveče','popodne|poslije podne|navečer|uveče'],g:['noćas','noć|noću','noću']},saat:'u',son:'\\s?(?:h|sati|sata|sat)',
     ay:['januara?','februara?','marta?','aprila?','maja?','juna?','jula?','augusta?|avgusta?','septembra?|septembar','oktobra?|oktobar','novembra?|novembar','decembra?|decembar'],aySon:''}
 }[DIL];
 const anQRe=x=>new RegExp('\\s(?:'+x+')(?=\\s)','iu'),anQSira=(l,w)=>l.findIndex(x=>new RegExp('^(?:'+x+')$','iu').test(w));
@@ -373,6 +377,13 @@ function anQuick(text,base){
   const Q=AN_Q,GUN=Q.wd.join('|'),kucuk=x=>x.toLocaleLowerCase(DIL==='tr'?'tr-TR':'en');
   let n=' '+text+' ',d=null,s=null,rep=null;
   const cut=(m)=>{n=n.replace(m,' ')};
+  /* Günün bölümü (Türkçe dışında): "tonight at 9", "um 8 abends", "Montag morgen", "every evening". Güne bağlıysa saat olmasa da çıkar, tek başınaysa sadece saatle.
+     a sabah, o öğle, p öğleden sonra ve akşam, g gece */
+  const V=Q.v||{};let bol='',er=0;
+  for(const k in V){
+    const g=n.match(new RegExp('\\s((?:'+Q.gun.join('|')+'|'+GUN+')|(?:'+Q.her+'))\\s+(?:'+V[k][1]+')(?=\\s)','iu')),b=!g&&V[k][0]&&n.match(anQRe(V[k][0]));
+    if(g||b){n=n.replace((g||b)[0],' '+(b?Q.bu:anQRe(Q.her).test(' '+g[1]+' ')?Q.hg:g[1]));bol=k;break}
+  }
   /* Tekrar: "her gün", "her hafta", "her ay", "her yıl", "her cuma", "hafta içi (her gün)". Gün yoksa ilk uygun gün. */
   const t0=today(),dow=new Date().getDay(),hm=n.match(anQRe(Q.hi)),gm=!hm&&n.match(anQRe(Q.her+'\\s+('+GUN+')'));
   if(hm){rep={r:'h',w:[1,2,3,4,5]};d=tkAdd(t0,dow===6?2:dow===0?1:0);cut(hm[0])}
@@ -384,6 +395,13 @@ function anQuick(text,base){
     let h=+tm[3];const mi=tm[4]?+tm[4]:0,ek=tm[1]||tm[5]||'';
     if(Q.pm.test(ek)&&h<12)h+=12;
     if(DIL==='en'&&h===12&&/^\s?a/i.test(ek))h=0;
+    if(!/^\s?[ap]\.?m/i.test(ek)){
+      let vm=null;if(!bol)for(const k in V)if((vm=n.match(anQRe(V[k][2])))){bol=k;break}
+      if(bol==='p'&&h<12||bol==='o'&&h<7||bol==='g'&&h>5&&h<12)h+=12;
+      else if((bol==='a'||bol==='g')&&h===12)h=0;
+      if(bol==='g'&&h<6)er=1;
+      if(vm&&!vm[0].includes(tm[0].trim()))cut(vm[0]);
+    }
     if(h<24&&mi<60){s=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');cut(tm[0])}
   }
   /* "20 aralık", "3 Ocak 2027", "15 mayısta", "1 Nisan'da", "20. Dezember", "December 20th": yıl yazılmazsa geçmişte kalıyorsa gelecek yıl */
@@ -404,9 +422,11 @@ function anQuick(text,base){
     if(k!==undefined){d=tkAdd(t0,k);cut(n.match(anQRe(Q.gun[k]))[0])}
     else{
       const wm=n.match(anQRe('('+Q.wdOn+')?('+GUN+')('+Q.wdSon+')?'));
-      if(wm&&(wm[1]||wm[3]||s)){d=tkAdd(t0,(anQSira(Q.wd,kucuk(wm[2]))-dow+7)%7);cut(wm[0])}
+      if(wm&&(wm[1]||wm[3]||s||bol)){d=tkAdd(t0,(anQSira(Q.wd,kucuk(wm[2]))-dow+7)%7);cut(wm[0])}
     }
   }
+  /* "Friday night at 1": gece yarısından sonrası ertesi gündür */
+  if(er&&d&&!rep)d=tkAdd(d,1);
   if(s&&!d)d=base||(s>anNowHM()?today():tkAdd(today(),1));
   if(rep&&!d)d=base||today();
   /* Tekrardan gelen gün bugünse ve saati geçtiyse ilk anımsatma sıradaki tekrar olur */

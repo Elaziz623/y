@@ -172,8 +172,6 @@ function ynOzet(x){
   const l=x.m.split('\n').map(s=>{const e=YN_MAD.exec(s);return e?[e[3].trim(),ynTamam(e[2])?'☑ ':'☐ ']:[s.trim(),'']}).filter(s=>s[0]),yaz=k=>k.map(s=>s[1]+s[0]).join('\n');
   return x.b?[x.b,yaz(l.slice(0,4))]:[l.length?l[0][0]:'',yaz(l.slice(1,5))];
 }
-/* Aramada ı ve i aynı: "iban" yazınca "IBAN" da bulunsun */
-const ynKucuk=s=>s.toLocaleLowerCase('tr-TR').replace(/ı/g,'i');
 function ynKart([id,x]){
   const [b,m]=ynOzet(x),[tam,top]=ynSay(x.m);
   return `<button type="button" class="ynk" data-yn="${esc(id)}"${x.c?` style="--c:${TK_COL[x.c-1]}"`:''}><b>${esc(b.slice(0,YN_BMAX))}</b>${m?`<span>${esc(m.slice(0,400))}</span>`:''}${ynTas[id]?`<small class="ynh">${T('Kaydedilemedi · dokun, yeniden dene')}</small>`:`<small class="mute">${top?`${T`${tam}/${top} tamam`} · `:''}${esc(ynZamanYaz(ynSon(x)))}</small>`}</button>`;
@@ -181,8 +179,8 @@ function ynKart([id,x]){
 function ynRender(){
   if(typeof homeToday==='function')homeToday();
   if(!$('yn').classList.contains('on')||location.hash!=='#notlar')return;
-  const hep=Object.entries(Object.assign({},YN,ynTas)).sort((a,b)=>ynSon(b[1])-ynSon(a[1])||trCmp(a[0],b[0])),q=ynKucuk(ynAra.trim());
-  const l=q?hep.filter(([,x])=>ynKucuk((x.b||'')+'\n'+x.m).includes(q)):hep;
+  const hep=Object.entries(Object.assign({},YN,ynTas)).sort((a,b)=>ynSon(b[1])-ynSon(a[1])||trCmp(a[0],b[0])),q=araKucuk(ynAra.trim());
+  const l=q?hep.filter(([,x])=>araKucuk((x.b||'')+'\n'+x.m).includes(q)):hep;
   $('ynBos').hidden=!ynOk||!!hep.length;$('ynDolu').hidden=!hep.length;$('ynCevM').hidden=!ynCev||navigator.onLine;
   const s=l.filter(([,x])=>x.p),d=l.filter(([,x])=>!x.p);
   $('ynL').innerHTML=(s.length?`<h3 class="sh">${T('Sabitlenenler')}</h3>${s.map(ynKart).join('')}${d.length?`<h3 class="sh">${T('Diğerleri')}</h3>`:''}`:'')+d.map(ynKart).join('')||`<p class="mute ynyok">${T('Bu aramaya uyan not yok.')}</p>`;

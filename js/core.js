@@ -17,6 +17,8 @@ if(window.top!==window.self){document.documentElement.style.display='none';try{w
 const $=id=>document.getElementById(id);
 /* Türkçe alfabetik karşılaştırma; tek Collator (localeCompare(x,'tr') her çağrıda yenisini kurar, uzun listelerde yavaş) */
 const trCmp=new Intl.Collator('tr').compare;
+/* Aramada büyük/küçük harf: "IKEA" hem "ikea" hem "ıkea" yazınca bulunur (her dilde) */
+const araKucuk=s=>String(s).toLocaleLowerCase('tr-TR').replace(/ı/g,'i');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* index.html'deki yazılar seçilen dile çevrilir (js/dil.js); ekranlar kurulmadan önce */
