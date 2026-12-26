@@ -31,6 +31,20 @@ test('Y Kelime: konu ve dil adları çevrili; anlam uygulamanın dilinde', async
   expect(await page.evaluate(() => [kwHaz('en')[0], kwHaz('de')[0]].map(x => [x.w, x.m]))).toEqual([['hello', 'hallo'], ['hallo', 'merhaba']]);
 });
 
+test('Y Fit: hazır ad ve etiketler çevrili; planda Türkçe ad saklanır', async ({ page }) => {
+  await dilAc(page, 'en');
+  await page.goto('/');
+  const ad = await page.evaluate(() => { adKur(); return [...adTr.keys(), ...HP_OGUN, ...HAFTA_GRUP]; });
+  expect(ad.length).toBeGreaterThan(80);
+  // İngilizce hareket adları (Squat, Lat pulldown…) sözlükte olmayabilir; Türkçe olanlar olmalı
+  const tr = ad.filter(k => /[çğıöşüÇĞİÖŞÜ]|dambıl|barfiks|kablo|makine|\btek\b|\byan\b|\bdar\b|bacak|ters |basamak/i.test(k));
+  for (const d of DILLER) expect(tr.filter(k => !Object.prototype.hasOwnProperty.call(sozluk(d), k)), d).toEqual([]);
+  expect(await page.evaluate(() => [adG('Şınav'), adK('Push-ups'), adK(adG('Dambıl curl')), adG('Benim hareketim'), adK('My lift'), adG('Yağ yakma · evde dambıl'), rpG('45–60 sn'), rpG('8–10 / bacak'), kasOf('Şınav')]))
+    .toEqual(['Push-ups', 'Şınav', 'Dambıl curl', 'Benim hareketim', 'My lift', 'Fat loss · home, dumbbells', '45–60 s', '8–10 / leg', 'Chest']);
+  // Her dilde geri dönüş aynı ada varır (iki hareket aynı çeviriyi paylaşmaz)
+  for (const d of DILLER) { const s = sozluk(d), v = ad.slice(0, -10).map(k => s[k] || k); expect(v.filter((x, i) => v.indexOf(x) !== i && ad[v.indexOf(x)] !== ad[i]), d).toEqual([]); }
+});
+
 test('Boşnakça tarih: ay ve gün adları yazılır', async ({ page }) => {
   await dilAc(page, 'bs');
   await page.goto('/');

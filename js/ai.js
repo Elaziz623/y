@@ -8,9 +8,11 @@ const AI_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 const APPCHECK_SITE_KEY='6LcskUIuAAAAAJBFA1sJ-b5L3XG8YoHSxCsJdpWp';
 /* Sırayla denenir: ilki bulunamaz, yoğun ya da kotası doluysa sonrakine geçilir. */
 const AI_MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
+/* Cevaplar uygulamanın dilinde istenir (istemin kendisi Türkçe) */
+const AI_DIL={tr:'Türkçe',en:'İngilizce',de:'Almanca',bs:'Boşnakça'}[DIL];
 const AI_SCHEMA={type:'object',properties:{
   items:{type:'array',items:{type:'object',properties:{
-    n:{type:'string',description:'Yiyeceğin Türkçe adı'},
+    n:{type:'string',description:'Yiyeceğin '+AI_DIL+' adı'},
     miktar:{type:'string',description:'Tahmini miktar, örn. 5 adet, 150 g, 1 bardak'},
     kcal:{type:'number'},p:{type:'number',description:'protein, gram'},c:{type:'number',description:'karbonhidrat, gram'},f:{type:'number',description:'yağ, gram'}
   },required:['n','miktar','kcal','p','c','f']}},
@@ -19,7 +21,7 @@ const AI_SCHEMA={type:'object',properties:{
 const AI_SYS='Sen bir beslenme asistanısın. Kullanıcı yediğini yazıyla ya da fotoğrafla anlatır. '+
   'Her yiyecek ve içecek için tahmini miktarı, kaloriyi (kcal), proteini (p, gram), karbonhidratı (c, gram) ve yağı (f, gram) ver. '+
   'Kullanıcılar Bosna ve Türkiye mutfağına yakın; ćevapi, burek, somun, pljeskavica, döner, köfte gibi yemekler yaygın. '+
-  'Miktar yazılmamışsa tipik bir porsiyon varsay ve miktar alanına yaz. Adlar ve not Türkçe olsun. '+
+  'Miktar yazılmamışsa tipik bir porsiyon varsay ve miktar alanına yaz. Adlar, miktar ve not '+AI_DIL+' olsun. '+
   'Yemekle ilgisi olmayan bir şey gelirse items boş olsun ve not alanında kısaca açıkla.';
 
 /* Antrenman programı düzenleme (Y Fit › Program oluştur) */
@@ -37,7 +39,7 @@ const AI_PROG_SYS='Sen deneyimli ve dikkatli bir kişisel antrenörsün. Sana ku
   'Programı kullanıcının isteğine göre düzenle; istemediği şeyi değiştirme. Antrenman sayısı aynı kalsın. Her antrenman en fazla 9 hareket olsun ve verilen süreye sığsın. '+
   'Belirtilen ağrı ya da sakatlık bölgesini zorlayan hareketleri koyma; ekipmana uymayan hareket koyma. Yeni başlayana basit ve güvenli hareketler seç. '+
   'Hareket adlarını Türkiye\'deki spor salonlarında yaygın kullanılan şekilde yaz (örn. Squat, Leg press, Lat pulldown, Şınav, Plank). '+
-  'Set 1 ile 6 arasında olsun. Antrenman adları, odak ve not Türkçe olsun. Antrenmanla ilgisi olmayan bir istek gelirse programı değiştirmeden döndür ve not alanında kısaca açıkla.';
+  'Set 1 ile 6 arasında olsun. Değiştirmediğin hareket ve antrenmanların adını aynen bırak; yeni antrenman adları, odak ve not '+AI_DIL+' olsun. Antrenmanla ilgisi olmayan bir istek gelirse programı değiştirmeden döndür ve not alanında kısaca açıkla.';
 
 /* Besin etiketi okuma (Y Fit › Barkod: ürün veritabanında yoksa) */
 const AI_LABEL_SCHEMA={type:'object',properties:{
@@ -49,7 +51,7 @@ const AI_LABEL_SCHEMA={type:'object',properties:{
   c:{type:'number',description:'100 g/ml başına karbonhidrat, gram'},
   f:{type:'number',description:'100 g/ml başına yağ, gram'},
   paket:{type:'number',description:'Paketin ya da 1 porsiyonun miktarı (g ya da ml); yazmıyorsa 0'},
-  not:{type:'string',description:'Okumada emin olunmayan nokta, tek kısa Türkçe cümle; yoksa boş'}
+  not:{type:'string',description:'Okumada emin olunmayan nokta, tek kısa '+AI_DIL+' cümle; yoksa boş'}
 },required:['bulundu','ad','birim','kcal','p','c','f','paket','not']};
 const AI_LABEL_SYS='Sen gıda paketlerindeki besin değerleri tablosunu okuyan bir asistansın. Tahmin etme, tablodaki sayıları oku. '+
   'Etiket Boşnakça, Hırvatça, Sırpça, Slovence, İngilizce, Almanca, Türkçe ya da başka bir dilde olabilir: '+
@@ -64,25 +66,25 @@ const AI_HAFTA_SCHEMA={type:'object',properties:{
     ogunler:{type:'array',items:{type:'object',properties:{
       ogun:{type:'string',description:'Kahvaltı, Öğle, Akşam ya da Ara öğün'},
       disarida:{type:'boolean',description:'Bu öğün dışarıda (yemekhane, kantin, restoran) yeniyorsa true'},
-      n:{type:'string',description:'Yemeğin kısa Türkçe adı'},
+      n:{type:'string',description:'Yemeğin kısa '+AI_DIL+' adı'},
       i:{type:'string',description:'Malzemeler ve miktarları, kısa, örn. 150 g tavuk göğsü, 80 g pirinç, salata'},
       kcal:{type:'number'},p:{type:'number',description:'protein, gram'},c:{type:'number',description:'karbonhidrat, gram'},f:{type:'number',description:'yağ, gram'}
     },required:['ogun','disarida','n','i','kcal','p','c','f']}}
   },required:['ogunler']}},
   liste:{type:'array',description:'7 günün toplam market listesi',items:{type:'object',properties:{
-    n:{type:'string',description:'Ürünün Türkçe adı'},
-    bs:{type:'string',description:'Ürünün kullanıcının ülkesindeki marketlerde yazan yerel adı (o ülkenin dilinde); ülke Türkiye ise boş'},
+    n:{type:'string',description:'Ürünün '+AI_DIL+' adı'},
+    bs:{type:'string',description:'Ürünün kullanıcının ülkesindeki marketlerde yazan yerel adı (o ülkenin dilinde); bu dil '+AI_DIL+' ise boş'},
     m:{type:'string',description:'Haftalık toplam miktar, örn. 1,2 kg, 12 adet, 2 paket'},
     g:{type:'string',enum:['Et ve balık','Süt ve yumurta','Sebze ve meyve','Ekmek ve tahıl','Bakliyat ve kuruyemiş','Diğer']}
   },required:['n','bs','m','g']}},
-  not:{type:'string',description:'Plan hakkında tek kısa Türkçe cümle'}
+  not:{type:'string',description:'Plan hakkında tek kısa '+AI_DIL+' cümle'}
 },required:['gunler','liste','not']};
 const AI_HAFTA_SYS='Sen deneyimli bir diyetisyensin. Kullanıcının günlük kalori, protein (ve varsa yağ, karbonhidrat) hedeflerine göre 7 günlük yemek planı ve market listesi hazırlarsın. '+
   'Kullanıcının yaşadığı ülke (ve varsa yaygın marketleri) verilir; sadece o ülkenin sıradan marketlerinde kolay bulunan, uygun fiyatlı ürünler kullan. Domuz eti ve alkol kullanma. '+
-  'Türk mutfağına ve o ülkenin mutfağına yakın, evde kolay hazırlanan yemekler seç. Her gün kalori hedef aralığına ve protein hedefine yakın olsun; her öğünün değerlerini gerçekçi hesapla. '+
+  (DIL==='tr'?'Türk mutfağına ve o':'O')+' ülkenin mutfağına yakın, evde kolay hazırlanan yemekler seç. Her gün kalori hedef aralığına ve protein hedefine yakın olsun; her öğünün değerlerini gerçekçi hesapla. '+
   'Antrenman günlerinde karbonhidratı biraz artırabilirsin. Malzemeleri haftaya yayarak israfı azalt; aynı ürünleri birkaç günde kullan. '+
   'Kullanıcının sevdiği yemekler verilmişse bazılarını plana koy. Kullanıcının notundaki tercih, alerji ve kısıtlara mutlaka uy. '+
-  'Market listesinde her ürünün 7 günlük toplam miktarını yaz; tuz, baharat ve su yazma. Yemek adları, malzemeler ve not Türkçe olsun; bs alanına ürünün o ülkenin dilindeki market adını yaz (Türkiye ise boş bırak). '+
+  'Market listesinde her ürünün 7 günlük toplam miktarını yaz; tuz, baharat ve su yazma. Yemek adları, malzemeler ve not '+AI_DIL+' olsun, ogun adları verildiği gibi kalsın; bs alanına ürünün o ülkenin dilindeki market adını yaz (o dil '+AI_DIL+' ise boş bırak). '+
   'Kullanıcının yaşam koşullarına kesinlikle uy. Mutfak yoksa pişirme ya da ısıtma gerektiren hiçbir ürün (çiğ et, tavuk, kıyma, çiğ yumurta, pirinç, makarna, bulgur, kuru baklagil, un, çiğ patates) önerme; '+
   'sadece olduğu gibi yenebilen ürünler kullan (ör. konserve ton balığı, hazır pişmiş tavuk ya da hindi füme, yoğurt, kefir, peynir, lor, ekmek, soğuk sütle yulaf ezmesi, meyve, çiğ yenebilen sebze, kuruyemiş, fıstık ezmesi, protein içeceği, konserve nohut ya da fasulye). '+
   'Sadece mikrodalga ya da su ısıtıcısı varsa yalnızca bunlarla birkaç dakikada hazırlanabilenleri kullan. Buzdolabı yoksa çabuk bozulan ürünleri önerme ya da tek seferde bitecek küçük paketler seç. '+
