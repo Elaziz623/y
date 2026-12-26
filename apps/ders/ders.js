@@ -13,12 +13,12 @@
    Her kayıt ayrı alan olarak merge ile yazılır; kurallar en fazla 200 ders, 3000 devamsızlık, 2000 not, 2000 ödev, 1000 iptale izin verir. */
 const DR_VIEWS=['ders','drders','drform','drodev','drayar'];
 const DR_M=['d','y','n','o','i'];
-const DR_MAX={d:200,y:3000,n:2000,o:2000,i:1000},DR_AD={d:'ders',y:'devamsızlık',n:'not',o:'ödev ya da sınav',i:'iptal'},DR_SMAX=20,DR_ILK=5;
-const DR_GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],DR_GK=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const DR_MAX={d:200,y:3000,n:2000,o:2000,i:1000},DR_AD={d:T('ders'),y:T('devamsızlık'),n:T('not'),o:T('ödev ya da sınav'),i:T('iptal')},DR_SMAX=20,DR_ILK=5;
+const DR_GUN=[T('Pazar'),T('Pazartesi'),T('Salı'),T('Çarşamba'),T('Perşembe'),T('Cuma'),T('Cumartesi')],DR_GK=[T('Paz'),T('Pzt'),T('Sal'),T('Çar'),T('Per'),T('Cum'),T('Cmt')];
 /* Hazır not sistemleri: [ad, en kötü, en iyi, geçme]. Hiçbiri kendiliğinden seçilmez. */
-const DR_NS=[['0–100',0,100,50],['1–5 (5 en iyi)',1,5,2],['5–10 (10 en iyi)',5,10,6],['1–10 (10 en iyi)',1,10,5],['0–20',0,20,10],['0–4 (4 en iyi)',0,4,2],['6–1 (1 en iyi)',6,1,4],
-  ['Harfli: AA–FF (4 üzerinden)',0,4,2,'AA=4 BA=3,5 BB=3 CB=2,5 CC=2 DC=1,5 DD=1 FD=0,5 FF=0'],
-  ['Harfli: A–F (4 üzerinden)',0,4,2,'A=4 A-=3,7 B+=3,3 B=3 B-=2,7 C+=2,3 C=2 C-=1,7 D+=1,3 D=1 F=0']];
+const DR_NS=[['0–100',0,100,50],[T('1–5 (5 en iyi)'),1,5,2],[T('5–10 (10 en iyi)'),5,10,6],[T('1–10 (10 en iyi)'),1,10,5],['0–20',0,20,10],[T('0–4 (4 en iyi)'),0,4,2],[T('6–1 (1 en iyi)'),6,1,4],
+  [T('Harfli: AA–FF (4 üzerinden)'),0,4,2,'AA=4 BA=3,5 BB=3 CB=2,5 CC=2 DC=1,5 DD=1 FD=0,5 FF=0'],
+  [T('Harfli: A–F (4 üzerinden)'),0,4,2,'A=4 A-=3,7 B+=3,3 B=3 B-=2,7 C+=2,3 C=2 C-=1,7 D+=1,3 D=1 F=0']];
 /* DR: temizlenmiş kayıtlar; drRaw: aynı düzende ham metinler (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
 const drBos=()=>({d:{},y:{},n:{},o:{},i:{}});
 let DR=drBos(),drRaw=drBos(),drCfg={},drCfgRaw=null,drRef=null,drUnsub=null,drPend=false,drLoaded=false,drFail=false,drErr=false;
@@ -32,12 +32,12 @@ let drOTaslak=null,drOId=null,drOUid='',drOK=0,drOGeri='ders',drOTum=false,drOEs
 /* drMenu: "⋯" ile açılan ders satırı "id|başlangıç" */
 let drMenu='';
 let drG=null,drId=null,drSlot=[],drRenk=0,drBitti=false,drTumu=false,drNAcik=false,drTaslak=null;
-const DR_RED='Kaydedilemedi. Biraz sonra tekrar dene.';
+const DR_RED=T('Kaydedilemedi. Biraz sonra tekrar dene.');
 
 /* ---------- Yardımcılar ---------- */
 /* "7,5" → 7.5; boş → null; anlaşılmazsa NaN */
 function drSayi(s){s=String(s).trim();return !s?null:/^\d{1,6}([.,]\d{1,2})?$/.test(s)?+s.replace(',','.'):NaN}
-const drYaz=n=>n==null?'':n.toLocaleString('tr-TR',{maximumFractionDigits:2,useGrouping:false});
+const drYaz=n=>n==null?'':n.toLocaleString(YEREL,{maximumFractionDigits:2,useGrouping:false});
 const drSaat=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const drRenkOf=x=>TK_COL[x.c||0];
 /* Programdaki dersin kaç ders saati olduğu: yazılmadıysa süreden tahmin (45 dk → 1, 90 dk → 2, 180 dk → 4) */
@@ -146,10 +146,10 @@ async function drRead(r){
 }
 function drSt(){
   const el=$('drSt');if(!drRef){el.textContent='';return}
-  if(drErr){el.textContent='Veriler okunamadı';return}
-  if(!drLoaded){el.textContent=navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…';return}
-  if(drFail){el.textContent='Kaydedilemedi';return}
-  el.textContent=!navigator.onLine?(drPend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):(drPend?'Kaydediliyor…':'Kaydedildi');
+  if(drErr){el.textContent=T('Veriler okunamadı');return}
+  if(!drLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
+  if(drFail){el.textContent=T('Kaydedilemedi');return}
+  el.textContent=!navigator.onLine?(drPend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(drPend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 /* Yazmanın sonucu: true yazıldı, false reddedildi (internet yokken bağlantı gelene kadar bekler) */
 function drYolla(o){
@@ -167,7 +167,7 @@ function drPut(ch,ek){
   }
   drRender();return drYolla(w).then(ok=>{if(!ok)$('undo').hidden=true;return ok});
 }
-const drDoluMsg=m=>`En fazla ${DR_MAX[m]} ${DR_AD[m]} kaydı olabilir.`,drDolu=m=>Object.keys(drRaw[m]).length>=DR_MAX[m]?drDoluMsg(m):'';
+const drDoluMsg=m=>T`En fazla ${DR_MAX[m]} ${DR_AD[m]} kaydı olabilir.`,drDolu=m=>Object.keys(drRaw[m]).length>=DR_MAX[m]?drDoluMsg(m):'';
 function drStart(uid){
   drStop();
   drRef=db.collection('users').doc(uid).collection('apps').doc('ders');
@@ -227,7 +227,7 @@ function drGenel(d){
   const l=Object.values(gr).sort((a,b)=>b.length-a.length)[0];
   if(!l)return null;
   const kr=l.every(x=>x.kr),t=l.reduce((a,x)=>a+(kr?x.kr:1),0);
-  return {o:l.reduce((a,x)=>a+x.o.o*(kr?x.kr:1),0)/t,n:l.length,ek:kr?', krediye göre':l.some(x=>x.kr)?', eşit ağırlıkla (kredisi yazılmayan ders var)':''};
+  return {o:l.reduce((a,x)=>a+x.o.o*(kr?x.kr:1),0)/t,n:l.length,ek:kr?T(', krediye göre'):l.some(x=>x.kr)?T(', eşit ağırlıkla (kredisi yazılmayan ders var)'):''};
 }
 const drGecer=(p,n)=>{return !n||n.g==null?null:n.i>n.k?p>=n.g-1e-9:p<=n.g+1e-9};
 /* Geçmek için kalan sınavlardan gereken not: sadece bütün ağırlıklar yazıldıysa ve toplam %100'den azsa */
@@ -235,11 +235,11 @@ function drGerek(id){
   const n=drNsOf(id),o=drOrt(id);
   if(!n||n.g==null||!o||!o.tam||o.w>=100)return '';
   const kal=100-o.w,p=(n.g*100-o.top)/kal,yon=n.i>n.k?1:-1;
-  if((n.i-p)*yon<-1e-9)return `Kalan %${drYaz(kal)} ile geçme notuna (${drYaz(n.g)}) ulaşılamıyor.`;
-  if((p-n.k)*yon<=0)return `Kalan %${drYaz(kal)} ne olursa olsun geçiyorsun.`;
+  if((n.i-p)*yon<-1e-9)return T`Kalan %${drYaz(kal)} ile geçme notuna (${drYaz(n.g)}) ulaşılamıyor.`;
+  if((p-n.k)*yon<=0)return T`Kalan %${drYaz(kal)} ne olursa olsun geçiyorsun.`;
   /* Yuvarlama öğrencinin aleyhine olmasın: gereken notu geçmeyi sağlayacak yöne yuvarla */
   const y=yon>0?Math.ceil(p*10-1e-9)/10:Math.floor(p*10+1e-9)/10;
-  return `Geçmek için kalan %${drYaz(kal)} içinde ${yon>0?'en az':'en fazla'} ${drYaz(y)} almalısın.`;
+  return yon>0?T`Geçmek için kalan %${drYaz(kal)} içinde en az ${drYaz(y)} almalısın.`:T`Geçmek için kalan %${drYaz(kal)} içinde en fazla ${drYaz(y)} almalısın.`;
 }
 
 /* ---------- Ödev ve sınav tarihleri ---------- */
@@ -250,7 +250,7 @@ const drYakin=id=>Object.entries(DR.o).filter(([,o])=>id?o.d===id:DR.d[o.d]&&!DR
 /* "Bugün", "Yarın", "Cum · 3 gün sonra", "12 Oca Sal" */
 function drNeZaman(g,t=today()){
   const n=tkN(g)-tkN(t),w=DR_GK[tkDate(g).getDay()];
-  return n===0?'Bugün':n===1?'Yarın':n===-1?'Dün':n>1&&n<7?`${w} · ${n} gün sonra`:tkShort(g)+(g.slice(0,4)===t.slice(0,4)?'':' '+g.slice(0,4))+' '+w;
+  return n===0?T('Bugün'):n===1?T('Yarın'):n===-1?T('Dün'):n>1&&n<7?T`${w} · ${n} gün sonra`:tkShort(g)+(g.slice(0,4)===t.slice(0,4)?'':' '+g.slice(0,4))+' '+w;
 }
 /* Y Takvim için: şimdiki derslerin bitmemiş ödevleri ve sınavları (geçmiş sınavlar da) {gün:[[id,o]]}; q: ad, ders ya da notta aranır. Sadece okur. */
 function drByDay(q){
@@ -266,7 +266,7 @@ function drByDay(q){
 const drOAd=o=>(DR.d[o.d]?DR.d[o.d].n+': ':'')+o.a;
 function drOSatir([id,o],dersli){
   const x=DR.d[o.d],gec=!o.k&&!o.b&&o.g<today();
-  return `<div class="dro${o.b?' bitti':''}" style="--c:${drRenkOf(x)}">${o.k?'<span class="drok drsnv" aria-hidden="true"></span>':`<button type="button" class="drok" data-drob="${esc(id)}" aria-pressed="${!!o.b}" aria-label="${esc((o.b?'Bitmedi say: ':'Bitti: ')+o.a)}"></button>`}<button type="button" class="drob" data-dro="${esc(id)}"><b>${esc(o.a)}</b><small class="${gec?'drover':'mute'}">${o.k?'Sınav · ':''}${dersli?esc(x.n)+' · ':''}${drNeZaman(o.g)}${o.s?' '+o.s:''}${gec?' · gecikti':''}</small>${o.n&&!dersli?`<small class="mute">${esc(o.n)}</small>`:''}</button></div>`;
+  return `<div class="dro${o.b?' bitti':''}" style="--c:${drRenkOf(x)}">${o.k?'<span class="drok drsnv" aria-hidden="true"></span>':`<button type="button" class="drok" data-drob="${esc(id)}" aria-pressed="${!!o.b}" aria-label="${esc((o.b?T('Bitmedi say:')+' ':T('Bitti:')+' ')+o.a)}"></button>`}<button type="button" class="drob" data-dro="${esc(id)}"><b>${esc(o.a)}</b><small class="${gec?'drover':'mute'}">${o.k?T('Sınav')+' · ':''}${dersli?esc(x.n)+' · ':''}${drNeZaman(o.g)}${o.s?' '+o.s:''}${gec?' · '+T('gecikti'):''}</small>${o.n&&!dersli?`<small class="mute">${esc(o.n)}</small>`:''}</button></div>`;
 }
 /* Ödev/sınav satırlarına dokunma (ana ekran ve ders ekranı): daire bitti yapar, satır formu açar */
 function drODokun(e){
@@ -274,7 +274,7 @@ function drODokun(e){
   if(!b&&a&&DR.o[a.dataset.dro]){drOAc(a.dataset.dro);return true}
   const id=b&&b.dataset.drob,o=id&&DR.o[id];if(!o||!drRef)return false;
   const y=Object.assign({},o);if(o.b)delete y.b;else y.b=1;
-  drPut({o:{[id]:y}});undoBar((o.b?'Bitmedi sayıldı: ':'Bitti: ')+o.a,()=>{if(DR.d[o.d])drPut({o:{[id]:o}})});
+  drPut({o:{[id]:y}});undoBar((o.b?T('Bitmedi sayıldı:')+' ':T('Bitti:')+' ')+o.a,()=>{if(DR.d[o.d])drPut({o:{[id]:o}})});
   return true;
 }
 function drOAc(id){drOId=id;const h=location.hash.slice(1);drOGeri=['drders','takvim','tkhafta','tkliste'].includes(h)?h:'ders';location.hash='drodev'}
@@ -285,16 +285,16 @@ const drSimdi=()=>{const n=new Date();return tkHM(n.getHours()*60+n.getMinutes()
 function drSatir({id,x,s,yok}){
   const y=!yok&&drGelmedi(id,drG,s),mk=id+'|'+s[1],bu=drG===today(),su=drSimdi(),simdi=!yok&&bu&&s[1]<=su&&su<s[2];
   const alt=[s[3],x.og].filter(Boolean).join(' · ');
-  return `<div class="drr${yok?' yok':bu&&s[2]<=su?' gecti':''}" style="--c:${drRenkOf(x)}"><button type="button" class="drrb" data-drd="${esc(id)}"><span class="drrs num"><b>${s[1]}</b>${s[2]}</span><span class="drrt"><b>${esc(x.n)}</b>${alt?`<small class="mute">${esc(alt)}</small>`:''}${simdi?'<small class="drsu">Şimdi</small>':''}${yok?'<small><b>Ders yok</b></small>':''}</span></button>`+
-    (yok?`<button type="button" class="lk" data-drvar="${esc(mk)}" aria-label="${esc(x.n)}: bu gün ders var">Geri al</button>`:drG<=today()?`<button type="button" class="lk${y?' dry':''}" data-dry="${esc(id)}" data-s="${s[1]}" aria-pressed="${!!y}" aria-label="${esc(x.n)}: gelmedim">${y?'Gelmedin':'Gelmedim'}</button>`:'')+(yok?'':`<button type="button" class="lk exop" data-drmn="${esc(mk)}" aria-expanded="${drMenu===mk}" aria-label="${esc(x.n)}: ders yok seçenekleri"><i></i></button>`)+
-    (drMenu===mk&&!yok?`<div class="drmnl"><button type="button" class="lk" data-dryok="${esc(mk)}">Bu gün ders yok</button>${drGunDers(drG).length>1?'<button type="button" class="lk" data-dryok="">Bu gün hiç ders yok</button>':''}</div>`:'')+'</div>';
+  return `<div class="drr${yok?' yok':bu&&s[2]<=su?' gecti':''}" style="--c:${drRenkOf(x)}"><button type="button" class="drrb" data-drd="${esc(id)}"><span class="drrs num"><b>${s[1]}</b>${s[2]}</span><span class="drrt"><b>${esc(x.n)}</b>${alt?`<small class="mute">${esc(alt)}</small>`:''}${simdi?`<small class="drsu">${T('Şimdi')}</small>`:''}${yok?`<small><b>${T('Ders yok')}</b></small>`:''}</span></button>`+
+    (yok?`<button type="button" class="lk" data-drvar="${esc(mk)}" aria-label="${T`${esc(x.n)}: bu gün ders var`}">${T('Geri al')}</button>`:drG<=today()?`<button type="button" class="lk${y?' dry':''}" data-dry="${esc(id)}" data-s="${s[1]}" aria-pressed="${!!y}" aria-label="${T`${esc(x.n)}: gelmedim`}">${y?T('Gelmedin'):T('Gelmedim')}</button>`:'')+(yok?'':`<button type="button" class="lk exop" data-drmn="${esc(mk)}" aria-expanded="${drMenu===mk}" aria-label="${T`${esc(x.n)}: ders yok seçenekleri`}"><i></i></button>`)+
+    (drMenu===mk&&!yok?`<div class="drmnl"><button type="button" class="lk" data-dryok="${esc(mk)}">${T('Bu gün ders yok')}</button>${drGunDers(drG).length>1?`<button type="button" class="lk" data-dryok="">${T('Bu gün hiç ders yok')}</button>`:''}</div>`:'')+'</div>';
 }
 /* kisa: listede çubuk sadece hakkın yarısı dolunca çıkar, yer kaplamasın */
 function drHakHtml(id,x,kisa){
   const y=drYok(id);
-  if(x.hk==null)return y?`<small class="mute">Devamsızlık ${y} saat</small>`:'';
+  if(x.hk==null)return y?`<small class="mute">${T`Devamsızlık ${y} saat`}</small>`:'';
   const k=x.hk-y;
-  return (kisa&&k>y?'':`<span class="drbar${k<0?' over':''}"><i style="width:${x.hk?Math.min(100,Math.round(y/x.hk*100)):y?100:0}%"></i></span>`)+`<small class="${k<0?'drover':'mute'}">Devamsızlık ${y} / ${x.hk} saat${k<0?` · ${-k} saat aştın`:k===0?' · hakkın bitti':` · ${k} saat kaldı`}</small>`;
+  return (kisa&&k>y?'':`<span class="drbar${k<0?' over':''}"><i style="width:${x.hk?Math.min(100,Math.round(y/x.hk*100)):y?100:0}%"></i></span>`)+`<small class="${k<0?'drover':'mute'}">${T`Devamsızlık ${y} / ${x.hk} saat`} · ${k<0?T`${-k} saat aştın`:k===0?T('hakkın bitti'):T`${k} saat kaldı`}</small>`;
 }
 function drKart([id,x]){
   const o=drOrt(id),g=o&&drGecer(o.o,drNsOf(id));
@@ -304,27 +304,27 @@ function drRenderAna(){
   if(!drG)drG=today();
   const t=today(),l=drSirali(),var_=l.length;drRenderGec();
   $('drBos').hidden=!!var_;$('drDolu').hidden=!var_;
-  $('drBosT').textContent=drLoaded?'Derslerini ekle: haftalık programını, devamsızlığını ve notlarını burada gör.':yukYazi();$('drIlk').hidden=!drLoaded;
+  $('drBosT').textContent=drLoaded?T('Derslerini ekle: haftalık programını, devamsızlığını ve notlarını burada gör.'):yukYazi();$('drIlk').hidden=!drLoaded;
   if(!var_)return;
   const h=drHafta();
-  $('drHT').textContent=h.includes(t)?'Bu hafta':tkShort(h[0])+' – '+tkShort(h[6]);$('drBu').hidden=drG===t;
+  $('drHT').textContent=h.includes(t)?T('Bu hafta'):tkShort(h[0])+' – '+tkShort(h[6]);$('drBu').hidden=drG===t;
   $('drGun').innerHTML=h.map(g=>{const w=tkDate(g).getDay(),n=drGunDers(g).length;
-    return `<button type="button" data-drg="${g}" class="${g===drG?'on':''}${g===t?' bu':''}" aria-pressed="${g===drG}" aria-label="${DR_GUN[w]}, ${tkShort(g)}, ${n?n+' ders':'ders yok'}"><span>${DR_GK[w]}</span><b class="num">${+g.slice(8)}</b><i${n?'':' class="yok"'}></i></button>`}).join('');
+    return `<button type="button" data-drg="${g}" class="${g===drG?'on':''}${g===t?' bu':''}" aria-pressed="${g===drG}" aria-label="${DR_GUN[w]}, ${tkShort(g)}, ${n?T`${n} ders`:T('ders yok')}"><span>${DR_GK[w]}</span><b class="num">${+g.slice(8)}</b><i${n?'':' class="yok"'}></i></button>`}).join('');
   const p=drGunDers(drG,true);
-  $('drGT').textContent=drG===t?'Bugün':tkLong(drG);
-  $('drL').innerHTML=p.map(drSatir).join('')||`<p class="mute drempty">${l.some(([,x])=>x.s)?'Bu gün ders yok.':'Programda ders saati yok. Bir dersi açıp "Düzenle" ile gün ve saat ekle.'}</p>`;
+  $('drGT').textContent=drG===t?T('Bugün'):tkLong(drG);
+  $('drL').innerHTML=p.map(drSatir).join('')||`<p class="mute drempty">${l.some(([,x])=>x.s)?T('Bu gün ders yok.'):T('Programda ders saati yok. Bir dersi açıp "Düzenle" ile gün ve saat ekle.')}</p>`;
   const o=drYakin(),oi=drOTum?o:o.slice(0,DR_ILK);
-  $('drO').innerHTML=oi.map(k=>drOSatir(k,true)).join('')+(o.length>oi.length?`<button type="button" class="lk" data-drotum>Tümünü göster (${o.length})</button>`:'')||'<p class="mute drempty">Yaklaşan ödev ya da sınav yok.</p>';
+  $('drO').innerHTML=oi.map(k=>drOSatir(k,true)).join('')+(o.length>oi.length?`<button type="button" class="lk" data-drotum>${T`Tümünü göster (${o.length})`}</button>`:'')||`<p class="mute drempty">${T('Yaklaşan ödev ya da sınav yok.')}</p>`;
   $('drK').innerHTML=l.map(drKart).join('');
   const g=drGenel(l);$('drGO').hidden=!g||g.n<2;
-  if(g)$('drGO').innerHTML=`<span>Genel ortalama<small class="mute">${g.n} ders${g.ek}</small></span><b class="num">${drYaz(g.o)}</b>`;
+  if(g)$('drGO').innerHTML=`<span>${T('Genel ortalama')}<small class="mute">${T`${g.n} ders`}${g.ek}</small></span><b class="num">${drYaz(g.o)}</b>`;
 }
 const drDonemler=()=>[...new Set(Object.values(DR.d).map(x=>x.p).filter(Boolean))].sort((a,b)=>trCmp(b,a));
 /* Geçmiş dönemler: her dönem kapalı başlık, içinde dersleri; yeniden çizilince açık olan açık kalır */
 function drRenderGec(){
   const ad=drDonemler(),acik=new Set([...$('drGec').querySelectorAll('details[open]')].map(e=>e.dataset.p));
   $('drGecW').hidden=!ad.length;
-  $('drGec').innerHTML=ad.map(p=>{const l=drSirali(p),g=drGenel(l);return `<details class="acl" data-p="${esc(p)}"${acik.has(p)?' open':''}><summary><b>${esc(p)}</b><span class="mute">${l.length} ders${g?' · ortalama '+drYaz(g.o)+(g.n<l.length?' ('+g.n+' ders)':''):''}</span></summary><div class="aclb">${l.map(drKart).join('')}</div></details>`}).join('');
+  $('drGec').innerHTML=ad.map(p=>{const l=drSirali(p),g=drGenel(l);return `<details class="acl" data-p="${esc(p)}"${acik.has(p)?' open':''}><summary><b>${esc(p)}</b><span class="mute">${T`${l.length} ders`}${g?` · ${T`ortalama ${drYaz(g.o)}`}${g.n<l.length?` (${T`${g.n} ders`})`:''}`:''}</span></summary><div class="aclb">${l.map(drKart).join('')}</div></details>`}).join('');
 }
 function drRender(){
   homeToday();
@@ -350,15 +350,15 @@ $('drL').addEventListener('click',e=>{
   if(vr){
     const l=drGunDers(drG,true).find(p=>p.id+'|'+p.s[1]===vr.dataset.drvar);if(!l)return;
     const eski=drIptal(l.id,drG,l.s);
-    drPut({i:Object.fromEntries(eski.map(([id])=>[id,null]))});undoBar('Ders yeniden programda: '+l.x.n,()=>drPut({i:Object.fromEntries(eski)}));return;
+    drPut({i:Object.fromEntries(eski.map(([id])=>[id,null]))});undoBar(T`Ders yeniden programda: ${l.x.n}`,()=>drPut({i:Object.fromEntries(eski)}));return;
   }
   const b=e.target.closest('[data-dry]');if(!b)return;
   const id=b.dataset.dry,x=DR.d[id],s=x&&drGunSlot(id,drG).find(r=>r[1]===b.dataset.s);if(!s)return;
   const v=drGelmedi(id,drG,s);
-  if(v){const [yid,y]=v;drPut({y:{[yid]:null}});undoBar('Devamsızlık silindi: '+x.n,()=>drPut({y:{[yid]:y}}))}
+  if(v){const [yid,y]=v;drPut({y:{[yid]:null}});undoBar(T`Devamsızlık silindi: ${x.n}`,()=>drPut({y:{[yid]:y}}))}
   else{
     const d=drDolu('y');if(d){$('drSt').textContent=d;return}
-    const yid=tkNewId(),k=drSaatSay(s);drPut({y:{[yid]:{d:id,g:drG,k,s:s[1]}}});undoBar(`${x.n}: ${k} saat devamsızlık eklendi`,()=>drPut({y:{[yid]:null}}));
+    const yid=tkNewId(),k=drSaatSay(s);drPut({y:{[yid]:{d:id,g:drG,k,s:s[1]}}});undoBar(T`${x.n}: ${k} saat devamsızlık eklendi`,()=>drPut({y:{[yid]:null}}));
   }
 });
 
@@ -375,7 +375,7 @@ function drYokYap(mk){
     eski[yid]=v;yeni[yid]=k>0&&!(yid in yeni&&!yeni[yid])?Object.assign({},v,{k}):null;
   }
   const bos=o=>Object.fromEntries(Object.keys(o).map(k=>[k,null]));
-  drMenu='';drPut({i,y:yeni});undoBar(l.length>1?`${tkShort(g)}: ${l.length} ders iptal edildi`:`Ders yok: ${l[0].x.n}, ${tkShort(g)}`,()=>drPut({i:bos(i),y:eski}));
+  drMenu='';drPut({i,y:yeni});undoBar(l.length>1?T`${tkShort(g)}: ${l.length} ders iptal edildi`:T`Ders yok: ${l[0].x.n}, ${tkShort(g)}`,()=>drPut({i:bos(i),y:eski}));
 }
 
 /* ---------- Ders ekranı: devamsızlık ve notlar ---------- */
@@ -385,25 +385,25 @@ function drRenderDers(){
   if(!x){if(taslakBek)$('drDN').textContent=yukYazi();else location.replace('#ders');return}
   $('drDN').textContent=x.n;$('drDC').style.background=drRenkOf(x);
   const s=(x.s||[]).slice().sort((a,b)=>(a[0]+6)%7-(b[0]+6)%7||(a[1]<b[1]?-1:1));
-  $('drDS').innerHTML=[x.og?`<p>${esc(x.og)}</p>`:'',...s.map(r=>`<p><b>${DR_GUN[r[0]]}</b> <span class="num">${r[1]}–${r[2]}</span>${r[3]?' · '+esc(r[3]):''}${r[5]?` <span class="mute">· iki haftada bir (${r[5]===drBuHf(r[0])?'bu hafta var':'gelecek hafta var'})</span>`:''}</p>`)].join('')||'<p class="mute">Gün ve saat eklenmemiş.</p>';
-  $('drPT').hidden=!x.p;$('drPT').textContent=x.p?'Geçmiş dönem: '+x.p:'';
+  $('drDS').innerHTML=[x.og?`<p>${esc(x.og)}</p>`:'',...s.map(r=>`<p><b>${DR_GUN[r[0]]}</b> <span class="num">${r[1]}–${r[2]}</span>${r[3]?' · '+esc(r[3]):''}${r[5]?` <span class="mute">· ${T('iki haftada bir')} (${r[5]===drBuHf(r[0])?T('bu hafta var'):T('gelecek hafta var')})</span>`:''}</p>`)].join('')||`<p class="mute">${T('Gün ve saat eklenmemiş.')}</p>`;
+  $('drPT').hidden=!x.p;$('drPT').textContent=x.p?T`Geçmiş dönem: ${x.p}`:'';
   /* Bitenler ve geçen sınavlar kapalı başlıkta, en yenisi üstte */
   const oy=drYakin(drId),oe=drOf('o',drId).filter(([,o])=>!drOAcik(o)).sort((a,b)=>drOSira(b,a));
-  $('drOL').innerHTML=oy.map(k=>drOSatir(k)).join('')||'<small class="mute">Yaklaşan ödev ya da sınav yok.</small>';
-  $('drOE').hidden=!oe.length;$('drOE').textContent=drOEski?'Bitenleri gizle':`Bitenleri göster (${oe.length})`;$('drOE').setAttribute('aria-expanded',drOEski);
+  $('drOL').innerHTML=oy.map(k=>drOSatir(k)).join('')||`<small class="mute">${T('Yaklaşan ödev ya da sınav yok.')}</small>`;
+  $('drOE').hidden=!oe.length;$('drOE').textContent=drOEski?T('Bitenleri gizle'):T`Bitenleri göster (${oe.length})`;$('drOE').setAttribute('aria-expanded',drOEski);
   $('drOEL').innerHTML=drOEski?oe.map(k=>drOSatir(k)).join(''):'';
-  $('drYO').innerHTML=drHakHtml(drId,x)||'<small class="mute">Devamsızlık yok.</small>';
+  $('drYO').innerHTML=drHakHtml(drId,x)||`<small class="mute">${T('Devamsızlık yok.')}</small>`;
   const y=drOf('y',drId).sort((a,b)=>a[1].g<b[1].g?1:a[1].g>b[1].g?-1:0),ilk=drTumu?y:y.slice(0,DR_ILK);
-  $('drYL').innerHTML=ilk.map(([id,v])=>`<div class="drs"><span><b>${esc(tkLong(v.g))}</b><small class="mute">${v.k} saat${v.n?' · '+esc(v.n):''}</small></span><button type="button" class="x" data-drys="${esc(id)}" aria-label="${esc(tkLong(v.g))} devamsızlığını sil">×</button></div>`).join('')+
-    (y.length>ilk.length?`<button type="button" class="lk" data-drtum>Tümünü göster (${y.length})</button>`:'');
+  $('drYL').innerHTML=ilk.map(([id,v])=>`<div class="drs"><span><b>${esc(tkLong(v.g))}</b><small class="mute">${T`${v.k} saat`}${v.n?' · '+esc(v.n):''}</small></span><button type="button" class="x" data-drys="${esc(id)}" aria-label="${T`${esc(tkLong(v.g))} devamsızlığını sil`}">×</button></div>`).join('')+
+    (y.length>ilk.length?`<button type="button" class="lk" data-drtum>${T`Tümünü göster (${y.length})`}</button>`:'');
   const n=drOf('n',drId).sort((a,b)=>(a[1].c||0)-(b[1].c||0)),o=drOrt(drId),g=o&&drGecer(o.o,drNsOf(drId)),ger=drGerek(drId);
-  $('drNO').innerHTML=(o?`<span class="drbig num${g===false?' drover':''}">${drYaz(o.o)}</span><small class="mute">ortalama${o.tam?` · girilen sınavlar %${drYaz(o.w)}`:''}${g===null?'':g?' · geçiyorsun':' · geçme notunun altında'}</small>`:'<small class="mute">Not eklenmemiş.</small>')+(ger?`<p>${esc(ger)}</p>`:'')+(o&&o.tam&&o.w>100?'<p class="drover">Yüzdelerin toplamı 100\'den fazla.</p>':'');
-  $('drNL').innerHTML=n.map(([id,v])=>`<div class="drs"><span><b>${esc(v.a)}</b>${v.w?`<small class="mute">%${drYaz(v.w)}</small>`:''}</span><b class="num">${esc(drNot(v))}</b><button type="button" class="x" data-drns="${esc(id)}" aria-label="${esc(v.a)} notunu sil">×</button></div>`).join('');
+  $('drNO').innerHTML=(o?`<span class="drbig num${g===false?' drover':''}">${drYaz(o.o)}</span><small class="mute">${T('ortalama')}${o.tam?` · ${T`girilen sınavlar %${drYaz(o.w)}`}`:''}${g===null?'':' · '+(g?T('geçiyorsun'):T('geçme notunun altında'))}</small>`:`<small class="mute">${T('Not eklenmemiş.')}</small>`)+(ger?`<p>${esc(ger)}</p>`:'')+(o&&o.tam&&o.w>100?`<p class="drover">${T('Yüzdelerin toplamı 100\'den fazla.')}</p>`:'');
+  $('drNL').innerHTML=n.map(([id,v])=>`<div class="drs"><span><b>${esc(v.a)}</b>${v.w?`<small class="mute">%${drYaz(v.w)}</small>`:''}</span><b class="num">${esc(drNot(v))}</b><button type="button" class="x" data-drns="${esc(id)}" aria-label="${T`${esc(v.a)} notunu sil`}">×</button></div>`).join('');
   const ns=drNsOf(drId),ayri=!x.p&&ns&&drCfg.ns&&ns!==drCfg.ns;$('drNsY').hidden=!!ns;
   /* Şimdiki ders eski sisteminde kaldıysa söyle; notları ayardakine de uyuyorsa geçiş sun */
-  $('drNsE').hidden=!ayri;if(ayri){const b=drUyar(drId,drCfg.ns);$('drNsT').textContent=`Bu ders ${drYaz(ns.k)}–${drYaz(ns.i)} not sisteminde, ayardaki ${drYaz(drCfg.ns.k)}–${drYaz(drCfg.ns.i)}.`+(b?' Geçersen notlar çevrilmez, olduğu gibi kalır.':'');$('drNsB').hidden=!b}
+  $('drNsE').hidden=!ayri;if(ayri){const b=drUyar(drId,drCfg.ns);$('drNsT').textContent=T`Bu ders ${drYaz(ns.k)}–${drYaz(ns.i)} not sisteminde, ayardaki ${drYaz(drCfg.ns.k)}–${drYaz(drCfg.ns.i)}.`+(b?' '+T('Geçersen notlar çevrilmez, olduğu gibi kalır.'):'');$('drNsB').hidden=!b}
   $('drNF').hidden=!ns||!drNAcik;$('drNAc').hidden=!ns||drNAcik;
-  if(ns){$('drNPL').textContent=ns.h?'Not (harf ya da sayı)':`Not (${drYaz(ns.k)}–${drYaz(ns.i)})`;$('drNP').inputMode=ns.h?'text':'decimal'}
+  if(ns){$('drNPL').textContent=ns.h?T('Not (harf ya da sayı)'):T`Not (${drYaz(ns.k)}–${drYaz(ns.i)})`;$('drNP').inputMode=ns.h?'text':'decimal'}
 }
 function drOpenDers(){
   drTumu=drOEski=drNAcik=false;$('drYE').textContent='';$('drNE').textContent='';
@@ -419,8 +419,8 @@ $('drYG').addEventListener('change',drYKUI);
 $('drYF').addEventListener('submit',e=>{
   e.preventDefault();if(!drRef||!DR.d[drId])return;
   const er=s=>{$('drYE').textContent=s},g=$('drYG').value,k=drSayi($('drYK').value),n=$('drYN').value.trim();
-  if(!tkOk(g))return er('Geçerli bir gün seç.');
-  if(!Number.isInteger(k)||k<1||k>99)return er('Kaç ders saati olduğunu yaz. Örnek: 2');
+  if(!tkOk(g))return er(T('Geçerli bir gün seç.'));
+  if(!Number.isInteger(k)||k<1||k>99)return er(T('Kaç ders saati olduğunu yaz. Örnek: 2'));
   const d=drDolu('y');if(d)return er(d);
   const y={d:drId,g,k};if(n)y.n=n.slice(0,100);
   er('');$('drYF').reset();$('drYF').hidden=true;$('drYAc').hidden=false;
@@ -432,19 +432,19 @@ $('drYF').addEventListener('submit',e=>{
 $('drYL').addEventListener('click',e=>{
   if(e.target.closest('[data-drtum]')){drTumu=true;drRenderDers();return}
   const b=e.target.closest('[data-drys]'),id=b&&b.dataset.drys,y=id&&DR.y[id];if(!y)return;
-  drPut({y:{[id]:null}});undoBar('Devamsızlık silindi',()=>drPut({y:{[id]:y}}));
+  drPut({y:{[id]:null}});undoBar(T('Devamsızlık silindi'),()=>drPut({y:{[id]:y}}));
 });
 $('drNAc').addEventListener('click',()=>{drNAcik=true;drRenderDers();$('drNA').focus()});
 $('drNsB').addEventListener('click',()=>{
   const id=drId,x=DR.d[id];if(!drRef||!x)return;
-  const y=Object.assign({},x);delete y.ns;drPut({d:{[id]:y}});undoBar('Not sistemi değişti: '+x.n,()=>drPut({d:{[id]:x}}));
+  const y=Object.assign({},x);delete y.ns;drPut({d:{[id]:y}});undoBar(T`Not sistemi değişti: ${x.n}`,()=>drPut({d:{[id]:x}}));
 });
 $('drNF').addEventListener('submit',e=>{
   e.preventDefault();const ns=drNsOf(drId);if(!drRef||!DR.d[drId]||!ns)return;
   const er=s=>{$('drNE').textContent=s},a=$('drNA').value.trim(),harf=(ns.h||[]).find(x=>x[0].toLocaleUpperCase('tr-TR')===$('drNP').value.trim().toLocaleUpperCase('tr-TR')),p=harf?harf[1]:drSayi($('drNP').value),w=drSayi($('drNW').value),lo=Math.min(ns.k,ns.i),hi=Math.max(ns.k,ns.i);
-  if(!a)return er('Sınavın adını yaz. Örnek: Vize');
-  if(p===null||!(p>=lo&&p<=hi))return er(ns.h?`Not ${ns.h.map(x=>x[0]).join(', ')} ya da ${drYaz(lo)}–${drYaz(hi)} arası bir sayı olmalı.`:`Not ${drYaz(lo)} ile ${drYaz(hi)} arasında olmalı.`);
-  if(w!==null&&!(w>0&&w<=100))return er('Yüzde 1 ile 100 arasında olmalı ya da boş kalmalı.');
+  if(!a)return er(T('Sınavın adını yaz. Örnek: Vize'));
+  if(p===null||!(p>=lo&&p<=hi))return er(ns.h?T`Not ${ns.h.map(x=>x[0]).join(', ')} ya da ${drYaz(lo)}–${drYaz(hi)} arası bir sayı olmalı.`:T`Not ${drYaz(lo)} ile ${drYaz(hi)} arasında olmalı.`);
+  if(w!==null&&!(w>0&&w<=100))return er(T('Yüzde 1 ile 100 arasında olmalı ya da boş kalmalı.'));
   const d=drDolu('n');if(d)return er(d);
   const n={d:drId,a:a.slice(0,60),p,c:Date.now()};if(w)n.w=w;if(harf)n.h=harf[0];
   er('');$('drNF').reset();drNAcik=false;if(document.activeElement)document.activeElement.blur();
@@ -463,14 +463,14 @@ $('drNF').addEventListener('submit',e=>{
 });
 $('drNL').addEventListener('click',e=>{
   const b=e.target.closest('[data-drns]'),id=b&&b.dataset.drns,n=id&&DR.n[id];if(!n)return;
-  drPut({n:{[id]:null}});undoBar('Not silindi: '+n.a,()=>drPut({n:{[id]:n}}));
+  drPut({n:{[id]:null}});undoBar(T`Not silindi: ${n.a}`,()=>drPut({n:{[id]:n}}));
 });
 
 /* ---------- Ödev / sınav formu ---------- */
 for(const id of ['drOAdd','drOAdd2'])$(id).addEventListener('click',()=>drOAc(null));
 function drOKUI(){
   for(const b of $('drOK').querySelectorAll('[data-drok]')){const on=+b.dataset.drok===drOK;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-  $('drOA').placeholder=drOK?'Vize':'Sayfa 40, 1–5. sorular';
+  $('drOA').placeholder=drOK?T('Vize'):T('Sayfa 40, 1–5. sorular');
 }
 $('drOK').addEventListener('click',e=>{const b=e.target.closest('[data-drok]');if(b){drOK=+b.dataset.drok;drOKUI()}});
 /* Dersin t gününden sonraki ilk günü (3 hafta içinde): ödev çoğunlukla sonraki derse verilir. Ders saati yoksa yarın. */
@@ -481,9 +481,9 @@ function drOpenOdev(){
   const tas=drOTaslak&&drOTaslak[0]===(drOId||null)&&drOTaslak;drOTaslak=null;
   const o=drOId&&DR.o[drOId],v=tas?tas[1]:o,ders=v?v.d:drOGeri==='drders'&&DR.d[drId]?drId:'';if(!o)drOId=null;
   drOUid=o?drOId:tas&&tas[2]||tkNewId();
-  $('drOH').textContent=o?(o.k?'Sınavı düzenle':'Ödevi düzenle'):'Ödev ya da sınav ekle';$('drOEr').textContent=tas?DR_RED:drLoaded&&!Object.keys(DR.d).length?'Önce bir ders ekle.':'';
+  $('drOH').textContent=o?(o.k?T('Sınavı düzenle'):T('Ödevi düzenle')):T('Ödev ya da sınav ekle');$('drOEr').textContent=tas?DR_RED:drLoaded&&!Object.keys(DR.d).length?T('Önce bir ders ekle.'):'';
   const p=DR.d[ders]&&DR.d[ders].p,l=drSirali(p);
-  $('drOD').innerHTML=(l.length>1&&!ders?'<option value="">Ders seç</option>':'')+l.map(([id,x])=>`<option value="${esc(id)}">${esc(x.n)}</option>`).join('');
+  $('drOD').innerHTML=(l.length>1&&!ders?`<option value="">${T('Ders seç')}</option>`:'')+l.map(([id,x])=>`<option value="${esc(id)}">${esc(x.n)}</option>`).join('');
   $('drOD').value=ders||(l.length===1?l[0][0]:'');
   drOK=v&&v.k?1:0;drOKUI();
   $('drOA').value=v?v.a:'';$('drOS').value=v&&v.s||'';$('drON').value=v&&v.n||'';
@@ -497,9 +497,9 @@ $('drOD').addEventListener('change',()=>{if(!drOElle&&$('drOD').value)$('drOG').
 /* Formdaki kayıt; eksikse hatayı yazar ve null döner */
 function drOForm(eski){
   const er=s=>{$('drOEr').textContent=s;return null},d=$('drOD').value,a=$('drOA').value.trim(),g=$('drOG').value,s=$('drOS').value;
-  if(!DR.d[d])return er($('drOD').options.length?'Dersi seç.':'Önce bir ders ekle.');
-  if(!a)return er(drOK?'Sınavın adını yaz. Örnek: Vize':'Ödevin ne olduğunu yaz.');
-  if(!tkOk(g))return er('Geçerli bir gün seç.');
+  if(!DR.d[d])return er($('drOD').options.length?T('Dersi seç.'):T('Önce bir ders ekle.'));
+  if(!a)return er(drOK?T('Sınavın adını yaz. Örnek: Vize'):T('Ödevin ne olduğunu yaz.'));
+  if(!tkOk(g))return er(T('Geçerli bir gün seç.'));
   return drClean.o({d,a,g,s,k:drOK,b:eski&&!drOK?eski.b:0,n:$('drON').value});
 }
 /* Telefon takvimine ekle: 1 gün önce hatırlatan etkinlik (saat yoksa 09:00'da). Kaydetmez. */
@@ -508,7 +508,7 @@ $('drOIcs').addEventListener('click',()=>{
   /* 1 gün öncesi geçtiyse 1 saat önce, o da geçtiyse o an; hepsi geçtiyse hatırlatma yazılmaz */
   const an=tkDate(x.g).getTime()+(x.s?tkMin(x.s):540)*6e4,h=(x.s?[1440,60,0]:[1440,0]).find(m=>an-m*6e4>Date.now());
   tkIcsOne(drOUid+'-dr',Object.assign({n:drOAd(x),d:x.g},h!=null&&{h},x.s&&{s:x.s},x.n&&{not:x.n}));
-  $('drOIcsM').textContent='Dosya indirildi. Açınca telefonunun takvimine eklenir; '+(h==null?'günü geldiği için hatırlatma yok.':(h===1440?'1 gün önce':h?'1 saat önce':x.s?'başladığında':'o gün 09:00’da')+' o takvim hatırlatır.');
+  $('drOIcsM').textContent=`${T('Dosya indirildi. Açınca telefonunun takvimine eklenir.')} ${h==null?T('Günü geldiği için hatırlatma yok.'):T`O takvim hatırlatır: ${h===1440?T('1 gün önce'):h?T('1 saat önce'):x.s?T('başladığında'):T('o gün 09:00’da')}.`}`;
 });
 $('drOF').addEventListener('submit',e=>{
   e.preventDefault();if(!drRef||drBitti)return;
@@ -520,7 +520,7 @@ $('drOF').addEventListener('submit',e=>{
 $('drODel').addEventListener('click',()=>{
   const id=drOId,o=id&&DR.o[id];if(!o||drBitti)return;
   drBitti=true;drPut({o:{[id]:null}});
-  window.addEventListener('hashchange',()=>undoBar('Silindi: '+o.a,()=>{if(DR.d[o.d])drPut({o:{[id]:o}})}),{once:true});navDone(drOGeri);
+  window.addEventListener('hashchange',()=>undoBar(T`Silindi: ${o.a}`,()=>{if(DR.d[o.d])drPut({o:{[id]:o}})}),{once:true});navDone(drOGeri);
 });
 
 /* ---------- Ders formu ---------- */
@@ -529,12 +529,12 @@ function drRenkUI(){for(const b of $('drFC').querySelectorAll('[data-drc]')){con
 $('drFC').addEventListener('click',e=>{const b=e.target.closest('[data-drc]');if(b){drRenk=+b.dataset.drc;drRenkUI()}});
 const drGunSira=()=>{const f=tkFirst();return [0,1,2,3,4,5,6].map(i=>(i+f)%7)};
 function drSlotUI(){
-  $('drFS').innerHTML=drSlot.map((s,i)=>`<div class="drsl" data-i="${i}" role="group" aria-label="${i+1}. ders saati"><select data-f="0" aria-label="Gün">${drGunSira().map(g=>`<option value="${g}"${g===s[0]?' selected':''}>${DR_GUN[g]}</option>`).join('')}</select><button type="button" class="x" data-drsx aria-label="Bu saati sil">×</button><input type="time" data-f="1" value="${esc(s[1])}" aria-label="Başlangıç"><input type="time" data-f="2" value="${esc(s[2])}" aria-label="Bitiş"><input type="text" data-f="3" value="${esc(s[3]||'')}" maxlength="60" autocomplete="off" placeholder="Yer" aria-label="Yer"><input type="text" inputmode="numeric" data-f="4" value="${esc(s[4])}" maxlength="2" autocomplete="off" placeholder="${drTahmin(s)} saat" aria-label="Kaç ders saati (boşsa süreden hesaplanır)"><select data-f="5" aria-label="Hangi haftalar">${[[0,'Her hafta'],[1,'İki haftada bir, bu hafta var'],[2,'İki haftada bir, gelecek hafta var']].map(([v,t])=>`<option value="${v}"${v===(s[5]||0)?' selected':''}>${t}</option>`).join('')}</select></div>`).join('');
+  $('drFS').innerHTML=drSlot.map((s,i)=>`<div class="drsl" data-i="${i}" role="group" aria-label="${T`${i+1}. ders saati`}"><select data-f="0" aria-label="${T('Gün')}">${drGunSira().map(g=>`<option value="${g}"${g===s[0]?' selected':''}>${DR_GUN[g]}</option>`).join('')}</select><button type="button" class="x" data-drsx aria-label="${T('Bu saati sil')}">×</button><input type="time" data-f="1" value="${esc(s[1])}" aria-label="${T('Başlangıç')}"><input type="time" data-f="2" value="${esc(s[2])}" aria-label="${T('Bitiş')}"><input type="text" data-f="3" value="${esc(s[3]||'')}" maxlength="60" autocomplete="off" placeholder="${T('Yer')}" aria-label="${T('Yer')}"><input type="text" inputmode="numeric" data-f="4" value="${esc(s[4])}" maxlength="2" autocomplete="off" placeholder="${T`${drTahmin(s)} saat`}" aria-label="${T('Kaç ders saati (boşsa süreden hesaplanır)')}"><select data-f="5" aria-label="${T('Hangi haftalar')}">${[[0,T('Her hafta')],[1,T('İki haftada bir, bu hafta var')],[2,T('İki haftada bir, gelecek hafta var')]].map(([v,t])=>`<option value="${v}"${v===(s[5]||0)?' selected':''}>${t}</option>`).join('')}</select></div>`).join('');
   $('drFSA').hidden=drSlot.length>=DR_SMAX;
 }
 $('drFS').addEventListener('input',e=>{
   const f=e.target.dataset.f,r=e.target.closest('[data-i]');if(f&&r)drSlot[+r.dataset.i][+f]=f==='0'||f==='5'?+e.target.value:e.target.value;
-  if(r&&(f==='1'||f==='2'))r.querySelector('[data-f="4"]').placeholder=drTahmin(drSlot[+r.dataset.i])+' saat';
+  if(r&&(f==='1'||f==='2'))r.querySelector('[data-f="4"]').placeholder=T`${drTahmin(drSlot[+r.dataset.i])} saat`;
 });
 $('drFS').addEventListener('click',e=>{if(!e.target.closest('[data-drsx]'))return;drSlot.splice(+e.target.closest('[data-i]').dataset.i,1);drSlotUI()});
 /* Yeni satır bir öncekinin saatini ve yerini, sonraki okul gününü alır */
@@ -545,7 +545,7 @@ $('drFSA').addEventListener('click',()=>{
 function drOpenForm(){
   const x=drId&&DR.d[drId];if(!x)drId=null;
   const v=x||drTaslak||{};drFG=today();
-  $('drFH').textContent=x?'Dersi düzenle':'Yeni ders';$('drFE').textContent=!x&&drTaslak?DR_RED:'';
+  $('drFH').textContent=x?T('Dersi düzenle'):T('Yeni ders');$('drFE').textContent=!x&&drTaslak?DR_RED:'';
   $('drFN').value=v.n||'';$('drFO').value=v.og||'';$('drFHk').value=v.hk==null?'':v.hk;$('drFK').value=drYaz(v.kr);
   /* Yeni derse en az kullanılan renk */
   const say=TK_COL.map((_,i)=>Object.values(DR.d).filter(d=>(d.c||0)===i).length);
@@ -561,14 +561,14 @@ function drOpenForm(){
 $('drForm').addEventListener('submit',e=>{
   e.preventDefault();if(!drRef||drBitti)return;
   const er=s=>{$('drFE').textContent=s},n=$('drFN').value.trim(),hk=drSayi($('drFHk').value),kr=drSayi($('drFK').value),old=drId&&DR.d[drId];
-  if(!n)return er('Dersin adını yaz.');
-  if(drSlot.some(s=>!drSaat(s[1])||!drSaat(s[2])))return er('Başlangıç ve bitiş saatini seç.');
-  if(drSlot.some(s=>s[1]>=s[2]))return er('Ders bitişi başlangıçtan sonra olmalı.');
-  if(drSlot.some((s,i)=>drSlot.some((k,j)=>j>i&&s[0]===k[0]&&s[1]<k[2]&&k[1]<s[2]&&(!s[5]||!k[5]||s[5]===k[5]))))return er('Aynı gün içindeki iki ders saati çakışıyor.');
+  if(!n)return er(T('Dersin adını yaz.'));
+  if(drSlot.some(s=>!drSaat(s[1])||!drSaat(s[2])))return er(T('Başlangıç ve bitiş saatini seç.'));
+  if(drSlot.some(s=>s[1]>=s[2]))return er(T('Ders bitişi başlangıçtan sonra olmalı.'));
+  if(drSlot.some((s,i)=>drSlot.some((k,j)=>j>i&&s[0]===k[0]&&s[1]<k[2]&&k[1]<s[2]&&(!s[5]||!k[5]||s[5]===k[5]))))return er(T('Aynı gün içindeki iki ders saati çakışıyor.'));
   const slot=drSlot.map(s=>[...s.slice(0,4),drSayi(s[4]||''),s[5]&&(s[5]===1?drBuHf(s[0],drFG):3-drBuHf(s[0],drFG))]);
-  if(slot.some(s=>s[4]!==null&&!(Number.isInteger(s[4])&&s[4]>0&&s[4]<=20)))return er('Ders saati sayısı 1 ile 20 arasında olmalı ya da boş kalmalı.');
-  if(hk!==null&&(!Number.isInteger(hk)||hk>999))return er('Devamsızlık hakkını tam sayı olarak yaz. Örnek: 10');
-  if(kr!==null&&!(kr>0&&kr<=999))return er('Kredi için geçerli bir sayı yaz. Örnek: 6');
+  if(slot.some(s=>s[4]!==null&&!(Number.isInteger(s[4])&&s[4]>0&&s[4]<=20)))return er(T('Ders saati sayısı 1 ile 20 arasında olmalı ya da boş kalmalı.'));
+  if(hk!==null&&(!Number.isInteger(hk)||hk>999))return er(T('Devamsızlık hakkını tam sayı olarak yaz. Örnek: 10'));
+  if(kr!==null&&!(kr>0&&kr<=999))return er(T('Kredi için geçerli bir sayı yaz. Örnek: 6'));
   const d=old?'':drDolu('d');if(d)return er(d);
   const p=$('drFP').value.trim();
   const x=drClean.d({n,c:drRenk,s:slot,hk,kr,og:$('drFO').value,p,ns:p?old&&old.p&&old.ns||(old?drNsOf(drId):drCfg.ns):old&&old.ns}),id=old?drId:tkNewId();
@@ -590,11 +590,11 @@ $('drFDel').addEventListener('click',()=>{
   const eski={d:{[id]:x},y:Object.fromEntries(drOf('y',id)),n:Object.fromEntries(drOf('n',id)),o:Object.fromEntries(drOf('o',id)),i:Object.fromEntries(drOf('i',id))},sil={};
   for(const m of Object.keys(eski))sil[m]=Object.fromEntries(Object.keys(eski[m]).map(k=>[k,null]));
   drId=null;drPut(sil);
-  window.addEventListener('hashchange',()=>undoBar('Silindi: '+x.n,()=>drPut(eski)),{once:true});location.replace('#ders');
+  window.addEventListener('hashchange',()=>undoBar(T`Silindi: ${x.n}`,()=>drPut(eski)),{once:true});location.replace('#ders');
 });
 
 /* ---------- Ayarlar: not sistemi ---------- */
-$('drAS').innerHTML='<option value="">Kendim yazacağım</option>'+DR_NS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
+$('drAS').innerHTML=`<option value="">${T('Kendim yazacağım')}</option>${DR_NS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}`;
 function drHazir(){
   const v=['drAK','drAI'].map(i=>drSayi($(i).value)),h=drHarfYaz(drHarfOku($('drAH').value)),i=DR_NS.findIndex(s=>s[1]===v[0]&&s[2]===v[1]&&(s[4]||'')===h);
   $('drAS').value=i<0?'':String(i);
@@ -605,11 +605,11 @@ for(const id of ['drAK','drAI','drAH'])$(id).addEventListener('input',drHazir);
 $('drSet').addEventListener('submit',e=>{
   e.preventDefault();if(drBitti)return;
   const er=s=>{$('drAE').textContent=s},[k,i,g]=['drAK','drAI','drAG'].map(x=>drSayi($(x).value));
-  if(!drRef||!drLoaded)return er('Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.');
-  if(k===null||i===null||Number.isNaN(k)||Number.isNaN(i)||k===i)return er('En kötü ve en iyi notu yaz.');
-  if(g!==null&&!(g>=Math.min(k,i)&&g<=Math.max(k,i)))return er('Geçme notu bu iki notun arasında olmalı ya da boş kalmalı.');
+  if(!drRef||!drLoaded)return er(T('Ayarlar henüz yüklenmedi. Biraz sonra tekrar dene.'));
+  if(k===null||i===null||Number.isNaN(k)||Number.isNaN(i)||k===i)return er(T('En kötü ve en iyi notu yaz.'));
+  if(g!==null&&!(g>=Math.min(k,i)&&g<=Math.max(k,i)))return er(T('Geçme notu bu iki notun arasında olmalı ya da boş kalmalı.'));
   const h=drHarfOku($('drAH').value);
-  if(!h||h.some(x=>x[1]<Math.min(k,i)||x[1]>Math.max(k,i)))return er('Harfleri "AA=4 BA=3,5" gibi, aralarında boşlukla yaz. Sayılar en kötü ve en iyi notun arasında olmalı.');
+  if(!h||h.some(x=>x[1]<Math.min(k,i)||x[1]>Math.max(k,i)))return er(T('Harfleri "AA=4 BA=3,5" gibi, aralarında boşlukla yaz. Sayılar en kötü ve en iyi notun arasında olmalı.'));
   const ns={k,i};if(g!==null)ns.g=g;if(h.length)ns.h=h;
   /* Not aralığı değişince notu olan dersler eskisinde kalır: 2, 6–1'de iyi, 1–5'te kötüdür; notlar kendiliğinden çevrilemez. Kullanıcı isterse dersi tek tek geçirir (drNsB).
      Ders ve ayar tek yazmada gider: biri yazılıp öbürü kalırsa notlar yanlış okunurdu. */
@@ -623,11 +623,11 @@ $('drSet').addEventListener('submit',e=>{
 $('drBit').addEventListener('submit',e=>{
   e.preventDefault();if(drBitti||!drRef||!drLoaded)return;
   const ad=$('drBT').value.trim().slice(0,40),l=drSirali();
-  if(!ad){$('drBE').textContent='Döneme bir ad ver. Örnek: 2026 Güz';return}
+  if(!ad){$('drBE').textContent=T('Döneme bir ad ver. Örnek: 2026 Güz');return}
   if(!l.length)return;
-  if(Object.values(DR.d).some(x=>x.p===ad)){$('drBE').textContent='Bu adda bir geçmiş dönem var. Başka bir ad yaz.';return}
+  if(Object.values(DR.d).some(x=>x.p===ad)){$('drBE').textContent=T('Bu adda bir geçmiş dönem var. Başka bir ad yaz.');return}
   drBitti=true;drPut({d:Object.fromEntries(l.map(([id,x])=>[id,Object.assign({},x,{p:ad},drNsOf(id)?{ns:drNsOf(id)}:{})]))});
-  window.addEventListener('hashchange',()=>undoBar(`${ad}: ${l.length} ders geçmişe taşındı`,()=>drPut({d:Object.fromEntries(l)})),{once:true});location.replace('#ders');
+  window.addEventListener('hashchange',()=>undoBar(T`${ad}: ${l.length} ders geçmişe taşındı`,()=>drPut({d:Object.fromEntries(l)})),{once:true});location.replace('#ders');
 });
 
 /* "Şimdi" işareti ve ana menü satırı: bir ders başlayınca ya da bitince (sayfa geri açılınca da) yenilenir */
@@ -650,7 +650,7 @@ TASLAK.drodev={hazir:()=>drLoaded,al:()=>({o:drOId,u:drOUid,d:drId,b:drOGeri,k:d
 SUBS.push({screen:'dr',views:DR_VIEWS,
   open(h){
     const ana=h==='ders',g=h==='drodev'?'#'+drOGeri:h==='drform'&&drId&&DR.d[drId]||h==='drayar'&&navFrom==='drders'?'#drders':'#ders';drBitti=false;
-    $('drBack').href=ana?'#ana':g;$('drBack').setAttribute('aria-label',ana?'Ana menü':'Geri');
+    $('drBack').href=ana?'#ana':g;$('drBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
     $('drAdd').hidden=$('drGear').hidden=!ana;
     if(h==='drform')drOpenForm();
     else if(h==='drayar'){$('drAVaz').href=g;drOpenAyar()}
@@ -665,10 +665,10 @@ SUBS.push({screen:'dr',views:DR_VIEWS,
     const su=drSimdi(),l=drGunDers(today()).filter(p=>p.s[2]>su),r=[];
     /* Bir hafta içindeki ilk ödev ya da sınav; unutulmuş eski ödev onu gizlemesin, sadece o varsa yazılır */
     const son=tkAdd(today(),7),o=drYakin().filter(([,y])=>y.g<=son);
-    if(o.length){const y=(o.find(([,z])=>z.g>=today())||o[0])[1];r.push({k:y.k?'Sınav':'Ödev',v:`${y.g<today()?'Gecikti, ':''}${drNeZaman(y.g).split(' · ')[0]}${y.s?' '+y.s:''}: ${y.a} · ${DR.d[y.d].n}${o.length>1?` (+${o.length-1})`:''}`,go:'ders'})}
+    if(o.length){const y=(o.find(([,z])=>z.g>=today())||o[0])[1];r.push({k:y.k?T('Sınav'):T('Ödev'),v:`${y.g<today()?T('Gecikti,')+' ':''}${drNeZaman(y.g).split(' · ')[0]}${y.s?' '+y.s:''}: ${y.a} · ${DR.d[y.d].n}${o.length>1?` (+${o.length-1})`:''}`,go:'ders'})}
     if(!l.length)return r;
     const p=l[0],s=p.s[1]<=su;
-    return [{k:'Ders',v:`${s?'Şimdi':p.s[1]} ${p.x.n}${p.s[3]?' · '+p.s[3]:''}${l.length>1?` (+${l.length-1})`:''}`,go:'ders',on(){drG=today()}},...r];
+    return [{k:T('Ders'),v:`${s?T('Şimdi'):p.s[1]} ${p.x.n}${p.s[3]?' · '+p.s[3]:''}${l.length>1?` (+${l.length-1})`:''}`,go:'ders',on(){drG=today()}},...r];
   },
   start(uid){drStart(uid)},
   stop(){drStop()},

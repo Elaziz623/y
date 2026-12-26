@@ -49,8 +49,8 @@ function ynBolumler(q){const b={};q.forEach(d=>{b[d.id]=Object.assign({},(d.data
 async function ynRead(r){const n=ynTopla(ynBolumler(await r.collection('bolum').get()));return Object.keys(n).length?{notlar:n}:null}
 function ynSt(){
   const el=$('ynSt');
-  el.textContent=!ynRef?'':ynErr?'Notlar okunamadı':!ynOk?(navigator.onLine?'Yükleniyor…':'Çevrimdışı · yükleniyor…'):ynFail?'Kaydedilemedi'
-    :ynKirli?'Yazılıyor…':!navigator.onLine?(ynPend?'Çevrimdışı · sonra gönderilecek':'Çevrimdışı'):ynPend?'Kaydediliyor…':'Kaydedildi';
+  el.textContent=!ynRef?'':ynErr?T('Notlar okunamadı'):!ynOk?(navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…')):ynFail?T('Kaydedilemedi')
+    :ynKirli?T('Yazılıyor…'):!navigator.onLine?(ynPend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):ynPend?T('Kaydediliyor…'):T('Kaydedildi');
 }
 const ynBayt=s=>new Blob([s]).size;
 /* Notun yazılacağı bölüm: bulunduğu yer yetiyorsa orası, yoksa yeri olan ilk bölüm; hiç yer yoksa 0 */
@@ -90,7 +90,7 @@ function ynAyir(){
 /* Kaydedilemeyen notu elde tut */
 function ynSakla(id,x){
   ynTasYaz(id,x);ynAyir();ynRender();
-  if(id===ynId){ynKirli=true;ynE('Kaydedilemedi. Yazdığın burada duruyor; biraz sonra yeniden dene.')}
+  if(id===ynId){ynKirli=true;ynE(T('Kaydedilemedi. Yazdığın burada duruyor; biraz sonra yeniden dene.'))}
 }
 const ynAyni=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>typeof a[x]==='object'?!!b[x]&&ynAyni(a[x],b[x]):a[x]===b[x])};
 function ynStart(uid){
@@ -176,7 +176,7 @@ function ynOzet(x){
 const ynKucuk=s=>s.toLocaleLowerCase('tr-TR').replace(/ı/g,'i');
 function ynKart([id,x]){
   const [b,m]=ynOzet(x),[tam,top]=ynSay(x.m);
-  return `<button type="button" class="ynk" data-yn="${esc(id)}"${x.c?` style="--c:${TK_COL[x.c-1]}"`:''}><b>${esc(b.slice(0,YN_BMAX))}</b>${m?`<span>${esc(m.slice(0,400))}</span>`:''}${ynTas[id]?'<small class="ynh">Kaydedilemedi · dokun, yeniden dene</small>':`<small class="mute">${top?`${tam}/${top} tamam · `:''}${esc(ynZamanYaz(ynSon(x)))}</small>`}</button>`;
+  return `<button type="button" class="ynk" data-yn="${esc(id)}"${x.c?` style="--c:${TK_COL[x.c-1]}"`:''}><b>${esc(b.slice(0,YN_BMAX))}</b>${m?`<span>${esc(m.slice(0,400))}</span>`:''}${ynTas[id]?`<small class="ynh">${T('Kaydedilemedi · dokun, yeniden dene')}</small>`:`<small class="mute">${top?`${T`${tam}/${top} tamam`} · `:''}${esc(ynZamanYaz(ynSon(x)))}</small>`}</button>`;
 }
 function ynRender(){
   if(typeof homeToday==='function')homeToday();
@@ -185,7 +185,7 @@ function ynRender(){
   const l=q?hep.filter(([,x])=>ynKucuk((x.b||'')+'\n'+x.m).includes(q)):hep;
   $('ynBos').hidden=!ynOk||!!hep.length;$('ynDolu').hidden=!hep.length;$('ynCevM').hidden=!ynCev||navigator.onLine;
   const s=l.filter(([,x])=>x.p),d=l.filter(([,x])=>!x.p);
-  $('ynL').innerHTML=(s.length?`<h3 class="sh">Sabitlenenler</h3>${s.map(ynKart).join('')}${d.length?'<h3 class="sh">Diğerleri</h3>':''}`:'')+d.map(ynKart).join('')||'<p class="mute ynyok">Bu aramaya uyan not yok.</p>';
+  $('ynL').innerHTML=(s.length?`<h3 class="sh">${T('Sabitlenenler')}</h3>${s.map(ynKart).join('')}${d.length?`<h3 class="sh">${T('Diğerleri')}</h3>`:''}`:'')+d.map(ynKart).join('')||`<p class="mute ynyok">${T('Bu aramaya uyan not yok.')}</p>`;
 }
 $('ynQ').addEventListener('input',()=>{ynAra=$('ynQ').value;ynRender()});
 $('ynL').addEventListener('click',e=>{const b=e.target.closest('[data-yn]');if(b){ynId=b.dataset.yn;location.hash='notyaz'}});
@@ -196,14 +196,14 @@ for(const id of ['ynAdd','ynIlk'])$(id).addEventListener('click',()=>{ynId=null;
 let ynOku=false;
 function ynArac(){
   $('ynM').hidden=ynOku;$('ynO').hidden=!ynOku;$('ynLi').hidden=ynOku;
-  $('ynMod').hidden=!ynOku&&!ynZengin($('ynM').value);$('ynMod').textContent=ynOku?'Düzenle':'Bitti';
+  $('ynMod').hidden=!ynOku&&!ynZengin($('ynM').value);$('ynMod').textContent=ynOku?T('Düzenle'):T('Bitti');
 }
 function ynGoster(oku){
   ynOku=oku;ynArac();
   if(!oku){$('ynO').textContent='';ynBoy();return}
   $('ynO').innerHTML=$('ynM').value.split('\n').map((s,i)=>{
     const e=YN_MAD.exec(s),m=ynParca(e?e[3]:s).map(([y,h])=>h?`<a href="${esc(h)}"${h.startsWith('tel:')?'':' target="_blank" rel="noopener noreferrer"'}>${esc(y)}</a>`:esc(y)).join('');
-    return `<div class="${e?'ynmd':'ynsa'}" data-yns="${i}">${e?`<button type="button" role="checkbox" aria-checked="${ynTamam(e[2])}" aria-label="${esc(e[3].trim()||'Boş madde')}"></button><span>${m}</span>`:m}</div>`;
+    return `<div class="${e?'ynmd':'ynsa'}" data-yns="${i}">${e?`<button type="button" role="checkbox" aria-checked="${ynTamam(e[2])}" aria-label="${esc(e[3].trim()||T('Boş madde'))}"></button><span>${m}</span>`:m}</div>`;
   }).join('');
 }
 /* Yazı kutusuna geç; imleç dokunulan satırın sonunda */
@@ -221,7 +221,7 @@ function ynIsaretle(satir){
 }
 /* Kutudaki [bas, son) aralığını değiştir; not sınırını aşacaksa dokunma */
 function ynKoy(yeni,bas,son){
-  const t=$('ynM');if(t.value.length-(son-bas)+yeni.length>YN_MMAX){ynE('Not en fazla '+YN_MMAX+' karakter olabilir.');return false}
+  const t=$('ynM');if(t.value.length-(son-bas)+yeni.length>YN_MMAX){ynE(T`Not en fazla ${YN_MMAX} karakter olabilir.`);return false}
   t.setRangeText(yeni,bas,son,'end');return true;
 }
 /* Seçili satırları madde yap; hepsi zaten maddeyse düz yazıya çevir */
@@ -247,9 +247,9 @@ function ynDoldur(ac){
 }
 function ynFormUI(){
   const x=YN[ynId];
-  $('ynFT').textContent=x?'Son değişiklik: '+ynZamanYaz(ynSon(x)):'Yazdıkça kaydedilir.';
+  $('ynFT').textContent=x?T`Son değişiklik: ${ynZamanYaz(ynSon(x))}`:T('Yazdıkça kaydedilir.');
   $('ynPin').setAttribute('aria-pressed',ynSabit?'true':'false');
-  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" style="background:${i?TK_COL[i-1]:'var(--card)'}" aria-label="${i?TK_COLN[i-1]:'Renksiz'}" aria-pressed="${i===ynRenk}"></button>`).join('');
+  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" style="background:${i?TK_COL[i-1]:'var(--card)'}" aria-label="${i?TK_COLN[i-1]:T('Renksiz')}" aria-pressed="${i===ynRenk}"></button>`).join('');
 }
 /* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
 function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
@@ -284,11 +284,11 @@ function ynUzak(){
   if(!ynId)return;
   const x=YN[ynId],v=x?JSON.stringify(x):'';if(v===ynHam)return;
   if(ynKirli){
-    if(x&&ynHam&&ynSon(x)>ynSon(JSON.parse(ynHam))){ynId=tkNewId();ynOturum(ynId);ynHam='';ynE('Bu not başka bir cihazda da değişti. Yazdığın ayrı bir not olarak kaydedilecek.')}
+    if(x&&ynHam&&ynSon(x)>ynSon(JSON.parse(ynHam))){ynId=tkNewId();ynOturum(ynId);ynHam='';ynE(T('Bu not başka bir cihazda da değişti. Yazdığın ayrı bir not olarak kaydedilecek.'))}
     return;
   }
   /* Yazma reddedilince önce eski hal geri gelir: ekrandaki yazı silinmesin (ardından ynSakla çalışır) */
-  if(!x){ynHam='';ynE('Bu not başka bir cihazda silinmiş. Yazmaya devam edersen yeniden kaydedilir.')}
+  if(!x){ynHam='';ynE(T('Bu not başka bir cihazda silinmiş. Yazmaya devam edersen yeniden kaydedilir.'))}
   else if(ynHam&&ynSon(x)<ynSon(JSON.parse(ynHam)))return;
   else ynDoldur();
 }
@@ -314,15 +314,15 @@ function ynKaydet(){
   if(!y){ynKirli=false;ynSt();return true}
   if(!ynTas[ynId]&&x&&x.m===y.m&&x.b===y.b&&x.c===y.c&&x.p===y.p){ynKirli=false;ynSt();return true}
   ynKirli=false;
-  if(!ynPut(ynId,y)){ynKirli=true;ynTasYaz(ynId,y);ynE('Notlar için ayrılan yer doldu. Eski notlardan birini silip tekrar dene.');ynSt();return false}
-  ynE('');ynHam=JSON.stringify(y);$('ynFT').textContent='Son değişiklik: '+ynZamanYaz(ynSon(y));
+  if(!ynPut(ynId,y)){ynKirli=true;ynTasYaz(ynId,y);ynE(T('Notlar için ayrılan yer doldu. Eski notlardan birini silip tekrar dene.'));ynSt();return false}
+  ynE('');ynHam=JSON.stringify(y);$('ynFT').textContent=T`Son değişiklik: ${ynZamanYaz(ynSon(y))}`;
   return true;
 }
 /* Not ekranından çıkınca */
 function ynBirak(){
   if(!ynId||!ynRef||!ynHazir()){ynId=null;return}
   const id=ynId,x=ynTas[id]||YN[id],h=ynHam&&JSON.parse(ynHam),ayni=h&&h.m===$('ynM').value&&(h.b||'')===$('ynB').value,bos=ynBosMu($('ynM').value,$('ynB').value);
-  if(bos&&x&&!ayni){ynZaman();ynKirli=false;ynCikar(id);undoBar('Boş kalan not silindi',()=>ynGeri(id,x))}
+  if(bos&&x&&!ayni){ynZaman();ynKirli=false;ynCikar(id);undoBar(T('Boş kalan not silindi'),()=>ynGeri(id,x))}
   else if(!bos)ynKaydet();
   ynKirli=false;ynId=null;ynSt();ynRender();
 }
@@ -348,25 +348,25 @@ $('ynSil').addEventListener('click',()=>{
   if(ynBitti)return;ynBitti=true; /* ikinci dokunuş iki ekran geri götürmesin */
   const id=ynId,x=ynHazir()&&id&&(ynFormdan()||ynTas[id]||YN[id]);
   ynZaman();ynKirli=false;ynId=null;
-  if(x){ynCikar(id);window.addEventListener('hashchange',()=>undoBar('Not silindi',()=>ynGeri(id,x)),{once:true})}
+  if(x){ynCikar(id);window.addEventListener('hashchange',()=>undoBar(T('Not silindi'),()=>ynGeri(id,x)),{once:true})}
   navDone('notlar');
 });
 $('ynPay').addEventListener('click',async()=>{
   const b=$('ynB').value.trim(),m=$('ynM').value.trim(),text=[b,m].filter(Boolean).join('\n\n');
-  if(!text){ynE('Paylaşmak için önce bir şey yaz.');return}
+  if(!text){ynE(T('Paylaşmak için önce bir şey yaz.'));return}
   ynE('');
   try{
     if(navigator.share)await navigator.share(b?{title:b,text}:{text});
-    else{await navigator.clipboard.writeText(text);$('ynFT').textContent='Not kopyalandı.'}
-  }catch(x){if(!x||x.name!=='AbortError')ynE('Paylaşılamadı. Metni seçip kopyalayabilirsin.')}
+    else{await navigator.clipboard.writeText(text);$('ynFT').textContent=T('Not kopyalandı.')}
+  }catch(x){if(!x||x.name!=='AbortError')ynE(T('Paylaşılamadı. Metni seçip kopyalayabilirsin.'))}
 });
 
 /* ---------- Kayıt ---------- */
 SUBS.push({screen:'yn',views:YN_VIEWS,
   open(h){
     const ana=h==='notlar';ynBitti=false;
-    $('ynBack').href=ana?'#ana':'#notlar';$('ynBack').setAttribute('aria-label',ana?'Ana menü':'Notlara dön');
-    $('ynH').textContent=ana?'Y Notlar':'Not';
+    $('ynBack').href=ana?'#ana':'#notlar';$('ynBack').setAttribute('aria-label',ana?T('Ana menü'):T('Notlara dön'));
+    $('ynH').textContent=ana?T('Y Notlar'):T('Not');
     $('ynAdd').hidden=!ana;for(const id of ['ynPin','ynPay','ynSil'])$(id).hidden=ana;
     if(ana)ynRender();else ynAc();
   },

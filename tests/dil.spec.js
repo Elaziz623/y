@@ -23,6 +23,20 @@ test('sözlüklerde koddaki ve sayfadaki her metin var; {0} ve etiketler aynı',
   }
 });
 
+test('Y Kelime: konu ve dil adları çevrili; anlam uygulamanın dilinde', async ({ page }) => {
+  await dilAc(page, 'de');
+  await page.goto('/');
+  const ad = await page.evaluate(() => [...KW_DIL.map(x => x[1]), ...KW_KONU.map(x => x[1])]);
+  for (const d of DILLER) expect(ad.filter(k => !Object.prototype.hasOwnProperty.call(sozluk(d), k)), d).toEqual([]);
+  expect(await page.evaluate(() => [kwHaz('en')[0], kwHaz('de')[0]].map(x => [x.w, x.m]))).toEqual([['hello', 'hallo'], ['hallo', 'merhaba']]);
+});
+
+test('Boşnakça tarih: ay ve gün adları yazılır', async ({ page }) => {
+  await dilAc(page, 'bs');
+  await page.goto('/');
+  expect(await page.evaluate(() => new Date(2026, 11, 23).toLocaleDateString(YEREL, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))).toBe('srijeda, 23. decembar 2026.');
+});
+
 test.describe('seçim yapılmamışken', () => {
   test.use({ locale: 'fr-FR' });
   test('açık olmayan dil kendiliğinden gelmez', async ({ page }) => {

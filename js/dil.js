@@ -13,8 +13,8 @@ const DIL=(()=>{
   const d=String(navigator.language||'').slice(0,2).toLowerCase(),x={tr:'tr',de:'de',bs:'bs',hr:'bs',sr:'bs',sh:'bs'}[d]||'en';
   return DIL_ACIK.includes(x)?x:'tr';
 })();
-/* Tarih ve sayı biçimi. Telefonda Boşnakça biçim yoksa Latin harfli Sırpça (ay adları aynı) */
-const YEREL={tr:'tr-TR',en:'en-GB',de:'de-DE',bs:['bs-BA','sr-Latn-BA']}[DIL];
+/* Tarih ve sayı biçimi. Boşnakça: Chrome'da bs-BA'nın ay ve gün adları yok ("2026 M12" yazar); sr-Latn-BA aynı adları verir */
+const YEREL={tr:'tr-TR',en:'en-GB',de:'de-DE',bs:'sr-Latn-BA'}[DIL];
 document.documentElement.lang=DIL;
 let SOZ={};
 function dilYukle(o){SOZ=o}

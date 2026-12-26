@@ -59,7 +59,7 @@ function anParseLists(s){
   const out=[];
   if(Array.isArray(a))for(const L of a){
     if(!L||typeof L!=='object'||typeof L.id!=='string'||!/^[a-z0-9]{1,20}$/.test(L.id)||typeof L.n!=='string'||!L.n.trim()||out.some(o=>o.id===L.id))continue;
-    out.push({id:L.id,n:L.n.slice(0,40),c:Number.isInteger(L.c)&&L.c>=0&&L.c<TK_COL.length?L.c:0});
+    out.push({id:L.id,n:L.id===AN_DEF&&L.n==='Anımsatıcılar'?T('Anımsatıcılar'):L.n.slice(0,40),c:Number.isInteger(L.c)&&L.c>=0&&L.c<TK_COL.length?L.c:0});
     if(out.length>=AN_LMAX)break;
   }
   if(!out.some(L=>L.id===AN_DEF))out.unshift(anDefList());
