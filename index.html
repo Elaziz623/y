@@ -119,10 +119,10 @@
    <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
    <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
    </div></details>
-   <details class="acl" id="repCard"><summary><b>Sorun bildir</b><span class="mute">Hata ya da önerini yaz</span></summary><div class="aclb">
+   <details class="acl" id="repCard"><summary><b>Bize yaz</b><span class="mute">Sorun, soru ya da önerin</span></summary><div class="aclb">
    <form id="repForm">
-    <label class="fld">Ne oldu? Ne bekliyordun?<textarea id="repText" rows="4" maxlength="1000" placeholder="Örn. Kilo sekmesinde Kaydet'e basınca hiçbir şey olmadı."></textarea></label>
-    <p class="mute" style="font-size:13px;margin:0 0 10px">Bildirimine sürüm numarası, telefon modeli ve son açtığın ekran otomatik eklenir. Sana dönüş yapılabilmesi için e-posta adresin de eklenir. Bildirimleri uygulamanın geliştiricisi okur.</p>
+    <label class="fld">Mesajın<textarea id="repText" rows="4" maxlength="1000" placeholder="Örn. Y Bütçe'de Kaydet'e basınca hiçbir şey olmadı."></textarea></label>
+    <p class="mute" style="font-size:13px;margin:0 0 10px"><span id="repHes">Cevabımız e-posta adresine gelir. </span><span id="repMis" hidden>Misafir olarak yazıyorsun; cevap istersen mesajına e-posta adresini ekle. </span>Sorunu bulabilmemiz için uygulama sürümü, telefon türü ve son açtığın ekran da gönderilir.</p>
     <button class="btn" id="repGo" type="submit">Gönder</button>
    </form>
    <p id="repMsg" class="mute" style="font-size:14px;margin:10px 0 0" role="status"></p>
@@ -138,7 +138,7 @@
    <p id="expMsg" class="mute" style="font-size:14px;margin:10px 0 0"></p>
    </div></details>
    <details class="acl" id="kulCard"><summary><b>Kullanımım</b><span class="mute">En çok açtığın ekranlar, sadece bu telefonda</span></summary><div class="aclb">
-   <p style="margin:0 0 4px;font-size:15px">Hangi ekranı ve düğmeyi ne kadar kullandığın sadece bu telefonda sayılır, hiçbir yere gönderilmez. İstersen kopyalayıp geliştiriciye gönderebilirsin.</p>
+   <p style="margin:0 0 4px;font-size:15px">Hangi ekranı ve düğmeyi ne kadar kullandığın sadece bu telefonda sayılır, hiçbir yere gönderilmez. İstersen kopyalayıp "Bize yaz"dan gönderebilirsin.</p>
    <p class="mute" id="kulSince" style="font-size:13px;margin:0 0 8px"></p>
    <div class="mute" style="font-size:14px">En çok açılan ekranlar</div>
    <ol class="kul" id="kulEkran"></ol>
@@ -158,7 +158,8 @@
    <p id="delMsg" style="font-size:14px;margin:10px 0 0;color:var(--bad)"></p>
    </div></details>
   </div>
-  <p class="mute" id="appVer" style="font-size:13px;margin:14px 0"></p>
+  <p style="font-size:14px;margin:14px 0 0"><a href="gizlilik.html">Gizlilik: verilerin nerede, kim görür?</a></p>
+  <p class="mute" id="appVer" style="font-size:13px;margin:10px 0 14px"></p>
   <button class="ghost" id="yeniVer" type="button" hidden>Yeni sürüm hazır: yenile</button>
  </div>
 </section>

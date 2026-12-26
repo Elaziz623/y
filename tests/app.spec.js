@@ -233,7 +233,7 @@ test.describe('Verilerim ve sorun bildirme', () => {
     await expect(page.locator('#repMsg')).toContainText('birkaç kelime');
     await page.fill('#repText', 'Kaydet butonu çalışmadı');
     await page.click('#repGo');
-    await expect(page.locator('#repMsg')).toHaveText('Teşekkürler, bildirimin gönderildi.');
+    await expect(page.locator('#repMsg')).toHaveText('Teşekkürler, mesajın gönderildi.');
     await expect(page.locator('#repText')).toHaveValue('');
     const ents = await page.evaluate(() => Object.entries(window.__fb.docs).filter(([k]) => k.startsWith('reports/')));
     expect(ents).toHaveLength(1);

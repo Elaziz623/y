@@ -39,14 +39,14 @@ function btTahmin(){
   return BT_TZ[z]||(/^Europe\//.test(z)?'EUR':BT_UL[String(navigator.language||'').split('-')[1]]||'EUR');
 }
 /* btYeniK: yeni kullanıcı mı; ayar ve aylar sunucudan ilk gelince bir kez belli olur (null: henüz bilinmiyor). Sonradan her kaydını silen eski
-   kullanıcı yeni sayılmaz. btErken: bilinmeden önce (ör. internetsiz) eklenen kayıtlar. */
-let btYeniK=null,btMainSrv=false,btErken=new Set(),btSP0='';
+   kullanıcı yeni sayılmaz. btErken: bilinmeden önce (ör. internetsiz) eklenen kayıtlar; btErkenC: o sırada ayar yokken ilk ayar yazıldı. */
+let btErkenC=false,btYeniK=null,btMainSrv=false,btErken=new Set(),btSP0='';
 const btSadeceErken=()=>Object.values(BT).every(m=>Object.keys(m).every(i=>btErken.has(i)));
 const btPbK=()=>btCfg.pb||((btYeniK===null?btSadeceErken():btYeniK)?btTahmin():'BAM');
 function btKarar(){
   if(btYeniK!==null||!btMainSrv||!btSrv)return;
-  btYeniK=!btCfgRaw&&btSadeceErken();
-  if(btYeniK&&btErken.size)btCfgYaz(Object.assign({pb:btTahmin()},btCfg));else btRender();
+  btYeniK=(!btCfgRaw||btErkenC)&&btSadeceErken();
+  if(btYeniK&&!btCfg.pb&&(btErken.size||btErkenC))btCfgYaz(Object.assign({pb:btTahmin()},btCfg));else btRender();
   if(location.hash==='#btayar'&&$('btSP').value===btSP0)$('btSP').value=btSP0=btPbK();
 }
 const btPb=()=>BT_PB[btPbK()];
@@ -147,7 +147,7 @@ function btPut(id,x,cfg){
   if(x){const ay=btAyOf(x.d),s=JSON.stringify(x);(BT[ay]=BT[ay]||{})[id]=x;(btRaw[ay]=btRaw[ay]||{})[id]=s;w[ay]=s}
   const b=db.batch();
   for(const [ay,v] of Object.entries(w))b.set(btRef.collection('ay').doc(ay),{t:Date.now(),h:{[id]:v}},{merge:true});
-  if(cfg){btCfgKoy(cfg);btCfgRaw=JSON.stringify(cfg);b.set(btRef,{v:1,t:Date.now(),cfg:btCfgRaw},{merge:true})}
+  if(cfg){if(btYeniK===null&&!btCfgRaw)btErkenC=true;btCfgKoy(cfg);btCfgRaw=JSON.stringify(cfg);b.set(btRef,{v:1,t:Date.now(),cfg:btCfgRaw},{merge:true})}
   btRender();return btSonuc(b.commit());
 }
 const btNewId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -187,7 +187,7 @@ function btAyniRaw(raw){
 }
 function btStop(){
   for(const f of btUnsub)f();
-  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btMainSrv=btFail=btErr=false;btYeniK=null;btErken=new Set();btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
+  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btMainSrv=btFail=btErr=btErkenC=false;btYeniK=null;btErken=new Set();btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
   $('btA').value='';$('btN').value='';btSt();btRender();
 }
 window.addEventListener('online',btSt);window.addEventListener('offline',btSt);
@@ -463,6 +463,7 @@ $('btFDel').addEventListener('click',()=>{
 /* ---------- Ayarlar ---------- */
 function btCfgYaz(c){
   if(!btRef)return;
+  if(btYeniK===null&&!btCfgRaw)btErkenC=true;
   btCfgKoy(c);btCfgRaw=JSON.stringify(c);btSonuc(btRef.set({v:1,t:Date.now(),cfg:btCfgRaw},{merge:true}));btRender();
 }
 $('btSP').innerHTML=Object.entries({BAM:'Konvertibl mark (KM)',EUR:'Euro (€)',TRY:'Türk lirası (₺)',USD:'ABD doları ($)',GBP:'Sterlin (£)',CHF:'İsviçre frangı (CHF)',RSD:'Sırp dinarı (RSD)'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');

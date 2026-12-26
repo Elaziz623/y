@@ -30,7 +30,7 @@ test.describe('misafir girişi konsolda kapalıysa', () => {
 test.describe('misafir oturumu', () => {
   test.use({ state: { user: GUEST } });
 
-  test('veri kaydedilir; hesap ekranında uyarı var, şifre ve bildirim alanları yok', async ({ page }) => {
+  test('veri kaydedilir; hesap ekranında uyarı var, şifre alanı yok; mesaj bırakabilir', async ({ page }) => {
     await page.goto('/#kilo');
     await page.fill('#wIn', '81.5');
     await page.click('#wForm button[type=submit]');
@@ -39,7 +39,14 @@ test.describe('misafir oturumu', () => {
     await expect(page.locator('#gCard')).toBeVisible();
     await expect(page.locator('#accMail')).toHaveText('Misafir');
     await expect(page.locator('#accReset')).toBeHidden();
-    await expect(page.locator('#repCard')).toBeHidden();
+    await page.click('#repCard summary');
+    await expect(page.locator('#repMis')).toBeVisible();
+    await expect(page.locator('#repHes')).toBeHidden();
+    await page.fill('#repText', 'Merhaba, bir önerim var');
+    await page.click('#repGo');
+    await expect(page.locator('#repMsg')).toHaveText('Teşekkürler, mesajın gönderildi.');
+    const rep = await page.evaluate(() => Object.entries(window.__fb.docs).find(([k]) => k.startsWith('reports/'))[1]);
+    expect(rep).toMatchObject({ email: '', text: 'Merhaba, bir önerim var' });
   });
 
   test('hesap oluşturunca aynı kullanıcı kalır, doğrulama ekranı açılır', async ({ page }) => {

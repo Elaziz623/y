@@ -8,12 +8,12 @@ const YAZI = ['', 'a', '0', '-5', '12,5', '99999999999', '<img src=x onerror=ale
 const TARIH = ['', '2026-12-25', '2020-02-29', '2035-01-31', '2026-12-31', '2027-01-01'];
 // Tohumlu rastgele sayı (mulberry32)
 const uret = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-// Dokunulabilecek öğeler. Dışarıda kalanlar: çıkış ve hesap silme, dış adresler, dosya seçme, sunucuya giden aramalar
+// Dokunulabilecek öğeler. Dışarıda kalanlar: çıkış ve hesap silme, dış adresler, gizlilik sayfası (uygulama ekranı değil), dosya seçme, sunucuya giden aramalar
 const secenek = q => {
   const l = [...document.querySelectorAll('button,a[href],input,select,textarea,summary,label')].filter(e => {
     const r = e.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.disabled && !/^(accOut|vOut|delGo|tkMapGo|tkPick)$/.test(e.id) &&
-      !(e.href && !e.href.startsWith(location.origin)) && e.type !== 'file' && !e.querySelector('input[type=file]') && !e.hasAttribute('data-add');
+      !(e.href && (!e.href.startsWith(location.origin) || e.href.includes('gizlilik.html'))) && e.type !== 'file' && !e.querySelector('input[type=file]') && !e.hasAttribute('data-add');
   });
   return l[Math.floor(q * l.length)] || null;
 };

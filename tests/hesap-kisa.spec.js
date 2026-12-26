@@ -10,7 +10,7 @@ test('çıkış ve görünüm açıkta, diğer bölümler kapalı başlar; dokun
   await expect(page.locator('#accOut')).toBeInViewport();
   await expect(page.locator('#temaSeg')).toBeInViewport();
   const bolum = page.locator('#s-hesap details.acl');
-  await expect(bolum.locator('summary b')).toHaveText(['Uygulamayı yükle', 'Sorun bildir', 'Paylaş', 'Verilerim', 'Kullanımım', 'Hesabı sil']);
+  await expect(bolum.locator('summary b')).toHaveText(['Uygulamayı yükle', 'Bize yaz', 'Paylaş', 'Verilerim', 'Kullanımım', 'Hesabı sil']);
   await expect(page.locator('#s-hesap details.acl[open]')).toHaveCount(0);
   await expect(page.locator('#delOpen')).toBeHidden();
   for (const [kart, ic] of [['#instCard', '.instAlt'], ['#repCard', '#repGo'], ['#shareCard', '#shareBtn'], ['#dataCard', '#expBtn'], ['#kulCard', '#kulKopya'], ['#delCard', '#delOpen']]) {

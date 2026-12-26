@@ -339,14 +339,15 @@ $('aForm').addEventListener('submit',async e=>{
    Firebase anonim girişi: veri yine buluta, misafirin kendi uid'i altına yazılır. Misafir sonra e-posta + şifre
    ekleyerek hesaba dönüşür (linkWithCredential: uid aynı kalır, veri kaybolmaz). Misafir oturumu kapanırsa
    (çıkış, uygulama/tarayıcı verisini silme, başka cihaz) o veriye bir daha ulaşılamaz.
-   Yapay zeka ve Sorun bildir sadece hesaplılara açık (ücretsiz kota ve kötüye kullanım için). */
+   Yapay zeka sadece hesaplılara açık (ücretsiz kota için). */
 const isGuest=()=>!!(user&&user.isAnonymous);
 function accUI(){
   const g=isGuest(),mail=g?'Misafir':(user&&user.email)||'';
   $('hMail').textContent=mail;$('accMail').textContent=mail;
-  $('gCard').hidden=!g;$('accReset').hidden=g;$('repCard').hidden=g;$('delPassW').hidden=$('dataHes').hidden=g;
+  $('gCard').hidden=!g;$('accReset').hidden=g;$('repMis').hidden=!g;$('repHes').hidden=g;$('delPassW').hidden=$('dataHes').hidden=g;
   $('accMailL').textContent=g?'Oturum':'E-posta';
   $('accOut').textContent=g?'Misafir oturumunu kapat':'Çıkış yap';
+  repKoy();
 }
 $('aGuest').addEventListener('click',async()=>{
   $('aGErr').textContent='';
@@ -463,7 +464,7 @@ function kulRender(){
 }
 $('kulKopya').addEventListener('click',async()=>{
   const m=$('kulMsg');
-  try{await navigator.clipboard.writeText(kulMetin());m.textContent='Kopyalandı. İstersen Claude\'a yapıştırıp gönderebilirsin.'}
+  try{await navigator.clipboard.writeText(kulMetin());m.textContent='Kopyalandı.'}
   catch(x){m.textContent='Kopyalanamadı.'}
 });
 let kulSilSor=false;
@@ -550,23 +551,37 @@ $('expBtn').addEventListener('click',async()=>{
   $('expBtn').disabled=false;
 });
 
-/* ---------- Sorun bildir ---------- */
+/* ---------- Bize yaz (reports/) ----------
+   Yazılan mesaj gönderilene kadar oturumda durur: Gizlilik sayfasına bakıp dönünce ya da telefon Y'yi arkada kapatınca kaybolmaz.
+   Başkası giriş yaparsa silinir. */
+const REP_KEY='y-mesaj';
+function repSakla(){
+  const t=$('repText').value;
+  try{if(t&&user)sessionStorage.setItem(REP_KEY,JSON.stringify({u:user.uid,t}));else sessionStorage.removeItem(REP_KEY)}catch(e){/* kapalı */}
+}
+function repKoy(){
+  if(!user)return;
+  let r=null;try{r=JSON.parse(sessionStorage.getItem(REP_KEY))}catch(e){/* kapalı ya da bozuk */}
+  const t=r&&r.u===user.uid&&typeof r.t==='string'?r.t:'';
+  $('repText').value=t;if(t)$('repCard').open=true;else repSakla();
+}
+$('repText').addEventListener('input',repSakla);
 $('repForm').addEventListener('submit',async e=>{
   e.preventDefault();$('repMsg').textContent='';
-  if(!user||!db||isGuest())return;
+  if(!user||!db)return;
   const text=$('repText').value.trim();
-  if(text.length<5){$('repMsg').textContent='Ne olduğunu birkaç kelimeyle yaz.';return}
+  if(text.length<5){$('repMsg').textContent='Mesajını birkaç kelimeyle yaz.';return}
   let last=0;try{last=+localStorage.getItem('y-rep-last')||0}catch(x){}
-  if(Math.floor(Date.now()/600000)===Math.floor(last/600000)){$('repMsg').textContent='Az önce bir bildirim gönderdin. 10 dakika sonra tekrar dene.';return}
+  if(Math.floor(Date.now()/600000)===Math.floor(last/600000)){$('repMsg').textContent='Az önce bir mesaj gönderdin. 10 dakika sonra tekrar dene.';return}
   $('repGo').disabled=true;$('repMsg').textContent='Gönderiliyor…';
-  const rep={uid:user.uid,email:user.email,text:text.slice(0,1000),version:APP_VERSION,view:String(lastView).slice(0,30),ua:navigator.userAgent.slice(0,300),screen:innerWidth+'x'+innerHeight,created:Date.now()};
+  const rep={uid:user.uid,email:user.email||'',text:text.slice(0,1000),version:APP_VERSION,view:String(lastView).slice(0,30),ua:navigator.userAgent.slice(0,300),screen:innerWidth+'x'+innerHeight,created:Date.now()};
   try{
     /* Belge adı uid_10dakika: kurallar kullanıcı başına 10 dakikada en fazla 1 bildirime izin verir */
     const sent=db.collection('reports').doc(user.uid+'_'+Math.floor(rep.created/600000)).set(rep);
     const r=await Promise.race([sent.then(()=>'ok'),new Promise(res=>setTimeout(()=>res('bekliyor'),8000))]);
     try{localStorage.setItem('y-rep-last',String(Date.now()))}catch(x){}
-    $('repText').value='';
-    $('repMsg').textContent=r==='ok'?'Teşekkürler, bildirimin gönderildi.':'Bildirimin kaydedildi, internet bağlantısı gelince gönderilecek.';
+    $('repText').value='';repSakla();
+    $('repMsg').textContent=r==='ok'?'Teşekkürler, mesajın gönderildi.':'Mesajın kaydedildi, internet bağlantısı gelince gönderilecek.';
   }catch(x){$('repMsg').textContent='Gönderilemedi. Birkaç dakika sonra tekrar dene.'}
   $('repGo').disabled=false;
 });
