@@ -38,8 +38,17 @@ function btTahmin(){
   let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){/* bilinmiyor */}
   return BT_TZ[z]||(/^Europe\//.test(z)?'EUR':BT_UL[String(navigator.language||'').split('-')[1]]||'EUR');
 }
-const btYeni=()=>btMainOk&&btSrv&&!btCfgRaw&&!Object.values(BT).some(m=>Object.keys(m).length);
-const btPbK=()=>btCfg.pb||(btYeni()?btTahmin():'BAM');
+/* btYeniK: yeni kullanıcı mı; ayar ve aylar sunucudan ilk gelince bir kez belli olur (null: henüz bilinmiyor). Sonradan her kaydını silen eski
+   kullanıcı yeni sayılmaz. btErken: bilinmeden önce (ör. internetsiz) eklenen kayıtlar. */
+let btYeniK=null,btMainSrv=false,btErken=new Set(),btSP0='';
+const btSadeceErken=()=>Object.values(BT).every(m=>Object.keys(m).every(i=>btErken.has(i)));
+const btPbK=()=>btCfg.pb||((btYeniK===null?btSadeceErken():btYeniK)?btTahmin():'BAM');
+function btKarar(){
+  if(btYeniK!==null||!btMainSrv||!btSrv)return;
+  btYeniK=!btCfgRaw&&btSadeceErken();
+  if(btYeniK&&btErken.size)btCfgYaz(Object.assign({pb:btTahmin()},btCfg));else btRender();
+  if(location.hash==='#btayar'&&$('btSP').value===btSP0)$('btSP').value=btSP0=btPbK();
+}
 const btPb=()=>BT_PB[btPbK()];
 const btSayi=a=>(a/100).toLocaleString('tr-TR',{minimumFractionDigits:a%100?2:0,maximumFractionDigits:2});
 const btTutar=a=>btSayi(a)+'\u00a0'+btPb();
@@ -131,7 +140,8 @@ function btSonuc(p){btSt();return p.then(()=>{if(btFail){btFail=false;btSt()}ret
 /* Kaydı yaz (x) ya da sil (null). Gün başka aya taşındıysa eski aydan silinip yenisine yazılır, ikisi tek seferde. cfg: ayar da değiştiyse aynı seferde. */
 function btPut(id,x,cfg){
   if(!btRef)return Promise.resolve(false);
-  if(x&&btYeni())cfg=Object.assign({pb:btTahmin()},cfg||btCfg);
+  if(x&&btYeniK===null)btErken.add(id);
+  if(x&&btYeniK&&!btCfg.pb)cfg=Object.assign({pb:btTahmin()},cfg||btCfg);
   const DEL=firebase.firestore.FieldValue.delete(),w={};
   for(const ay of Object.keys(BT))if(BT[ay][id]&&(!x||btAyOf(x.d)!==ay)){delete BT[ay][id];delete btRaw[ay][id];w[ay]=DEL}
   if(x){const ay=btAyOf(x.d),s=JSON.stringify(x);(BT[ay]=BT[ay]||{})[id]=x;(btRaw[ay]=btRaw[ay]||{})[id]=s;w[ay]=s}
@@ -150,20 +160,21 @@ function btStart(uid){
     const c=s.exists&&s.data().cfg||null;btPend.main=s.metadata.hasPendingWrites;
     /* İnternet yokken telefonda kopya da yoksa boş cevap gelir: ayar yok sanıp üstüne yazılmasın */
     if(!s.exists&&s.metadata.fromCache){btSt();return}
-    const ilk=!btMainOk,ayni=!ilk&&c===btCfgRaw;btMainOk=true;
+    const ilk=!btMainOk,ayni=!ilk&&c===btCfgRaw;btMainOk=true;if(!s.metadata.fromCache)btMainSrv=true;
     if(!ayni){btCfgRaw=c;btCfgKoy(btParseCfg(c));btRender()}
     /* Ayar ekranı veri gelmeden açıldıysa boş kalan form şimdi dolar */
     if(ilk&&location.hash==='#btayar')btOpenAyar();
     if(!ayni&&location.hash==='#btform')btFKUI();
+    btKarar();
     btSt();
   },hata));
   btUnsub.push(btRef.collection('ay').onSnapshot({includeMetadataChanges:true},q=>{
     const raw={};q.forEach(d=>{raw[d.id]=Object.assign({},(d.data()||{}).h)});
     btPend.mon=q.metadata.hasPendingWrites;
     /* btSrv: aylar sunucudan geldi (telefondaki boş kopya "hiç kayıt yok" demek değildir) */
-    const ayni=btLoaded&&btAyniRaw(raw)&&(btSrv||q.metadata.fromCache);btLoaded=true;if(!q.metadata.fromCache)btSrv=true;
+    const ayni=btLoaded&&btAyniRaw(raw);btLoaded=true;if(!q.metadata.fromCache)btSrv=true;
     if(!ayni){btRaw=raw;BT=btParse(raw);btRender()}
-    btSt();
+    btKarar();btSt();
   },hata));
   btSt();
 }
@@ -176,7 +187,7 @@ function btAyniRaw(raw){
 }
 function btStop(){
   for(const f of btUnsub)f();
-  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btFail=btErr=false;btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
+  btUnsub=[];btRef=null;BT={};btRaw={};btCfg={};btCfgRaw=null;btPend={main:false,mon:false};btMainOk=btLoaded=btSrv=btMainSrv=btFail=btErr=false;btYeniK=null;btErken=new Set();btM=null;btKat='';btEdit=btTk=null;btHepsi=btKHepsi=btQKTum=false;btQKUst=null;
   $('btA').value='';$('btN').value='';btSt();btRender();
 }
 window.addEventListener('online',btSt);window.addEventListener('offline',btSt);
@@ -495,7 +506,7 @@ $('btSA').addEventListener('click',()=>{$('btSE2').textContent=btKatEkle()});
 $('btSN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('btSA').click()}});
 function btOpenAyar(){
   const l=btLim();
-  $('btSE').textContent='';$('btSP').value=btPbK();$('btSB').value=btB0=btBas();$('btST').value=btYaz(l.t);
+  $('btSE').textContent='';$('btSP').value=btSP0=btPbK();$('btSB').value=btB0=btBas();$('btST').value=btYaz(l.t);
   btKB=btKopya(btCfg.kat);btKD=Object.assign(btKopya(btCfg.kat),{l:Object.fromEntries(Object.entries(l.k||{}).map(([k,a])=>[k,btYaz(a)]))});btKC=btKD.e.length%TK_COL.length;
   $('btSN').value='';$('btSE2').textContent='';$('btSKD').open=false;btSKUI();
 }
@@ -512,6 +523,8 @@ $('btSet').addEventListener('submit',e=>{
   for(const i of $('btSK').querySelectorAll('[data-btl]')){const k=i.dataset.btl,a=oku(i,(btKats(btKD).find(x=>x[0]===k)||[])[1]);if(a)lim.k[k]=a;else delete lim.k[k]}
   if(bad){if(bad!=='Aylık toplam')$('btSKD').open=true;$('btSE').textContent=bad+' için geçerli bir tutar yaz. Örnek: 250';return}
   const son=btKopya(btCfg.kat),c=Object.assign({},btCfg,{pb:$('btSP').value,lim}),ab=+$('btSB').value;
+  /* Yeni kullanıcı mı henüz bilinmiyorken dokunulmamış tahmin ayar olarak yazılmaz */
+  if(!btCfg.pb&&!btYeniK&&c.pb===btSP0)delete c.pb;
   if(ab!==btB0){if(ab>1)c.ab=ab;else delete c.ab}
   for(const x of btKD.e){const y=son.e.find(k=>k.i===x.i),b=btKB.e.find(k=>k.i===x.i);if(!b&&!y)son.e.push(x);else if(y&&b&&b.n!==x.n)y.n=x.n}
   son.g=[...new Set([...son.g.filter(k=>!btKB.g.includes(k)||btKD.g.includes(k)),...btKD.g.filter(k=>!btKB.g.includes(k))])];

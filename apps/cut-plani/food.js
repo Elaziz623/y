@@ -79,7 +79,7 @@ function renderFood(){
   $('fKr').textContent=s.kcal>c.kcalHi?'Hedefin '+nk(s.kcal-c.kcalHi)+' kcal üstündesin.':'Kalan: '+nk(c.kcalHi-s.kcal)+' kcal (hedef '+nk(c.kcalLo)+'–'+nk(c.kcalHi)+')';
   $('fP').textContent=nk(s.p)+(c.hy?'':' / '+nk(c.protLo))+' g';
   /* Hedef yoksa çubuk ve "kalan" yok, yerine hedef hesaplama düğmesi */
-  for(const b of ['fKb','fPb'])$(b).parentElement.hidden=!!c.hy;$('fKr').hidden=$('fPr').hidden=!!c.hy;$('fHy').hidden=!c.hy||!cpHazir();
+  for(const b of ['fKb','fPb'])$(b).parentElement.hidden=!!c.hy;$('fKr').hidden=$('fPr').hidden=!!c.hy;$('fHy').hidden=!cpHedefSor();
   $('fPb').style.width=Math.min(100,s.p/Math.max(1,c.protLo)*100)+'%';
   $('fPr').textContent=s.p>=c.protLo?'Protein hedefine ulaştın.':'Kalan: '+nk(c.protLo-s.p)+' g protein (hedef '+nk(c.protLo)+'–'+nk(c.protHi)+')';
   /* Yağ/karbonhidrat: hedef varsa kalori/protein gibi çubuk (aralık hedefi: altı "kalan", içi "aralıkta", üstü kırmızı).
@@ -599,6 +599,7 @@ function suggestFoods(rem,foods,n){
 }
 function onerRows(){
   const B=$('onerB');if(!B)return;
+  if(C().hy&&!cpHedefSor()){onerList=[];B.innerHTML='<p id="onerNone">'+esc(yukYazi())+'</p>';return}
   if(C().hy){onerList=[];B.innerHTML='<p id="onerNone">Ne kadar yiyebileceğini bilmem için önce kalori ve protein hedefin gerekli.</p><a class="btn flink" href="#hedef">Hedefimi hesapla</a>';return}
   const c=C(),s=sums(dayLog(today())),rem=onerRem(c,s),foods=foodsList(),n=mealsLeft(new Date().getHours());
   const g=v=>nk(Math.max(0,r0(v)));

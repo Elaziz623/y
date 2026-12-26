@@ -185,6 +185,8 @@ const cpYok=()=>cpHazir()&&!S.cfg&&!S.hplan&&!(S.w||[]).length&&!(S.foods||[]).l
 /* Yeni kullanıcı: kayıt yok ve sunucu bunu bu oturumda onayladı (cpSrv). Çevrimdışı boş önbellek yetmez. */
 let cpSrv=false;
 const cpBos=()=>cpSrv&&cpYok();
+/* Hedefi gerçekten yok mu: çevrimdışı boş kopyada bilinmez, hedefi olana "hesapla" denmez ve ayarının üstüne yazılmaz */
+const cpHedefSor=()=>cpHazir()&&(cpSrv||!!cpMain)&&!hedefVar();
 /* Program kullanıcının mı: kaydetti ya da set işaretledi. Değilse örnek plan ana menüde ve takvimde onun planı gibi görünmez. */
 const cpPlanVar=()=>!!(S.cfg&&S.cfg.saved)||cpSetVar();
 let cpMain,cpMon,cpBase={},cpMeta={main:{},mon:{}},cpFail=false;
@@ -249,7 +251,7 @@ function listen(uid){
       ref.set({eski:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{cleaned=false});
     }
     stNow();
-    if(same){if(ilk)homeToday();return}
+    if(same){if(ilk){homeToday();if(!hedefVar())renderAll()}return}
     const ilkCizim=!drawn;drawn=true;renderAll();
     /* Ayarlar veri gelmeden açıldıysa (ekran o sırada dokunuşa kapalı) form şimdi kullanıcının verisiyle dolar */
     if(ilkCizim&&location.hash==='#ayarlar')fillCfg();
@@ -1060,7 +1062,7 @@ function renderWeight(){
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
-  $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';$('stLeftB').hidden=!!c.hy;$('wHy').hidden=!c.hy||!cpHazir();
+  $('stLeft').textContent=d<=0?'Hedefte':nf(d)+' kg';$('stLeftB').hidden=!!c.hy;$('wHy').hidden=!cpHedefSor();
   const eta=c.hy?'':goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
   const bmi=wBmi(a);$('wBmi').textContent=bmi;$('wBmi').hidden=!bmi;
   const pg=wProgress(L,c);$('wProg').hidden=!pg;
@@ -1236,10 +1238,10 @@ function renderLabels(){
   const m=MODE(c),gr=hasRange(c,'gain');
   const L=sortedW(),avg=L.length?avg7(L,L.length-1):null;
   $('stLeftL').textContent='Hedefe ('+nk(m==='bulk'||(m==='koru'&&avg!=null&&avg<c.goalLo)?c.goalLo:c.goalHi)+' kg)';$('bandL').textContent=r(c.goalLo,c.goalHi)+' kg';
-  $('planLead').textContent=c.hy?(cpHazir()?'Kalori, protein ve kilo hedefin henüz yok. Birkaç soruyla hesaplayabilirsin.':'Yükleniyor…'):m==='koru'?'Hedef: kilonu '+r(c.goalLo,c.goalHi)+' kg arasında korumak.'
+  $('planLead').textContent=c.hy?(cpHedefSor()?'Kalori, protein ve kilo hedefin henüz yok. Birkaç soruyla hesaplayabilirsin.':yukYazi()):m==='koru'?'Hedef: kilonu '+r(c.goalLo,c.goalHi)+' kg arasında korumak.'
     :m==='bulk'?'Hedef: '+r(c.goalLo,c.goalHi)+' kg, kas kazanarak'+(gr?' haftada '+r(c.gainLo,c.gainHi)+' kg artış.':' yavaşça kilo almak.')
     :'Hedef: '+r(c.goalLo,c.goalHi)+' kg'+(c.lossHi>0?', haftada '+r(c.lossLo,c.lossHi)+' kg kayıp.':'.');
-  $('planHy').hidden=!c.hy||!cpHazir();$('planRD').hidden=!!c.hy;
+  $('planHy').hidden=!cpHedefSor();$('planRD').hidden=!!c.hy;
   const rows=c.hy?[]:[['Kalori',r(c.kcalLo,c.kcalHi)+' kcal/gün'],['Protein',r(c.protLo,c.protHi)+' g/gün']];
   if(hasRange(c,'fat'))rows.push(['Yağ',r(c.fatLo,c.fatHi)+' g/gün']);
   if(hasRange(c,'carb'))rows.push(['Karbonhidrat',r(c.carbLo,c.carbHi)+' g/gün']);
@@ -1357,7 +1359,7 @@ function fillCfg(){
   $('cErr').textContent='';
 }
 /* Kapalı başlıkların özeti: hedefler (formdaki değerler) ve antrenman günleri */
-const cfgHyBos=()=>C().hy&&['cGLo','cGHi','cKLo','cKHi','cPLo','cPHi','cFLo','cFHi','cCLo','cCHi'].every(i=>!String($(i).value).trim());
+const cfgHyBos=()=>C().hy&&$('cMode').value==='cut'&&+$('cLLo').value===DEF.lossLo&&+$('cLHi').value===DEF.lossHi&&['cGLo','cGHi','cKLo','cKHi','cPLo','cPHi','cFLo','cFHi','cCLo','cCHi'].every(i=>!String($(i).value).trim());
 function cfgSum(){
   const v=id=>String($(id).value).trim().replace('.',','),r=(a,b,u)=>v(a)&&v(b)?(v(a)===v(b)?v(a):v(a)+'–'+v(b))+' '+u:'';
   $('cHdS').textContent=cfgHyBos()?'Henüz belirlenmedi':[$('cMode').selectedOptions[0].textContent,r('cGLo','cGHi','kg'),r('cKLo','cKHi','kcal')].filter(Boolean).join(' · ');

@@ -2,6 +2,7 @@
 const { test, expect } = require('./fixtures');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
+test.use({ state: { user: RECEP } });
 const FIT = 'users/u-recep/apps/cutplan', BT = 'users/u-recep/apps/butce';
 test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date('2026-12-09T10:00:00+01:00') }); });
 test.afterEach(async ({ page }) => { expect(page.errors || [], 'sayfada JavaScript hatası olmamalı').toEqual([]); });
@@ -62,6 +63,10 @@ test.describe('Y Fit hedefi', () => {
     await page.click('#cfgForm button[type=submit]');
     await expect(page.locator('#cErr')).toContainText('için iki sayı yaz');
     await page.fill('#cKLo', '');
+    await page.selectOption('#cMode', 'bulk'); // sadece tür seçmek de hedef yazmaya başlamaktır
+    await page.click('#cfgForm button[type=submit]');
+    await expect(page.locator('#cErr')).toContainText('Hedef kilo için iki sayı yaz');
+    await page.selectOption('#cMode', 'cut');
     await page.click('#cfgForm button[type=submit]');
     await expect(page.locator('#v-bugun')).toBeVisible();
     const c = await page.evaluate(d => JSON.parse(window.__fb.docs[d].cfg), FIT);
@@ -69,6 +74,13 @@ test.describe('Y Fit hedefi', () => {
     expect(c.kcalHi).toBeUndefined();
     expect(c.mode).toBeUndefined();
   });
+});
+
+test('çevrimdışı boş kopyada hedef sorulmaz, ayarın üstüne yazılmaz', async ({ page }) => {
+  await page.goto('/#menu');
+  await expect(page.locator('#fHy')).toBeVisible();
+  await page.evaluate(() => { cpSrv = false; renderAll(); });
+  await expect(page.locator('#fHy')).toBeHidden();
 });
 
 test.describe('kendi hedefi olan kullanıcı', () => {
@@ -91,6 +103,18 @@ test.describe('Y Bütçe para birimi', () => {
       await expect(page.locator('#btPbL')).toHaveText('Tutar (₺)');
     });
   });
+  test.describe('sunucu cevabı gelmeden', () => {
+    test.use({ state: { user: RECEP }, timezoneId: 'Europe/Istanbul' });
+    test('eklenen kayıt yeni kullanıcıyı eski kullanıcı yapmaz', async ({ page }) => {
+      await page.goto('/#butce');
+      await expect(page.locator('#btSt')).toHaveText('Kaydedildi');
+      // Cevap gelmeden önceki durum: yeni kullanıcı mı bilinmiyor
+      await page.evaluate(() => { btYeniK = null; btSrv = btMainSrv = false; btPut('x', { a: 500, k: 'market', d: '2026-12-09', c: 1 }); });
+      await expect(page.locator('#btPbL')).toHaveText('Tutar (₺)');
+      await page.evaluate(() => { btSrv = btMainSrv = true; btKarar(); });
+      await expect.poll(async () => (await btCfg(page) || {}).pb).toBe('TRY');
+    });
+  });
   test.describe('Almanya', () => {
     test.use({ state: { user: RECEP }, timezoneId: 'Europe/Berlin' });
     test('avro ile başlar, ayar ekranında da seçili', async ({ page }) => {
@@ -106,6 +130,14 @@ test.describe('Y Bütçe para birimi', () => {
       await page.goto('/#butce');
       await expect(page.locator('#btPbL')).toHaveText('Tutar (KM)');
       await ekle(page);
+      expect(await btCfg(page)).toBeNull();
+    });
+    test('tek kaydını silip geri alınca da değişmez', async ({ page }) => {
+      await page.goto('/#butce');
+      await page.evaluate(() => btPut('a', null));
+      await expect(page.locator('#btPbL')).toHaveText('Tutar (KM)');
+      await page.evaluate(() => btPut('a', { a: 500, k: 'market', d: '2026-12-01', c: 1 }));
+      await expect(page.locator('#btSt')).toHaveText('Kaydedildi');
       expect(await btCfg(page)).toBeNull();
     });
   });

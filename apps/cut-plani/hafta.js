@@ -89,7 +89,8 @@ function renderHafta(){
     el.innerHTML=`<div class="card"><p style="margin:0 0 10px" id="hpGuest">Haftalık plan yapay zekâ ile hazırlanır; bunun için hesap gerekiyor. Hesap ekranından ücretsiz hesap oluşturabilirsin, verilerin korunur.</p><a class="btn flink" href="#hesap">Hesap oluştur</a></div>`+back;
     return;
   }
-  if(c.hy&&i<0){
+  if(c.hy&&!cpHedefSor()){el.innerHTML='<p class="mute">'+esc(yukYazi())+'</p>'+back;return}
+  if(c.hy&&(i<0||hpForm)){
     el.innerHTML='<div class="card"><p style="margin:0 0 10px" id="hpHy">Plan, kalori ve protein hedefine göre hazırlanır. Önce birkaç soruyla hedefini hesaplayalım.</p><a class="btn flink" href="#hedef">Hedefimi hesapla</a></div>'+back;
     return;
   }

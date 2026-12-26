@@ -122,6 +122,7 @@ function hedefRead(){
 }
 function hedefApply(){
   const v=hedefRead();if(typeof v==='string'){$('hErr').textContent=v;return}
+  if(!hedefVar()&&!cpHedefSor()){$('hErr').textContent=navigator.onLine?'Verilerin yükleniyor. Biraz sonra tekrar dene.':'İnternet yok. Bağlanınca tekrar dene.';return}
   const old=S.cfg?JSON.parse(JSON.stringify(S.cfg)):null,nc=Object.assign({},old||{});
   for(const k of ['fatLo','fatHi','carbLo','carbHi','gainLo','gainHi'])delete nc[k];
   S.cfg=Object.assign(nc,v);save();
