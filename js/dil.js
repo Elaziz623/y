@@ -54,3 +54,5 @@ function dilSec(d){
   location.reload();
 }
 function dilSayfa(){if(DIL!=='tr')dilGez(document.body,T)}
+/* gizlilik.html: <script src="js/dil.js" data-sayfa>. Ana sayfayı js/core.js çevirir */
+if('sayfa' in document.currentScript.dataset)document.addEventListener('DOMContentLoaded',()=>{dilSayfa();document.title=T(document.title)});

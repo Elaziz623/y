@@ -10,8 +10,11 @@ test('sözlüklerde koddaki ve sayfadaki her metin var; {0} ve etiketler aynı',
   // Betikler çalışmadan, sayfanın ilk hâli
   await page.goto('/');
   const sayfa = await page.evaluate(async () => {
-    const d = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html'), l = [];
-    dilGez(document.importNode(d.body, true), k => { l.push(k); return k; });
+    const l = [];
+    for (const f of ['index.html', 'gizlilik.html']) {
+      const d = new DOMParser().parseFromString(await (await fetch(f)).text(), 'text/html');
+      dilGez(document.importNode(d.body, true), k => { l.push(k); return k; });
+    }
     return l;
   });
   expect(sayfa.length).toBeGreaterThan(400);
@@ -21,6 +24,16 @@ test('sözlüklerde koddaki ve sayfadaki her metin var; {0} ve etiketler aynı',
     expect([...hepsi].filter(k => !Object.prototype.hasOwnProperty.call(s, k)), d + ' sözlüğünde eksik').toEqual([]);
     expect(Object.keys(s).filter(k => yerler(k) !== yerler(s[k])), d + ': yer tutucu farklı').toEqual([]);
   }
+});
+
+test('gizlilik sayfası seçilen dilde açılır, sığar', async ({ page }) => {
+  await dilAc(page, 'de');
+  await page.goto('/gizlilik.html');
+  await expect(page.locator('h1')).toHaveText('Datenschutz');
+  await expect(page).toHaveTitle('Y · Datenschutz');
+  await expect(page.locator('body')).not.toContainText(/[ğışİĞŞ]/);
+  await expect(page.locator('li b').first()).toHaveText('Dein Konto:');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test('Y Kelime: konu ve dil adları çevrili; anlam uygulamanın dilinde', async ({ page }) => {
