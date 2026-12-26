@@ -10,6 +10,7 @@
 <!-- İçerik güvenlik politikası: sadece bu site ve Firebase/Google, Open Food Facts, OpenStreetMap (harita, Y Takvim) adreslerinden kod ve bağlantı. Yeni bir dış adres eklersen buraya da ekle. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com; connect-src 'self' https://nominatim.openstreetmap.org https://*.googleapis.com https://world.openfoodfacts.org https://www.google.com/recaptcha/ https://www.gstatic.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://y623-1a1c9.firebaseapp.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/tema.js"></script>
+<script src="js/dil.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -51,8 +52,8 @@
    <h3>Uygulamayı yükle</h3>
    <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
    <button class="btn instGo" type="button">Uygulamayı yükle</button>
-   <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
-   <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
+   <ol class="instIos" hidden><li data-t>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li data-t>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li data-t>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
+   <p class="instAlt mute" data-t hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
    <button class="link instOff" type="button">Şimdi değil</button>
   </div>
  </div>
@@ -68,8 +69,8 @@
    <h3>Uygulamayı yükle</h3>
    <p class="mute" style="margin:6px 0 10px;font-size:15px">Y'yi ana ekranına ekle; uygulama gibi tam ekran açılır.</p>
    <button class="btn instGo" type="button">Uygulamayı yükle</button>
-   <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
-   <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
+   <ol class="instIos" hidden><li data-t>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li data-t>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li data-t>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
+   <p class="instAlt mute" data-t hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
    <button class="link instOff" type="button">Şimdi değil</button>
   </div>
  </div>
@@ -79,7 +80,7 @@
  <div class="wrap" style="padding-top:calc(32px + env(safe-area-inset-top))">
   <svg class="ylogo" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg>
   <h2 class="pt">E-postanı doğrula</h2>
-  <p style="margin:0 0 16px"><b id="vMail"></b> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya dokun, sonra buraya dönüp aşağıdaki butona bas.</p>
+  <p style="margin:0 0 16px" data-t><b id="vMail"></b> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya dokun, sonra buraya dönüp aşağıdaki butona bas.</p>
   <div class="card">
    <button class="btn" id="vDone" type="button" style="width:100%">Doğruladım, devam et</button>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ghost" id="vResend" type="button">Bağlantıyı tekrar gönder</button><button class="ghost" id="vOut" type="button">Çıkış yap</button></div>
@@ -112,12 +113,13 @@
   <div class="card" style="margin-top:14px">
    <div class="aclh"><h3>Görünüm</h3><span class="mute">Sadece bu cihazda</span></div>
    <div class="seg tema" id="temaSeg" role="group" aria-label="Görünüm"><button type="button" data-tema="" aria-pressed="true" class="on">Sistem</button><button type="button" data-tema="light" aria-pressed="false">Açık</button><button type="button" data-tema="dark" aria-pressed="false">Koyu</button></div>
+   <label class="aclh dilL" id="dilCard" hidden><h3>Dil</h3><select id="dilSec"></select></label>
   </div>
   <div class="card aclk">
    <details class="acl inst" id="instCard" hidden><summary><b>Uygulamayı yükle</b><span class="mute">Ana ekranına ekle, tam ekran açılsın</span></summary><div class="aclb">
    <button class="btn instGo" type="button">Uygulamayı yükle</button>
-   <ol class="instIos" hidden><li>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
-   <p class="instAlt mute" hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
+   <ol class="instIos" hidden><li data-t>Safari'de alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li data-t>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li data-t>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>
+   <p class="instAlt mute" data-t hidden>Tarayıcının menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç. Zaten yüklediysen ana ekrandaki Y simgesinden aç.</p>
    </div></details>
    <details class="acl" id="repCard"><summary><b>Bize yaz</b><span class="mute">Sorun, soru ya da önerin</span></summary><div class="aclb">
    <form id="repForm">
@@ -152,7 +154,7 @@
    <button class="ghost" id="delOpen" type="button">Hesabımı silmek istiyorum</button>
    <form id="delForm" hidden>
     <label class="fld" id="delPassW">Onaylamak için şifreni yaz<input id="delPass" type="password" autocomplete="current-password"></label>
-    <label class="fld">Ve kutuya büyük harflerle <b>SİL</b> yaz<input id="delWord" type="text" autocomplete="off" autocapitalize="characters"></label>
+    <label class="fld" data-t>Ve kutuya büyük harflerle <b>SİL</b> yaz<input id="delWord" type="text" autocomplete="off" autocapitalize="characters"></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dbtn" id="delGo" type="submit">Hesabı ve verileri sil</button><button class="ghost" id="delCancel" type="button">Vazgeç</button></div>
    </form>
    <p id="delMsg" style="font-size:14px;margin:10px 0 0;color:var(--bad)"></p>
@@ -196,7 +198,7 @@
   <div id="wProg" class="wprog" hidden><p class="fsm" id="wProgT" style="margin:0"></p><div class="bar wpb" id="wProgB"><i id="wProgI" style="width:0"></i><span id="wProgK"></span></div><p class="fsm" id="wProgM" hidden style="margin:6px 0 0;font-weight:600"></p></div>
   <p class="mute fsm" id="wEta" hidden style="margin:-4px 0 14px"></p>
   <p class="mute fsm" id="wBmi" hidden style="margin:-4px 0 14px"></p>
-  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW">, açık bant <span id="bandL"></span> hedef</span>. Her sabah tuvaletten sonra, aç karnına tartıl; tek güne değil çizgiye bak.</p></div>
+  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW" data-t>, açık bant <span id="bandL"></span> hedef</span>. Her sabah tuvaletten sonra, aç karnına tartıl; tek güne değil çizgiye bak.</p></div>
   <div class="card vu" id="kkCard" hidden>
     <h3>Kalori kontrolü</h3>
     <p class="fsm" id="kkTxt" style="margin:0"></p>
@@ -448,7 +450,7 @@
     <input id="tkU" type="date" class="tkin" aria-label="Tekrarın son günü">
     <label class="tkinl" id="tkKW"><input id="tkK" type="number" inputmode="numeric" min="1" max="999" value="10"> kez</label>
    </div>
-   <p id="tkRemNote" class="mute tknote" hidden>Hatırlatma, Y açıkken bildirim olarak gelir. Y kapalıyken de gelsin istersen kaydedince çıkan <b>Telefon takvimine ekle</b>'ye dokun.</p>
+   <p id="tkRemNote" class="mute tknote" hidden data-t>Hatırlatma, Y açıkken bildirim olarak gelir. Y kapalıyken de gelsin istersen kaydedince çıkan <b>Telefon takvimine ekle</b>'ye dokun.</p>
    <details class="acl andet" id="tkDet"><summary><b>Konum, renk, not</b><span class="mute" id="tkDetS"></span></summary><div class="aclb">
    <label class="fld">Konum<input id="tkYer" type="text" maxlength="120" autocomplete="off" placeholder="Yaz ya da haritadan seç"></label>
    <div class="tkbtns tkyerb"><button class="ghost" id="tkPick" type="button">Haritadan seç</button><button class="ghost" id="tkMap" type="button" hidden>Yol tarifi</button></div>
@@ -530,7 +532,7 @@
    <div class="tk2"><label class="fld">Gün<input id="anD" type="date"></label><label class="fld">Saat<input id="anS" type="time"></label></div>
    <div class="seg ayri anqd" id="anQD" role="group" aria-label="Hızlı gün seç"><button type="button" data-qd="0">Bugün</button><button type="button" data-qd="1">Yarın</button><button type="button" data-qd="hs">Hafta sonu</button><button type="button" data-qd="ph">Haftaya</button></div>
    <button class="lk andx" type="button" id="anDX" hidden>Günü ve saati kaldır</button>
-   <p id="anRemNote" class="mute tknote" hidden>Saat seçmezsen o gün 09:00'da hatırlatır. Bildirim Y açıkken gelir; kapalıyken de gelsin istersen <b>Telefon takvimine ekle</b>'ye dokun.</p>
+   <p id="anRemNote" class="mute tknote" hidden data-t>Saat seçmezsen o gün 09:00'da hatırlatır. Bildirim Y açıkken gelir; kapalıyken de gelsin istersen <b>Telefon takvimine ekle</b>'ye dokun.</p>
    <label class="fld">Tekrar<select id="anR"><option value="">Tekrarlanmaz</option><option value="g">Her gün</option><option value="hi">Hafta içi her gün</option><option value="h">Her hafta</option><option value="a">Her ay</option><option value="y">Her yıl</option></select></label>
    <div id="anRepW" class="tkrep" hidden>
     <label class="tkinl">Her <input id="anI" type="number" inputmode="numeric" min="1" max="99" value="1"> <span id="anIL"></span></label>

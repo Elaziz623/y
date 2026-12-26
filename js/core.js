@@ -19,16 +19,19 @@ const $=id=>document.getElementById(id);
 const trCmp=new Intl.Collator('tr').compare;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* index.html'deki yazılar seçilen dile çevrilir (js/dil.js); ekranlar kurulmadan önce */
+dilSayfa();
+
 /* ---------- Uygulama rafı: yeni uygulamalar buraya eklenir ---------- */
 const APPS=[
- {id:'cut',doc:'cutplan',subs:['ay'],read:r=>cutRead(r),name:'Y Fit',desc:'Antrenman, kilo ve menü',open:'#bugun',color:'#6d28d9',icon:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'},
- {id:'takvim',doc:'takvim',read:r=>tkRead(r),name:'Y Takvim',desc:'Etkinlikler ve Y Fit günlerin',open:'#takvim',color:'#0b7269',icon:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
- {id:'animsatici',doc:'animsatici',read:r=>anRead(r),name:'Y Anımsatıcı',desc:'Yapılacaklar ve hatırlatıcılar',open:'#animsatici',color:'#c2410c',icon:'<circle cx="6" cy="7" r="2" stroke="#fff" stroke-width="2" fill="none"/><path d="M5 17l1.2 1.2L8.5 16M11 7h9M11 17h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
- {id:'butce',doc:'butce',subs:['ay'],read:r=>btRead(r),name:'Y Bütçe',desc:'Harcamalar ve aylık sınır',open:'#butce',color:'#1d4ed8',icon:'<path d="M4 8a2 2 0 0 1 2-2h11v3M4 8v9a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-1z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="16" cy="14" r="1.4" fill="#fff"/>'},
- {id:'ders',doc:'ders',read:r=>drRead(r),name:'Y Ders',desc:'Program, ödev, devamsızlık, not',open:'#ders',color:'#be185d',icon:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c2.6 2.3 7.4 2.3 10 0v-5M21 9v6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
- {id:'aliskanlik',doc:'aliskanlik',subs:['ay'],read:r=>alRead(r),name:'Y Alışkanlık',desc:'Günlük alışkanlık takibi',open:'#aliskanlik',color:'#4d7c0f',icon:'<circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2" fill="none"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
- {id:'notlar',doc:'notlar',subs:['bolum'],read:r=>ynRead(r),name:'Y Notlar',desc:'Hızlı notlar, arama ve renkler',open:'#notlar',color:'#8a5a06',icon:'<path d="M6 4h12v11l-5 5H6zM18 15h-5v5M9 8.5h6M9 12h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
- {id:'kelime',doc:'kelime',subs:['dil'],read:r=>kwRead(r),name:'Y Kelime',desc:'Almanca, İngilizce ve diğer diller',open:'#kelime',color:'#0369a1',icon:'<path d="M4 5h9v7H8l-4 3zM13 10h7v9l-4-3h-6v-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
+ {id:'cut',doc:'cutplan',subs:['ay'],read:r=>cutRead(r),name:T('Y Fit'),desc:T('Antrenman, kilo ve menü'),open:'#bugun',color:'#6d28d9',icon:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'},
+ {id:'takvim',doc:'takvim',read:r=>tkRead(r),name:T('Y Takvim'),desc:T('Etkinlikler ve Y Fit günlerin'),open:'#takvim',color:'#0b7269',icon:'<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ {id:'animsatici',doc:'animsatici',read:r=>anRead(r),name:T('Y Anımsatıcı'),desc:T('Yapılacaklar ve hatırlatıcılar'),open:'#animsatici',color:'#c2410c',icon:'<circle cx="6" cy="7" r="2" stroke="#fff" stroke-width="2" fill="none"/><path d="M5 17l1.2 1.2L8.5 16M11 7h9M11 17h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'butce',doc:'butce',subs:['ay'],read:r=>btRead(r),name:T('Y Bütçe'),desc:T('Harcamalar ve aylık sınır'),open:'#butce',color:'#1d4ed8',icon:'<path d="M4 8a2 2 0 0 1 2-2h11v3M4 8v9a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-1z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="16" cy="14" r="1.4" fill="#fff"/>'},
+ {id:'ders',doc:'ders',read:r=>drRead(r),name:T('Y Ders'),desc:T('Program, ödev, devamsızlık, not'),open:'#ders',color:'#be185d',icon:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c2.6 2.3 7.4 2.3 10 0v-5M21 9v6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'aliskanlik',doc:'aliskanlik',subs:['ay'],read:r=>alRead(r),name:T('Y Alışkanlık'),desc:T('Günlük alışkanlık takibi'),open:'#aliskanlik',color:'#4d7c0f',icon:'<circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2" fill="none"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'notlar',doc:'notlar',subs:['bolum'],read:r=>ynRead(r),name:T('Y Notlar'),desc:T('Hızlı notlar, arama ve renkler'),open:'#notlar',color:'#8a5a06',icon:'<path d="M6 4h12v11l-5 5H6zM18 15h-5v5M9 8.5h6M9 12h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'kelime',doc:'kelime',subs:['dil'],read:r=>kwRead(r),name:T('Y Kelime'),desc:T('Almanca, İngilizce ve diğer diller'),open:'#kelime',color:'#0369a1',icon:'<path d="M4 5h9v7H8l-4 3zM13 10h7v9l-4-3h-6v-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
 ];
 $('apps').innerHTML=APPS.map(a=>`<a class="tile" style="--c:${a.color}" href="${a.open}"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30">${a.icon}</svg></span><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`).join('');
 
@@ -155,7 +158,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
    [{k:'Antrenman', v:'Lower A · 3 / 12 set', go:'bugun', on?:()=>{…dokununca önce çalışır}}]. Sadece okur.
    bos() isteğe bağlı: veri yüklendi ve o uygulamada hiç kayıt yok. Hepsi boşsa kartın yerine "Hoş geldin" görünür. */
 /* Ana menü selamı saate göre */
-const hiText=h=>h>=5&&h<11?'Günaydın':h>=11&&h<18?'İyi günler':h>=18&&h<22?'İyi akşamlar':'İyi geceler';
+const hiText=h=>h>=5&&h<11?T('Günaydın'):h>=11&&h<18?T('İyi günler'):h>=18&&h<22?T('İyi akşamlar'):T('İyi geceler');
 function homeToday(){
   if(!$('home').classList.contains('on'))return;
   $('hHi').textContent=hiText(new Date().getHours());
@@ -291,11 +294,11 @@ instUI();
 $('shareBtn').addEventListener('click',async()=>{
   const m=$('shareMsg');m.textContent='';
   if(navigator.share){
-    try{await navigator.share({title:'Y',text:'Y: antrenman, takvim, bütçe, ders, kelime ve alışkanlıkların tek uygulamada.',url:SITE_URL});return}
+    try{await navigator.share({title:'Y',text:T('Y: antrenman, takvim, bütçe, ders, kelime ve alışkanlıkların tek uygulamada.'),url:SITE_URL});return}
     catch(x){if(x&&x.name==='AbortError')return}
   }
-  try{await navigator.clipboard.writeText(SITE_URL);m.textContent='Bağlantı kopyalandı.'}
-  catch(x){m.textContent='Bağlantı: '+SITE_URL}
+  try{await navigator.clipboard.writeText(SITE_URL);m.textContent=T('Bağlantı kopyalandı.')}
+  catch(x){m.textContent=T`Bağlantı: ${SITE_URL}`}
 });
 
 /* ---------- Firebase ---------- */
@@ -303,29 +306,29 @@ let auth=null,db=null;
 const hasCfg=FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey;
 if(hasCfg&&window.firebase){
   firebase.initializeApp(FIREBASE_CONFIG);
-  auth=firebase.auth();db=firebase.firestore();auth.languageCode='tr';
+  auth=firebase.auth();db=firebase.firestore();auth.languageCode=DIL;
   db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 }
 
 /* ---------- Giriş / kayıt ---------- */
 let mode='in';
-const ERR={'auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/user-not-found':'Bu e-postayla bir hesap yok.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.','auth/weak-password':'Şifre en az 8 karakter olmalı.','auth/password-does-not-meet-requirements':'Şifre en az 8 karakter olmalı.','auth/invalid-email':'Geçerli bir e-posta adresi yaz.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.','auth/network-request-failed':'İnternet bağlantısı yok gibi görünüyor.','auth/missing-password':'Şifreni yaz.','auth/requires-recent-login':'Güvenlik için çıkış yapıp tekrar giriş yap, sonra yeniden dene.','auth/credential-already-in-use':'Bu e-postayla zaten bir hesap var. Başka bir e-posta dene.','auth/operation-not-allowed':'Misafir girişi şu an kapalı. E-postayla hesap oluşturabilirsin.','auth/admin-restricted-operation':'Misafir girişi şu an kapalı. E-postayla hesap oluşturabilirsin.'};
-const errMsg=e=>ERR[e&&e.code]||'Bir sorun oluştu. Tekrar dene.';
+const ERR={'auth/invalid-credential':T('E-posta ya da şifre hatalı.'),'auth/wrong-password':T('E-posta ya da şifre hatalı.'),'auth/user-not-found':T('Bu e-postayla bir hesap yok.'),'auth/email-already-in-use':T('Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.'),'auth/weak-password':T('Şifre en az 8 karakter olmalı.'),'auth/password-does-not-meet-requirements':T('Şifre en az 8 karakter olmalı.'),'auth/invalid-email':T('Geçerli bir e-posta adresi yaz.'),'auth/too-many-requests':T('Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'),'auth/network-request-failed':T('İnternet bağlantısı yok gibi görünüyor.'),'auth/missing-password':T('Şifreni yaz.'),'auth/requires-recent-login':T('Güvenlik için çıkış yapıp tekrar giriş yap, sonra yeniden dene.'),'auth/credential-already-in-use':T('Bu e-postayla zaten bir hesap var. Başka bir e-posta dene.'),'auth/operation-not-allowed':T('Misafir girişi şu an kapalı. E-postayla hesap oluşturabilirsin.'),'auth/admin-restricted-operation':T('Misafir girişi şu an kapalı. E-postayla hesap oluşturabilirsin.')};
+const errMsg=e=>ERR[e&&e.code]||T('Bir sorun oluştu. Tekrar dene.');
 function setMode(m){
   mode=m;$('tIn').classList.toggle('on',m==='in');$('tUp').classList.toggle('on',m==='up');
   $('tIn').setAttribute('aria-selected',m==='in');$('tUp').setAttribute('aria-selected',m==='up');
-  $('aPass2W').hidden=m!=='up';$('aBtn').textContent=m==='in'?'Giriş yap':'Hesap oluştur';
+  $('aPass2W').hidden=m!=='up';$('aBtn').textContent=m==='in'?T('Giriş yap'):T('Hesap oluştur');
   $('aPass').autocomplete=m==='in'?'current-password':'new-password';$('aErr').textContent='';$('aMsg').textContent='';
 }
 $('tIn').addEventListener('click',()=>setMode('in'));
 $('tUp').addEventListener('click',()=>setMode('up'));
 $('aForm').addEventListener('submit',async e=>{
   e.preventDefault();$('aErr').textContent='';$('aMsg').textContent='';
-  if(!auth){$('aErr').textContent='Uygulama henüz hesap servisine bağlanmadı.';return}
+  if(!auth){$('aErr').textContent=T('Uygulama henüz hesap servisine bağlanmadı.');return}
   const mail=$('aMail').value.trim(),pw=$('aPass').value;
-  if(mode==='up'&&pw!==$('aPass2').value){$('aErr').textContent='Şifreler aynı değil.';return}
+  if(mode==='up'&&pw!==$('aPass2').value){$('aErr').textContent=T('Şifreler aynı değil.');return}
   /* Firebase şifre kuralıyla aynı: yeni hesapta en az 8 karakter. Eski hesaplar 6 karakterle girebilir. */
-  if(mode==='up'&&pw.length<8){$('aErr').textContent='Şifre en az 8 karakter olmalı.';return}
+  if(mode==='up'&&pw.length<8){$('aErr').textContent=T('Şifre en az 8 karakter olmalı.');return}
   $('aBtn').disabled=true;
   try{
     if(mode==='in')await auth.signInWithEmailAndPassword(mail,pw);
@@ -342,16 +345,16 @@ $('aForm').addEventListener('submit',async e=>{
    Yapay zeka sadece hesaplılara açık (ücretsiz kota için). */
 const isGuest=()=>!!(user&&user.isAnonymous);
 function accUI(){
-  const g=isGuest(),mail=g?'Misafir':(user&&user.email)||'';
+  const g=isGuest(),mail=g?T('Misafir'):(user&&user.email)||'';
   $('hMail').textContent=mail;$('accMail').textContent=mail;
   $('gCard').hidden=!g;$('accReset').hidden=g;$('repMis').hidden=!g;$('repHes').hidden=g;$('delPassW').hidden=$('dataHes').hidden=g;
-  $('accMailL').textContent=g?'Oturum':'E-posta';
-  $('accOut').textContent=g?'Misafir oturumunu kapat':'Çıkış yap';
+  $('accMailL').textContent=g?T('Oturum'):'E-posta';
+  $('accOut').textContent=g?T('Misafir oturumunu kapat'):T('Çıkış yap');
   repKoy();
 }
 $('aGuest').addEventListener('click',async()=>{
   $('aGErr').textContent='';
-  if(!auth){$('aGErr').textContent='Uygulama henüz hesap servisine bağlanmadı.';return}
+  if(!auth){$('aGErr').textContent=T('Uygulama henüz hesap servisine bağlanmadı.');return}
   $('aGuest').disabled=true;
   try{await auth.signInAnonymously();if(!subOf(location.hash.slice(1)))location.hash='ana'}
   catch(x){$('aGErr').textContent=errMsg(x)}
@@ -361,9 +364,9 @@ $('gForm').addEventListener('submit',async e=>{
   e.preventDefault();$('gMsg').textContent='';
   if(!isGuest())return;
   const mail=$('gMail').value.trim(),pw=$('gPass').value;
-  if(!mail){$('gMsg').textContent='Geçerli bir e-posta adresi yaz.';return}
-  if(pw.length<8){$('gMsg').textContent='Şifre en az 8 karakter olmalı.';return}
-  if(pw!==$('gPass2').value){$('gMsg').textContent='Şifreler aynı değil.';return}
+  if(!mail){$('gMsg').textContent=T('Geçerli bir e-posta adresi yaz.');return}
+  if(pw.length<8){$('gMsg').textContent=T('Şifre en az 8 karakter olmalı.');return}
+  if(pw!==$('gPass2').value){$('gMsg').textContent=T('Şifreler aynı değil.');return}
   $('gGo').disabled=true;
   try{
     const c=await user.linkWithCredential(firebase.auth.EmailAuthProvider.credential(mail,pw));
@@ -377,9 +380,9 @@ $('gForm').addEventListener('submit',async e=>{
 
 $('aForgot').addEventListener('click',async()=>{
   $('aErr').textContent='';const mail=$('aMail').value.trim();
-  if(!mail){$('aErr').textContent='Önce e-posta adresini yaz.';return}
+  if(!mail){$('aErr').textContent=T('Önce e-posta adresini yaz.');return}
   if(!auth)return;
-  try{await auth.sendPasswordResetEmail(mail);$('aMsg').textContent='Şifre sıfırlama bağlantısını '+mail+' adresine gönderdik. Gereksiz (spam) klasörüne de bak.'}
+  try{await auth.sendPasswordResetEmail(mail);$('aMsg').textContent=T`Şifre sıfırlama bağlantısını ${mail} adresine gönderdik. Gereksiz (spam) klasörüne de bak.`}
   catch(x){$('aErr').textContent=errMsg(x)}
 });
 /* Çıkış: önce bekleyen kayıtlar gönderilir (internet yoksa ikinci dokunuşta yine de çıkılır),
@@ -401,15 +404,15 @@ async function signOutClean(force){
 let guestOutAsk=false;
 $('accOut').addEventListener('click',async()=>{
   if(isGuest()){
-    if(!guestOutAsk){guestOutAsk=true;$('accMsg').textContent='Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.';return}
-    $('accOut').disabled=true;$('accMsg').textContent='Kapatılıyor…';
+    if(!guestOutAsk){guestOutAsk=true;$('accMsg').textContent=T('Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.');return}
+    $('accOut').disabled=true;$('accMsg').textContent=T('Kapatılıyor…');
     try{await wipeAccount();await signOutClean(true)}
     catch(x){await signOutClean(true)}
     return;
   }
-  $('accOut').disabled=true;$('accMsg').textContent='Çıkış yapılıyor…';
+  $('accOut').disabled=true;$('accMsg').textContent=T('Çıkış yapılıyor…');
   const r=await signOutClean(outForce);
-  if(r===false){outForce=true;$('accMsg').textContent='Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.'}
+  if(r===false){outForce=true;$('accMsg').textContent=T('Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.')}
   $('accOut').disabled=false;
 });
 /* Görünüm: Sistem / Açık / Koyu (js/tema.js uygular, cihaza özel) */
@@ -423,6 +426,11 @@ $('temaSeg').addEventListener('click',e=>{
   temaUygula(t);temaRender();temaCubuk();
 });
 temaRender();
+/* Dil: cihaza özel (js/dil.js). Tek dil açıkken seçim görünmez. */
+$('dilCard').hidden=DIL_ACIK.length<2&&DIL==='tr';
+$('dilSec').innerHTML=Object.entries(DILLER).filter(([d])=>DIL_ACIK.includes(d)||d===DIL).map(([d,ad])=>`<option value="${d}" lang="${d}">${ad}</option>`).join('');
+$('dilSec').value=DIL;
+$('dilSec').addEventListener('change',e=>dilSec(e.target.value));
 /* ---------- Kullanım sayacı: hangi ekran ve düğme ne kadar kullanılıyor ----------
    Sadece bu cihazda (localStorage 'y-kullanim'), hiçbir yere gönderilmez. Hesap ekranında gösterilir;
    kullanıcı isterse metin olarak kopyalayıp geliştiriciye verir. Biçim: {since, e:{'#görünüm':sayı}, b:{'#düğmeId':sayı}}
@@ -440,7 +448,7 @@ function kulSay(tur,ad){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[id]');if(b)kulSay('b',b.id)},true);
 /* Görünüm adı: "Y Fit · Plan" gibi; bilinmeyen ad olduğu gibi */
 function kulAd(h){
-  if(h==='ana')return 'Ana menü';if(h==='hesap')return 'Hesap';
+  if(h==='ana')return T('Ana menü');if(h==='hesap')return T('Hesap');
   const el=$('v-'+h),sub=subOf(h),app=sub&&APPS.find(a=>sub.views.includes(a.open.slice(1)));
   return (app?app.name+' · ':'')+(el&&el.getAttribute('aria-label')||h);
 }
@@ -453,42 +461,46 @@ function kulListe(){
   return {since:o.since,e:top(o.e,kulAd,15),b:top(o.b,kulBtnAd,10)};
 }
 function kulMetin(){
-  const l=kulListe(),d=new Date(l.since).toLocaleDateString('tr-TR');
-  return 'Y kullanım ('+d+' tarihinden beri, sürüm '+APP_VERSION+')\nEkranlar:\n'+l.e.map(([k,v])=>'- '+k+': '+v).join('\n')+'\nDüğmeler:\n'+l.b.map(([k,v])=>'- '+k+': '+v).join('\n');
+  const l=kulListe(),d=new Date(l.since).toLocaleDateString(YEREL);
+  return T`Y kullanım (${d} tarihinden beri, sürüm ${APP_VERSION})
+Ekranlar:
+${l.e.map(([k,v])=>'- '+k+': '+v).join('\n')}
+Düğmeler:
+${l.b.map(([k,v])=>'- '+k+': '+v).join('\n')}`;
 }
 function kulRender(){
   const l=kulListe(),row=([k,v])=>'<li><span>'+esc(k)+'</span><b>'+esc(v)+'</b></li>';
-  $('kulSince').textContent=new Date(l.since).toLocaleDateString('tr-TR')+' tarihinden beri';
-  $('kulEkran').innerHTML=l.e.length?l.e.map(row).join(''):'<li class="mute">Henüz kayıt yok.</li>';
-  $('kulBtn').innerHTML=l.b.length?l.b.map(row).join(''):'<li class="mute">Henüz kayıt yok.</li>';
+  $('kulSince').textContent=T`${new Date(l.since).toLocaleDateString(YEREL)} tarihinden beri`;
+  $('kulEkran').innerHTML=l.e.length?l.e.map(row).join(''):`<li class="mute">${T('Henüz kayıt yok.')}</li>`;
+  $('kulBtn').innerHTML=l.b.length?l.b.map(row).join(''):`<li class="mute">${T('Henüz kayıt yok.')}</li>`;
 }
 $('kulKopya').addEventListener('click',async()=>{
   const m=$('kulMsg');
-  try{await navigator.clipboard.writeText(kulMetin());m.textContent='Kopyalandı.'}
-  catch(x){m.textContent='Kopyalanamadı.'}
+  try{await navigator.clipboard.writeText(kulMetin());m.textContent=T('Kopyalandı.')}
+  catch(x){m.textContent=T('Kopyalanamadı.')}
 });
 let kulSilSor=false;
 $('kulSil').addEventListener('click',()=>{
-  if(!kulSilSor){kulSilSor=true;$('kulMsg').textContent='Sayaç sıfırlansın mı? Onaylamak için tekrar dokun.';return}
+  if(!kulSilSor){kulSilSor=true;$('kulMsg').textContent=T('Sayaç sıfırlansın mı? Onaylamak için tekrar dokun.');return}
   kulSilSor=false;try{localStorage.removeItem(KUL_KEY)}catch(x){/* kapalı */}
-  $('kulMsg').textContent='Sayaç sıfırlandı.';kulRender();
+  $('kulMsg').textContent=T('Sayaç sıfırlandı.');kulRender();
 });
 $('accReset').addEventListener('click',async()=>{
   if(!auth||!user)return;
-  try{await auth.sendPasswordResetEmail(user.email);$('accMsg').textContent='Şifreni değiştirmen için '+user.email+' adresine bir bağlantı gönderdik. Gereksiz (spam) klasörüne de bak.'}catch(x){$('accMsg').textContent=errMsg(x)}
+  try{await auth.sendPasswordResetEmail(user.email);$('accMsg').textContent=T`Şifreni değiştirmen için ${user.email} adresine bir bağlantı gönderdik. Gereksiz (spam) klasörüne de bak.`}catch(x){$('accMsg').textContent=errMsg(x)}
 });
 
 /* ---------- E-posta doğrulama ---------- */
 $('vDone').addEventListener('click',async()=>{
-  if(!user)return;$('vMsg').textContent='Kontrol ediliyor…';
+  if(!user)return;$('vMsg').textContent=T('Kontrol ediliyor…');
   try{await user.reload();user=auth.currentUser;
     if(user.emailVerified){await user.getIdToken(true);$('vMsg').textContent='';db.collection('users').doc(user.uid).set({email:user.email,created:Date.now()},{merge:true}).catch(()=>{});start(user);route()}
-    else $('vMsg').textContent='Henüz doğrulanmamış görünüyor. E-postadaki bağlantıya dokunduğundan emin ol.'}
+    else $('vMsg').textContent=T('Henüz doğrulanmamış görünüyor. E-postadaki bağlantıya dokunduğundan emin ol.')}
   catch(x){$('vMsg').textContent=errMsg(x)}
 });
 $('vResend').addEventListener('click',async()=>{
   if(!user)return;
-  try{await user.sendEmailVerification();$('vMsg').textContent='Bağlantıyı tekrar gönderdik.'}catch(x){$('vMsg').textContent=errMsg(x)}
+  try{await user.sendEmailVerification();$('vMsg').textContent=T('Bağlantıyı tekrar gönderdik.')}catch(x){$('vMsg').textContent=errMsg(x)}
 });
 $('vOut').addEventListener('click',()=>signOutClean(true));
 
@@ -513,7 +525,7 @@ $('delCancel').addEventListener('click',()=>{$('delForm').hidden=true;$('delOpen
 $('delForm').addEventListener('submit',async e=>{
   e.preventDefault();$('delMsg').textContent='';
   if(!user)return;
-  if($('delWord').value.trim().toLocaleUpperCase('tr-TR')!=='SİL'){$('delMsg').textContent='Onay kutusuna SİL yaz.';return}
+  if($('delWord').value.trim().toLocaleUpperCase(DIL==='tr'?'tr-TR':'en')!==T('SİL')){$('delMsg').textContent=T('Onay kutusuna SİL yaz.');return}
   $('delGo').disabled=true;$('delMsg').textContent='Siliniyor…';
   let wiping=false;
   try{
@@ -532,7 +544,7 @@ $('delForm').addEventListener('submit',async e=>{
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 $('expBtn').addEventListener('click',async()=>{
   if(!user||!db)return;
-  $('expBtn').disabled=true;$('expMsg').textContent='Hazırlanıyor…';
+  $('expBtn').disabled=true;$('expMsg').textContent=T('Hazırlanıyor…');
   try{
     const u=db.collection('users').doc(user.uid),veriler={};
     for(const a of APPS){
@@ -546,8 +558,8 @@ $('expBtn').addEventListener('click',async()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='y-verilerim-'+ymd(new Date())+'.json';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-    $('expMsg').textContent='Dosya indirildi. Telefonunda İndirilenler klasörüne bak.';
-  }catch(x){$('expMsg').textContent='İndirilemedi. İnternet bağlantını kontrol edip tekrar dene.'}
+    $('expMsg').textContent=T('Dosya indirildi. Telefonunda İndirilenler klasörüne bak.');
+  }catch(x){$('expMsg').textContent=T('İndirilemedi. İnternet bağlantını kontrol edip tekrar dene.')}
   $('expBtn').disabled=false;
 });
 
@@ -570,10 +582,10 @@ $('repForm').addEventListener('submit',async e=>{
   e.preventDefault();$('repMsg').textContent='';
   if(!user||!db)return;
   const text=$('repText').value.trim();
-  if(text.length<5){$('repMsg').textContent='Mesajını birkaç kelimeyle yaz.';return}
+  if(text.length<5){$('repMsg').textContent=T('Mesajını birkaç kelimeyle yaz.');return}
   let last=0;try{last=+localStorage.getItem('y-rep-last')||0}catch(x){}
-  if(Math.floor(Date.now()/600000)===Math.floor(last/600000)){$('repMsg').textContent='Az önce bir mesaj gönderdin. 10 dakika sonra tekrar dene.';return}
-  $('repGo').disabled=true;$('repMsg').textContent='Gönderiliyor…';
+  if(Math.floor(Date.now()/600000)===Math.floor(last/600000)){$('repMsg').textContent=T('Az önce bir mesaj gönderdin. 10 dakika sonra tekrar dene.');return}
+  $('repGo').disabled=true;$('repMsg').textContent=T('Gönderiliyor…');
   const rep={uid:user.uid,email:user.email||'',text:text.slice(0,1000),version:APP_VERSION,view:String(lastView).slice(0,30),ua:navigator.userAgent.slice(0,300),screen:innerWidth+'x'+innerHeight,created:Date.now()};
   try{
     /* Belge adı uid_10dakika: kurallar kullanıcı başına 10 dakikada en fazla 1 bildirime izin verir */
@@ -581,13 +593,13 @@ $('repForm').addEventListener('submit',async e=>{
     const r=await Promise.race([sent.then(()=>'ok'),new Promise(res=>setTimeout(()=>res('bekliyor'),8000))]);
     try{localStorage.setItem('y-rep-last',String(Date.now()))}catch(x){}
     $('repText').value='';repSakla();
-    $('repMsg').textContent=r==='ok'?'Teşekkürler, mesajın gönderildi.':'Mesajın kaydedildi, internet bağlantısı gelince gönderilecek.';
-  }catch(x){$('repMsg').textContent='Gönderilemedi. Birkaç dakika sonra tekrar dene.'}
+    $('repMsg').textContent=r==='ok'?T('Teşekkürler, mesajın gönderildi.'):T('Mesajın kaydedildi, internet bağlantısı gelince gönderilecek.');
+  }catch(x){$('repMsg').textContent=T('Gönderilemedi. Birkaç dakika sonra tekrar dene.')}
   $('repGo').disabled=false;
 });
 
 /* Veri gelmeden ekranda duran yazı: internet yoksa boşuna beklenmesin */
-const yukYazi=()=>navigator.onLine?'Yükleniyor…':'İnternet yok. Kayıtların bağlantı gelince görünür.';
+const yukYazi=()=>navigator.onLine?T('Yükleniyor…'):T('İnternet yok. Kayıtların bağlantı gelince görünür.');
 
 /* ---------- Geri al çubuğu: silme işlemlerinden sonra birkaç saniye görünür ---------- */
 let undoFn=null,undoTimer=null;
@@ -598,4 +610,4 @@ function undoBar(text,fn){
 $('undoB').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('undo').hidden=true;clearTimeout(undoTimer);if(f)f()});
 window.addEventListener('hashchange',()=>{$('undo').hidden=true;undoFn=null});
 
-document.getElementById('appVer').textContent='Sürüm '+APP_VERSION;
+document.getElementById('appVer').textContent=T`Sürüm ${APP_VERSION}`;

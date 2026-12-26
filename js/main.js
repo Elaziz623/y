@@ -12,7 +12,7 @@ if(auth){
   });
 }else{
   ready=true;route();
-  $('aErr').textContent=window.firebase?'Uygulama henüz hesap servisine bağlanmadı.':'Hesap servisine ulaşılamadı. İnternet bağlantını kontrol et.';
+  $('aErr').textContent=window.firebase?T('Uygulama henüz hesap servisine bağlanmadı.'):T('Hesap servisine ulaşılamadı. İnternet bağlantını kontrol et.');
 }
 /* Gün değişimi: uygulama gece yarısını geçerek açık kalırsa her alt uygulamanın day(önceki, yeni) kancası çağrılır. */
 let curDay=today();

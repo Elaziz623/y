@@ -166,20 +166,20 @@ async function aiLabel(imageB64){
 
 function aiStatus(e){const m=String(e&&e.message||'').match(/\[(\d{3})/);return m?+m[1]:0}
 function aiErrMsg(e){
-  if(e&&e.code==='y/guest')return 'Yapay zeka için hesap gerekiyor. Hesap ekranından ücretsiz hesap oluşturabilirsin; verilerin korunur.';
+  if(e&&e.code==='y/guest')return T('Yapay zeka için hesap gerekiyor. Hesap ekranından ücretsiz hesap oluşturabilirsin; verilerin korunur.');
   const msg=String(e&&e.message||e||''),code=String(e&&e.code||''),st=aiStatus(e);
-  const detail=' (Ayrıntı: '+(code?code+' ':'')+(st?st+' ':'')+msg.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').slice(0,140).trim()+')';
+  const detail=` ${T`(Ayrıntı: ${code?code+' ':''}${st?st+' ':''}${msg.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').slice(0,140).trim()})`}`;
   let t;
-  if(/app.?check|appCheck/i.test(msg+code))t='Yapay zekâ şu an açılamadı. Uygulamayı kapatıp yeniden aç; sürerse Hesap › Bize yaz\'dan haber ver.';
-  else if(/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(msg+code))t='Yapay zeka henüz açılmamış. Uygulamanın sahibi Firebase\'de yapay zeka özelliğini açmalı.';
-  else if(st===403||/PERMISSION_DENIED|referer|API_KEY/i.test(msg))t='Yapay zeka isteği reddedildi (izin ya da API anahtarı kısıtlaması).';
-  else if(aiYogun(e))t='Yapay zekâ şu an çok yoğun. Birkaç dakika sonra tekrar dene ya da elle gir.';
-  else if(st===429||/quota|RESOURCE_EXHAUSTED/i.test(msg))t='Yapay zekanın ücretsiz kullanım sınırı şimdilik doldu. Biraz sonra tekrar dene ya da elle gir.';
-  else if(st===404)t='Yapay zeka modeli bulunamadı.';
-  else if(st===400)t='Yapay zeka isteği kabul etmedi.';
-  else if(st>=500)t='Yapay zeka servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.';
-  else if(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|dynamically imported|import/i.test(msg))t='Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.';
-  else t='Tahmin yapılamadı. Tekrar dene ya da elle gir.';
+  if(/app.?check|appCheck/i.test(msg+code))t=T('Yapay zekâ şu an açılamadı. Uygulamayı kapatıp yeniden aç; sürerse Hesap › Bize yaz\'dan haber ver.');
+  else if(/api-not-enabled|SERVICE_DISABLED|has not been used|is disabled/i.test(msg+code))t=T('Yapay zeka henüz açılmamış. Uygulamanın sahibi Firebase\'de yapay zeka özelliğini açmalı.');
+  else if(st===403||/PERMISSION_DENIED|referer|API_KEY/i.test(msg))t=T('Yapay zeka isteği reddedildi (izin ya da API anahtarı kısıtlaması).');
+  else if(aiYogun(e))t=T('Yapay zekâ şu an çok yoğun. Birkaç dakika sonra tekrar dene ya da elle gir.');
+  else if(st===429||/quota|RESOURCE_EXHAUSTED/i.test(msg))t=T('Yapay zekanın ücretsiz kullanım sınırı şimdilik doldu. Biraz sonra tekrar dene ya da elle gir.');
+  else if(st===404)t=T('Yapay zeka modeli bulunamadı.');
+  else if(st===400)t=T('Yapay zeka isteği kabul etmedi.');
+  else if(st>=500)t=T('Yapay zeka servisi şu an yanıt vermiyor. Biraz sonra tekrar dene.');
+  else if(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|dynamically imported|import/i.test(msg))t=T('Yapay zekaya ulaşılamadı. İnternet bağlantını kontrol et.');
+  else t=T('Tahmin yapılamadı. Tekrar dene ya da elle gir.');
   return t+detail;
 }
 
