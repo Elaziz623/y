@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.152.2 — 2026-12-27
+- Gizlilik sayfası: aylık yedekler artık 12 ay saklanıyor.
+
 ## 1.152.1 — 2026-12-27
 - Y Fit › Vücut kısaldı: grafik artık ilk ekranda; ilerleme ve kalori kontrolü tek satırlık başlıklarda, dokununca ayrıntısı açılıyor.
 - Vücut'ta Uyku, Ölçüler ve Fotoğraf düğmeleri seçtiğin bölümü açıp ötekileri kapatıyor.
