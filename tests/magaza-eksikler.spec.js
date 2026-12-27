@@ -42,6 +42,51 @@ test('takvim: yarım kalan yeni etkinlik bütün alanlarıyla geri gelir ve tek 
   expect(await page.evaluate(() => sessionStorage.getItem('y-taslak'))).toBe(null);
 });
 
+// Android belleği boşaltmak için Chrome'u tümden kapatınca oturum deposu boş gelir (sanal telefonda görüldü)
+const oturumsuz = (page, saat = 0) => page.addInitScript(g => {
+  sessionStorage.clear();
+  const b = JSON.parse(localStorage.getItem('y-taslak'));
+  if (b && g) { b.t -= g * 36e5; localStorage.setItem('y-taslak', JSON.stringify(b)); }
+}, saat);
+test('telefon tarayıcıyı tümden kapatınca da yazılan geri gelir, kaydedince iki kopya da silinir', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.fill('#tkN', 'Dişçi');
+  await oturumsuz(page);
+  await kapatAc(page);
+  await expect(page.locator('#tkN')).toHaveValue('Dişçi');
+  await page.click('#tkForm button[type=submit]');
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => [sessionStorage.getItem('y-taslak'), localStorage.getItem('y-taslak')])).toEqual([null, null]);
+});
+test('başka sekmede gezinmek yarım formun kopyasını silmez', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.fill('#tkN', 'Dişçi');
+  await page.addInitScript(() => { if (location.protocol !== 'about:') sessionStorage.clear(); }); // yeni sekme gibi: oturumu boş
+  await page.goto('about:blank'); // bu sekme kapanırken kopyayı yeniden yazar
+  await page.goto('/#ana');
+  await page.waitForFunction(() => tkLoaded);
+  await page.evaluate(() => { location.hash = 'takvim'; });
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('y-taslak')).f.tkN)).toBe('Dişçi');
+});
+test('hiçbir şey değiştirilmeyen form ortak kopyaya yazılmaz; başka sekmenin kopyası silinmez', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.evaluate(() => taslakYaz());
+  expect(await page.evaluate(() => localStorage.getItem('y-taslak'))).toBe(null);
+  await page.fill('#tkN', 'Benim');
+  await page.evaluate(() => { taslakYaz(); const b = JSON.parse(localStorage.getItem('y-taslak')); b.s = 'baska'; localStorage.setItem('y-taslak', JSON.stringify(b)); location.hash = 'takvim'; });
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => [sessionStorage.getItem('y-taslak'), JSON.parse(localStorage.getItem('y-taslak')).s])).toEqual([null, 'baska']);
+});
+test('3 saatten eski kopya geri gelmez', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.fill('#tkN', 'Eski');
+  await oturumsuz(page, 4);
+  await kapatAc(page);
+  await page.waitForFunction(() => tkLoaded);
+  await expect(page.locator('#tkN')).toHaveValue('');
+});
+
 test('takvim: düzenlenen etkinlik aynı kayıtta kalır', async ({ page }) => {
   await git(page, 'etkinlik', 'const id=Object.keys(TK).find(k=>!TK[k].r);tkEdit={id,o:TK[id].d}');
   const [id, n] = await page.evaluate(() => [tkEdit.id, Object.keys(TK).length]);

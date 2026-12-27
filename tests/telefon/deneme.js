@@ -61,15 +61,74 @@ async function yaziyaDokun(url, yazi, panel) {
 
 // Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
 const ILK = /signin_fre_dismiss_button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
+// Ekranda Chrome'un böyle bir penceresi varsa düğmesine basar
+function chromePenceresi(x) {
+  const dugme = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => ILK.test((n.match(/resource-id="([^"]*)"/) || [])[1]) && /clickable="true"/.test(n));
+  if (!dugme) return false;
+  const [a, b, c, d] = dugme.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+  console.log('  Chrome penceresi: ' + dugme.match(/resource-id="([^"]*)"/)[1]);
+  kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
+  return true;
+}
+
+// Yarım kalan form: yeni etkinliğe yazılır, başka uygulamaya geçilir, dönülür. Önce Chrome arkada açık kalır, sonra telefon onu
+// yer açmak için kapatmış gibi süreci öldürülür (am kill: sadece arkadaki uygulamayı kapatır). İkisinde de yazılan durmalı.
+async function yarimForm(url, foto) {
+  const YAZI = 'Disci-randevusu';
+  // Başlık alanı: sayfadaki ilk yazı kutusu (Chrome sayfadaki kimlikleri dökümde her zaman vermiyor; adres çubuğu sayılmaz)
+  const alan = x => [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes('class="android.widget.EditText"') && !n.includes(`resource-id="${CHROME}`));
+  const surec = () => kabuk(`pidof ${CHROME} || true`);
+  const one = () => kabuk(`am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${CHROME}/com.google.android.apps.chrome.Main`);
+  // Chrome bazen sayfadaki yazıları döküme vermiyor: alan yoksa Chrome arkaya alınıp yeniden öne getirilir (kapatılmaz, taslak kaybı gizlenmesin)
+  const bul = async uygun => {
+    let n;
+    for (let i = 0; i < 20; i++) {
+      const x = ekranDokumu();
+      n = alan(x);
+      if (n && uygun(n)) return n;
+      if (!n && !chromePenceresi(x) && i % 5 === 4) { kabuk('input keyevent KEYCODE_HOME'); await bekle(1000); one(); }
+      await bekle(2000);
+    }
+    throw new Error('Yarım kalan form: ' + (n ? 'başlık alanında yazılan yok: ' + n : 'etkinlik formu ekranda değil'));
+  };
+  const yazili = n => n.includes(`text="${YAZI}"`);
+  let form = null;
+  for (let tur = 0; tur < 4 && !form; tur++) {
+    if (tur) kabuk('am force-stop ' + CHROME); // henüz bir şey yazılmadı
+    kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
+    for (let i = 0; i < 6 && !form; i++) { await bekle(2000); const x = ekranDokumu(); form = alan(x); if (!form) chromePenceresi(x); }
+  }
+  if (!form) throw new Error('Yarım kalan form: başlık alanı dökümde yok: ' + [...new Set([...ekranDokumu().matchAll(/class="([^"]+)"/g)].map(m => m[1]))].join(', '));
+  const [a, b, c, d] = form.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+  await bekle(2000);
+  kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
+  await bekle(2000);
+  kabuk(`input text ${YAZI}`);
+  await bul(yazili);
+  const ilk = surec();
+  for (const kapat of [false, true]) {
+    kabuk('input keyevent KEYCODE_HOME; am start -a android.settings.SETTINGS');
+    await bekle(5000);
+    if (kapat) {
+      for (let i = 0; i < 15 && surec(); i++) { kabuk('am kill ' + CHROME); await bekle(2000); }
+      if (surec()) throw new Error('Chrome arkada kapatılamadı: denetim çalışmıyor');
+    }
+    one();
+    await bul(yazili);
+    if (!kapat && surec() !== ilk) console.log('  Chrome arkada kendiliğinden kapanmış');
+    foto('yarım form ' + (kapat ? 'Chrome kapanınca' : 'başka uygulamadan dönünce'));
+    console.log(`✓ Yarım kalan etkinlik ${kapat ? 'telefon Chrome\'u arkada kapatınca' : 'başka uygulamadan dönünce'} duruyor`);
+  }
+}
+
 async function ilkAcilis() {
   kabuk(`am start -n ${CHROME}/com.google.android.apps.chrome.Main`);
   for (let i = 0; i < 12; i++) {
     await bekle(3000);
-    const x = ekranDokumu(), dugme = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => ILK.test((n.match(/resource-id="([^"]*)"/) || [])[1]) && /clickable="true"/.test(n));
-    if (!dugme) { if (/id\/(toolbar|search_box)/.test(x)) return; console.log('  ilk açılış: ' + kimlikler(x).join(', ')); continue; }
-    const [a, b, c, d] = dugme.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
-    console.log('  ilk açılış düğmesi: ' + dugme.match(/resource-id="([^"]*)"/)[1]);
-    kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
+    const x = ekranDokumu();
+    if (chromePenceresi(x)) continue;
+    if (/id\/(toolbar|search_box)/.test(x)) return;
+    console.log('  ilk açılış: ' + kimlikler(x).join(', '));
   }
   console.log('  UYARI: Chrome ilk açılış ekranları geçilemedi');
   hataFoto();
@@ -156,6 +215,7 @@ async function main() {
     console.log(`✓ ${ad}: Google araması ${acildi ? 'açılıyor (beklenen)' : 'açılmıyor'}`);
   }
   eskiSite.kapat();
+  await yarimForm(site.url + HESAP + '#etkinlik', foto);
 
   // Öğenin ortası: görünür, durmuş ve üstü örtülü değilse. Playwright'ın kendi denetimi klavye açıkken şaşırıyor (görünen kısım
   // kayınca yerleri yanlış hesaplıyor), bu yüzden sayfanın içinden bakılır.

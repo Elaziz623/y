@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr"><meta charset="utf-8"><title>Oturum</title>
-<!-- Sahte Firebase'de (tests/firebase-stub.js) giriş yapılmış gibi yapıp Hesap ekranını açar: tests/telefon/deneme.js -->
+<!-- Sahte Firebase'de (tests/firebase-stub.js) giriş yapılmış gibi yapıp Hesap ekranını (ya da adresteki #ekranı) açar: tests/telefon/deneme.js -->
 <script>
 const koy=(k,v)=>{const x=new XMLHttpRequest();x.open('POST','/__sakla?'+k,false);x.send(v)};
 koy('__sahte-kayit','{}');
 koy('__sahte',JSON.stringify({hesaplar:[],user:{uid:'u-deneme',email:'deneme@test.com',emailVerified:true,isAnonymous:false}}));
-location.replace('../../#hesap');
+location.replace('../../'+(location.hash||'#hesap'));
 </script></html>
