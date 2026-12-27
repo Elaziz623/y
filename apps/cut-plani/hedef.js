@@ -9,7 +9,7 @@ const HQ=[
  {k:'act',q:T('Gün içinde ne kadar hareketlisin?'),o:[[1.2,T('Çoğunlukla oturarak'),T('Masa başı iş, az yürüyüş, spor yok')],[1.375,T('Biraz hareketli'),T('Haftada 1–3 gün spor ya da bol yürüyüş')],[1.55,T('Hareketli'),T('Haftada 3–5 gün spor')],[1.725,T('Çok hareketli'),T('Haftada 6–7 gün spor ya da ayakta ağır iş')]]},
  {k:'goal',q:T('Hedefin ne?'),o:[['cut',T('Yağ vermek'),T('Kilo verirken kasını korumak')],['koru',T('Kilomu korumak'),T('Aynı kiloda kalıp formumu geliştirmek')],['bulk',T('Kas kazanmak'),T('Yavaşça kilo alarak kas yapmak')]]},
  {k:'hiz',q:T('Ne kadar hızlı?'),o:a=>a.goal==='bulk'
-   ?[[0,T('Yavaş (önerilen)'),T('Haftada 0,1–0,25 kg (ayda 0,5–1 kg); daha az yağ birikir')],[1,T('Orta'),T('Haftada 0,25–0,35 kg; deneyimli değilsen fazlası yağ olur')]]
+   ?[[0,T('Yavaş (önerilen)'),T('Haftada 0,1–0,25 kg (ayda 0,5–1 kg); daha az yağ birikir')],[1,T('Orta'),T('Haftada 0,25–0,35 kg; daha hızlısı çoğunlukla yağ olur')]]
    :[[0,T('Yavaş'),T('Haftada kilonun %0,25–0,5\'i; kası korumak kolay')],[1,T('Orta (önerilen)'),T('Haftada kilonun %0,5–0,75\'i')],[2,T('Hızlı'),T('Haftada kilonun %0,75–1\'i; zor, kısa süre için')]]}
 ];
 const HSEX=[['e',T('Erkek')],['k',T('Kadın')]];
