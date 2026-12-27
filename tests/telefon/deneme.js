@@ -59,6 +59,53 @@ async function yaziyaDokun(url, yazi, panel) {
   return { once, sonra, acildi };
 }
 
+// Yarım kalan form: yeni etkinliğe yazılır, başka uygulamaya geçilir, dönülür. Önce Chrome arkada açık kalır, sonra telefon onu
+// yer açmak için kapatmış gibi süreci öldürülür (am kill: sadece arkadaki uygulamayı kapatır). İkisinde de yazılan durmalı.
+async function yarimForm(url, foto) {
+  const YAZI = 'Disci-randevusu', alan = x => (x.match(/<node [^>]*resource-id="tkN"[^>]*>/) || [])[0];
+  const surec = () => kabuk(`pidof ${CHROME} || true`);
+  const one = () => kabuk(`am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${CHROME}/com.google.android.apps.chrome.Main`);
+  // Chrome bazen sayfadaki yazıları döküme vermiyor: alan yoksa Chrome arkaya alınıp yeniden öne getirilir (kapatılmaz, taslak kaybı gizlenmesin)
+  const bul = async uygun => {
+    let n;
+    for (let i = 0; i < 20; i++) {
+      n = alan(ekranDokumu());
+      if (n && uygun(n)) return n;
+      if (!n && i % 5 === 4) { kabuk('input keyevent KEYCODE_HOME'); await bekle(1000); one(); }
+      await bekle(2000);
+    }
+    throw new Error('Yarım kalan form: ' + (n ? 'başlık alanında yazılan yok: ' + n : 'etkinlik formu ekranda değil'));
+  };
+  const yazili = n => n.includes(`text="${YAZI}"`);
+  let form = null;
+  for (let tur = 0; tur < 4 && !form; tur++) {
+    if (tur) kabuk('am force-stop ' + CHROME); // henüz bir şey yazılmadı
+    kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
+    for (let i = 0; i < 6 && !form; i++) { await bekle(2000); form = alan(ekranDokumu()); }
+  }
+  if (!form) throw new Error('Yarım kalan form: etkinlik formu açılmadı');
+  const [a, b, c, d] = form.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+  await bekle(2000);
+  kabuk(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`);
+  await bekle(2000);
+  kabuk(`input text ${YAZI}`);
+  await bul(yazili);
+  const ilk = surec();
+  for (const kapat of [false, true]) {
+    kabuk('input keyevent KEYCODE_HOME; am start -a android.settings.SETTINGS');
+    await bekle(5000);
+    if (kapat) {
+      for (let i = 0; i < 15 && surec(); i++) { kabuk('am kill ' + CHROME); await bekle(2000); }
+      if (surec()) throw new Error('Chrome arkada kapatılamadı: denetim çalışmıyor');
+    }
+    one();
+    await bul(yazili);
+    if (!kapat && surec() !== ilk) console.log('  Chrome arkada kendiliğinden kapanmış');
+    foto('yarım form ' + (kapat ? 'Chrome kapanınca' : 'başka uygulamadan dönünce'));
+    console.log(`✓ Yarım kalan etkinlik ${kapat ? 'telefon Chrome\'u arkada kapatınca' : 'başka uygulamadan dönünce'} duruyor`);
+  }
+}
+
 // Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
 const ILK = /signin_fre_dismiss_button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
 async function ilkAcilis() {
@@ -156,6 +203,7 @@ async function main() {
     console.log(`✓ ${ad}: Google araması ${acildi ? 'açılıyor (beklenen)' : 'açılmıyor'}`);
   }
   eskiSite.kapat();
+  await yarimForm(site.url + HESAP + '#etkinlik', foto);
 
   // Öğenin ortası: görünür, durmuş ve üstü örtülü değilse. Playwright'ın kendi denetimi klavye açıkken şaşırıyor (görünen kısım
   // kayınca yerleri yanlış hesaplıyor), bu yüzden sayfanın içinden bakılır.
