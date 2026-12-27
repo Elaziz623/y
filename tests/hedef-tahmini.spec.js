@@ -22,6 +22,7 @@ test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(PERSEMBE); a
 test('yağ verirken düşüş hızından varış tarihi tahmin edilir', async ({ page }) => {
   await kur(page, CUT, seri(83, -0.1, 40));
   const eta = page.locator('#wEta');
+  await page.click('#wHed summary');
   await expect(eta).toBeVisible();
   await expect(eta).toContainText('Son 4 hafta: haftada −0,7 kg.');
   await expect(eta).toContainText('tahmini varış: 25 Aralık (yaklaşık 2 hafta)');
@@ -53,9 +54,15 @@ test('son tartı 2 haftadan eskiyse yeni tartı istenir', async ({ page }) => {
 test('hedefteyken ve korumada aralıktayken satır gizlenir', async ({ page }) => {
   await kur(page, CUT, seri(77, 0, 30));
   await expect(page.locator('#stLeft')).toHaveText('Hedefte');
+  await page.click('#wHed summary');
+  await expect(page.locator('#wProgT')).toBeVisible();
   await expect(page.locator('#wEta')).toBeHidden();
   await kur(page, { ...CUT, mode: 'koru', goalLo: 76, goalHi: 80, lossLo: 0, lossHi: 0 }, seri(78, 0, 30));
-  await expect(page.locator('#wEta')).toBeHidden();
+  await expect(page.locator('#wHed')).toBeHidden();
+  // Aralığın dışındayken sadece tahmin varsa başlık onu söyler
+  await kur(page, { ...CUT, mode: 'koru', goalLo: 76, goalHi: 80, lossLo: 0, lossHi: 0 }, seri(83, -0.05, 40));
+  await expect(page.locator('#wHedS')).toHaveText('Hedefine varış tahmini');
+  await expect(page.locator('#wEta')).toBeVisible();
 });
 
 test('kas kazanırken artış hızından tahmin edilir', async ({ page }) => {

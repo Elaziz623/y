@@ -15,7 +15,13 @@ test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(PERSEMBE); a
 test('yağ verirken: başlangıçtan değişim, yüzde ve en düşük etiketi', async ({ page }) => {
   await kur(page, CUT, W);
   // 7 gün ort. (4–10 Ara): 80,6 ve 81,4 → 81,0; 84 → 81 = −3 kg; yol 84 → 78 = 6 kg → %50
-  await expect(page.locator('#wProgT')).toHaveText('Başlangıçtan bu yana −3,0 kg (84,0 → 81,0, 3 haftada). Hedefe giden yol: %50 tamam.');
+  await expect(page.locator('#wProgT')).toHaveText('Başlangıçtan bu yana −3,0 kg (84,0 → 81,0, 3 haftada).');
+  await expect(page.locator('#wHedS')).toHaveText('Hedefe giden yol: %50 tamam');
+  // Kapalıyken yüzde ve çubuk görünür, ayrıntı dokununca açılır
+  await expect(page.locator('#wProgB')).toBeVisible();
+  await expect(page.locator('#wProgT')).toBeHidden();
+  await page.click('#wHed summary');
+  await expect(page.locator('#wProgT')).toBeVisible();
   await expect(page.locator('#wProgI')).toHaveAttribute('style', /width: 50%/);
   await expect(page.locator('#wList .wlo')).toHaveCount(1);
   await expect(page.locator('#wList li').filter({ has: page.locator('.wlo') })).toContainText('80,6 kg');
@@ -40,18 +46,20 @@ test('kas kazanmada en yüksek; korumada ilerleme ve etiket yok', async ({ page 
   await kur(page, { ...CUT, mode: 'bulk', goalLo: 80, goalHi: 82, lossLo: 0, lossHi: 0, gainLo: 0.2, gainHi: 0.3 },
     [{ d: '2026-11-19', kg: 74 }, { d: '2026-12-10', kg: 77 }]);
   await expect(page.locator('#wProgT')).toContainText('+3,0 kg');
-  await expect(page.locator('#wProgT')).toContainText('%50');
+  await expect(page.locator('#wHedS')).toContainText('%50');
   await expect(page.locator('#wList .wlo')).toHaveText('En yüksek');
   await kur(page, { ...CUT, mode: 'koru', goalLo: 76, goalHi: 80, lossLo: 0, lossHi: 0 }, W);
-  await expect(page.locator('#wProg')).toBeHidden();
+  await expect(page.locator('#wHedS')).toHaveText('Hedefine varış tahmini');
+  await expect(page.locator('#wProgB')).toBeHidden();
+  await expect(page.locator('#wProgT')).toHaveJSProperty('hidden', true);
   await expect(page.locator('#wList .wlo')).toHaveCount(0);
 });
 
 test('tek tartıda ilerleme gösterilmez; hedefin ötesinden başlayınca yüzde yok', async ({ page }) => {
   await kur(page, CUT, [{ d: '2026-12-10', kg: 80 }]);
-  await expect(page.locator('#wProg')).toBeHidden();
+  await expect(page.locator('#wHed')).toBeHidden();
   await kur(page, CUT, [{ d: '2026-12-01', kg: 77 }, { d: '2026-12-10', kg: 76.5 }]);
-  await expect(page.locator('#wProgT')).not.toContainText('%');
+  await expect(page.locator('#wHedS')).toHaveText('Başlangıçtan bu yana değişim');
   await expect(page.locator('#wProgB')).toBeHidden();
 });
 
@@ -65,6 +73,8 @@ test('ara hedefler: sıradaki yuvarlak kilo ve geçilenler, çubukta işaretler'
     [{ d: '2026-11-19', kg: 74 }, { d: '2026-12-10', kg: 75 }]);
   await expect(page.locator('#wProgM')).toHaveText('Sıradaki ara hedef: 76,0 kg (1,0 kg kaldı).');
   // Hedefe varınca ara hedef satırı yok
+  await page.click('#wHed summary');
+  await expect(page.locator('#wProgM')).toBeVisible();
   await kur(page, CUT, [{ d: '2026-11-19', kg: 84 }, { d: '2026-12-10', kg: 77.5 }]);
   await expect(page.locator('#wProgM')).toBeHidden();
 });

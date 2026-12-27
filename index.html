@@ -198,18 +198,20 @@
   <div class="stats" id="wStats"><div><b class="num" id="stLast">–</b><span>Son tartı</span></div><div><b class="num" id="stAvg">–</b><span>7 gün ort.</span></div><div id="stLeftB"><b class="num" id="stLeft">–</b><span id="stLeftL">Hedefe</span></div></div>
   <a class="lk wHy" id="wHy" href="#hedef" hidden>Hedefimi hesapla</a>
   <p class="wnew" id="wNew" role="status" hidden></p>
-  <div id="wProg" class="wprog" hidden><p class="fsm" id="wProgT" style="margin:0"></p><div class="bar wpb" id="wProgB"><i id="wProgI" style="width:0"></i><span id="wProgK"></span></div><p class="fsm" id="wProgM" hidden style="margin:6px 0 0;font-weight:600"></p></div>
-  <p class="mute fsm" id="wEta" hidden style="margin:-4px 0 14px"></p>
-  <p class="mute fsm" id="wBmi" hidden style="margin:-4px 0 14px"></p>
-  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW" data-t>, açık bant <span id="bandL"></span> hedef</span>. Her sabah tuvaletten sonra, aç karnına tartıl; tek güne değil çizgiye bak.</p></div>
-  <div class="card vu" id="kkCard" hidden>
-    <h3>Kalori kontrolü</h3>
-    <p class="fsm" id="kkTxt" style="margin:0"></p>
-    <p class="fsm" id="kkOner" style="margin:8px 0 0;font-weight:600" hidden></p>
-    <button class="btn" type="button" id="kkUse" hidden style="margin-top:10px;width:100%">Bu aralığı kullan</button>
-    <p class="mute fsm" style="margin:8px 0 0">Tahmindir: günlüğe tüm öğünleri ve haftada birkaç tartı yazdıkça doğrulaşır.</p>
-  </div>
+  <div class="card" id="wChC"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kilo grafiği"></svg></div><p class="mute" style="font-size:13px;margin:8px 0 0">Mor çizgi 7 günlük ortalama<span id="bandW" data-t>, açık bant <span id="bandL"></span> hedef</span>. Tek güne değil çizgiye bak.</p></div>
   <div class="card aclk" id="wGec" hidden>
+    <details class="acl" id="wHed" hidden><summary><b>İlerleme</b><span class="mute" id="wHedS"></span><div class="bar wpb" id="wProgB" hidden><i id="wProgI" style="width:0"></i><span id="wProgK"></span></div></summary><div class="aclb">
+      <p class="fsm" id="wProgT" hidden></p>
+      <p class="fsm" id="wProgM" hidden></p>
+      <p class="fsm" id="wEta" hidden></p>
+      <p class="mute fsm" id="wBmi" hidden></p>
+    </div></details>
+    <details class="acl" id="kkCard" hidden><summary><b>Kalori kontrolü</b><span class="mute" id="kkS"></span></summary><div class="aclb">
+      <p class="fsm" id="kkTxt"></p>
+      <p class="fsm" id="kkOner" hidden></p>
+      <button class="btn" type="button" id="kkUse" hidden>Bu aralığı kullan</button>
+      <p class="mute fsm">Tahmindir: günlüğe tüm öğünleri ve haftada birkaç tartı yazdıkça doğrulaşır.</p>
+    </div></details>
     <details class="acl" id="wWk" hidden><summary><b>Haftalık ortalamalar</b><span class="mute" id="wWkS"></span></summary><div class="aclb">
       <ul class="ghl" id="wWkL"></ul>
       <p class="mute fsm" id="wWkT" style="margin:8px 0 0"></p>
@@ -219,6 +221,7 @@
       <ul class="ghl" id="aoL"></ul>
     </div></details>
     <details class="acl" id="wLs" hidden><summary><b>Tartılar</b><span class="mute" id="wLsS"></span></summary><div class="aclb">
+      <p class="mute fsm" style="margin:0 0 6px">En doğrusu: her sabah tuvaletten sonra, aç karnına.</p>
       <ul class="wl" id="wList"></ul>
       <div class="wlb"><button class="lk" type="button" id="wMore" hidden>Tüm tartıları göster</button><button class="lk" type="button" id="wCsv" hidden>Tartıları indir (Excel)</button></div>
     </div></details>

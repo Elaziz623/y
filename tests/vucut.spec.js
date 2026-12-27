@@ -136,9 +136,12 @@ test.describe('Su, uyku, ölçü', () => {
     await page.goto('/#kilo');
     await page.fill('#wIn', '81'); await page.click('#wForm button[type=submit]');
     await expect(page.locator('#stLast')).toHaveText('81,0');
-    await expect(page.locator('#wBmi')).toBeHidden();
+    await expect(page.locator('#wHed')).toBeHidden(); // tek tartı, boy bilinmiyor
     await page.evaluate(() => localStorage.setItem('y-hedef-u-recep', JSON.stringify({ cm: 180 })));
     await page.fill('#wIn', '81'); await page.click('#wForm button[type=submit]');
+    await expect(page.locator('#wHedS')).toHaveText('Vücut kitle indeksin');
+    await page.click('#wHed summary');
+    await expect(page.locator('#wBmi')).toBeVisible();
     await expect(page.locator('#wBmi')).toHaveText('Vücut kitle indeksi: 25,0 · fazla kilolu aralığında (25–30).');
     await page.fill('#wIn', '80'); await page.click('#wForm button[type=submit]');
     await expect(page.locator('#wBmi')).toHaveText('Vücut kitle indeksi: 24,7 · normal aralıkta (18,5–25).');
