@@ -223,14 +223,16 @@ window.addEventListener('popstate',()=>{
 if(history.state&&history.state.kat){katBek=true;history.back()}
 
 /* ---------- Yarım kalan form ----------
-   Başka uygulamaya geçince telefon Y'yi arkada kapatıp dönüşte sayfayı baştan yükleyebilir. Y arkaya geçerken açık form oturuma
-   yazılır, yeniden yüklenince aynı kayıtla geri gelir; formdan çıkınca silinir. Kimliği olan alanlar kendiliğinden saklanır.
+   Başka uygulamaya geçince telefon Y'yi arkada kapatıp dönüşte sayfayı baştan yükleyebilir. Y arkaya geçerken açık form
+   yazılır, yeniden yüklenince aynı kayıtla geri gelir; formdan çıkınca silinir. Oturum deposu sekmeye özeldir ama Android Chrome'u tümden
+   kapatınca silinir; o zaman localStorage'daki kopya (en fazla 1 günlük) okunur. Kimliği olan alanlar kendiliğinden saklanır.
    TASLAK[görünüm]={hazir(): veri geldi mi, al(): kalan durum (açık kayıt, renk…), koy(x): form açılmadan durumu geri ver (kayıt artık yoksa
    false: form boş açılır), ui?(x): alanlar dolunca görünümü tazele, sart?: kayıt olmadan ekran gösterilemez}. */
 const TASLAK={},TASLAK_KEY='y-taslak';
 let taslakBek=null;
-const taslakSil=()=>{try{sessionStorage.removeItem(TASLAK_KEY)}catch(e){/* kapalı */}};
+const taslakSil=()=>{for(const d of ['sessionStorage','localStorage'])try{window[d].removeItem(TASLAK_KEY)}catch(e){/* kapalı */}};
 try{taslakBek=JSON.parse(sessionStorage.getItem(TASLAK_KEY))}catch(e){/* kapalı ya da bozuk */}
+if(!taslakBek)try{const b=JSON.parse(localStorage.getItem(TASLAK_KEY));if(b&&Math.abs(Date.now()-b.t)<864e5)taslakBek=b;else if(b)localStorage.removeItem(TASLAK_KEY)}catch(e){/* kapalı ya da bozuk */}
 /* Başka uygulamadan paylaşınca (?pm=…, notlar.js) yarım form silinmez: geri dönünce yine açılır */
 if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakBek=null;if(!location.search)taslakSil()}
 const taslakAlan=h=>[...$('v-'+h).querySelectorAll('input[id],select[id],textarea[id],details[id]')].filter(e=>e.type!=='file');
@@ -239,7 +241,8 @@ function taslakYaz(){
   const h=location.hash.slice(1),t=TASLAK[h];
   if(!t||taslakBek||!user||!$('v-'+h).classList.contains('on')||!t.hazir())return;
   const f={};for(const e of taslakAlan(h))f[e.id]=e[taslakOz(e)];
-  try{sessionStorage.setItem(TASLAK_KEY,JSON.stringify({u:user.uid,h,f,x:t.al()}))}catch(e){/* kapalı ya da dolu */}
+  const b=JSON.stringify({u:user.uid,h,f,x:t.al(),t:Date.now()});
+  for(const d of ['sessionStorage','localStorage'])try{window[d].setItem(TASLAK_KEY,b)}catch(e){/* kapalı ya da dolu */}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')taslakYaz()});
 window.addEventListener('pagehide',taslakYaz);
@@ -402,6 +405,7 @@ async function signOutClean(force){
   subsStop();
   try{await auth.signOut()}catch(x){}
   try{await db.terminate();await db.clearPersistence()}catch(x){}
+  taslakSil();
   try{localStorage.removeItem('cutplan-v1');localStorage.removeItem('y-migrated');localStorage.removeItem('y-rep-last');for(const k of Object.keys(localStorage))if(k.startsWith('y-hedef-')||k.startsWith('y-tk-'))localStorage.removeItem(k)}catch(x){}
   location.hash='';location.reload();
   return true;

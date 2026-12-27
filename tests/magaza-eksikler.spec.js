@@ -42,6 +42,31 @@ test('takvim: yarım kalan yeni etkinlik bütün alanlarıyla geri gelir ve tek 
   expect(await page.evaluate(() => sessionStorage.getItem('y-taslak'))).toBe(null);
 });
 
+// Android belleği boşaltmak için Chrome'u tümden kapatınca oturum deposu boş gelir (sanal telefonda görüldü)
+const oturumsuz = (page, gun = 0) => page.addInitScript(g => {
+  sessionStorage.clear();
+  const b = JSON.parse(localStorage.getItem('y-taslak'));
+  if (b && g) { b.t -= g * 864e5; localStorage.setItem('y-taslak', JSON.stringify(b)); }
+}, gun);
+test('telefon tarayıcıyı tümden kapatınca da yazılan geri gelir, kaydedince iki kopya da silinir', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.fill('#tkN', 'Dişçi');
+  await oturumsuz(page);
+  await kapatAc(page);
+  await expect(page.locator('#tkN')).toHaveValue('Dişçi');
+  await page.click('#tkForm button[type=submit]');
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => [sessionStorage.getItem('y-taslak'), localStorage.getItem('y-taslak')])).toEqual([null, null]);
+});
+test('bir günden eski taslak geri gelmez', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.fill('#tkN', 'Eski');
+  await oturumsuz(page, 2);
+  await kapatAc(page);
+  await page.waitForFunction(() => tkLoaded);
+  await expect(page.locator('#tkN')).toHaveValue('');
+});
+
 test('takvim: düzenlenen etkinlik aynı kayıtta kalır', async ({ page }) => {
   await git(page, 'etkinlik', 'const id=Object.keys(TK).find(k=>!TK[k].r);tkEdit={id,o:TK[id].d}');
   const [id, n] = await page.evaluate(() => [tkEdit.id, Object.keys(TK).length]);

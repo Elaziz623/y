@@ -62,8 +62,9 @@ async function yaziyaDokun(url, yazi, panel) {
 // Yarım kalan form: yeni etkinliğe yazılır, başka uygulamaya geçilir, dönülür. Önce Chrome arkada açık kalır, sonra telefon onu
 // yer açmak için kapatmış gibi süreci öldürülür (am kill: sadece arkadaki uygulamayı kapatır). İkisinde de yazılan durmalı.
 async function yarimForm(url, foto) {
-  const YAZI = 'Disci-randevusu', // Başlık alanı: sayfadaki ilk yazı kutusu (Chrome sayfadaki kimlikleri dökümde her zaman vermiyor; adres çubuğu sayılmaz)
-    alan = x => [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes('class="android.widget.EditText"') && !n.includes(`resource-id="${CHROME}`));
+  const YAZI = 'Disci-randevusu';
+  // Başlık alanı: sayfadaki ilk yazı kutusu (Chrome sayfadaki kimlikleri dökümde her zaman vermiyor; adres çubuğu sayılmaz)
+  const alan = x => [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes('class="android.widget.EditText"') && !n.includes(`resource-id="${CHROME}`));
   const surec = () => kabuk(`pidof ${CHROME} || true`);
   const one = () => kabuk(`am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${CHROME}/com.google.android.apps.chrome.Main`);
   // Chrome bazen sayfadaki yazıları döküme vermiyor: alan yoksa Chrome arkaya alınıp yeniden öne getirilir (kapatılmaz, taslak kaybı gizlenmesin)
