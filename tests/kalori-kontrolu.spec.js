@@ -24,9 +24,15 @@ test('harcamayı tahmin eder, aralık önerir ve tek dokunuşla uygular (geri al
   await expect(page.locator('#kkTxt')).toContainText('21 günde ortalama 2.300 kcal yedin, kilon haftada −0,3 kg değişti. Tahmini günlük harcaman: ~2.600 kcal.');
   await expect(page.locator('#kkOner')).toContainText('1.850–2.050 kcal');
   await expect(page.locator('#kkOner')).toContainText('Şu an: 2.200–2.400 kcal');
+  // Kapalı başlık öneriyi söyler
+  await expect(page.locator('#kkS')).toHaveText('Önerilen: 1.850–2.050 kcal');
+  await expect(page.locator('#kkS')).toBeVisible();
+  await page.click('#kkCard summary');
   await page.click('#kkUse');
   expect(await page.evaluate(() => [S.cfg.kcalLo, S.cfg.kcalHi, S.cfg.protLo, S.cfg.goalHi])).toEqual([1850, 2050, 150, 78]);
   await expect(page.locator('#kkUse')).toBeHidden();
+  await expect(page.locator('#kkOner')).toBeVisible();
+  await expect(page.locator('#kkS')).toHaveText('Kalori aralığın uygun');
   await expect(page.locator('#kkOner')).toContainText('uygun. Böyle devam.');
   await page.click('#undoB');
   expect(await page.evaluate(() => [S.cfg.kcalLo, S.cfg.kcalHi])).toEqual([2200, 2400]);
@@ -36,6 +42,7 @@ test('karbonhidrat hedefi varsa kalori farkıyla birlikte kayar', async ({ page 
   await kur(page, Object.assign({}, CUT, { kcalLo: 1600, kcalHi: 1800, carbLo: 150, carbHi: 200 }), { adim: -0.02, kcal: 2400 });
   // harcama ≈ 2400 + 154 ≈ 2554 → hedef −0,6 → ≈ 1894 → 1800–2000; fark +200 kcal = +50 g karb.
   await expect(page.locator('#kkOner')).toContainText('1.800–2.000 kcal');
+  await page.click('#kkCard summary');
   await page.click('#kkUse');
   expect(await page.evaluate(() => [S.cfg.kcalLo, S.cfg.kcalHi, S.cfg.carbLo, S.cfg.carbHi])).toEqual([1800, 2000, 200, 250]);
 });
@@ -49,6 +56,7 @@ test('kas kazanmada artış hedefine göre önerir', async ({ page }) => {
 
 test('aralık zaten uygunsa düğme çıkmaz', async ({ page }) => {
   await kur(page, Object.assign({}, CUT, { kcalLo: 1850, kcalHi: 2050 }));
+  await page.click('#kkCard summary');
   await expect(page.locator('#kkOner')).toContainText('Böyle devam.');
   await expect(page.locator('#kkUse')).toBeHidden();
 });
@@ -56,6 +64,9 @@ test('aralık zaten uygunsa düğme çıkmaz', async ({ page }) => {
 test('eksik günlük, az tartı ya da eski tartıda sayı uydurulmaz', async ({ page }) => {
   await kur(page, CUT, { kayit: 6 });
   await expect(page.locator('#kkTxt')).toHaveText('Kalori kontrolü için son 3 haftada en az 10 günün tüm öğünlerini günlüğe yaz (şu an 6 gün).');
+  await expect(page.locator('#kkS')).toHaveText('Tahmin için daha çok kayıt gerekli');
+  await page.click('#kkCard summary');
+  await expect(page.locator('#kkTxt')).toBeVisible();
   await expect(page.locator('#kkUse')).toBeHidden();
   // 800 kcal altındaki günler eksik sayılır
   await kur(page, CUT, { kcal: 600 });
@@ -64,6 +75,11 @@ test('eksik günlük, az tartı ya da eski tartıda sayı uydurulmaz', async ({ 
   await expect(page.locator('#kkTxt')).toHaveText('Kalori kontrolü için son 4 haftada en az 2 haftaya yayılan tartı gerekli.');
   await kur(page, CUT, { tartiSon: 10 });
   await expect(page.locator('#kkTxt')).toHaveText('Kalori kontrolü için yeni bir tartı gir.');
+  await expect(page.locator('#kkS')).toHaveText('Yeni bir tartı gerekli');
+  // Kayıtlar tam ama sonuç olanaksız: başlık kayıt eksik demez
+  await kur(page, CUT, { kg0: 100, adim: -0.5 });
+  await expect(page.locator('#kkTxt')).toContainText('Tahmini harcama tutarsız çıktı');
+  await expect(page.locator('#kkS')).toHaveText('Tahmin tutarsız çıktı');
   expect(await page.evaluate(() => [S.cfg.kcalLo, S.cfg.kcalHi])).toEqual([2200, 2400]);
 });
 

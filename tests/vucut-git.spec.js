@@ -23,3 +23,15 @@ for (const [btn, card, baslik] of [['#vgUyku', '#uyCard', 'Uyku'], ['#vgOlcu', '
     expect(new URL(page.url()).hash, 'adres değişmez, geri tuşu bozulmaz').toBe('#kilo');
   });
 }
+
+test('düğmeyle açılan bölüm ötekileri kapatır; yazılmakta olan ölçü silinmez', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 28, 9, 0, 0));
+  await page.goto('/#kilo');
+  await page.click('#vgOlcu');
+  await page.fill('#olBel', '88');
+  await page.click('#vgUyku');
+  await expect(page.locator('#uyCard')).toHaveAttribute('open', '');
+  await expect(page.locator('#olCard')).not.toHaveAttribute('open');
+  await page.click('#vgOlcu');
+  await expect(page.locator('#olBel')).toHaveValue('88');
+});

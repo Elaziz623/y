@@ -336,8 +336,8 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghl li:first-child{border-top:0}
 .ghl .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px;font-size:12px}
 /* Kilo ilerlemesi, en düşük tartı */
-.wprog{margin:-4px 0 12px}
-.wprog .bar{margin:8px 0 0}
+#wHed .bar{margin:8px 0 4px}#wHed p,#kkCard p{margin:0 0 8px}#wHed .aclb,#kkCard .aclb{padding-bottom:8px}
+#wProgM,#kkOner{font-weight:600}#kkUse{width:100%;margin:2px 0 10px}#kkS.kkv{color:var(--acc);font-weight:600}
 .wnew{margin:-4px 0 12px;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600}
 .wlo{font-style:normal;font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:1px 8px;margin-right:8px}
 /* Antrenman bitti kartı */

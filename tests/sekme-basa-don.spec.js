@@ -9,7 +9,7 @@ test('açık sekmeye dokununca başa döner', async ({ page }) => {
   await page.clock.setFixedTime(SALI);
   await page.goto('/#kilo');
   await page.click('#vgFoto');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
   await page.click('#cut nav a[data-v="kilo"]');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   expect(new URL(page.url()).hash).toBe('#kilo');

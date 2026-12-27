@@ -44,9 +44,9 @@ $('suMinus').addEventListener('click',()=>suAdd(-BARDAK));
 $('suHedef').addEventListener('change',e=>{S.cfg=Object.assign({},S.cfg||{},{su:+e.target.value});save()});
 
 /* ---------- Bölüme git (Vücut sekmesinin üstü) ----------
-   Uyku, Ölçüler ve Fotoğraf kapalı başlıklar altında: düğme o bölümü açar ve oraya iner. Odak başlığa geçer (ekran okuyucu, klavye). */
+   Uyku, Ölçüler ve Fotoğraf kapalı başlıklar altında: düğme o bölümü açar, ötekileri kapatır ve oraya iner. Odak başlığa geçer (ekran okuyucu, klavye). */
 for(const b of document.querySelectorAll('[data-vg]'))b.addEventListener('click',()=>{
-  const c=$(b.dataset.vg);c.open=true;
+  const c=$(b.dataset.vg);for(const x of document.querySelectorAll('#vuCard>.acl'))x.open=x===c;
   c.scrollIntoView({block:'start'});c.querySelector('summary').focus({preventScroll:true});
 });
 

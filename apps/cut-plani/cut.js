@@ -1007,11 +1007,11 @@ function kalKontrol(L,c){
   const pts=[];
   L.forEach((p,i)=>{const [py,pm,pd]=p.d.split('-').map(Number),x=(now-new Date(py,pm-1,pd))/864e5;if(x>=0&&x<=28)pts.push([-x,avg7(L,i)])});
   if(pts.length<3||pts[pts.length-1][0]-pts[0][0]<13)return {msg:T('Kalori kontrolü için son 4 haftada en az 2 haftaya yayılan tartı gerekli.')};
-  if(-pts[pts.length-1][0]>7)return {msg:T('Kalori kontrolü için yeni bir tartı gir.')};
+  if(-pts[pts.length-1][0]>7)return {oz:T('Yeni bir tartı gerekli'),msg:T('Kalori kontrolü için yeni bir tartı gir.')};
   const k=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/k,my=pts.reduce((s,p)=>s+p[1],0)/k;
   let sxy=0,sxx=0;pts.forEach(([x,v])=>{sxy+=(x-mx)*(v-my);sxx+=(x-mx)**2});
   const r=sxy/sxx,yer=top/n,tdee=yer-r*7700,wk=r*7;
-  if(tdee<1200||tdee>5000)return {msg:T`Tahmini harcama tutarsız çıktı (~${nk(Math.round(tdee/50)*50)} kcal). Günlüğe tüm öğünleri yazdığından emin ol.`};
+  if(tdee<1200||tdee>5000)return {oz:T('Tahmin tutarsız çıktı'),msg:T`Tahmini harcama tutarsız çıktı (~${nk(Math.round(tdee/50)*50)} kcal). Günlüğe tüm öğünleri yazdığından emin ol.`};
   const m=MODE(c),sg=x=>(x>=0.05?'+':x<=-0.05?'−':'')+nf(Math.abs(x));
   const tw=m==='cut'?-(((c.lossLo||0)+(c.lossHi||0))/2||0.5):m==='bulk'?(hasRange(c,'gain')?(c.gainLo+c.gainHi)/2:0.25):0;
   let mid=tdee+tw*1100,alt=false;
@@ -1030,6 +1030,8 @@ function renderKK(L,c){
   const R=L.length&&!c.hy?kalKontrol(L,c):null;kkV=R&&R.v;
   $('kkCard').hidden=!R;if(!R)return;
   $('kkTxt').textContent=R.msg||R.txt;$('kkOner').textContent=R.oner||'';$('kkOner').hidden=!R.oner;$('kkUse').hidden=!kkV;
+  $('kkS').textContent=kkV?T`Önerilen: ${nk(kkV.kcalLo)}–${nk(kkV.kcalHi)} kcal`:R.msg?R.oz||T('Tahmin için daha çok kayıt gerekli'):T('Kalori aralığın uygun');
+  $('kkS').classList.toggle('kkv',!!kkV);
 }
 $('kkUse').addEventListener('click',()=>{
   if(!kkV)return;
@@ -1071,19 +1073,21 @@ function renderWeight(){
   /* Boş kutu ve boş grafik yerine tek cümle: 0 tartıda sayılar, 2'den az tartıda grafik gizli */
   $('wStats').hidden=!L.length;$('wChC').hidden=L.length<2;$('wBos').hidden=L.length>=2;
   $('wBos').textContent=!cpHazir()?T('Yükleniyor…'):L.length?T('Bir gün daha tartıl, grafiğin burada çıksın.'):T('Kilonu yaz; ikinci tartıdan sonra grafiğin burada çıkar. En doğrusu sabah, tuvaletten sonra, aç karnına.');
-  if(!L.length){$('wHy').hidden=true;aoRender();$('wWk').hidden=true;$('wProg').hidden=true;$('wNew').hidden=true;$('wEta').hidden=true;$('wBmi').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
+  if(!L.length){$('wHy').hidden=true;aoRender();$('wWk').hidden=true;$('wHed').hidden=true;$('wNew').hidden=true;$('wMore').hidden=true;$('stLast').textContent='–';$('stAvg').textContent='–';$('stLeft').textContent='–';$('wList').innerHTML='';wGecUI();drawChart();return}
   const last=L[L.length-1].kg,a=avg7(L,L.length-1);
   $('stLast').textContent=nf(last);$('stAvg').textContent=nf(a);
   const c=C(),m=MODE(c),d=m==='bulk'?c.goalLo-a:m==='koru'?(a>c.goalHi?a-c.goalHi:c.goalLo-a):a-c.goalHi;
   $('stLeft').textContent=d<=0?T('Hedefte'):nf(d)+' kg';$('stLeftB').hidden=!!c.hy;$('wHy').hidden=!cpHedefSor();
   const eta=c.hy?'':goalEta(L,c);$('wEta').textContent=eta;$('wEta').hidden=!eta;
   const bmi=wBmi(a);$('wBmi').textContent=bmi;$('wBmi').hidden=!bmi;
-  const pg=wProgress(L,c);$('wProg').hidden=!pg;
-  if(pg){
-    $('wProgT').textContent=pg.txt;$('wProgB').hidden=pg.pct==null;$('wProgI').style.width=(pg.pct||0)+'%';
-    $('wProgM').hidden=!(pg.ms&&pg.ms.txt);$('wProgM').textContent=pg.ms?pg.ms.txt:'';
-    $('wProgK').innerHTML=pg.ms?pg.ms.ticks.map(x=>`<b style="left:${x}%"></b>`).join(''):'';
-  }
+  /* İlerleme (kapalı başlık): özet satırında yüzde ve çubuk; değişim, ara hedef, varış tahmini ve kitle indeksi içinde */
+  const pg=wProgress(L,c),pct=pg?pg.pct:null,ms=pg&&pg.ms;
+  $('wHed').hidden=!pg&&!bmi&&(!eta||L.length<2);
+  $('wHedS').textContent=pct!=null?T`Hedefe giden yol: %${pct} tamam`:pg?T('Başlangıçtan bu yana değişim'):bmi?T('Vücut kitle indeksin'):T('Hedefine varış tahmini');
+  $('wProgT').hidden=!pg;$('wProgT').textContent=pg?pg.txt:'';
+  $('wProgB').hidden=pct==null;$('wProgI').style.width=(pct||0)+'%';
+  $('wProgM').hidden=!(ms&&ms.txt);$('wProgM').textContent=ms?ms.txt:'';
+  $('wProgK').innerHTML=ms?ms.ticks.map(x=>`<b style="left:${x}%"></b>`).join(''):'';
   const ex=wExtreme(L,m);$('wNew').hidden=!(wNew&&ex&&ex.d===wNew);
   if(!$('wNew').hidden)$('wNew').textContent=(m==='bulk'?T`Yeni en yüksek kilo: ${nf(ex.kg)} kg. Tebrikler!`:T`Yeni en düşük kilo: ${nf(ex.kg)} kg. Tebrikler!`);
   $('wMore').hidden=L.length<=W_KISA;$('wMore').textContent=wAll?T`Sadece son ${W_KISA} tartıyı göster`:T`Tüm tartıları göster (${L.length})`;
@@ -1092,8 +1096,8 @@ function renderWeight(){
   wWeeks(L,c);aoRender();wGecUI();
   drawChart();
 }
-/* Geçmiş kartı (kapalı başlıklar): içinde gösterilecek bölüm yoksa gizli */
-function wGecUI(){$('wGec').hidden=['wWk','aoCard','wLs'].every(i=>$(i).hidden)}
+/* İlerleme ve geçmiş kartı (kapalı başlıklar): içinde gösterilecek bölüm yoksa gizli */
+function wGecUI(){$('wGec').hidden=['wHed','kkCard','wWk','aoCard','wLs'].every(i=>$(i).hidden)}
 /* Haftalık ortalamalar (sadece gösterim): Pazartesi–Pazar haftalarının tartı ortalaması ve bir önceki haftaya göre değişim.
    Önceki hafta hemen öncekiyse ve hedef türü cut/bulk ise değişim hedef hızındaysa "hedefte" yazar. En çok son 8 hafta. */
 function wMon(d){const [y,m,dd]=d.split('-').map(Number),x=new Date(y,m-1,dd);x.setDate(dd-(x.getDay()+6)%7);return fmt(x)}
@@ -1154,12 +1158,12 @@ function wProgress(L,c){
   const m=MODE(c);if(m==='koru'||L.length<2)return null;
   const st=L[0].kg,a=avg7(L,L.length-1),dk=a-st,tgt=m==='bulk'?c.goalLo:c.goalHi;
   const [y,mo,d]=L[0].d.split('-').map(Number),wk=Math.max(1,Math.round((new Date()-new Date(y,mo-1,d))/6048e5));
-  let txt=T`Başlangıçtan bu yana ${Math.abs(dk)<0.05?T('değişim yok'):(dk>0?'+':'−')+nf(Math.abs(dk))+' kg'} (${nf(st)} → ${nf(a)}, ${wk} haftada).`;
+  const txt=T`Başlangıçtan bu yana ${Math.abs(dk)<0.05?T('değişim yok'):(dk>0?'+':'−')+nf(Math.abs(dk))+' kg'} (${nf(st)} → ${nf(a)}, ${wk} haftada).`;
   let pct=null;
   const all=m==='bulk'?tgt-st:st-tgt,done=m==='bulk'?a-st:st-a;
   let ms=null;
   if(typeof tgt==='number'&&isFinite(tgt)&&all>0){
-    pct=Math.max(0,Math.min(100,Math.round(done/all*100)));txt+=` ${T`Hedefe giden yol: %${pct} tamam.`}`;
+    pct=Math.max(0,Math.min(100,Math.round(done/all*100)));
     /* Ara hedefler: başlangıçla hedef arasındaki yuvarlak kilolar (yol 4 kg'a kadar 1, 15 kg'a kadar 2, üstü 5 kg arayla) */
     const step=all<=4?1:all<=15?2:5,up=m==='bulk',lv=[];
     for(let v=up?Math.floor(st/step)*step+step:Math.ceil(st/step)*step-step;up?v<tgt:v>tgt;v+=up?step:-step)if(Math.abs(v-st)>=0.5&&Math.abs(v-tgt)>=0.5)lv.push(v);
