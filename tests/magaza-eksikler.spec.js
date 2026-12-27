@@ -43,11 +43,11 @@ test('takvim: yarım kalan yeni etkinlik bütün alanlarıyla geri gelir ve tek 
 });
 
 // Android belleği boşaltmak için Chrome'u tümden kapatınca oturum deposu boş gelir (sanal telefonda görüldü)
-const oturumsuz = (page, gun = 0) => page.addInitScript(g => {
+const oturumsuz = (page, saat = 0) => page.addInitScript(g => {
   sessionStorage.clear();
   const b = JSON.parse(localStorage.getItem('y-taslak'));
-  if (b && g) { b.t -= g * 864e5; localStorage.setItem('y-taslak', JSON.stringify(b)); }
-}, gun);
+  if (b && g) { b.t -= g * 36e5; localStorage.setItem('y-taslak', JSON.stringify(b)); }
+}, saat);
 test('telefon tarayıcıyı tümden kapatınca da yazılan geri gelir, kaydedince iki kopya da silinir', async ({ page }) => {
   await git(page, 'etkinlik', 'tkEdit=null');
   await page.fill('#tkN', 'Dişçi');
@@ -58,10 +58,21 @@ test('telefon tarayıcıyı tümden kapatınca da yazılan geri gelir, kaydedinc
   await expect(page.locator('#v-takvim')).toBeVisible();
   expect(await page.evaluate(() => [sessionStorage.getItem('y-taslak'), localStorage.getItem('y-taslak')])).toEqual([null, null]);
 });
-test('bir günden eski taslak geri gelmez', async ({ page }) => {
+test('başka sekmede gezinmek yarım formun kopyasını silmez', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.fill('#tkN', 'Dişçi');
+  await page.addInitScript(() => { if (location.protocol !== 'about:') sessionStorage.clear(); }); // yeni sekme gibi: oturumu boş
+  await page.goto('about:blank'); // bu sekme kapanırken kopyayı yeniden yazar
+  await page.goto('/#ana');
+  await page.waitForFunction(() => tkLoaded);
+  await page.evaluate(() => { location.hash = 'takvim'; });
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('y-taslak')).f.tkN)).toBe('Dişçi');
+});
+test('3 saatten eski kopya geri gelmez', async ({ page }) => {
   await git(page, 'etkinlik', 'tkEdit=null');
   await page.fill('#tkN', 'Eski');
-  await oturumsuz(page, 2);
+  await oturumsuz(page, 4);
   await kapatAc(page);
   await page.waitForFunction(() => tkLoaded);
   await expect(page.locator('#tkN')).toHaveValue('');
