@@ -226,19 +226,26 @@ if(history.state&&history.state.kat){katBek=true;history.back()}
    Başka uygulamaya geçince telefon Y'yi arkada kapatıp dönüşte sayfayı baştan yükleyebilir. Y arkaya geçerken açık form
    yazılır, yeniden yüklenince aynı kayıtla geri gelir; formdan çıkınca silinir. Oturum deposu sekmeye özeldir ama Android Chrome'u tümden
    kapatınca silinir; o zaman localStorage'daki kopya (en fazla 3 saatlik) okunur.
-   O kopya bütün sekmelerin ortağıdır: sadece onu yazan ya da geri getiren sekme siler. Kimliği olan alanlar kendiliğinden saklanır.
+   O kopya bütün sekmelerin ortağıdır:
+   sadece formda bir şey değiştiyse yazılır, sadece sahibi olan sekme (s) siler. Kimliği olan alanlar kendiliğinden saklanır.
    TASLAK[görünüm]={hazir(): veri geldi mi, al(): kalan durum (açık kayıt, renk…), koy(x): form açılmadan durumu geri ver (kayıt artık yoksa
    false: form boş açılır), ui?(x): alanlar dolunca görünümü tazele, sart?: kayıt olmadan ekran gösterilemez}. */
 const TASLAK={},TASLAK_KEY='y-taslak';
-let taslakBek=null,taslakOrtak=false;
-const taslakSil=hep=>{try{sessionStorage.removeItem(TASLAK_KEY);if(hep===true||taslakOrtak)localStorage.removeItem(TASLAK_KEY)}catch(e){/* kapalı */}taslakOrtak=false};
+let taslakBek=null,taslakNo=Math.random().toString(36).slice(2),taslakDeg=false;
+function taslakSil(hep){
+  taslakDeg=false;
+  try{
+    sessionStorage.removeItem(TASLAK_KEY);
+    const b=JSON.parse(localStorage.getItem(TASLAK_KEY));if(b&&(hep===true||b.s===taslakNo))localStorage.removeItem(TASLAK_KEY);
+  }catch(e){/* kapalı ya da bozuk */}
+}
 try{taslakBek=JSON.parse(sessionStorage.getItem(TASLAK_KEY))}catch(e){/* kapalı ya da bozuk */}
-taslakOrtak=!!taslakBek;
 if(!taslakBek)try{
   const b=JSON.parse(localStorage.getItem(TASLAK_KEY)),eski=b&&Math.abs(Date.now()-b.t)>3*36e5;
-  if(b&&!eski&&location.hash==='#'+b.h){taslakBek=b;taslakOrtak=true}
+  if(b&&!eski&&location.hash==='#'+b.h)taslakBek=b
   if(eski)localStorage.removeItem(TASLAK_KEY);
 }catch(e){/* kapalı ya da bozuk */}
+if(taslakBek){taslakNo=taslakBek.s||taslakNo;taslakDeg=!!taslakBek.g}
 /* Başka uygulamadan paylaşınca (?pm=…, notlar.js) yarım form silinmez: geri dönünce yine açılır */
 if(taslakBek&&location.hash!=='#'+taslakBek.h){taslakBek=null;if(!location.search)taslakSil()}
 const taslakAlan=h=>[...$('v-'+h).querySelectorAll('input[id],select[id],textarea[id],details[id]')].filter(e=>e.type!=='file');
@@ -247,9 +254,10 @@ function taslakYaz(){
   const h=location.hash.slice(1),t=TASLAK[h];
   if(!t||taslakBek||!user||!$('v-'+h).classList.contains('on')||!t.hazir())return;
   const f={};for(const e of taslakAlan(h))f[e.id]=e[taslakOz(e)];
-  const b=JSON.stringify({u:user.uid,h,f,x:t.al(),t:Date.now()});
-  for(const d of ['sessionStorage','localStorage'])try{window[d].setItem(TASLAK_KEY,b);taslakOrtak=true}catch(e){/* kapalı ya da dolu */}
+  const b=JSON.stringify({u:user.uid,h,f,x:t.al(),t:Date.now(),s:taslakNo,g:taslakDeg});
+  for(const d of taslakDeg?['sessionStorage','localStorage']:['sessionStorage'])try{window[d].setItem(TASLAK_KEY,b)}catch(e){/* kapalı ya da dolu */}
 }
+for(const o of ['input','change','click'])document.addEventListener(o,e=>{const h=location.hash.slice(1);if(TASLAK[h]&&$('v-'+h).contains(e.target))taslakDeg=true},true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')taslakYaz()});
 window.addEventListener('pagehide',taslakYaz);
 /* route ekranı açtıktan sonra çağrılır; veri gelmediyse gelene kadar bekler. O sırada form kilitli durur (yeni yazılanın üstüne

@@ -69,6 +69,15 @@ test('başka sekmede gezinmek yarım formun kopyasını silmez', async ({ page }
   await expect(page.locator('#v-takvim')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('y-taslak')).f.tkN)).toBe('Dişçi');
 });
+test('hiçbir şey değiştirilmeyen form ortak kopyaya yazılmaz; başka sekmenin kopyası silinmez', async ({ page }) => {
+  await git(page, 'etkinlik', 'tkEdit=null');
+  await page.evaluate(() => taslakYaz());
+  expect(await page.evaluate(() => localStorage.getItem('y-taslak'))).toBe(null);
+  await page.fill('#tkN', 'Benim');
+  await page.evaluate(() => { taslakYaz(); const b = JSON.parse(localStorage.getItem('y-taslak')); b.s = 'baska'; localStorage.setItem('y-taslak', JSON.stringify(b)); location.hash = 'takvim'; });
+  await expect(page.locator('#v-takvim')).toBeVisible();
+  expect(await page.evaluate(() => [sessionStorage.getItem('y-taslak'), JSON.parse(localStorage.getItem('y-taslak')).s])).toEqual([null, 'baska']);
+});
 test('3 saatten eski kopya geri gelmez', async ({ page }) => {
   await git(page, 'etkinlik', 'tkEdit=null');
   await page.fill('#tkN', 'Eski');
