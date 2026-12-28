@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.155.1 — 2026-12-28
+- Y Takvim › Ay kısaldı: seçili günün etkinlikleri, dersleri, anımsatıcıları, ödev ve sınavları artık tek listede, saat sırasıyla.
+- Uzun adlı derslerin saati adının altında kalmıyor.
+- Y Fit özeti yan yana üç kutuda.
+
 ## 1.155.0 — 2026-12-28
 - Y yeni sürüme artık sormadan, kendiliğinden geçiyor; Hesap'taki "Yeni sürüm hazır: yenile" düğmesi kalktı. Bir şey yazarken, form açıkken, antrenmanda dinlenme sayacı çalışırken ya da kelime çalışırken beklenir.
 - Arkada uzun süre açık kalan Y öne gelince de yeni sürüme bakıyor.
