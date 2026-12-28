@@ -199,7 +199,6 @@ dilYukle({
 'Hesabı ve verileri sil':'Delete account and data',
 'Vazgeç':'Cancel',
 'Gizlilik: verilerin nerede, kim görür?':'Privacy: where is your data, who can see it?',
-'Yeni sürüm hazır: yenile':'New version ready: refresh',
 'Y Fit':'Y Fit',
 'Yükleniyor…':'Loading…',
 'Bu örnek bir plan.':'This is a sample plan.',

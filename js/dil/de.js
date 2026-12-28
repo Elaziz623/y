@@ -199,7 +199,6 @@ dilYukle({
 'Hesabı ve verileri sil':'Konto und Daten löschen',
 'Vazgeç':'Abbrechen',
 'Gizlilik: verilerin nerede, kim görür?':'Datenschutz: Wo liegen deine Daten, wer sieht sie?',
-'Yeni sürüm hazır: yenile':'Neue Version bereit: aktualisieren',
 'Y Fit':'Y Fit',
 'Yükleniyor…':'Wird geladen…',
 'Bu örnek bir plan.':'Das ist ein Beispielplan.',
