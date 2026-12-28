@@ -71,7 +71,7 @@ async function tazele(){
 }
 const tazeleBir=()=>tazeleniyor||(tazeleniyor=tazele().catch(()=>{}).then(()=>{tazeleniyor=null}));
 /* Uzun süre arkada kalan sayfa öne gelince yeni sürüme bakılmasını ister (main.js) */
-self.addEventListener('message',e=>{if(e.data&&e.data.y==='bak')e.waitUntil(tazeleBir())});
+self.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.y==='bak')e.waitUntil(tazeleBir())});
 /* Sayfanın seti: açılışta en yenisi seçilir ve yazılır; service worker yenilense de aynı sayfa aynı setten devam eder */
 const istemci=new Map(),istU=id=>new URL('./ist?i='+encodeURIComponent(id),location.href).href;
 const AG='ag'; /* set yokken ağdan açılan sayfa: arada set inse de kalan dosyaları ağdan gelir */
