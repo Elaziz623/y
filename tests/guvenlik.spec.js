@@ -36,7 +36,7 @@ test.describe('Doğrulanmamış hesaptan çıkış', () => {
   test.use({ state: { user: { uid: 'u-x', email: 'x@test.com', emailVerified: false } } });
   test('önbellek silinir', async ({ page }) => {
     await page.goto('/');
-    await page.click('#vOut');
+    await clickReload(page, '#vOut');
     await expect(page.locator('#auth')).toBeVisible();
     expect(await page.evaluate(() => window.__fb.calls.cleared)).toBe(1);
   });
