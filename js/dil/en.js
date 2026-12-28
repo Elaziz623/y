@@ -1879,5 +1879,6 @@ dilYukle({
 'Özel harfler':'Special letters',
 'Doğru sayıldı, küçük bir yazım hatası var':'Counted as correct, with a small spelling mistake',
 'Senin cevabın: {0}':'Your answer: {0}',
-'Çalışırken kelimeyi kendiliğinden oku':'Read the word aloud automatically while practising'
+'Çalışırken kelimeyi kendiliğinden oku':'Read the word aloud automatically while practising',
+'Yanlış say':'Count it as wrong'
 });

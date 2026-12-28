@@ -142,10 +142,27 @@ test.describe('tekrar', () => {
     await expect(page.locator('#kwDolu')).toBeVisible();
     const s = await page.evaluate(() => {
       const d = (dil, c, w) => { KWC = { d: dil }; return kwYakinMi(c, w); };
-      return [d('de', 'die Kartofel', 'die Kartoffel'), d('de', 'Kartofffel', 'die Kartoffel'), d('de', 'Katroffel', 'die Kartoffel'), d('de', 'Kaltoffel', 'die Kartoffel'), d('fr', 'vendrdi', 'vendredi'),
+      return [d('de', 'die Kartofel', 'die Kartoffel'), d('de', 'Kartofffel', 'die Kartoffel'), d('de', 'Katroffel', 'die Kartoffel'), d('fr', 'venderdi', 'vendredi'),
+        d('de', 'Kaltoffel', 'die Kartoffel'), d('es', 'la padre', 'la madre'), d('fr', 'la grand-père', 'la grand-mère'), d('de', 'die Kirsche', 'die Kirche'), d('de', 'leben', 'lieben'),
         d('de', 'der Kartofel', 'die Kartoffel'), d('de', 'Butter', 'die Mutter'), d('de', 'Hnud', 'der Hund'), d('de', 'Kartoffeln', 'die Kartoffel'), d('es', 'hermana', 'el hermano'), d('de', 'Katrofel', 'die Kartoffel'), d('de', '', 'der Hund')];
     });
-    expect(s).toEqual([true, true, true, true, true, false, false, false, false, false, false, false]);
+    expect(s).toEqual([true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]);
+  });
+
+  test('yazım hatası doğru sayılınca "Yanlış say" 1. kutuya döndürür', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ k13: [4, '2027-02-01', '2026-12-01'], e8: [4, '2026-12-19', '2026-12-01'] })]);
+    await page.click('#kwGo');
+    await page.fill('#kwYI', 'Katroffel');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('küçük bir yazım hatası');
+    await expect(page.locator('.kwg')).toContainText('Senin cevabın: Katroffel');
+    await page.click('[data-kwt=yansay]');
+    await expect(page.locator('#kwPrT')).toContainText('0 / ');
+    await page.click('#kwBack');
+    await expect.poll(async () => (await oku(page, DE, 'i')).e8).toEqual([1, '2026-12-26', '2026-12-01']);
+    expect((await oku(page, DOC, 's'))['2026-12-25']).toBe(1);
   });
 
   test('özel harf düğmeleri: imlecin yerine yazar, tanımlıktan sonra büyük harf, cevaptan sonra gizlenir', async ({ page }) => {

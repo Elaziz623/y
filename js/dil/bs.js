@@ -1879,5 +1879,6 @@ dilYukle({
 'Özel harfler':'Posebna slova',
 'Doğru sayıldı, küçük bir yazım hatası var':'Računa se kao tačno, uz malu grešku u pisanju',
 'Senin cevabın: {0}':'Tvoj odgovor: {0}',
-'Çalışırken kelimeyi kendiliğinden oku':'Automatski pročitaj riječ naglas tokom vježbanja'
+'Çalışırken kelimeyi kendiliğinden oku':'Automatski pročitaj riječ naglas tokom vježbanja',
+'Yanlış say':'Računaj kao netačno'
 });

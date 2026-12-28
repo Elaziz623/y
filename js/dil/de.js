@@ -1879,5 +1879,6 @@ dilYukle({
 'Özel harfler':'Sonderzeichen',
 'Doğru sayıldı, küçük bir yazım hatası var':'Als richtig gezählt, mit einem kleinen Tippfehler',
 'Senin cevabın: {0}':'Deine Antwort: {0}',
-'Çalışırken kelimeyi kendiliğinden oku':'Wort beim Üben automatisch vorlesen'
+'Çalışırken kelimeyi kendiliğinden oku':'Wort beim Üben automatisch vorlesen',
+'Yanlış say':'Als falsch zählen'
 });

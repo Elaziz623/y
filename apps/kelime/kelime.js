@@ -283,19 +283,22 @@ function kwSade(s,ara){
 const kwAcik=s=>s.replace(/[()]/g,'').trim();
 function kwDogruMu(c,w){
   const y=kwAcik(c),x=kwSade(y),a=kwArt(y,KWC.d);
-  return !!x&&[w,...w.split(/[/,;](?![^(]*\))/)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x===kwSade(k)&&(!a||!b||a===b)});
+  return !!x&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x===kwSade(k)&&(!a||!b||a===b)});
 }
-/* a ile b arasında tek harflik fark (eksik, fazla, yanlış ya da yer değiştirmiş harf). Son harf tutmalı: orası çekim ya da cinsiyet olabilir. */
+/* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
+   harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir. */
 function kwTekFark(a,b){
   if(a===b||Math.min(a.length,b.length)<5||a[a.length-1]!==b[b.length-1])return false;
+  const cift=s=>s.replace(/(.)\1+/gu,'$1');
+  if(Math.abs(a.length-b.length)===1)return cift(a)===cift(b);
   let i=0;while(a[i]===b[i])i++;
-  const x=a.slice(i),y=b.slice(i);
-  return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2);
+  return a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
 }
-/* Küçük yazım hatası: tanımlığı doğru, tek harfi farklı ve listedeki başka bir kelime değil (Butter, Mutter'in yanlış yazımı sayılmaz) */
+const kwParca=w=>w.split(/[/,;](?![^(]*\))/);
+/* Küçük yazım hatası: tanımlığı doğru ve (tanımlığına bakmadan) listedeki başka bir kelime değil */
 function kwYakinMi(c,w){
   const y=kwAcik(c),x=kwSade(y),a=kwArt(y,KWC.d);
-  return w.split(/[/,;](?![^(]*\))/).some(k=>{const b=kwArt(k,KWC.d);return kwTekFark(x,kwSade(k))&&(!a||!b||a===b)})&&!kwHepsi().some(z=>z.w!==w&&kwDogruMu(c,z.w));
+  return kwParca(w).some(k=>{const b=kwArt(k,KWC.d);return kwTekFark(x,kwSade(k))&&(!a||!b||a===b)})&&!kwHepsi().some(z=>kwParca(z.w).some(k=>kwSade(k)===x));
 }
 /* Telefon klavyesinde bulunmayabilen harfler: yazı kutusunun altında düğme olarak durur */
 const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ'};
@@ -371,7 +374,7 @@ function kwCevap(dogru,secim,yazi,yakin){
     const d=o.tur==='art'?kwArt(x.w,'de'):o.tur==='sec'?x.m:x.w;
     for(const b of $('kwC').querySelectorAll('[data-kwc]')){const s=o.sik[+b.dataset.kwc];b.disabled=true;if(s===d)b.classList.add('dog');else if(+b.dataset.kwc===secim)b.classList.add('yan')}
   }else{$('kwYI').readOnly=true;for(const b of $('kwYF').querySelectorAll('button,.kwh'))b.hidden=true}
-  $('kwC').insertAdjacentHTML('beforeend',`<div class="card kwg ${dogru?'dog':'yan'}" role="status"><b>${yakin?T('Doğru sayıldı, küçük bir yazım hatası var'):dogru?T('Doğru'):T('Yanlış')}</b>${yazi&&(yakin||!dogru)?`<p class="mute">${T`Senin cevabın: ${esc(yazi)}`}</p>`:''}<div class="kww"><p>${kwYab(x.w)} · ${esc(x.m)}</p>${kwSesDug(x.w)}</div>${x.o?`<p class="kwo" lang="${KWC.d}">${esc(x.o)}</p>`:''}<button type="button" class="btn" data-kwt="devam">${T('Devam')}</button>${!dogru&&o.tur==='yaz'&&secim?`<button type="button" class="link" data-kwt="say">${T('Yine de doğru say')}</button>`:''}</div>`);
+  $('kwC').insertAdjacentHTML('beforeend',`<div class="card kwg ${dogru?'dog':'yan'}" role="status"><b>${yakin?T('Doğru sayıldı, küçük bir yazım hatası var'):dogru?T('Doğru'):T('Yanlış')}</b>${yazi&&(yakin||!dogru)?`<p class="mute">${T`Senin cevabın: ${esc(yazi)}`}</p>`:''}<div class="kww"><p>${kwYab(x.w)} · ${esc(x.m)}</p>${kwSesDug(x.w)}</div>${x.o?`<p class="kwo" lang="${KWC.d}">${esc(x.o)}</p>`:''}<button type="button" class="btn" data-kwt="devam">${T('Devam')}</button>${!dogru&&o.tur==='yaz'&&secim?`<button type="button" class="link" data-kwt="say">${T('Yine de doğru say')}</button>`:''}${yakin?`<button type="button" class="link" data-kwt="yansay">${T('Yanlış say')}</button>`:''}</div>`);
   const b=$('kwC').querySelector('[data-kwt=devam]');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
   if(o.tur!=='sec')kwSoyle(x.w,true);
 }
@@ -397,6 +400,7 @@ $('kwC').addEventListener('click',e=>{
   else if(is==='bil'){o.q.shift();o.n--;o.bil++;(kwBek.i[o.dil]=kwBek.i[o.dil]||{})[k.x.id]=kwBildi();kwBek.n++;kwSor()}
   else if(is==='bos')kwCevap(false,0);
   else if(is==='say'){kwIsle(k,true,o.son.eski,false);o.son.dogru=true;kwDevam()}
+  else if(is==='yansay'){kwIsle(k,false,o.son.eski,false);o.son.dogru=false;kwDevam()}
   else if(is==='devam')kwDevam();
   else if(is==='yine')kwBasla();
   else if(is==='kapat')navDone(kwK?'kwkonu':'kelime');
