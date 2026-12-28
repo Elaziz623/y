@@ -3,6 +3,12 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.153.0 — 2026-12-28
+- Y Kelime: yazarak cevaplarken küçük yazım hatası (yeri karışan ya da tek yazılan çift harf) artık doğru sayılır, doğru yazılışı gösterilir; istersen "Yanlış say".
+- Y Kelime: ä, ß, é, ñ, č gibi harfler için yazı kutusunun altında düğmeler var.
+- Y Kelime: Ayarlar'dan açılırsa kelimeler çalışırken kendiliğinden sesli okunur.
+- Y Kelime: yanlış yazınca kendi cevabın da görünür.
+
 ## 1.152.4 — 2026-12-28
 - Y Kelime ana ekranı kısaldı: konular tek listede, çalışmaya başladıkların üstte, bitenler en altta. "Tümünü göster" hepsini açar.
 - Çalışılan dil artık Bugün başlığının yanında seçiliyor.
