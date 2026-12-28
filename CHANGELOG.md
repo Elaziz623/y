@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.154.0 — 2026-12-28
+- Y Kelime: 8 yeni konu, 160 yeni kelime (toplam 26 konu, 520 kelime; bütün dillerde): aylar ve günün saatleri, daha çok sayı, spor ve boş zaman, telefon ve bilgisayar, meslekler, insanı ve eşyayı anlatmak, seyahat ve otel, meyve, sebze ve mutfak.
+
 ## 1.153.0 — 2026-12-28
 - Y Kelime: yazarak cevaplarken küçük yazım hatası (yeri karışan ya da tek yazılan çift harf) artık doğru sayılır, doğru yazılışı gösterilir; istersen "Yanlış say".
 - Y Kelime: ä, ß, é, ñ, č gibi harfler için yazı kutusunun altında düğmeler var.
