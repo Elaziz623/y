@@ -20,6 +20,8 @@ test('hepsi tek listede: önce saatsizler, sonra saate göre', async ({ page }) 
   const ad = page.locator('#tkList .tkev b:first-child');
   await expect(ad).toHaveText(['Doğum günü', 'Gece treni', 'Market', 'Rapor', 'Uzun adlı bir ders: Yapı malzemeleri <i>ve</i> deney', 'Vitamin ⚑', 'Dişçi', 'Vize']);
   await expect(page.locator('#tkList [data-tkds] small')).toHaveText('Ders · B12 <b>x</b>');
+  // Bayrak adın yanında, alt satırda değil
+  expect(await page.locator('#tkList .anf').evaluate(e => getComputedStyle(e).display)).toBe('inline');
   // Saat ile ad üst üste binmez, sayfa yana taşmaz
   const t = await page.locator('#tkList [data-tkds] .tm').boundingBox(), b = await page.locator('#tkList [data-tkds] b').boundingBox();
   expect(t.x + t.width).toBeLessThanOrEqual(b.x);
