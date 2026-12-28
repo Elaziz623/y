@@ -30,7 +30,7 @@ input,textarea,.yno,#shareMsg{-webkit-user-select:text;user-select:text;-webkit-
 /* Liste satırına dokununca bütün uygulamalarda aynı tepki: kart satırı da kart içindeki satır da uygulamanın soluk rengine döner */
 :is(.tkev,.ynk,.kwk,.anlr,.ant,.btr,.drk,.alar,.fl):active,.acl>summary:active{background:var(--soft)}
 .anr:has(.anb:active),.alr:has(.alb:active),.dro:has(.drob:active),.drr:has(.drrb:active){background:var(--soft)}
-:is(.btr,.drk,.alar,.fl,.acl>summary):active{border-radius:10px;box-shadow:0 0 0 4px var(--soft)}
+:is(.btr,.drk,.alar,.fl,.kwk,.acl>summary):active{border-radius:10px;box-shadow:0 0 0 4px var(--soft)}
 .anck:active::before,.drok:active::before,.alc:active span{transform:scale(.85)}
 /* Kuruluyken aşağı çekince sayfa yenilenmez */
 @media (display-mode:standalone){html{overscroll-behavior-y:contain}}

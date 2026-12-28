@@ -9,11 +9,11 @@
    Doğru bilinen kelime bir üst kutuya çıkar ve daha geç sorulur (KW_ARA gün), yanlışta 1. kutuya döner.
    Cevaplar biriktirilip birkaçı birlikte yazılır (kwYaz): kart başına yazma ücretsiz kotayı boşa harcardı. */
 const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform'];
-const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=400,KW_GOR=100;
+const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=400,KW_GOR=100,KW_ILK=7;
 /* KWC: ayar, KWS: gün sayıları, KWD: {dil:{k,i}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
 let KWC={},KWS={},KWD={},kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
-/* kwK: açık konu ("ben" = kendi kelimelerin); kwF: düzenlenen kelime; kwO: süren çalışma */
-let kwK=null,kwF=null,kwO=null,kwBitti=false;
+/* kwK: açık konu ("ben" = kendi kelimelerin); kwF: düzenlenen kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık */
+let kwK=null,kwF=null,kwO=null,kwBitti=false,kwTum=false;
 
 /* ---------- Veri ---------- */
 const KW_ID=/^[a-z0-9]{1,20}$/,kwDilOkMu=d=>KW_DIL.some(x=>x[0]===d);
@@ -199,15 +199,21 @@ function kwRenderAna(){
   $('kwGo').textContent=b.tek.length||n?T('Çalışmaya başla'):T('Biraz daha çalış');
   const ogr=l.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length;
   kwHtml('kwSay',[[kwSayi(today()),T('Bugün (kart)')],[kwSeri(),T('Üst üste gün')],[ogr,T('Öğrenilen')]].map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join(''));
-  kwHtml('kwL',['ben',...KW_KONU.map(x=>x[0])].map(k=>{
+  /* Sıra: kendi kelimelerin, başlanan konular, yeni konular, biten konular; ilk KW_ILK satır, gerisi "Tümünü göster" ile */
+  const s=['ben',...KW_KONU.map(x=>x[0])].map(k=>{
     const c=l.filter(x=>x.k===k),o=c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs=c.filter(x=>dr[x.id]).length;
-    return `<button type="button" class="kwk" data-kwk="${k}"><b>${esc(kwKonuAd(k))}</b><small class="mute">${!c.length?T('Kendi kelimelerini ekle'):bs?T`${o} / ${c.length} öğrenildi`:T`${c.length} kelime`}</small><i aria-hidden="true"><span style="width:${c.length?Math.round(o/c.length*100):0}%"></span><span style="width:${c.length?Math.round((bs-o)/c.length*100):0}%"></span></i></button>`}).join(''));
+    return {k,n:c.length,o,bs,r:k==='ben'?0:!bs?2:o<c.length?1:3};
+  }).sort((a,b)=>a.r-b.r);
+  $('kwLT').hidden=s.length<=KW_ILK;$('kwLT').textContent=kwTum?T('Daha az göster'):T`Tümünü göster (${s.length})`;$('kwLT').setAttribute('aria-expanded',kwTum);
+  kwHtml('kwL',(kwTum?s:s.slice(0,KW_ILK)).map(({k,n,o,bs})=>
+    `<button type="button" class="kwk" data-kwk="${k}"><b>${esc(kwKonuAd(k))}</b><small class="mute">${!n?T('Kendi kelimelerini ekle'):bs?T`${o} / ${n} öğrenildi`:T`${n} kelime`}</small>${bs?`<i aria-hidden="true"><span style="width:${Math.round(o/n*100)}%"></span><span style="width:${Math.round((bs-o)/n*100)}%"></span></i>`:''}</button>`).join(''));
 }
 function kwDilSec(d){if(!kwLoaded()||!kwDilOkMu(d)||d===KWC.d)return;kwYaz();KWC=Object.assign({},KWC,{d});kwCfgYaz()}
 $('kwDilB').addEventListener('click',e=>{const b=e.target.closest('[data-kwd]');if(b)kwDilSec(b.dataset.kwd)});
 $('kwDil').addEventListener('change',()=>kwDilSec($('kwDil').value));
 $('kwYeni').addEventListener('change',()=>{KWC=Object.assign({},KWC,{y:+$('kwYeni').value});kwCfgYaz()});
 $('kwGo').addEventListener('click',()=>{kwK=null;kwO=null;location.hash='kwcalis'});
+$('kwLT').addEventListener('click',()=>{kwTum=!kwTum;kwRenderAna()});
 $('kwL').addEventListener('click',e=>{
   const b=e.target.closest('[data-kwk]');if(!b)return;
   kwK=b.dataset.kwk;$('kwQ').value='';kwSakla();location.hash='kwkonu';

@@ -809,11 +809,11 @@
 <section id="v-kelime" class="view" aria-label="Kelime çalışma">
   <div class="card bosk" id="kwBos"><p id="kwBosT">Yükleniyor…</p><div class="kwd" id="kwDilB" hidden></div></div>
   <div id="kwDolu" hidden>
-   <div class="card kwgun"><label class="fld">Çalışılan dil<select id="kwDil"></select></label>
-    <h3>Bugün</h3><p id="kwBT"></p><button class="btn" type="button" id="kwGo">Çalışmaya başla</button></div>
+   <div class="card kwgun"><div class="kwust"><h3>Bugün</h3><select id="kwDil" aria-label="Çalışılan dil"></select></div>
+    <p id="kwBT"></p><button class="btn" type="button" id="kwGo">Çalışmaya başla</button></div>
    <div class="stats" id="kwSay"></div>
-   <h3 class="sh">Konular</h3>
-   <div id="kwL"></div>
+   <div class="bh"><h3 class="sh">Konular</h3><button class="lk" type="button" id="kwLT" aria-controls="kwL" hidden></button></div>
+   <div class="card kwkl" id="kwL"></div>
    <div class="card aclk"><details class="acl"><summary><b>Ayarlar</b><span class="mute">Günlük yeni kelime sayısı</span></summary><div class="aclb"><label class="fld">Günde yeni kelime<select id="kwYeni"></select></label><p class="mute tknote">Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.</p></div></details></div>
   </div>
 </section>

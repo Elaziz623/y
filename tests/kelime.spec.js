@@ -149,6 +149,30 @@ test.describe('tekrar', () => {
     expect(s).toEqual([true, true, true, true, true, true, true, false, true, true, true, true, true, false, false, false, true, true, true, false]);
   });
 
+  test('ana ekran: başlanan konular üstte, ilk 7 satır görünür, düğme hepsini açar ve kapatır', async ({ page }) => {
+    await page.goto('/#kelime');
+    const ad = page.locator('#kwL [data-kwk]'), dug = page.locator('#kwLT');
+    await expect(ad).toHaveCount(7);
+    expect(await ad.evaluateAll(l => l.map(b => b.dataset.kwk).join())).toBe('ben,a,d,k,b,c,e');
+    // İlerleme çubuğu sadece başlanan konuda
+    await expect(page.locator('#kwL i')).toHaveCount(3);
+    await expect(dug).toHaveText(`Tümünü göster (${KONU.length + 1})`);
+    await dug.click();
+    await expect(ad).toHaveCount(KONU.length + 1);
+    await expect(dug).toHaveAttribute('aria-expanded', 'true');
+    await expect(dug).toHaveText('Daha az göster');
+    await dug.click();
+    await expect(ad).toHaveCount(7);
+  });
+
+  test('ana ekran: bütün kelimeleri öğrenilen konu listenin sonuna iner', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J(Object.fromEntries(Array.from({ length: KONU[0][2].split('\n').length }, (_, n) => ['a' + (n + 1), [5, '2027-01-20', '2026-12-01']])))]);
+    await expect(page.locator('#kwL [data-kwk]').nth(1)).toHaveAttribute('data-kwk', 'd');
+    await page.click('#kwLT');
+    await expect(page.locator('#kwL [data-kwk]').last()).toHaveAttribute('data-kwk', 'a');
+  });
+
   test('konu: biliyorum, geri al, hepsini biliyorum; konu çalışması günlük paya bakmaz', async ({ page }) => {
     await page.goto('/#kelime');
     await page.click('[data-kwk=e]');
