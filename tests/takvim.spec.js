@@ -355,9 +355,9 @@ test.describe('Y Takvim', () => {
     });
     await expect(page.locator('[data-tkd="2026-12-08"] b.fit')).toHaveCount(1);
     await page.click('[data-tkd="2026-12-08"]');
-    await expect(page.locator('#tkFitL')).toContainText('2 set yapıldı');
-    await expect(page.locator('#tkFitL')).toContainText('78,4 kg');
-    await expect(page.locator('#tkFitL')).toContainText('650 kcal · 50 g protein');
+    await expect(page.locator('#tkFit')).toContainText('2 set');
+    await expect(page.locator('#tkFit')).toContainText('78,4 kg');
+    await expect(page.locator('#tkFit')).toContainText('650 kcal50 g protein');
     await page.click('#tkSet'); await expect(page.locator('#v-tkayar')).toBeVisible();
     await page.uncheck('#tkFitOn');
     await page.click('#tkBack');

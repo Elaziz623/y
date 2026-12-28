@@ -83,7 +83,7 @@ test.describe('Antrenman geçmişi', () => {
     await page.goto('/#takvim');
     await page.click('#tkPrev');
     await page.click('[data-tkd="2026-11-25"]');
-    await expect(page.locator('#tkFitL')).toContainText('4 set yapıldı');
+    await expect(page.locator('#tkFit')).toContainText('4 set');
     await page.click('[data-tkgo="gecmis"]');
     await expect(page).toHaveURL(/#gecmis$/);
     await expect(page.locator('#ghList .gh.on')).toHaveAttribute('data-gh', '2026-11-25');

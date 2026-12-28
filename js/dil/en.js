@@ -660,7 +660,7 @@ dilYukle({
 '{0} gün sonra':'in {0} {0/day/days}',
 '{0} gün önce':'{0} {0/day/days} ago',
 'Bu gün için etkinlik yok.':'No events on this day.',
-'{0} set yapıldı{1}':'{0} {0/set/sets} done{1}',
+'planlanan':'planned',
 '{0} kcal · {1} g protein':'{0} kcal · {1} g protein',
 'Tamamla: {0}':'Complete: {0}',
 'Bayraklı':'Flagged',

@@ -65,7 +65,7 @@ test('Bu akşam 19:00 ve Haftaya; akşamdan sonra "Bu akşam" görünmez', async
 test('takvimden açılan formda Vazgeç takvime döner', async ({ page }) => {
   await page.clock.install({ time: T });
   await page.goto('/#takvim');
-  await page.locator('#tkAnL .tkanr').first().click();
+  await page.locator('#tkList .tkanev').first().click();
   await expect(page).toHaveURL(/#anform$/);
   await page.click('#anCancel');
   await expect(page).toHaveURL(/#takvim$/);

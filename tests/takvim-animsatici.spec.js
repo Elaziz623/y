@@ -18,30 +18,29 @@ test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, r: J({
 test('takvimde günün anımsatıcıları; dokununca düzenleme açılır, geri takvime döner', async ({ page }) => {
   await page.clock.install({ time: PERSEMBE });
   await page.goto('/#takvim');
-  const L = page.locator('#tkAnL .tkanr');
-  await expect(page.locator('#tkAn')).toBeVisible();
+  const L = page.locator('#tkList .tkanev');
   await expect(L).toHaveCount(2);
   await expect(L.nth(0)).toContainText('Vitamin iç');
-  await expect(L.nth(0)).toContainText('↻');
+  await expect(L.nth(0)).toContainText('tekrarlanır');
   await expect(L.nth(1)).toContainText('Fatura öde');
   await expect(L.nth(1)).toContainText('18:00');
   await expect(L.nth(1).locator('.anf')).toHaveCount(1);
-  // Yarın: tekrarlanan vitamin + spor salonu (07:30 önce)
+  // Yarın: tekrarlanan vitamin + spor salonu
   await page.locator('#tkGrid [data-tkd="2026-12-11"]').click();
   await expect(L).toHaveCount(2);
-  await expect(L.nth(0)).toContainText('Spor salonu');
-  await expect(L.nth(1)).toContainText('Vitamin iç');
+  await expect(L.nth(0)).toContainText('Vitamin iç'); // saatsiz olan önce, Liste'deki gibi
+  await expect(L.nth(1)).toContainText('Spor salonu');
   // Düzenle ve kaydet → takvime döner
-  await L.nth(0).click();
+  await L.nth(1).click();
   await expect(page).toHaveURL(/#anform$/);
   await expect(page.locator('#anN')).toHaveValue('Spor salonu');
   await page.fill('#anN', 'Spor salonu (bacak)');
   await page.click('#anForm button[type=submit]');
   await expect(page).toHaveURL(/#takvim$/);
-  await expect(L.nth(0)).toContainText('Spor salonu (bacak)');
-  // Anımsatıcısız gün: kart gizli
+  await expect(L.nth(1)).toContainText('Spor salonu (bacak)');
+  // Anımsatıcısız gün
   await page.locator('#tkGrid [data-tkd="2026-12-09"]').click();
-  await expect(page.locator('#tkAn')).toBeHidden();
+  await expect(L).toHaveCount(0);
 });
 
 test('ay görünümünde anımsatıcı günlerinde halka; tamamlanınca kalkar', async ({ page }) => {
@@ -96,7 +95,7 @@ test('takvimde seçili güne anımsatıcı ekle; kaydedince takvime döner, geç
   await page.fill('#anS', '10:00');
   await page.click('#anForm button[type=submit]');
   await expect(page).toHaveURL(/#takvim$/);
-  await expect(page.locator('#tkAnL .tkanr', { hasText: 'Diş hekimi' })).toContainText('10:00');
+  await expect(page.locator('#tkList .tkanev', { hasText: 'Diş hekimi' })).toContainText('10:00');
   const x = await page.evaluate(() => Object.values(window.__fb.docs['users/u-recep/apps/animsatici'].r).map(JSON.parse).find(v => v.n === 'Diş hekimi'));
   expect(x).toMatchObject({ d: '2026-12-14', s: '10:00' });
   expect(x.l).toBeUndefined();
@@ -108,7 +107,6 @@ test('seçili güne etkinlik ekle bağlantısı formu o günle açar', async ({ 
   await page.clock.install({ time: PERSEMBE });
   await page.goto('/#takvim');
   await page.locator('#tkGrid [data-tkd="2026-12-15"]').click();
-  await expect(page.locator('#tkList')).toContainText('Bu gün için etkinlik yok.');
   await page.click('#tkEvAdd');
   await expect(page).toHaveURL(/#etkinlik$/);
   await expect(page.locator('#tkD')).toHaveValue('2026-12-15');
@@ -117,7 +115,7 @@ test('seçili güne etkinlik ekle bağlantısı formu o günle açar', async ({ 
 test('gün görünümünde halkaya dokununca anımsatıcı tamamlanır, geri alınabilir; tekrarlananın ileriki gününde halka yok', async ({ page }) => {
   await page.clock.install({ time: PERSEMBE });
   await page.goto('/#takvim');
-  const L = page.locator('#tkAnL .tkanr');
+  const L = page.locator('#tkList .tkanev');
   await expect(L).toHaveCount(2);
   // Fatura öde'yi tamamla: listeden kalkar, kayıtta ok var, form açılmaz
   await L.nth(1).locator('[data-tkck]').click();
