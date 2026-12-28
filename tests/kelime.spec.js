@@ -137,6 +137,74 @@ test.describe('tekrar', () => {
     expect((await oku(page, DOC, 's'))['2026-12-25']).toBe(1);
   });
 
+  test('yazarak: küçük yazım hatası doğru sayılır ve gösterilir, başka kelime ya da yanlış ek sayılmaz', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const s = await page.evaluate(() => {
+      const d = (dil, c, w) => { KWC = { d: dil }; return kwYakinMi(c, w); };
+      return [d('de', 'die Kartofel', 'die Kartoffel'), d('de', 'Kartofffel', 'die Kartoffel'), d('de', 'Katroffel', 'die Kartoffel'), d('fr', 'venderdi', 'vendredi'),
+        d('de', 'Kaltoffel', 'die Kartoffel'), d('es', 'la padre', 'la madre'), d('fr', 'la grand-père', 'la grand-mère'), d('de', 'die Kirsche', 'die Kirche'), d('de', 'leben', 'lieben'), d('de', 'schrieben', 'schreiben'), d('fr', 'le poison', 'le poisson'), d('it', 'il capello', 'il cappello'), d('en', 'diner', 'dinner'),
+        d('de', 'der Kartofel', 'die Kartoffel'), d('de', 'Butter', 'die Mutter'), d('de', 'Hnud', 'der Hund'), d('de', 'Kartoffeln', 'die Kartoffel'), d('es', 'hermana', 'el hermano'), d('de', 'Katrofel', 'die Kartoffel'), d('de', '', 'der Hund')];
+    });
+    expect(s).toEqual([true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
+  });
+
+  test('yazım hatası doğru sayılınca "Yanlış say" 1. kutuya döndürür', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ k13: [4, '2027-02-01', '2026-12-01'], e8: [4, '2026-12-19', '2026-12-01'] })]);
+    await page.click('#kwGo');
+    await page.fill('#kwYI', 'Katroffel');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('küçük bir yazım hatası');
+    await expect(page.locator('.kwg')).toContainText('Senin cevabın: Katroffel');
+    await page.click('[data-kwt=yansay]');
+    await expect(page.locator('#kwPrT')).toContainText('0 / ');
+    await page.click('#kwBack');
+    await expect.poll(async () => (await oku(page, DE, 'i')).e8).toEqual([1, '2026-12-26', '2026-12-01']);
+    expect((await oku(page, DOC, 's'))['2026-12-25']).toBe(1);
+  });
+
+  test('özel harf düğmeleri: imlecin yerine yazar, tanımlıktan sonra büyük harf, cevaptan sonra gizlenir', async ({ page }) => {
+    await page.goto('/#kwform');
+    await page.fill('#kwFW', 'der pfel');
+    await page.evaluate(() => document.getElementById('kwFW').setSelectionRange(4, 4));
+    await page.click('#kwFH [data-kwh="ä"]');
+    await expect(page.locator('#kwFW')).toHaveValue('der Äpfel');
+    await expect(page.locator('#kwFW')).toBeFocused();
+    await page.click('#kwFH [data-kwh="ß"]');
+    await expect(page.locator('#kwFW')).toHaveValue('der Äßpfel');
+    await page.goto('/#kwcalis');
+    await expect(page.locator('#kwYF [data-kwh]')).toHaveCount(4);
+    await page.fill('#kwYI', 'H');
+    await page.click('#kwYF [data-kwh="ü"]');
+    await expect(page.locator('#kwYI')).toHaveValue('Hü');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('Senin cevabın: Hü');
+    await expect(page.locator('#kwYF .kwh')).toBeHidden();
+  });
+
+  test('sesli okuma ayarı: kapalıyken susar, açıkken kart ve cevap okunur; ayar saklanır', async ({ page }) => {
+    await page.addInitScript(() => { window.__ses = []; speechSynthesis.getVoices = () => [{ lang: 'de-DE', localService: true }]; speechSynthesis.speak = u => window.__ses.push(u.text); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+    await page.goto('/#kelime');
+    await page.click('#kwGo');
+    await expect(page.locator('.kwq')).toHaveText('köpek');
+    await page.fill('#kwYI', 'hund');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toBeVisible();
+    expect(await page.evaluate(() => window.__ses)).toEqual([]);
+    await page.click('#kwBack');
+    await page.click('#kwDolu .acl summary');
+    await page.check('#kwOto');
+    expect(JSON.parse(await page.evaluate(d => window.__fb.docs[d].cfg, DOC))).toEqual({ d: 'de', y: 5, o: 1 });
+    await page.click('#kwGo');
+    // Sorunun cevabı kart açılınca okunmaz, cevaptan sonra okunur
+    await expect(page.locator('.kwc h2')).toHaveText('… Katze');
+    expect(await page.evaluate(() => window.__ses)).toEqual([]);
+    await page.locator('[data-kwc]').getByText('die', { exact: true }).click();
+    expect(await page.evaluate(() => window.__ses)).toEqual(['die Katze']);
+  });
+
   test('cevap karşılaştırma: aksan, ae/ä, noktalama ve birkaç karşılık', async ({ page }) => {
     await page.goto('/#kelime');
     await expect(page.locator('#kwDolu')).toBeVisible();

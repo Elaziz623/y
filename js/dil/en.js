@@ -482,7 +482,7 @@ dilYukle({
 'Çalışmaya başla':'Start practising',
 'Konular':'Topics',
 'Ayarlar':'Settings',
-'Günlük yeni kelime sayısı':'Number of new words per day',
+'Günlük yeni kelime sayısı, sesli okuma':'Number of new words per day, reading aloud',
 'Günde yeni kelime':'New words per day',
 'Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.':'A word you know is asked again after 1, 3, 7, 14, 30, 60 and 120 days; one you got wrong comes back the next day. After four correct answers it counts as learned.',
 'Bu konuyu çalış':'Practise this topic',
@@ -1875,5 +1875,10 @@ dilYukle({
 'Hesapsız dene':'Try without an account',
 'Y\'deki uygulamalar':'Apps in Y',
 'Ücretsiz, reklamsız; e-posta gerekmez. Hesap oluşturana kadar kayıtların sadece bu cihazda açılır.':'Free, no ads, no email needed. Until you create an account, your entries are available only on this device.',
-'Hesabınla kullan':'Use with an account'
+'Hesabınla kullan':'Use with an account',
+'Özel harfler':'Special letters',
+'Doğru sayıldı, küçük bir yazım hatası var':'Counted as correct, with a small spelling mistake',
+'Senin cevabın: {0}':'Your answer: {0}',
+'Çalışırken kelimeyi kendiliğinden oku':'Read the word aloud automatically while practising',
+'Yanlış say':'Count it as wrong'
 });

@@ -36,5 +36,7 @@
 .kwg .kww{justify-content:space-between}.kwg p{margin:4px 0 8px;overflow-wrap:anywhere}
 .kwg .btn,.kwg .link{display:block;width:100%}
 .kwy{list-style:none;margin:0;padding:0}.kwy li{padding:4px 0;overflow-wrap:anywhere}
+.kwh{display:flex;flex-wrap:wrap;gap:6px}.kwh .ghost{flex:1 0 40px;max-width:64px;min-height:44px;padding:0;font-size:18px;text-transform:none}
+#kwFH{margin:-4px 0 12px}
 .kwfa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-4px 0 12px}
 .kwfa [aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
