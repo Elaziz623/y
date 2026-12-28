@@ -298,6 +298,7 @@ test.describe('kontrol listesi ve bağlantılar', () => {
   test('bağlantı ve numaralar açılır; IBAN, tarih ve tutar numara sanılmaz', async ({ page }) => {
     await page.goto('/#notlar');
     await kart(page, 'Usta').click();
+    await expect(page.locator('#ynO a')).toHaveCount(4); // evaluateAll beklemez; not açılmadan boş liste dönerdi
     expect(await page.locator('#ynO a').evaluateAll(l => l.map(a => [a.textContent, a.getAttribute('href')]))).toEqual([
       ['+387 (0)61 123-456', 'tel:+38761123456'], ['033/123-456', 'tel:033123456'],
       ['https://ornek.com/a_(b)?x=1&y=2', 'https://ornek.com/a_(b)?x=1&y=2'], ['www.ornek.ba', 'https://www.ornek.ba']]);
