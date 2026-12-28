@@ -1,7 +1,7 @@
 const SHELL=['./','./index.html','./css/app.css','./apps/cut-plani/cut-plani.css','./js/tema.js','./js/dil.js','./js/dil/en.js','./js/dil/de.js','./js/dil/bs.js','./js/hata.js','./js/core.js','./js/ai.js','./apps/cut-plani/cut.js','./apps/cut-plani/food.js','./apps/cut-plani/program.js','./apps/cut-plani/hedef.js','./apps/cut-plani/hafta.js','./apps/cut-plani/vucut.js','./apps/takvim/takvim.js','./apps/takvim/haftagor.js','./apps/takvim/takvim.css','./apps/takvim/leaflet/leaflet.js','./apps/takvim/leaflet/leaflet.css','./apps/animsatici/animsatici.js','./apps/animsatici/animsatici.css','./apps/butce/butce.js','./apps/butce/butce.css','./apps/ders/ders.js','./apps/ders/ders.css','./apps/aliskanlik/aliskanlik.js','./apps/aliskanlik/aliskanlik.css','./apps/notlar/notlar.js','./apps/notlar/notlar.css','./apps/kelime/kelimeler.js','./apps/kelime/kelime.js','./apps/kelime/kelime.css','./js/main.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./qr.svg','./gizlilik.html'];
 /* Uygulamanın kendi dosyaları (SHELL) telefondaki kopyadan açılır: internet beklenmez, internetsiz de aynı hızda açılır.
    Her sürüm kendi önbelleğinde bütün olarak durur (y-s-<zaman>) ve yazıldıktan sonra hiç değişmez. Yeni sürüm her açılıştan sonra
-   arkadan iner, bir sonraki açılışta kullanılır (mağaza uygulamalarının güncellenmesi gibi). Bir sayfanın bütün dosyaları açıldığı
+   arkadan iner; sayfa uygun anda kendiliğinden yenilenip ona geçer (main.js guncelle), olmazsa sonraki açılışta kullanılır. Bir sayfanın bütün dosyaları açıldığı
    setten gelir; eski index.html ile yeni betik karışmaz (karışınca olmayan öğeye erişilip uygulama açılmıyordu).
    y-dis: Firebase ve yazı tipi dosyaları. y-ist: hangi açık sayfa hangi setten açıldı. */
 const SET='y-s-',DIS='y-dis',IST='y-ist',TAMAM='./tamam';
@@ -69,6 +69,9 @@ async function tazele(){
   if(!s||l.some(([,r],i)=>!iz(r)||iz(eski[i])!==iz(r))){await disIndir(dis);await setYaz(l)}
   await haber();
 }
+const tazeleBir=()=>tazeleniyor||(tazeleniyor=tazele().catch(()=>{}).then(()=>{tazeleniyor=null}));
+/* Uzun süre arkada kalan sayfa öne gelince yeni sürüme bakılmasını ister (main.js) */
+self.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.y==='bak')e.waitUntil(tazeleBir())});
 /* Sayfanın seti: açılışta en yenisi seçilir ve yazılır; service worker yenilense de aynı sayfa aynı setten devam eder */
 const istemci=new Map(),istU=id=>new URL('./ist?i='+encodeURIComponent(id),location.href).href;
 const AG='ag'; /* set yokken ağdan açılan sayfa: arada set inse de kalan dosyaları ağdan gelir */
@@ -114,8 +117,7 @@ self.addEventListener('fetch',e=>{
     if(KABUK.has(adres(e.request.url))){
       e.respondWith(kabuktan(e));
       if(e.request.mode==='navigate'){
-        if(!tazeleniyor)tazeleniyor=tazele().catch(()=>{}).then(()=>{tazeleniyor=null});
-        e.waitUntil(tazeleniyor);
+        e.waitUntil(tazeleBir());
       }
       return;
     }

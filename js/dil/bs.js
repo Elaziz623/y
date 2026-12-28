@@ -199,7 +199,6 @@ dilYukle({
 'Hesabı ve verileri sil':'Obriši račun i podatke',
 'Vazgeç':'Odustani',
 'Gizlilik: verilerin nerede, kim görür?':'Privatnost: gdje su tvoji podaci, ko ih vidi?',
-'Yeni sürüm hazır: yenile':'Nova verzija je spremna: osvježi',
 'Y Fit':'Y Fit',
 'Yükleniyor…':'Učitavanje…',
 'Bu örnek bir plan.':'Ovo je primjer plana.',
