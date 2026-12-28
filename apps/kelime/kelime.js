@@ -279,11 +279,11 @@ function kwSade(s,ara){
   return x.replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 }
 /* Yazılan cevap doğru mu; "Auto / Wagen" gibi birkaç karşılıktan biri yeter, parantez içi yazılsa da yazılmasa da olur.
-   Yanlış tanımlık (das Hund) yanlıştır, tanımlıksız yazmak değil. */
+   Boşluk ve kısa çizgi fark etmez (e-mail, email). Yanlış tanımlık (das Hund) yanlıştır, tanımlıksız yazmak değil. */
 const kwAcik=s=>s.replace(/[()]/g,'').trim();
 function kwDogruMu(c,w){
   const y=kwAcik(c),x=kwSade(y),a=kwArt(y,KWC.d);
-  return !!x&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x===kwSade(k)&&(!a||!b||a===b)});
+  return !!x&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x.replace(/ /g,'')===kwSade(k).replace(/ /g,'')&&(!a||!b||a===b)});
 }
 /* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
    harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir.

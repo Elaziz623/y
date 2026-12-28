@@ -403,7 +403,7 @@ ikinci|zweite|second|deuxième|segundo|secondo|drugi
 sonuncu|letzte|last|dernier|último|ultimo|posljednji
 milyon|die Million|million|le million|el millón|il milione|milion
 çeyrek|das Viertel|quarter|le quart|el cuarto|il quarto|četvrtina
-yüzde|das Prozent|per cent|pour cent|por ciento|per cento|posto
+yüzde|das Prozent|per cent / percent|pour cent|por ciento|per cento|posto
 sayı|die Zahl|number|le nombre|el número|il numero|broj
 toplam|die Summe|total|la somme|el total|il totale|zbir`],
 ['u','Spor ve boş zaman',`spor|der Sport|sport|le sport|el deporte|lo sport|sport
@@ -521,7 +521,7 @@ mantar|der Pilz|mushroom|le champignon|la seta|il fungo|gljiva
 zeytin|die Olive|olive|l'olive|la aceituna|l'oliva|maslina
 yağ (sıvı)|das Öl|oil|l'huile|el aceite|l'olio|ulje
 bal|der Honig|honey|le miel|la miel|il miele|med
-yoğurt|der Joghurt|yoghurt|le yaourt|el yogur|lo yogurt|jogurt
+yoğurt|der Joghurt|yoghurt / yogurt|le yaourt|el yogur|lo yogurt|jogurt
 sosis|die Wurst|sausage|la saucisse|la salchicha|la salsiccia|kobasica
 ceviz|die Walnuss|walnut|la noix|la nuez|la noce|orah
 çikolata|die Schokolade|chocolate|le chocolat|el chocolate|il cioccolato|čokolada

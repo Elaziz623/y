@@ -213,9 +213,9 @@ test.describe('tekrar', () => {
       const d = (dil, c, w) => { KWC = { d: dil }; return kwDogruMu(c, w); };
       return [d('de', 'Haehnchen', 'das Hähnchen'), d('de', 'DAS HÄHNCHEN', 'das Hähnchen'), d('de', 'strasse', 'die Straße'), d('de', 'Wagen', 'das Auto / der Wagen'), d('de', 'wie gehts', "Wie geht's?"),
         d('fr', 'eau', "l'eau"), d('fr', "l’eau", "l'eau"), d('fr', 'le voiture', 'la voiture'), d('bs', 'dovidjenja', 'doviđenja'), d('bs', 'sto', 'sto (namještaj)'), d('en', 'go', 'to go'), d('es', 'manana', 'mañana'), d('it', 'gli occhiali', 'gli occhiali'), d('de', '', 'der Hund'), d('de', 'der', 'der Hund'), d('de', 'Katze', 'der Hund'),
-        d('de', 'sich freuen', '(sich) freuen'), d('de', 'freuen', '(sich) freuen'), d('de', 'hallo', '(hallo)'), d('de', 'war', 'sein (ist, war)')];
+        d('de', 'sich freuen', '(sich) freuen'), d('de', 'freuen', '(sich) freuen'), d('de', 'hallo', '(hallo)'), d('de', 'war', 'sein (ist, war)'), d('en', 'e-mail', 'email'), d('de', 'Email', 'die E-Mail'), d('fr', 'dix sept', 'dix-sept'), d('en', 'percent', 'per cent / percent')];
     });
-    expect(s).toEqual([true, true, true, true, true, true, true, false, true, true, true, true, true, false, false, false, true, true, true, false]);
+    expect(s).toEqual([true, true, true, true, true, true, true, false, true, true, true, true, true, false, false, false, true, true, true, false, true, true, true, true]);
   });
 
   test('ana ekran: başlanan konular üstte, ilk 7 satır görünür, düğme hepsini açar ve kapatır', async ({ page }) => {
