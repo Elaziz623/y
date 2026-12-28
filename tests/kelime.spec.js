@@ -26,9 +26,10 @@ test('hazır kelimeler: her satır bütün dillerde dolu, aynı dilde tekrar yok
   }
   expect(sorun).toEqual([]);
   // İlerleme satır sırasıyla saklanır: konuların sırası, boyu ve uçları kaymamalı (sona eklemek serbest)
-  expect(KONU.map(x => x[0]).join('')).toMatch(/^abcdefghijklmnopqr/);
+  expect(KONU.map(x => x[0]).join('')).toMatch(/^abcdefghijklmnopqrstuvwxyz/);
   for (const [k, , t] of KONU) expect(t.split('\n').length, k).toBeGreaterThanOrEqual(20);
   expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(0, 4)).toEqual(['merhaba', 'bir', 'pazartesi', 'anne']);
+  expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(18, 26)).toEqual(['ocak (ay)', 'on üç', 'spor', 'cep telefonu', 'avukat', 'genç', 'bavul', 'portakal']);
   expect(KONU.map(([, , t]) => t.split('\n')[19].split('|')[0]).slice(0, 4)).toEqual(['iyi şanslar', 'birinci', 'asla', 'düğün']);
 });
 

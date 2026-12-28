@@ -365,5 +365,165 @@ son tarih|die Frist|deadline|la date limite|el plazo|la scadenza|rok
 yasa|das Gesetz|law|la loi|la ley|la legge|zakon
 hak|das Recht|right (law)|le droit|el derecho|il diritto|pravo (zakon)
 iş başvurusu|die Bewerbung|job application|la candidature|la solicitud de empleo|la candidatura|prijava za posao
-özgeçmiş|der Lebenslauf|CV|le curriculum vitae|el currículum|il curriculum|biografija`]
+özgeçmiş|der Lebenslauf|CV|le curriculum vitae|el currículum|il curriculum|biografija`],
+['s','Aylar ve günün saatleri',`ocak (ay)|der Januar|January|janvier|enero|gennaio|januar
+şubat|der Februar|February|février|febrero|febbraio|februar
+mart|der März|March|mars|marzo|marzo|mart
+nisan|der April|April|avril|abril|aprile|april
+mayıs|der Mai|May|mai|mayo|maggio|maj
+haziran|der Juni|June|juin|junio|giugno|juni
+temmuz|der Juli|July|juillet|julio|luglio|juli
+ağustos|der August|August|août|agosto|agosto|august
+eylül|der September|September|septembre|septiembre|settembre|septembar
+ekim|der Oktober|October|octobre|octubre|ottobre|oktobar
+kasım|der November|November|novembre|noviembre|novembre|novembar
+aralık|der Dezember|December|décembre|diciembre|dicembre|decembar
+sonbahar|der Herbst|autumn|l'automne|el otoño|l'autunno|jesen
+hafta sonu|das Wochenende|weekend|le week-end|el fin de semana|il fine settimana|vikend
+sabah|der Morgen|morning|le matin|la mañana|la mattina|jutro
+öğleden sonra|der Nachmittag|afternoon|l'après-midi|la tarde|il pomeriggio|poslijepodne
+gece|die Nacht|night|la nuit|la noche|la notte|noć
+gece yarısı|die Mitternacht|midnight|minuit|la medianoche|la mezzanotte|ponoć
+erken|früh|early|tôt|temprano|presto|rano
+geç|spät|late|tard|tarde|tardi|kasno`],
+['t','Daha çok sayı',`on üç|dreizehn|thirteen|treize|trece|tredici|trinaest
+on dört|vierzehn|fourteen|quatorze|catorce|quattordici|četrnaest
+on beş|fünfzehn|fifteen|quinze|quince|quindici|petnaest
+on altı|sechzehn|sixteen|seize|dieciséis|sedici|šesnaest
+on yedi|siebzehn|seventeen|dix-sept|diecisiete|diciassette|sedamnaest
+on sekiz|achtzehn|eighteen|dix-huit|dieciocho|diciotto|osamnaest
+on dokuz|neunzehn|nineteen|dix-neuf|diecinueve|diciannove|devetnaest
+altmış|sechzig|sixty|soixante|sesenta|sessanta|šezdeset
+yetmiş|siebzig|seventy|soixante-dix|setenta|settanta|sedamdeset
+seksen|achtzig|eighty|quatre-vingts|ochenta|ottanta|osamdeset
+doksan|neunzig|ninety|quatre-vingt-dix|noventa|novanta|devedeset
+sıfır|null|zero|zéro|cero|zero|nula
+ikinci|zweite|second|deuxième|segundo|secondo|drugi
+üçüncü|dritte|third|troisième|tercero|terzo|treći
+sonuncu|letzte|last|dernier|último|ultimo|posljednji
+milyon|die Million|million|le million|el millón|il milione|milion
+çeyrek|das Viertel|quarter|le quart|el cuarto|il quarto|četvrtina
+yüzde|das Prozent|per cent|pour cent|por ciento|per cento|posto
+sayı|die Zahl|number|le nombre|el número|il numero|broj
+toplam|die Summe|total|la somme|el total|il totale|zbir`],
+['u','Spor ve boş zaman',`spor|der Sport|sport|le sport|el deporte|lo sport|sport
+futbol|der Fußball|football|le football|el fútbol|il calcio|fudbal
+maç|das Spiel|match|le match|el partido|la partita|utakmica
+takım|die Mannschaft|team|l'équipe|el equipo|la squadra|tim
+kazanmak|gewinnen|to win|gagner|ganar|vincere|pobijediti
+kaybetmek|verlieren|to lose|perdre|perder|perdere|izgubiti
+yüzmek|schwimmen|to swim|nager|nadar|nuotare|plivati
+dans etmek|tanzen|to dance|danser|bailar|ballare|plesati
+şarkı söylemek|singen|to sing|chanter|cantar|cantare|pjevati
+müzik|die Musik|music|la musique|la música|la musica|muzika
+şarkı|das Lied|song|la chanson|la canción|la canzone|pjesma
+film|der Film|film|le film|la película|il film|film
+sinema|das Kino|cinema|le cinéma|el cine|il cinema|kino
+fotoğraf|das Foto|photo|la photo|la foto|la foto|fotografija
+park|der Park|park|le parc|el parque|il parco|park
+plaj|der Strand|beach|la plage|la playa|la spiaggia|plaža
+top|der Ball|ball|le ballon|la pelota|la palla|lopta
+hobi|das Hobby|hobby|le passe-temps|la afición|l'hobby|hobi
+parti (eğlence)|die Party|party|la fête|la fiesta|la festa|zabava
+doğa yürüyüşü yapmak|wandern|to hike|faire de la randonnée|hacer senderismo|fare escursioni|planinariti`],
+['v','Telefon ve bilgisayar',`cep telefonu|das Handy|mobile phone|le portable|el móvil|il cellulare|mobitel
+bilgisayar|der Computer|computer|l'ordinateur|el ordenador|il computer|računar
+internet|das Internet|internet|internet|internet|internet|internet
+şifre|das Passwort|password|le mot de passe|la contraseña|la password|lozinka
+e-posta|die E-Mail|email|l'e-mail|el correo electrónico|l'e-mail|e-mail
+mesaj|die Nachricht|message|le message|el mensaje|il messaggio|poruka
+ekran|der Bildschirm|screen|l'écran|la pantalla|lo schermo|ekran
+batarya|der Akku|battery|la batterie|la batería|la batteria|baterija
+şarj aleti|das Ladegerät|charger|le chargeur|el cargador|il caricatore|punjač
+uygulama|die App|app|l'application|la aplicación|l'app|aplikacija
+dosya|die Datei|file|le fichier|el archivo|il file|datoteka
+yazıcı|der Drucker|printer|l'imprimante|la impresora|la stampante|štampač
+televizyon|der Fernseher|television|la télévision|la televisión|la televisione|televizor
+haberler|die Nachrichten|news|les informations|las noticias|le notizie|vijesti
+gazete|die Zeitung|newspaper|le journal|el periódico|il giornale|novine
+telefonla aramak|anrufen|to call|appeler|llamar|chiamare|nazvati
+göndermek|schicken|to send|envoyer|enviar|inviare|poslati
+indirmek (dosya)|herunterladen|to download|télécharger|descargar|scaricare|preuzeti
+bağlantı|die Verbindung|connection|la connexion|la conexión|la connessione|veza
+bozuk|kaputt|broken|cassé|roto|rotto|pokvaren`],
+['w','Meslekler',`avukat|der Rechtsanwalt|lawyer|l'avocat|el abogado|l'avvocato|advokat
+mühendis|der Ingenieur|engineer|l'ingénieur|el ingeniero|l'ingegnere|inženjer
+hemşire|die Krankenschwester|nurse|l'infirmière|la enfermera|l'infermiera|medicinska sestra
+polis memuru|der Polizist|police officer|le policier|el policía|il poliziotto|policajac
+aşçı|der Koch|cook|le cuisinier|el cocinero|il cuoco|kuhar
+şoför|der Fahrer|driver|le chauffeur|el conductor|l'autista|vozač
+kuaför|der Friseur|hairdresser|le coiffeur|el peluquero|il parrucchiere|frizer
+fırıncı|der Bäcker|baker|le boulanger|el panadero|il fornaio|pekar
+satıcı|der Verkäufer|salesperson|le vendeur|el vendedor|il venditore|prodavač
+çiftçi|der Bauer|farmer|l'agriculteur|el agricultor|il contadino|poljoprivrednik
+elektrikçi|der Elektriker|electrician|l'électricien|el electricista|l'elettricista|električar
+tamirci|der Mechaniker|mechanic|le mécanicien|el mecánico|il meccanico|mehaničar
+itfaiyeci|der Feuerwehrmann|firefighter|le pompier|el bombero|il pompiere|vatrogasac
+diş hekimi|der Zahnarzt|dentist|le dentiste|el dentista|il dentista|zubar
+mimar|der Architekt|architect|l'architecte|el arquitecto|l'architetto|arhitekta
+gazeteci|der Journalist|journalist|le journaliste|el periodista|il giornalista|novinar
+sanatçı|der Künstler|artist|l'artiste|el artista|l'artista|umjetnik
+pilot|der Pilot|pilot|le pilote|el piloto|il pilota|pilot
+işçi|der Arbeiter|worker|l'ouvrier|el obrero|l'operaio|radnik
+emekli|der Rentner|pensioner|le retraité|el jubilado|il pensionato|penzioner`],
+['x','İnsanı ve eşyayı anlatmak',`genç|jung|young|jeune|joven|giovane|mlad
+uzun|lang|long|long|largo|lungo|dug
+kısa|kurz|short|court|corto|corto|kratak
+güçlü|stark|strong|fort|fuerte|forte|jak
+zayıf (güçsüz)|schwach|weak|faible|débil|debole|slab
+zengin|reich|rich|riche|rico|ricco|bogat
+fakir|arm|poor|pauvre|pobre|povero|siromašan
+nazik|freundlich|kind|gentil|amable|gentile|ljubazan
+akıllı|klug|clever|intelligent|inteligente|intelligente|pametan
+komik|lustig|funny|drôle|divertido|divertente|smiješan
+sıkıcı|langweilig|boring|ennuyeux|aburrido|noioso|dosadan
+ilginç|interessant|interesting|intéressant|interesante|interessante|zanimljiv
+önemli|wichtig|important|important|importante|importante|važan
+doğru|richtig|correct|correct|correcto|corretto|tačan
+yanlış|falsch|wrong|faux|incorrecto|sbagliato|pogrešan
+dolu|voll|full|plein|lleno|pieno|pun
+boş|leer|empty|vide|vacío|vuoto|prazan
+sessiz|ruhig|quiet|calme|tranquilo|silenzioso|tih
+gürültülü|laut|loud|bruyant|ruidoso|rumoroso|bučan
+tehlikeli|gefährlich|dangerous|dangereux|peligroso|pericoloso|opasan`],
+['y','Seyahat ve otel',`bavul|der Koffer|suitcase|la valise|la maleta|la valigia|kofer
+harita|die Landkarte|map|la carte (géographique)|el mapa|la mappa|mapa
+rezervasyon|die Reservierung|reservation|la réservation|la reserva|la prenotazione|rezervacija
+varış|die Ankunft|arrival|l'arrivée|la llegada|l'arrivo|dolazak
+giriş (kapı)|der Eingang|entrance|l'entrée|la entrada|l'entrata|ulaz
+çıkış (kapı)|der Ausgang|exit|la sortie|la salida|l'uscita|izlaz
+durak|die Haltestelle|stop|l'arrêt|la parada|la fermata|stajalište
+gümrük|der Zoll|customs|la douane|la aduana|la dogana|carina
+sınır|die Grenze|border|la frontière|la frontera|il confine|granica
+gecikme|die Verspätung|delay|le retard|el retraso|il ritardo|kašnjenje
+taksi|das Taxi|taxi|le taxi|el taxi|il taxi|taksi
+gemi|das Schiff|ship|le bateau|el barco|la nave|brod
+kat (bina)|der Stock|floor|l'étage|la planta|il piano|sprat
+asansör|der Aufzug|lift|l'ascenseur|el ascensor|l'ascensore|lift
+resepsiyon|die Rezeption|reception|la réception|la recepción|la reception|recepcija
+turist|der Tourist|tourist|le touriste|el turista|il turista|turist
+müze|das Museum|museum|le musée|el museo|il museo|muzej
+kale|die Burg|castle|le château|el castillo|il castello|tvrđava
+meydan|der Platz|square|la place|la plaza|la piazza|trg
+ülke|das Land|country|le pays|el país|il paese|zemlja`],
+['z','Meyve, sebze ve mutfak',`portakal|die Orange|orange|l'orange|la naranja|l'arancia|narandža
+limon|die Zitrone|lemon|le citron|el limón|il limone|limun
+çilek|die Erdbeere|strawberry|la fraise|la fresa|la fragola|jagoda
+kiraz|die Kirsche|cherry|la cerise|la cereza|la ciliegia|trešnja
+armut|die Birne|pear|la poire|la pera|la pera|kruška
+karpuz|die Wassermelone|watermelon|la pastèque|la sandía|l'anguria|lubenica
+havuç|die Karotte|carrot|la carotte|la zanahoria|la carota|mrkva
+biber (sebze)|die Paprika|pepper|le poivron|el pimiento|il peperone|paprika
+karabiber|der Pfeffer|black pepper|le poivre|la pimienta|il pepe|biber
+sarımsak|der Knoblauch|garlic|l'ail|el ajo|l'aglio|bijeli luk
+fasulye|die Bohne|bean|le haricot|la judía|il fagiolo|grah
+mantar|der Pilz|mushroom|le champignon|la seta|il fungo|gljiva
+zeytin|die Olive|olive|l'olive|la aceituna|l'oliva|maslina
+yağ (sıvı)|das Öl|oil|l'huile|el aceite|l'olio|ulje
+bal|der Honig|honey|le miel|la miel|il miele|med
+yoğurt|der Joghurt|yoghurt|le yaourt|el yogur|lo yogurt|jogurt
+sosis|die Wurst|sausage|la saucisse|la salchicha|la salsiccia|kobasica
+ceviz|die Walnuss|walnut|la noix|la nuez|la noce|orah
+çikolata|die Schokolade|chocolate|le chocolat|el chocolate|il cioccolato|čokolada
+dondurma|das Eis|ice cream|la glace|el helado|il gelato|sladoled`]
 ];
