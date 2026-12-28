@@ -482,7 +482,7 @@ dilYukle({
 'Çalışmaya başla':'Počni vježbati',
 'Konular':'Teme',
 'Ayarlar':'Postavke',
-'Günlük yeni kelime sayısı':'Broj novih riječi dnevno',
+'Günlük yeni kelime sayısı, sesli okuma':'Broj novih riječi dnevno, čitanje naglas',
 'Günde yeni kelime':'Novih riječi dnevno',
 'Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.':'Riječ koju znaš ponovo se pita nakon 1, 3, 7, 14, 30, 60 i 120 dana; pogrešna već sutradan. Nakon četiri tačna odgovora smatra se naučenom.',
 'Bu konuyu çalış':'Vježbaj ovu temu',
@@ -1875,5 +1875,9 @@ dilYukle({
 'Hesapsız dene':'Isprobaj bez računa',
 'Y\'deki uygulamalar':'Aplikacije u Y',
 'Ücretsiz, reklamsız; e-posta gerekmez. Hesap oluşturana kadar kayıtların sadece bu cihazda açılır.':'Besplatno, bez reklama, bez e-pošte. Dok ne napraviš račun, tvoji unosi su dostupni samo na ovom uređaju.',
-'Hesabınla kullan':'Koristi s računom'
+'Hesabınla kullan':'Koristi s računom',
+'Özel harfler':'Posebna slova',
+'Doğru sayıldı, küçük bir yazım hatası var':'Računa se kao tačno, uz malu grešku u pisanju',
+'Senin cevabın: {0}':'Tvoj odgovor: {0}',
+'Çalışırken kelimeyi kendiliğinden oku':'Automatski pročitaj riječ naglas tokom vježbanja'
 });
