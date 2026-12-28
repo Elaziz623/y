@@ -1880,5 +1880,13 @@ dilYukle({
 'Doğru sayıldı, küçük bir yazım hatası var':'Računa se kao tačno, uz malu grešku u pisanju',
 'Senin cevabın: {0}':'Tvoj odgovor: {0}',
 'Çalışırken kelimeyi kendiliğinden oku':'Automatski pročitaj riječ naglas tokom vježbanja',
-'Yanlış say':'Računaj kao netačno'
+'Yanlış say':'Računaj kao netačno',
+'Aylar ve günün saatleri':'Mjeseci i doba dana',
+'Daha çok sayı':'Još brojeva',
+'Spor ve boş zaman':'Sport i slobodno vrijeme',
+'Telefon ve bilgisayar':'Telefon i računar',
+'Meslekler':'Zanimanja',
+'İnsanı ve eşyayı anlatmak':'Opisivanje ljudi i stvari',
+'Seyahat ve otel':'Putovanje i hotel',
+'Meyve, sebze ve mutfak':'Voće, povrće i kuhinja'
 });

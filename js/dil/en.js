@@ -1880,5 +1880,13 @@ dilYukle({
 'Doğru sayıldı, küçük bir yazım hatası var':'Counted as correct, with a small spelling mistake',
 'Senin cevabın: {0}':'Your answer: {0}',
 'Çalışırken kelimeyi kendiliğinden oku':'Read the word aloud automatically while practising',
-'Yanlış say':'Count it as wrong'
+'Yanlış say':'Count it as wrong',
+'Aylar ve günün saatleri':'Months and times of day',
+'Daha çok sayı':'More numbers',
+'Spor ve boş zaman':'Sport and free time',
+'Telefon ve bilgisayar':'Phone and computer',
+'Meslekler':'Jobs',
+'İnsanı ve eşyayı anlatmak':'Describing people and things',
+'Seyahat ve otel':'Travel and hotel',
+'Meyve, sebze ve mutfak':'Fruit, vegetables and kitchen'
 });

@@ -26,9 +26,10 @@ test('hazır kelimeler: her satır bütün dillerde dolu, aynı dilde tekrar yok
   }
   expect(sorun).toEqual([]);
   // İlerleme satır sırasıyla saklanır: konuların sırası, boyu ve uçları kaymamalı (sona eklemek serbest)
-  expect(KONU.map(x => x[0]).join('')).toMatch(/^abcdefghijklmnopqr/);
+  expect(KONU.map(x => x[0]).join('')).toMatch(/^abcdefghijklmnopqrstuvwxyz/);
   for (const [k, , t] of KONU) expect(t.split('\n').length, k).toBeGreaterThanOrEqual(20);
   expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(0, 4)).toEqual(['merhaba', 'bir', 'pazartesi', 'anne']);
+  expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(18, 26)).toEqual(['ocak (ay)', 'on üç', 'spor', 'cep telefonu', 'avukat', 'genç', 'bavul', 'portakal']);
   expect(KONU.map(([, , t]) => t.split('\n')[19].split('|')[0]).slice(0, 4)).toEqual(['iyi şanslar', 'birinci', 'asla', 'düğün']);
 });
 
@@ -212,9 +213,9 @@ test.describe('tekrar', () => {
       const d = (dil, c, w) => { KWC = { d: dil }; return kwDogruMu(c, w); };
       return [d('de', 'Haehnchen', 'das Hähnchen'), d('de', 'DAS HÄHNCHEN', 'das Hähnchen'), d('de', 'strasse', 'die Straße'), d('de', 'Wagen', 'das Auto / der Wagen'), d('de', 'wie gehts', "Wie geht's?"),
         d('fr', 'eau', "l'eau"), d('fr', "l’eau", "l'eau"), d('fr', 'le voiture', 'la voiture'), d('bs', 'dovidjenja', 'doviđenja'), d('bs', 'sto', 'sto (namještaj)'), d('en', 'go', 'to go'), d('es', 'manana', 'mañana'), d('it', 'gli occhiali', 'gli occhiali'), d('de', '', 'der Hund'), d('de', 'der', 'der Hund'), d('de', 'Katze', 'der Hund'),
-        d('de', 'sich freuen', '(sich) freuen'), d('de', 'freuen', '(sich) freuen'), d('de', 'hallo', '(hallo)'), d('de', 'war', 'sein (ist, war)')];
+        d('de', 'sich freuen', '(sich) freuen'), d('de', 'freuen', '(sich) freuen'), d('de', 'hallo', '(hallo)'), d('de', 'war', 'sein (ist, war)'), d('en', 'e-mail', 'email'), d('de', 'Email', 'die E-Mail'), d('fr', 'dix sept', 'dix-sept'), d('en', 'percent', 'per cent / percent')];
     });
-    expect(s).toEqual([true, true, true, true, true, true, true, false, true, true, true, true, true, false, false, false, true, true, true, false]);
+    expect(s).toEqual([true, true, true, true, true, true, true, false, true, true, true, true, true, false, false, false, true, true, true, false, true, true, true, true]);
   });
 
   test('ana ekran: başlanan konular üstte, ilk 7 satır görünür, düğme hepsini açar ve kapatır', async ({ page }) => {
