@@ -286,12 +286,14 @@ function kwDogruMu(c,w){
   return !!x&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x===kwSade(k)&&(!a||!b||a===b)});
 }
 /* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
-   harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir. */
+   harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir.
+   Anlamı değiştirenler de sayılmaz: İtalyanca, Fransızca, İngilizcede çift harf (capello, poison, desert), Almancada ie/ei (schrieben). */
 function kwTekFark(a,b){
   if(a===b||Math.min(a.length,b.length)<5||a[a.length-1]!==b[b.length-1])return false;
   const cift=s=>s.replace(/(.)\1+/gu,'$1');
-  if(Math.abs(a.length-b.length)===1)return cift(a)===cift(b);
+  if(Math.abs(a.length-b.length)===1)return !['it','fr','en'].includes(KWC.d)&&cift(a)===cift(b);
   let i=0;while(a[i]===b[i])i++;
+  if(KWC.d==='de'&&/^(ie|ei)$/.test(a.slice(i,i+2)))return false;
   return a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
 }
 const kwParca=w=>w.split(/[/,;](?![^(]*\))/);

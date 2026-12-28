@@ -143,10 +143,10 @@ test.describe('tekrar', () => {
     const s = await page.evaluate(() => {
       const d = (dil, c, w) => { KWC = { d: dil }; return kwYakinMi(c, w); };
       return [d('de', 'die Kartofel', 'die Kartoffel'), d('de', 'Kartofffel', 'die Kartoffel'), d('de', 'Katroffel', 'die Kartoffel'), d('fr', 'venderdi', 'vendredi'),
-        d('de', 'Kaltoffel', 'die Kartoffel'), d('es', 'la padre', 'la madre'), d('fr', 'la grand-père', 'la grand-mère'), d('de', 'die Kirsche', 'die Kirche'), d('de', 'leben', 'lieben'),
+        d('de', 'Kaltoffel', 'die Kartoffel'), d('es', 'la padre', 'la madre'), d('fr', 'la grand-père', 'la grand-mère'), d('de', 'die Kirsche', 'die Kirche'), d('de', 'leben', 'lieben'), d('de', 'schrieben', 'schreiben'), d('fr', 'le poison', 'le poisson'), d('it', 'il capello', 'il cappello'), d('en', 'diner', 'dinner'),
         d('de', 'der Kartofel', 'die Kartoffel'), d('de', 'Butter', 'die Mutter'), d('de', 'Hnud', 'der Hund'), d('de', 'Kartoffeln', 'die Kartoffel'), d('es', 'hermana', 'el hermano'), d('de', 'Katrofel', 'die Kartoffel'), d('de', '', 'der Hund')];
     });
-    expect(s).toEqual([true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]);
+    expect(s).toEqual([true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
   });
 
   test('yazım hatası doğru sayılınca "Yanlış say" 1. kutuya döndürür', async ({ page }) => {
