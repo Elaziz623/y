@@ -305,40 +305,39 @@ function tkRenderDay(){
   const n=tkN(d)-tkN(t),rel=n===0?T('bugün'):n===1?T('yarın'):n===-1?T('dün'):Math.abs(n)<=366?n>0?T`${n} gün sonra`:T`${-n} gün önce`:'';
   $('tkDayH').textContent=tkLong(d)+(rel?' · '+rel:'');
   $('tkHolD').textContent=hol;$('tkHolD').hidden=!hol;
-  const ev=tkDay(d);
-  $('tkList').innerHTML=ev.length?ev.map(x=>tkEvBtn(x,d)).join(''):`<p class="mute tkempty">${T('Bu gün için etkinlik yok.')}</p>`;
-  /* Y Fit: yapılan antrenman, planlanan antrenman (bugün ve sonrası), kilo, beslenme */
-  const f=tkFit(d),rows=[];
-  if(f.sets)rows.push([T('Antrenman'),T`${f.sets} set yapıldı${f.plan?' · '+f.plan.n:''}`,dateFor(tkDate(d).getDay())===d?'bugun':'gecmis']);
-  else if(f.plan&&d>=t)rows.push([T('Antrenman'),f.plan.n+(C().times[tkDate(d).getDay()]?' · '+C().times[tkDate(d).getDay()]:'')+' (plan)','bugun']);
-  if(f.kg!=null)rows.push([T('Kilo'),nf(f.kg)+' kg','kilo']);
-  if(f.food)rows.push([T('Beslenme'),T`${nk(Math.round(f.food.kcal))} kcal · ${nk(Math.round(f.food.p))} g protein`,'menu']);
-  $('tkFit').hidden=!rows.length;
-  $('tkFitL').innerHTML=rows.map(([k,v,go])=>`<button type="button" class="tkfr" data-tkgo="${go}"><span class="mute">${k}</span><b>${esc(v)}</b></button>`).join('');
-  tkRenderDr(d);
-  /* Y Anımsatıcı: o güne düşen açık anımsatıcılar; dokununca düzenleme açılır */
-  const an=typeof anOfDay==='function'?anOfDay(d):[];
-  $('tkAn').hidden=!an.length;
+  /* Günün her şeyi tek listede, saat sırasıyla: etkinlik, ders (Y Ders programı), anımsatıcı, ödev ve sınav */
+  const rows=tkSatirlar(d,t,tkDay(d),typeof anOfDay==='function'?anOfDay(d):[],typeof drByDay==='function'?drByDay()[d]||[]:[],typeof drGunDers==='function'?drGunDers(d):[]);
+  $('tkList').classList.toggle('tkgl',!!rows.length);
+  $('tkList').innerHTML=rows.join('')||`<p class="mute tkempty">${T('Bu gün için etkinlik yok.')}</p>`;
   /* Bugün ve sonrası için o güne yeni anımsatıcı (Y Anımsatıcı yüklüyse) */
   $('tkAnAdd').hidden=typeof anOfDay!=='function'||d<t;
-  /* Halkaya dokununca tamamlanır (Anımsatıcı listesindeki gibi). Tekrarlananın ileriki günlerinde halka yok: o gün henüz sırası gelmedi. */
-  $('tkAnL').innerHTML=an.map(([id,x])=>`<div class="tkfr tkanr" style="--c:${anColor(anList(anLid(x)))}">${x.d===d?`<button type="button" class="anck" data-tkck="${esc(id)}" aria-label="${esc(T`Tamamla: ${x.n}`)}"></button>`:'<span class="tkanx"></span>'}<button type="button" class="tkanb" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?` <span class="anf" title="${T('Bayraklı')}">⚑</span>`:''}</b><span class="mute">${x.s?esc(x.s):''}${x.r?' ↻':''}</span></button></div>`).join('');
+  /* Y Fit: yapılan antrenman, planlanan antrenman (bugün ve sonrası), kilo, beslenme; yan yana kutular: [başlık, değer, alt satır, ekran] */
+  const f=tkFit(d),fit=[],saat=C().times[tkDate(d).getDay()];
+  if(f.sets)fit.push([T('Antrenman'),T`${f.sets} set`,f.plan?f.plan.n:'',dateFor(tkDate(d).getDay())===d?'bugun':'gecmis']);
+  else if(f.plan&&d>=t)fit.push([T('Antrenman'),f.plan.n,T('planlanan')+(saat?' · '+saat:''),'bugun']);
+  if(f.kg!=null)fit.push([T('Kilo'),nf(f.kg)+' kg','','kilo']);
+  if(f.food)fit.push([T('Beslenme'),nk(Math.round(f.food.kcal))+' kcal',T`${nk(Math.round(f.food.p))} g protein`,'menu']);
+  $('tkFit').hidden=!fit.length;
+  $('tkFit').innerHTML=fit.map(([k,v,alt,go])=>`<button type="button" class="tkfk" data-tkgo="${go}"><small class="mute">${k}</small><b>${esc(v)}</b>${alt?`<small class="mute">${esc(alt)}</small>`:''}</button>`).join('');
 }
-function tkRenderDr(d){
-  const l=typeof drByDay==='function'?drByDay()[d]||[]:[];
-  $('tkDr').hidden=!l.length;$('tkDrL').innerHTML=l.map(x=>drOSatir(x,true)).join('');
-  /* Y Ders programı: o günün dersleri; dokununca Y Ders o günde açılır */
-  const p=typeof drGunDers==='function'?drGunDers(d):[];
-  $('tkDs').hidden=!p.length;$('tkDsL').innerHTML=p.map(({x,s})=>`<button type="button" class="tkfr"><span class="mute num">${s[1]}–${s[2]}</span><b>${esc(x.n)}${s[3]?` <span class="mute">· ${esc(s[3])}</span>`:''}</b></button>`).join('');
+/* Gün ve Liste satırları saate göre tek sırada: önce saatsizler (tüm gün etkinlik, anımsatıcı, ödev), sonra saatliler.
+   Aynı saatte etkinlik önce. list: Liste ekranı (dersler yok, etkinlikte sadece başlangıç saati). */
+function tkSatirlar(d,t,ev,an,dr,ds,list){
+  return ev.map(x=>({k:(list||x.o===d)&&x.e.s||'',y:0,n:x.e.n,h:tkEvBtn(x,d,list)}))
+    .concat(ds.map(({x,s})=>({k:s[1],y:1,n:x.n,h:tkDsBtn(x,s)})),an.map(([id,x])=>({k:x.s||'',y:2,n:x.n,h:tkAnBtn(id,x,t,d)})),dr.map(([id,o])=>({k:o.s||'',y:3,n:o.a,h:tkDrBtn(id,o,t)})))
+    .sort((p,r)=>p.k<r.k?-1:p.k>r.k?1:p.y-r.y||trCmp(String(p.n),String(r.n))).map(x=>x.h);
 }
-$('tkDsL').addEventListener('click',e=>{if(e.target.closest('button')){drG=tkSel;location.hash='ders'}});
-$('tkDrL').addEventListener('click',e=>drODokun(e));
+/* Dersin satırı; dokununca Y Ders o günde açılır */
+const tkDsBtn=(x,s)=>`<button type="button" class="tkev" data-tkds style="--c:${drRenkOf(x)}"><span class="tm num">${esc(s[1])}<br>${esc(s[2])}</span><span class="tb"><b>${esc(x.n)}</b><small class="mute">${T('Ders')}${s[3]?' · '+esc(s[3]):''}</small></span></button>`;
 function tkOpenAn(b){if(!b||typeof AN==='undefined'||!AN[b.dataset.tkan])return;anEdit=b.dataset.tkan;location.hash='anform'}
-$('tkAnL').addEventListener('click',e=>{
+/* Gün ve Liste satırına dokunma: halka tamamlar (geri alınabilir), satır kaydı açar */
+function tkSatirDokun(e){
   const c=e.target.closest('[data-tkck]');
   if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}
-  tkOpenAn(e.target.closest('[data-tkan]'));
-});
+  if(e.target.closest('[data-dro],[data-drob]')){drODokun(e);return}
+  if(e.target.closest('[data-tkds]')){drG=tkSel;location.hash='ders';return}
+  tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'));
+}
 $('tkEvAdd').addEventListener('click',()=>{tkEdit=null;location.hash='etkinlik'});
 /* Hızlı etkinlik: "cuma 18:00 dişçi", "yarın 9-10:30 toplantı", "akşam 7'de sinema", "her salı 19-21 kurs". Gün ve tek saat Anımsatıcı'nın
    anQuick'iyle okunur; "9-10:30" gibi aralık burada. Gün yazılmazsa seçili gün; saat yoksa tüm gün; bitiş yoksa 1 saat. */
@@ -396,10 +395,10 @@ $('tkGrid').addEventListener('touchend',e=>{
   if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)/2)tkShift(dx<0?1:-1);
 },{passive:true});
 const tkOpenEv=b=>{if(!b||!TK[b.dataset.tke])return;tkEdit={id:b.dataset.tke,o:b.dataset.tko};location.hash='etkinlik'};
-$('tkList').addEventListener('click',e=>tkOpenEv(e.target.closest('[data-tke]')));
+$('tkList').addEventListener('click',tkSatirDokun);
 $('tkAdd').addEventListener('click',()=>{tkEdit=null;location.hash='etkinlik'});
 /* Y Fit satırına dokununca o günü Y Fit'te aç */
-$('tkFitL').addEventListener('click',e=>{
+$('tkFit').addEventListener('click',e=>{
   const b=e.target.closest('[data-tkgo]');if(!b)return;
   const go=b.dataset.tkgo,d=tkSel,dow=tkDate(d).getDay();
   if(go==='menu')fDate=d;
@@ -463,13 +462,10 @@ function tkRenderList(){
     const an=anD[d]||[],dr=drD[d]||[];late=late.slice(0,20);
     if(!items.length&&!hol&&!an.length&&!dr.length&&!late.length)continue;
     n+=items.length+an.length+dr.length+late.length;
-    /* Etkinlik ve anımsatıcı saate göre tek sırada: önce tüm gün etkinlikler, sonra saatsiz anımsatıcılar, sonra saatliler.
-       Aynı saatte etkinlik önce. Gecikmişler (önceki günlerden) en sonda, en yeniden eskiye. */
-    const rows=items.map(x=>({k:x.e.s||'',y:0,n:x.e.n,h:tkEvBtn(x,d,true)}))
-      .concat(an.map(([id,x])=>({k:x.s||'',y:1,n:x.n,h:tkAnBtn(id,x,t)})),dr.map(([id,o])=>({k:o.s||'',y:2,n:o.a,h:tkDrBtn(id,o,t)})))
-      .sort((p,r)=>p.k<r.k?-1:p.k>r.k?1:p.y-r.y||trCmp(String(p.n),String(r.n)));
+    /* Gecikmişler (önceki günlerden) en sonda, en yeniden eskiye. */
+    const rows=tkSatirlar(d,t,items,an,dr,[],true);
     /* Tatil, günün adıyla aynı satırda; o gün başka bir şey yoksa satır küçük (.bos) */
-    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' '+T('· bugün'):''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.map(x=>x.h).join('')}${late.map(x=>x[1]).join('')}${lateMore?`<p class="mute tkempty">${T`+${lateMore} gecikmiş daha (Y Anımsatıcı ve Y Ders’te)`}</p>`:''}`);
+    out.push(`<div class="tklg${rows.length||late.length?'':' bos'}"><h3 class="tklh${d<t?' past':''}">${esc(tkLongY(d))}${d===t?' '+T('· bugün'):''}</h3>${hol?`<p class="tkhol">${esc(hol)}</p>`:''}</div>${rows.join('')}${late.map(x=>x[1]).join('')}${lateMore?`<p class="mute tkempty">${T`+${lateMore} gecikmiş daha (Y Anımsatıcı ve Y Ders’te)`}</p>`:''}`);
   }
   const ay=4*tkLstM;
   /* Hiç kayıt yoksa (tatiller olsa da) söyle ve ekleme düğmesi göster */
@@ -486,16 +482,13 @@ $('tkLstMore').addEventListener('click',()=>{tkLstM++;tkRenderList()});
 window.addEventListener('hashchange',()=>{if(!['#tkliste','#etkinlik','#anform','#drodev'].includes(location.hash)){tkLstM=1;tkLstAll=false}});
 $('tkLst').addEventListener('click',e=>{
   if(e.target.closest('#tkLstAdd')){$('tkAdd').click();return}
-  const c=e.target.closest('[data-tkck]');
-  if(c){const u=anToggle(c.dataset.tkck);tkRender();if(u)undoBar(u[0],()=>{u[1]();tkRender()});return}
-  if(e.target.closest('[data-dro],[data-drob]')){drODokun(e);return}
-  tkOpenEv(e.target.closest('[data-tke]'));tkOpenAn(e.target.closest('[data-tkan]'));
+  tkSatirDokun(e);
 });
 /* Listede anımsatıcı satırı: saat (yoksa boş), halka (dokununca tamamlanır, gün görünümündeki gibi), ad ve "Anımsatıcı" (gecikmişse günüyle).
-   Listede her anımsatıcı sadece sıradaki gününde durur, o yüzden halka her satırda var. Satırın geri kalanına dokununca düzenleme açılır. */
-function tkAnBtn(id,x,t){
-  const meta=(x.d<t?T`Gecikmiş · ${tkShort(x.d)}`:T('Anımsatıcı'))+(x.r?' '+T('· tekrarlanır'):''),c=typeof anColor==='function'?anColor(anList(anLid(x))):'var(--acc)';
-  return `<div class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span><button type="button" class="anck" style="--c:${esc(c)}" data-tkck="${esc(id)}" aria-label="${esc(T`Tamamla: ${x.n}`)}"></button><button type="button" class="tb" data-tkan="${esc(id)}"><b>${esc(x.n)}</b><small class="mute">${esc(meta)}</small></button></div>`;
+   d: gün görünümünün günü; tekrarlananın ileriki günlerinde halka yok, çünkü sırası henüz gelmedi. Listede hep sıradaki gün olduğundan halka her satırda var. Satırın geri kalanına dokununca düzenleme açılır. */
+function tkAnBtn(id,x,t,d){
+  const ileri=d&&x.d!==d,meta=(x.d<t&&!ileri?T`Gecikmiş · ${tkShort(x.d)}`:T('Anımsatıcı'))+(x.r?' '+T('· tekrarlanır'):''),c=typeof anColor==='function'?anColor(anList(anLid(x))):'var(--acc)';
+  return `<div class="tkev tkanev" data-tkan="${esc(id)}"><span class="tm num">${x.s?esc(x.s):''}</span>${ileri?'<span class="anck tkanx"></span>':`<button type="button" class="anck" style="--c:${esc(c)}" data-tkck="${esc(id)}" aria-label="${esc(T`Tamamla: ${x.n}`)}"></button>`}<button type="button" class="tb" data-tkan="${esc(id)}"><b>${esc(x.n)}${x.f?` <span class="anf" title="${T('Bayraklı')}">⚑</span>`:''}</b><small class="mute">${esc(meta)}</small></button></div>`;
 }
 
 /* Listede ödev/sınav satırı (Y Ders): ödevde halka (bitti), sınavda dersin renginde baklava; dokununca Y Ders'in formu açılır */

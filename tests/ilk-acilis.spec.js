@@ -60,10 +60,10 @@ test('Y Anımsatıcı ve Y Takvim: ilk adım düğmesi; takvimde örnek plan gö
   await page.evaluate(() => { S.w.push({ d: '2026-12-09', kg: 80 }); save(); });
   await page.goto('/#takvim');
   await expect(page.locator('#tkGrid button.sel')).toBeVisible();
-  await expect(page.locator('#tkFitL')).toContainText('80,0 kg');
-  await expect(page.locator('#tkFitL')).not.toContainText('Antrenman');
+  await expect(page.locator('#tkFit')).toContainText('80,0 kg');
+  await expect(page.locator('#tkFit')).not.toContainText('Antrenman');
   await page.evaluate(() => { S.sets['2026-12-08'] = { Plank: [true] }; save(); });
-  await expect(page.locator('#tkFitL')).toContainText('Lower A');
+  await expect(page.locator('#tkFit')).toContainText('Lower A');
 });
 
 test('veri yüklenirken ya da çevrimdışı boş önbellekte yeni kullanıcı gibi davranmaz', async ({ page }) => {

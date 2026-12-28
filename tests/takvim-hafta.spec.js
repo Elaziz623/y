@@ -143,10 +143,10 @@ test('şu anki saat çizgisi zamanla ilerler; ay değişen haftada kayıt açıp
 
 test('Ay görünümünde günün dersleri de listelenir', async ({ page }) => {
   await page.goto('/#takvim');
-  await expect(page.locator('#tkDs')).toBeHidden();
+  await expect(page.locator('#tkList [data-tkds]')).toHaveCount(0);
   await page.click('#tkGrid [data-tkd="2026-12-07"]');
-  await expect(page.locator('#tkDsL')).toContainText('09:00–10:45');
-  await page.click('#tkDsL button');
+  await expect(page.locator('#tkList [data-tkds]')).toContainText('09:0010:45');
+  await page.click('#tkList [data-tkds]');
   await expect(page).toHaveURL(/#ders$/);
   await expect(page.locator('#drL .drr')).toContainText('Statik');
 });

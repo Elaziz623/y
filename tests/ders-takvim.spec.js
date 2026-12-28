@@ -19,21 +19,21 @@ test('ayda ve günde görünür; bitmiş ve geçmiş dönem görünmez; ödev ta
   await page.goto('/#takvim');
   await expect(kutu(page, '2026-12-24').locator('.ch')).toHaveText(['Mat <b>1</b>: Vize', 'Mat <b>1</b>: Sayfa 40']);
   await expect(kutu(page, '2026-12-24')).toHaveAttribute('aria-label', /2 ödev ya da sınav/);
-  await expect(page.locator('#tkDr')).toBeHidden();
+  await expect(page.locator('#tkList')).toHaveText('Bu gün için etkinlik yok.');
   await kutu(page, '2026-12-24').click();
-  await expect(page.locator('#tkDrL .dro')).toHaveCount(2);
-  await expect(page.locator('#tkDrL')).toContainText('Sınav · Mat <b>1</b>');
-  await page.click('#tkDrL [data-drob="o1"]');
-  await expect(page.locator('#tkDrL .dro')).toHaveCount(1);
+  await expect(page.locator('#tkList .tkanev')).toHaveCount(2);
+  await expect(page.locator('#tkList')).toContainText('Sınav · Mat <b>1</b>');
+  await page.click('#tkList [data-drob="o1"]');
+  await expect(page.locator('#tkList .tkanev')).toHaveCount(1);
   expect((await odev(page, 'o1')).b).toBe(1);
   await page.click('#undoB');
-  await expect(page.locator('#tkDrL .dro')).toHaveCount(2);
+  await expect(page.locator('#tkList .tkanev')).toHaveCount(2);
 });
 
 test('dokununca form açılır, kaydedince takvime döner', async ({ page }) => {
   await page.goto('/#takvim');
   await kutu(page, '2026-12-24').click();
-  await page.click('#tkDrL [data-dro="s1"]');
+  await page.click('#tkList [data-dro="s1"]');
   await expect(page.locator('#drOA')).toHaveValue('Vize');
   await page.fill('#drOG', '2026-12-28');
   await page.click('#drOF button[type=submit]');
@@ -108,7 +108,7 @@ test.describe('kayıt reddedilirse', () => {
   test.use({ state: { user: RECEP, failWrites: true, docs: { [DOC]: { v: 1, t: 1, d: J({ mat: { n: 'Matematik' } }), o: J({ o1: { d: 'mat', a: 'Sayfa 40', g: '2026-12-22' } }) } } } });
   test('takvim başlığı da söyler', async ({ page }) => {
     await page.goto('/#takvim');
-    await page.click('#tkDrL [data-drob="o1"]');
+    await page.click('#tkList [data-drob="o1"]');
     await expect(page.locator('#tkSt')).toHaveText('Kaydedilemedi');
   });
 });

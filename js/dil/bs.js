@@ -660,7 +660,7 @@ dilYukle({
 '{0} gün sonra':'za {0} {0/dan/dana/dana}',
 '{0} gün önce':'prije {0} {0/dan/dana/dana}',
 'Bu gün için etkinlik yok.':'Nema događaja za ovaj dan.',
-'{0} set yapıldı{1}':'{0} {0/serija urađena/serije urađene/serija urađeno}{1}',
+'planlanan':'planirano',
 '{0} kcal · {1} g protein':'{0} kcal · {1} g proteina',
 'Tamamla: {0}':'Završi: {0}',
 'Bayraklı':'Sa zastavicom',
