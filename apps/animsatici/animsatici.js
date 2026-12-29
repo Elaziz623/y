@@ -150,7 +150,8 @@ function anBytes(ch){
 function anPutMany(ch,lists){
   const r={},DEL=firebase.firestore.FieldValue.delete();
   for(const [id,v] of Object.entries(ch)){if(v){AN[id]=v;r[id]=anRaw.r[id]=JSON.stringify(v)}else{delete AN[id];delete anRaw.r[id];r[id]=DEL}}
-  const o={r};
+  /* Boş harita merge ile bile alanın tamamını siler: anımsatıcı değişmediyse (sadece liste) r hiç yazılmaz */
+  const o=Object.keys(r).length?{r}:{};
   if(lists){/* Hazır adı kullanıcı değiştirmediyse Türkçe saklanır: dil değişince ad da değişir */
     anRaw.l=JSON.stringify(anLists.map(L=>L.id===AN_DEF&&L.n===T('Anımsatıcılar')?Object.assign({},L,{n:'Anımsatıcılar'}):L));o.l=anRaw.l}
   anRender();anWrite(o);
