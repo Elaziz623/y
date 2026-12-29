@@ -250,7 +250,7 @@ Yorgunum ve uyumak istiyorum.|Ich bin müde und möchte schlafen.|I'm tired and 
 Yarın altıda kalkmam lazım.|Ich muss morgen um sechs aufstehen.|I have to get up at six tomorrow.|Sutra moram ustati u šest.
 Cumartesi günü de çalışmam lazım.|Ich muss auch am Samstag arbeiten.|I have to work on Saturday too.|Moram raditi i u subotu.
 Almanca öğrenmek istiyorum.|Ich möchte Deutsch lernen.|I want to learn German.|Želim učiti njemački.
-Akşamları bir kitap okumayı severim.|Abends mag ich gern ein Buch lesen.|I like to read a book in the evening.|Navečer volim čitati knjigu.
+Akşamları bir kitap okumayı severim.|Abends lese ich gern ein Buch.|I like to read a book in the evening.|Navečer volim čitati knjigu.
 Bir mesaj yazmam lazım.|Ich muss eine Nachricht schreiben.|I have to write a message.|Moram napisati poruku.
 Yeni bir araba satın almak istiyorlar.|Sie wollen ein neues Auto kaufen.|They want to buy a new car.|Žele kupiti novi auto.
 Kartla ödeyebilir miyim?|Kann ich mit Karte bezahlen?|Can I pay by card?|Mogu li platiti karticom?
@@ -383,7 +383,7 @@ Bütün öğleden sonra buradaydık.|Wir waren den ganzen Nachmittag hier.|We we
 Gece çok sessizdi.|Die Nacht war sehr ruhig.|The night was very quiet.|Noć je bila veoma tiha.
 Gece yarısından sonra otobüs yok.|Nach Mitternacht fährt kein Bus.|There are no buses after midnight.|Poslije ponoći nema autobusa.
 Her gün erken kalkarım.|Ich stehe jeden Tag früh auf.|I get up early every day.|Svaki dan ustajem rano.
-Artık çok geç.|Es ist schon spät.|It's already late.|Već je kasno.`,
+Saat geç oldu bile.|Es ist schon spät.|It's already late.|Već je kasno.`,
 t:`Oğlum on üç yaşında.|Mein Sohn ist dreizehn.|My son is thirteen.|Moj sin ima trinaest godina.
 On dört gün tatilimiz var.|Wir haben vierzehn Tage Urlaub.|We have fourteen days of holiday.|Imamo četrnaest dana odmora.
 Görüşme on beş dakika sürüyor.|Das Gespräch dauert fünfzehn Minuten.|The talk takes fifteen minutes.|Razgovor traje petnaest minuta.
