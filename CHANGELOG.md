@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.162.1 — 2026-12-30
+- Y Anımsatıcı: liste ekleyince, listenin adını ya da rengini değiştirince veya boş bir listeyi silince bütün anımsatıcılar siliniyordu; düzeltildi.
+
 ## 1.162.0 — 2026-12-29
 - Y Kelime: kendi kelimelerini topluca ekleyebilirsin. Her satıra bir kelime yaz ya da Excel, Quizlet veya notlarından kopyaladığın listeyi yapıştır; eklemeden önce ne ekleneceğini, hangi satırın neden atlanacağını görürsün.
 
