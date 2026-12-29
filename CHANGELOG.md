@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.161.0 — 2026-12-29
+- Y Kelime: Fransızca, İspanyolca ve İtalyancada da 760 kelimenin hepsinde örnek cümle ve çevirisi var; cümlede boşluk doldurma sorusu artık altı dilde de sorulur.
+
 ## 1.160.0 — 2026-12-29
 - Y Kelime: 12 yeni konu, 240 yeni kelime (toplam 760): zamirler, en çok kullanılan fiiller, bağlaçlar, yer ve yön, trafik, doktorda, evin içi, akrabalar, iş hayatı ve daha fazlası. Almanca, İngilizce ve Boşnakçada örnek cümleleriyle.
 - Y Kelime: yeni kelimeler artık günlük hayatta en çok gereken konulardan başlayarak gelir. Çalıştığın kelimeler ve ilerlemen aynen durur.
