@@ -292,12 +292,21 @@ function kwSade(s,ara){
   if(!ara&&d==='bs')x=x.replace(/dj/g,'d');
   return x.replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 }
+/* Aksanıyla yazım, tanımlıksız. Cevap aksanı atılınca tutsa da listedeki başka bir kelimeyse (schön yerine schon, sí yerine si) doğru sayılmaz. */
+function kwTam(s){
+  const x=s.replace(/[()]/g,' ').trim().toLowerCase().normalize('NFC'),a=kwArt(x,KWC.d);
+  return (a?x.slice(a.length):x.replace(new RegExp('^('+(KW_ONEK[KWC.d]||'-')+') +(?=.)','u'),'')).replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function kwBaskaMi(c,w){
+  const x=kwTam(c),f=z=>kwParca(z).some(k=>kwTam(k)===x||kwTam(kwYalin(k))===x);
+  return !f(w)&&kwHepsi().some(z=>f(z.w));
+}
 /* Yazılan cevap doğru mu; "Auto / Wagen" gibi birkaç karşılıktan biri yeter, parantez içi yazılsa da yazılmasa da olur.
    Boşluk ve kısa çizgi fark etmez (e-mail, email). Yanlış tanımlık (das Hund) yanlıştır, tanımlıksız yazmak değil. */
 const kwAcik=s=>s.replace(/[()]/g,'').trim();
 function kwDogruMu(c,w){
   const y=kwAcik(c),x=kwSade(y),a=kwArt(y,KWC.d);
-  return !!x&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x.replace(/ /g,'')===kwSade(k).replace(/ /g,'')&&(!a||!b||a===b)});
+  return !!x&&!kwBaskaMi(y,w)&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x.replace(/ /g,'')===kwSade(k).replace(/ /g,'')&&(!a||!b||a===b)});
 }
 /* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
    harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir.
