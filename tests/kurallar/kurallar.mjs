@@ -1,5 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
+import { createRequire } from 'module';
 import { doc, setDoc, getDoc, deleteDoc, collection, getDocs, deleteField } from 'firebase/firestore';
 const env = await initializeTestEnvironment({ projectId: 'demo-y', firestore: { rules: readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8085 } });
 const A = env.authenticatedContext('a', { email: 'a@x.com', email_verified: true }).firestore();
@@ -233,5 +234,11 @@ await t('hata kaydında fazla alan olmaz', assertFails(setDoc(doc(B, hid('b', no
 await t('4000 karakterden uzun hata listesi olmaz', assertFails(setDoc(doc(B, hid('b', now)), hata('b', now, { list: 'x'.repeat(4001) }))));
 await t('hata kaydı okunamaz', assertFails(getDoc(doc(A, hid('a', now)))));
 await t('hata kaydı silinemez', assertFails(deleteDoc(doc(A, hid('a', now)))));
+// Uygulamanın yazdığı her belge (bütün alanları dolu örnekler, tests/kayitlar.js) kurallardan geçmeli: geçmezse kullanıcının kaydı reddedilir
+const R = env.authenticatedContext('u-recep', { email: 'r@x.com', email_verified: true }).firestore();
+for (const [yol, d] of Object.entries(createRequire(import.meta.url)('../kayitlar.js').belgeler())) {
+  await t('örnek kayıtlar yazılır: ' + yol, assertSucceeds(setDoc(doc(R, yol), d)));
+  await t('örnek kayıtlar birleştirilerek yazılır: ' + yol, assertSucceeds(setDoc(doc(R, yol), d, { merge: true })));
+}
 await env.cleanup();
 console.log(fail ? fail + ' başarısız' : 'hepsi geçti'); process.exit(fail ? 1 : 0);

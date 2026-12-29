@@ -4,7 +4,7 @@
   "description": "firestore.rules testleri (Firestore emülatörü, Java gerekir). Ana testlerden ayrı: npm run test:kurallar",
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-y \"node kurallar.mjs\""
+    "test": "firebase emulators:exec --only firestore --project demo-y \"node kurallar.mjs && node sahte.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

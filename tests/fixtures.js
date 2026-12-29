@@ -15,7 +15,9 @@ function hedefli(state) {
 // Her test: Firebase istekleri sahte sürüme yönlendirilir, sayfa hataları toplanır.
 exports.test = base.test.extend({
   state: [{}, { option: true }],
-  page: async ({ page, state }, use) => {
+  // Bilerek JavaScript hatası çıkaran testler: test.use({ hataOlur: true })
+  hataOlur: [false, { option: true }],
+  page: async ({ page, state, hataOlur }, use) => {
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Failed to preconnect/.test(m.text())) errors.push(m.text()); });
@@ -27,6 +29,7 @@ exports.test = base.test.extend({
     await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ contentType: 'text/css', body: '' }));
     page.errors = errors;
     await use(page);
+    if (!hataOlur) base.expect(errors, 'JavaScript hatası olmamalı').toEqual([]);
   }
 });
 exports.expect = base.expect;

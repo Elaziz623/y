@@ -13,7 +13,7 @@ const eski = async r => {
 const eskiHtml = page => page.route(kok, eski);
 
 test.describe('Açılış onarımı', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP }, hataOlur: true });
 
   test('açılışta hata olursa önbellek silinip bir kez yeniden yüklenir', async ({ page }) => {
     await page.goto('/');
