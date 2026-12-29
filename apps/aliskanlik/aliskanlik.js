@@ -7,9 +7,10 @@
        k?: 2–20 günde kaç kez, ar?: 1 bitirildi (listede görünmez, geçmişi durur), e?: [{d: bu günden önce, w?, hf?, k?, ar?: 1 o arada bitirilmişti}] eski hedefler (tarihe göre artan, ≤20; hedef değişince geçmiş günler bozulmaz)};
        w ve hf birlikte olmaz, ikisi de yoksa her gün
    Ay belgeleri users/{uid}/apps/aliskanlik/ay/{YYYY-AA} : {t, k:{"<id>_<GG>": sayı}} (o gün kaç kez yapıldı; yoksa yapılmadı)
+     ve isteğe bağlı "izin_<GG>": 1 (o gün izinli: hiçbir alışkanlık beklenmez, seri bozulmaz, yapılan yine sayılır)
    Her alışkanlık ve her günün işareti ayrı alan olarak merge ile yazılır; kurallar en fazla 100 alışkanlık, ayda 3200 işarete izin verir. */
 const AL_VIEWS=['aliskanlik','aldetay','alform'];
-const AL_MAX=100,AL_NMAX=60,AL_KMAX=20,AL_EMAX=20;
+const AL_MAX=100,AL_NMAX=60,AL_KMAX=20,AL_EMAX=20,AL_IZIN='izin';
 /* İlk açılışta tek dokunuşla eklenen örnekler: [ad, renk, günde kaç kez] */
 const AL_ORNEK=[[T('Su iç'),1,8],[T('Kitap oku'),0],[T('Yürüyüş yap'),2],[T('Erken yat'),4],[T('Diş ipi kullan'),5]];
 /* AL: {id: alışkanlık}, alK: {ay:{"id_GG": sayı}}; alHam: AL'nin ham metinleri (gelen verinin kendi yazmamızın yankısı olup olmadığını anlamak için) */
@@ -105,13 +106,15 @@ for(const ad of ['online','offline'])window.addEventListener(ad,()=>{alSt();$('a
 /* ---------- Hesaplar ---------- */
 const alRenkOf=x=>TK_COL[x.c||0];
 const alSay=(id,g)=>(alK[g.slice(0,7)]||{})[id+'_'+g.slice(8)]||0;
+/* İzin günü (hasta, yolculuk): bütün alışkanlıklar için geçerli */
+const alIzin=g=>alSay(AL_IZIN,g)>0;
 /* O gün geçerli olan hedef: sonradan değiştiyse eskisi */
 const alHedef=(x,g)=>(x.e||[]).find(y=>g<y.d)||x;
 const alTam=(id,g)=>alSay(id,g)>=(alHedef(AL[id]||{},g).k||1);
-/* O gün sıklığa uyuyor mu (haftada N günken belli bir gün yoktu; bitirilmişken beklenmez) */
-function alVar(x,g){const h=alHedef(x,g);return h.ar?false:h.w?h.w.includes(tkDate(g).getDay()):!h.hf||!!x.hf}
+/* O gün sıklığa uyuyor mu (haftada N günken belli bir gün yoktu; bitirilmişken ve izin gününde beklenmez) */
+function alVar(x,g){const h=alHedef(x,g);return h.ar||alIzin(g)?false:h.w?h.w.includes(tkDate(g).getDay()):!h.hf||!!x.hf}
 /* O günün listesinde ve sayacında beklenen mi. Yapıldıysa hep evet; başlamadan önce hayır; haftada N gün olan sadece bugün, haftanın hedefi dolmadıysa */
-const alBek=(id,g)=>{const x=AL[id],h=alHedef(x,g);return alTam(id,g)||g>=x.b&&(h.hf?g===today()&&alHaftaSay(id,g)<h.hf:alVar(x,g))};
+const alBek=(id,g)=>{const x=AL[id],h=alHedef(x,g);return alTam(id,g)||g>=x.b&&(h.hf?!alIzin(g)&&g===today()&&alHaftaSay(id,g)<h.hf:alVar(x,g))};
 /* O haftanın sonunda geçerli olan haftalık hedef */
 const alHaftaHf=(x,g)=>alHedef(x,tkAdd(alHaftaBas(g),6)).hf||x.hf;
 const alSirali=ar=>Object.entries(AL).filter(([,x])=>!!x.ar===!!ar).sort((a,b)=>a[1].t-b[1].t||trCmp(a[1].n,b[1].n));
@@ -130,7 +133,7 @@ function alSeri(id,en){
   const x=AL[id],t=today(),ilk=alIlk(id),adim=x.hf?7:1;let n=0,best=0,simdi=-1;
   for(let g=x.hf?alHaftaBas(t):t,i=0;(x.hf?tkAdd(g,6):g)>=ilk;g=tkAdd(g,-adim),i++){
     const ok=x.hf?alHaftaSay(id,g)>=alHaftaHf(x,g):alTam(id,g);
-    if(!ok&&(x.hf?alHafta(g).some(d=>alHedef(x,d).ar):!alVar(x,g)))continue; /* beklenmeyen gün seriyi bozmaz; yapıldıysa sayılır */
+    if(!ok&&(x.hf?alHafta(g).some(d=>alIzin(d)||alHedef(x,d).ar):!alVar(x,g)))continue; /* beklenmeyen gün ve izinli gün (hafta) seriyi bozmaz; yapıldıysa sayılır */
     if(ok)n++;
     else if(i>0){if(simdi<0)simdi=n;if(!en)break;best=Math.max(best,n);n=0}
   }
@@ -158,13 +161,14 @@ function alRenderAna(){
   const h=alHafta(alG);
   $('alHT').textContent=h.includes(t)?T('Bu hafta'):tkShort(h[0])+' – '+tkShort(h[6]);$('alBu').hidden=alG===t;$('alNext').disabled=h[6]>=t;
   $('alGun').innerHTML=h.map(g=>{
-    const d=l.filter(([id])=>alBek(id,g)),ok=d.filter(([id])=>alTam(id,g)).length,bir=l.some(([id])=>alSay(id,g)),hep=d.length&&ok===d.length;
-    return `<button type="button" data-alg="${g}" class="${g===alG?'on':''}${g===t?' bu':''}" aria-pressed="${g===alG}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}${g>t?'':hep?', '+T('hepsi yapıldı'):bir?', '+T('bir kısmı yapıldı'):', '+T('yapılan yok')}"><span>${TK_DS[tkDate(g).getDay()]}</span><b class="num">${+g.slice(8)}</b><i class="${g>t||!bir?'yok':hep?'':'yari'}"></i></button>`}).join('');
+    const d=l.filter(([id])=>alBek(id,g)),ok=d.filter(([id])=>alTam(id,g)).length,bir=l.some(([id])=>alSay(id,g)),hep=d.length&&ok===d.length,iz=alIzin(g);
+    return `<button type="button" data-alg="${g}" class="${g===alG?'on':''}${g===t?' bu':''}" aria-pressed="${g===alG}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}${g>t?'':iz?', '+T('izin günü'):hep?', '+T('hepsi yapıldı'):bir?', '+T('bir kısmı yapıldı'):', '+T('yapılan yok')}"><span>${TK_DS[tkDate(g).getDay()]}</span><b class="num">${+g.slice(8)}</b><i class="${iz?'izin':g>t||!bir?'yok':hep?'':'yari'}"></i></button>`}).join('');
   /* O gün beklenenler; diğerleri altta (yine de işaretlenebilir) */
-  const bek=l.filter(([id])=>alBek(id,alG)),dig=l.filter(([id])=>!alBek(id,alG)),n=bek.filter(([id])=>alTam(id,alG)).length;
+  const bek=l.filter(([id])=>alBek(id,alG)),dig=l.filter(([id])=>!alBek(id,alG)),n=bek.filter(([id])=>alTam(id,alG)).length,iz=alIzin(alG);
   $('alGT').textContent=alG===t?T('Bugün'):tkLong(alG);
-  $('alSay').textContent=!bek.length?'':n===bek.length?T('Hepsi tamam'):n+' / '+bek.length;
-  $('alL').innerHTML=bek.map(([id,x])=>alSatir(id,x,alG)).join('')||`<p class="mute drempty">${T('Bu gün için alışkanlık yok.')}</p>`;
+  $('alIz').textContent=iz?T('İzni kaldır'):T('İzin günü yap');
+  $('alSay').textContent=iz||!bek.length?'':n===bek.length?T('Hepsi tamam'):n+' / '+bek.length;
+  $('alL').innerHTML=(iz?`<p class="mute alizn">${T('İzin günü: serilerin bozulmaz. Yaptığın olursa yine işaretle.')}</p>`:'')+bek.map(([id,x])=>alSatir(id,x,alG)).join('')||(iz?'':`<p class="mute drempty">${T('Bu gün için alışkanlık yok.')}</p>`);
   $('alDigW').hidden=!dig.length;$('alDig').innerHTML=dig.map(([id,x])=>alSatir(id,x,alG)).join('');
 }
 function alRender(){
@@ -190,6 +194,7 @@ $('v-aliskanlik').addEventListener('click',e=>{
 });
 $('alPrev').addEventListener('click',()=>{alG=tkAdd(alG,-7);alRenderAna()});
 $('alNext').addEventListener('click',()=>{alG=tkAdd(alG,7);alRenderAna()});
+$('alIz').addEventListener('click',()=>{if(alRef&&alLoaded()&&alG<=today())alPut(null,{[alG.slice(0,7)]:{[AL_IZIN+'_'+alG.slice(8)]:alIzin(alG)?0:1}})});
 $('alBu').addEventListener('click',()=>{alG=today();alRenderAna()});
 $('alOrn').innerHTML=AL_ORNEK.map(([n],i)=>`<button type="button" class="lk" data-alo="${i}">+ ${esc(n)}</button>`).join('');
 $('alOrn').addEventListener('click',e=>{
@@ -220,8 +225,9 @@ function alRenderDet(){
   $('alDM').textContent=tkDate(ilk).toLocaleDateString(YEREL,{month:'long',year:'numeric'});$('alDNx').disabled=ay>=t.slice(0,7);$('alDPv').disabled=ay<='2020-01';
   const bos=(tkDate(ilk).getDay()-tkFirst()+7)%7;
   $('alDG').innerHTML=[0,1,2,3,4,5,6].map(i=>`<i aria-hidden="true">${TK_DS[(i+tkFirst())%7]}</i>`).join('')+'<span></span>'.repeat(bos)+Array.from({length:son},(_,i)=>{
-    const g=ay+'-'+String(i+1).padStart(2,'0'),n=alSay(alId,g),ok=alTam(alId,g);
-    return `<button type="button" data-alt="${g}" class="${ok?'ok':n?'yari':''}${g===t?' bu':''}${alVar(x,g)?'':' dis'}" aria-pressed="${ok}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}: ${ok?T('yapıldı'):n?n+' / '+alHedef(x,g).k:T('yapılmadı')}">${i+1}</button>`}).join('');
+    const g=ay+'-'+String(i+1).padStart(2,'0'),n=alSay(alId,g),ok=alTam(alId,g),iz=alIzin(g);
+    return `<button type="button" data-alt="${g}" class="${ok?'ok':n?'yari':''}${g===t?' bu':''}${alVar(x,g)?'':' dis'}${iz?' izin':''}" aria-pressed="${ok}"${g>t?' disabled':''} aria-label="${esc(tkLong(g))}: ${ok?T('yapıldı'):n?n+' / '+alHedef(x,g).k:T('yapılmadı')}${iz?', '+T('izin günü'):''}">${i+1}</button>`}).join('');
+  $('alDZ').hidden=!$('alDG').querySelector('.izin');
 }
 $('alDG').addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(!b)return;alDokun(alId,b.dataset.alt);alOdak('alDG',`[data-alt="${b.dataset.alt}"]`)});
 function alAyGit(k){const [y,m]=alAy.split('-').map(Number),n=y*12+m-1+k;alAy=Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');alRenderDet()}
@@ -314,9 +320,9 @@ SUBS.push({screen:'al',views:AL_VIEWS,
   bos:()=>alLoaded()&&!Object.keys(AL).length,
   /* Ana menüdeki "Bugün" kartı: bugün beklenenlerden kaçı yapıldı, sıradaki */
   today(){
-    const t=today(),l=alLoaded()?alSirali().filter(([id])=>alBek(id,t)):[];if(!l.length)return [];
+    const t=today(),hep=alLoaded()?alSirali():[],l=hep.filter(([id])=>alBek(id,t)),iz=hep.length&&alIzin(t);if(!l.length&&!iz)return [];
     const k=l.filter(([id])=>!alTam(id,t));
-    return [{k:T('Alışkanlık'),v:k.length?T`${l.length-k.length} / ${l.length} · sıradaki ${k[0][1].n}`:T('Hepsi tamam'),go:'aliskanlik',on(){alG=t}}];
+    return [{k:T('Alışkanlık'),v:iz?T('İzin günü'):k.length?T`${l.length-k.length} / ${l.length} · sıradaki ${k[0][1].n}`:T('Hepsi tamam'),go:'aliskanlik',on(){alG=t}}];
   },
   start(uid){alStart(uid)},
   stop(){alStop()},

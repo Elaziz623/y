@@ -1,4 +1,4 @@
-// Y Alışkanlık: örnekten ekleme, işaretleme ve geri alma, günde birkaç kez, seri, haftada N kez, seçili günler, geçmiş gün, form, bitirme, silme.
+// Y Alışkanlık: örnekten ekleme, işaretleme ve geri alma, günde birkaç kez, seri, haftada N kez, seçili günler, geçmiş gün, izin günü, form, bitirme, silme.
 const { test, expect } = require('./fixtures');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
@@ -221,6 +221,53 @@ test.describe('dolu veri', () => {
     t = await indir();
     expect(t).toContain('DTSTART:20261223T213000');
     expect(t).toContain('RRULE:FREQ=DAILY');
+  });
+
+  test('izin günü: seri bozulmaz, gün beklenmez, ayda görünür, kaldırılır', async ({ page }) => {
+    await page.clock.setSystemTime(new Date('2026-12-24T10:00:00+01:00')); // perşembe: dün (23) hiçbir şey yapılmadı
+    await page.goto('/#aliskanlik');
+    await expect(satir(page, 'Kitap oku')).not.toContainText('üst üste');
+    await page.click('[data-alg="2026-12-23"]');
+    await expect(page.locator('#alSay')).toHaveText('0 / 3');
+    await page.click('#alIz');
+    expect((await isaret(page)).izin_23).toBe(1);
+    await expect(page.locator('#alL')).toHaveText('İzin günü: serilerin bozulmaz. Yaptığın olursa yine işaretle.');
+    await expect(page.locator('#alDig .alr')).toHaveCount(5);
+    await expect(page.locator('#alSay')).toHaveText('');
+    await expect(page.locator('[data-alg="2026-12-23"]')).toHaveAttribute('aria-label', /izin günü/);
+    await expect(satir(page, 'Kitap oku')).toContainText('3 gün üst üste');
+    await expect(satir(page, 'Ders çalış')).toContainText('3 kez üst üste');
+    // İzin gününde yapılan yine sayılır
+    await satir(page, 'Kitap oku').locator('.alc').click();
+    await expect(page.locator('#alL .alr')).toHaveText(/Kitap oku4 gün üst üste/);
+    await satir(page, 'Kitap oku').locator('.alc').click();
+    // Ayrıntı: ayda işaretli, son 30 günde beklenen sayılmaz
+    await satir(page, 'Kitap oku').locator('.alb').click();
+    await expect(page.locator('#alDG .izin')).toHaveText('23');
+    await expect(page.locator('#alDZ')).toBeVisible();
+    await expect(page.locator('#alDO b')).toHaveText(['3', '7', '10 / 24']);
+    await page.click('#alDPv');
+    await expect(page.locator('#alDZ')).toBeHidden();
+    await page.click('#alBack');
+    await page.click('#alIz');
+    expect((await isaret(page)).izin_23).toBeUndefined();
+    await expect(page.locator('#alSay')).toHaveText('0 / 3');
+    await expect(satir(page, 'Kitap oku')).not.toContainText('üst üste');
+  });
+
+  test('izin günü olan hafta haftalık seriyi bozmaz; bugün izinliyse ana menüde yazar', async ({ page }) => {
+    await page.clock.setSystemTime(new Date('2026-12-30T10:00:00+01:00')); // geçen hafta (21–27) koşu 1 / 2 kaldı
+    await page.goto('/#aliskanlik');
+    await expect(satir(page, 'Koşu')).not.toContainText('üst üste');
+    await page.click('#alPrev');
+    await page.click('[data-alg="2026-12-25"]');
+    await page.click('#alIz');
+    await page.click('#alBu');
+    await expect(satir(page, 'Koşu')).toContainText('2 hafta üst üste');
+    await page.click('#alIz');
+    await expect(page.locator('#alDig .alr')).toHaveCount(5);
+    await page.click('#alBack');
+    await expect(page.locator('#hTodayL')).toContainText('İzin günü');
   });
 
   test('ana menü satırı; gece yarısı yeni gün', async ({ page }) => {

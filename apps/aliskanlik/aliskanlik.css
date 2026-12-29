@@ -7,8 +7,11 @@
 #al select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 10px}
 #al .dot{width:12px;height:12px;border-radius:50%;flex:none}
 #al .drgun .yari{opacity:.45}
+#al .drgun .izin{background:none;box-shadow:0 0 0 1.5px var(--acc)}#al .drgun .on .izin{box-shadow:0 0 0 1.5px var(--on)}
 .alorn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}.alorn .lk{min-height:44px}
-.algb{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.algb{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.algb h3{flex:1;margin:0}
+#alDZ{margin:0}
+.alizn{margin:0 0 10px}
 .alr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:4px 8px 4px 0;margin-bottom:8px}
 .alb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:56px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0 4px 19px}
 .alb b{font-weight:600;overflow-wrap:anywhere}
@@ -23,6 +26,7 @@
 /* Ay takvimi (.ayt, css/app.css): işaretin durumu */
 #alDG .dis{color:var(--mute)}#alDG :disabled{opacity:.5}
 #alDG .yari{background:color-mix(in srgb,var(--c) 25%,transparent)}
+#alDG .izin{border:1.5px dashed var(--mute)}
 #alDG .ok{background:color-mix(in srgb,var(--c) 85%,#000);color:#fff;font-weight:600}
 .seg.als{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 12px}
 .alhr{display:flex;align-items:flex-end;gap:8px}.alhr .fld{flex:1;margin:0}.alhr .ghost{flex:none;min-height:48px}

@@ -16,8 +16,8 @@ const ACILAN = {
   'kilo+ay': ['kilo', '#aoCard summary'], 'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
-  'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'etkinlik+ayrinti': ['etkinlik', '#tkDet summary'], 'takvim+etkinlik': ['takvim', '#tkList .tkev'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
-  'ders+ders': ['ders', '#drK .drk:nth-child(2)'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'hafta+market': ['hafta', '#hpLD summary'], 'hafta+form': ['hafta', '#hpRedo'], 'btform+tekrar': ['butce', '[data-btta]'], 'btayar+kategori': ['btayar', '#btSKD summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA'], 'notlar+not': ['notlar', '#ynL [data-yn="n1"]'], 'notlar+uzun': ['notlar', '#ynL [data-yn="n3"]'], 'kelime+konu': ['kelime', '#kwL [data-kwk="e"]'], 'kelime+benim': ['kelime', '#kwL [data-kwk="ben"]'], 'kelime+calis': ['kelime', '#kwGo']
+  'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'etkinlik+ayrinti': ['etkinlik', '#tkDet summary'], 'takvim+etkinlik': ['takvim', '#tkList [data-tke]'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
+  'ders+ders': ['ders', '#drK .drk:nth-child(2)'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'hafta+market': ['hafta', '#hpLD summary'], 'hafta+form': ['hafta', '#hpRedo'], 'btform+tekrar': ['butce', '[data-btta]'], 'btayar+kategori': ['btayar', '#btSKD summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+izin': ['aliskanlik', '#alIz'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA'], 'notlar+not': ['notlar', '#ynL [data-yn="n1"]'], 'notlar+uzun': ['notlar', '#ynL [data-yn="n3"]'], 'kelime+konu': ['kelime', '#kwL [data-kwk="e"]'], 'kelime+benim': ['kelime', '#kwL [data-kwk="ben"]'], 'kelime+calis': ['kelime', '#kwGo']
 };
 const YUKSEKLIK = 760;
 
@@ -77,7 +77,7 @@ function ornekVeri(simdi) {
     a4: { n: 'Koşu', c: 2, hf: 3, b: gun(-60), t: 4 }, a5: { n: 'Haftalık temizlik', c: 3, w: [6], b: gun(-60), t: 5 }, a6: { n: 'Şekersiz ay', c: 5, b: gun(-90), t: 6, ar: 1 } }) };
   for (let i = -60; i <= 0; i++) {
     const d = gun(i), yol = kok + 'aliskanlik/ay/' + d.slice(0, 7), ay = docs[yol] = docs[yol] || { t: 1, k: {} }, g = '_' + d.slice(8);
-    ay.k['a1' + g] = i ? 5 + (-i % 4) : 3; if (i % 9 && i) ay.k['a2' + g] = 1; if (i % 11) ay.k['a3' + g] = 1; if (i % 2) ay.k['a4' + g] = 1;
+    ay.k['a1' + g] = i ? 5 + (-i % 4) : 3; if (i % 9 && i) ay.k['a2' + g] = 1; if (i % 11) ay.k['a3' + g] = 1; if (i % 2) ay.k['a4' + g] = 1; if (i === -9) ay.k['izin' + g] = 1;
   }
   return docs;
 }
