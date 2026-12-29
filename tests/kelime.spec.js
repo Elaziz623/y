@@ -50,6 +50,7 @@ test('örnek cümleler: her hazır kelimenin cümlesi var, bütün dillerde dolu
       if (de !== 'können' && !parca.some(x => sade(p[1]).includes(x.slice(0, Math.max(3, x.length - 2))))) sorun.push(de + ' yok: ' + p[1]);
     });
   }
+  expect(CD).toEqual(['tr', 'de', 'en', 'bs', 'fr', 'es', 'it']);
   expect(sorun).toEqual([]);
 });
 
@@ -88,7 +89,7 @@ test.describe('ilk açılış', () => {
     await expect(page.locator('#hTodayL')).toContainText('Bugünlük tamam');
   });
 
-  test('hazır kelimede örnek cümle ve çevirisi görünür; cümlesi olmayan dilde yer kaplamaz', async ({ page }) => {
+  test('hazır kelimede örnek cümle ve çevirisi bütün dillerde görünür', async ({ page }) => {
     await page.goto('/#kelime');
     await page.click('[data-kwd=de]');
     await page.click('#kwGo');
@@ -103,7 +104,8 @@ test.describe('ilk açılış', () => {
     await page.selectOption('#kwDil', 'fr');
     await page.click('#kwGo');
     await expect(page.locator('.kwc h2')).toHaveText('salut');
-    await expect(page.locator('.kwor')).toHaveCount(0);
+    await expect(page.locator('.kwc .kwo')).toHaveText('Salut, je suis Emma.');
+    await expect(page.locator('.kwc .kwor .mute')).toHaveText('Merhaba, ben Emma.');
   });
 
   test('dil seçilmeden çalışma ekranı açılırsa takılmaz', async ({ page }) => {
