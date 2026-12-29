@@ -369,11 +369,11 @@ test.describe('tekrar', () => {
     await page.click('#kwKGo');
     await expect(page.locator('#kwPrT')).toHaveText('0 / 2');
     // Zamanı gelmemiş kelimeyi bilmek ilerletmez, sayısı da korunur
-    await page.locator('[data-kwc]').getByText('iyi geceler', { exact: true }).click();
+    await page.locator('[data-kwc]').getByText(SOZ[await page.locator('.kwc h2').textContent()], { exact: true }).click();
     await devam(page);
     await page.click('#kwBack');
     await expect.poll(async () => (await oku(page, DOC, 's'))['2026-12-25']).toBe(2);
-    expect((await oku(page, DE, 'i')).a4).toEqual([1, '2026-12-26', '2026-12-01', 3]);
+    expect(await oku(page, DE, 'i')).toMatchObject({ a3: [1, '2026-12-26', '2026-12-01', 2], a4: [1, '2026-12-26', '2026-12-01', 3] });
     await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ a3: [4, '2027-01-20', '2026-12-01', 2], a4: [4, '2027-01-20', '2026-12-01', 3] })]);
     await expect(page.locator('#kwKZor')).toHaveText('Şu an zorlandığın kelime yok.');
     await expect(page.locator('#kwKGo')).toBeHidden();

@@ -271,7 +271,7 @@ function kwKaristir(l){const a=l.slice();for(let i=a.length-1;i>0;i--){const j=M
 /* Sıradaki kartlar: tekrarlar, sonra yeniler; ikisi de yoksa fazladan yeni kelime, o da yoksa en az bilinenler */
 function kwSira(){
   const l=kwK?kwKonu(kwK):kwHepsi(),b=kwBugun(l),y=n=>b.yeni.slice(0,n).map(x=>({x,tanit:true}));
-  if(kwK==='zor')return b.tek.concat(l.filter(x=>!b.tek.includes(x))).slice(0,KW_OTURUM).map(x=>({x})); // zamanı gelmeyen de sorulur
+  if(kwK==='zor')return b.tek.concat(kwKaristir(l.filter(x=>!b.tek.includes(x)))).slice(0,KW_OTURUM).map(x=>({x})); // zamanı gelmeyen de sorulur; karışık: 20'den çoksa hep aynıları gelmesin
   let s=b.tek.map(x=>({x})).concat(y(kwK?kwYeniHak():b.hak));
   if(!s.length)s=y(kwYeniHak());
   if(!s.length)s=kwKaristir(l).sort((p,r)=>(kwDur(p.id)||[0])[0]-(kwDur(r.id)||[0])[0]).map(x=>({x}));
