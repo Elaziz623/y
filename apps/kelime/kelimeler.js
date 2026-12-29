@@ -2,6 +2,7 @@
 /* Y Kelime — hazır kelimeler. Her satır: Türkçe|Almanca|İngilizce|Fransızca|İspanyolca|İtalyanca|Boşnakça (KW_DIL sırası).
    Kelimenin kimliği konu harfi + satır sırasıdır (a1, a2…) ve kullanıcının ilerlemesi bu kimlikle saklanır:
    satır silme, yer değiştirme, araya ekleme; yeni kelimeyi konunun SONUNA, yeni konuyu listenin sonuna ekle (yazım düzeltmek serbest).
+   Her satırın örnek cümlesi cumleler.js'te aynı yerdedir: yeni satıra orada da cümle ekle.
    İsimler tanımlıkla yazılır (der Hund, le chien); Boşnakçada tanımlık yoktur. Aynı dilde aynı kelime ya da aynı Türkçe karşılık iki kez geçmez
    (tests/kelime.spec.js denetler); karışabilecek anlam parantezle ayrılır. */
 const KW_DIL=[['de','Almanca','de-DE'],['en','İngilizce','en-GB'],['fr','Fransızca','fr-FR'],['es','İspanyolca','es-ES'],['it','İtalyanca','it-IT'],['bs','Boşnakça','bs-BA']];

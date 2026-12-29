@@ -128,10 +128,14 @@ window.addEventListener('pagehide',kwYaz);
 
 /* ---------- Kelimeler ---------- */
 const kwHazir={};
-/* Dilin hazır kelimeleri: [{id, w, m, k: konu}] */
+/* Dilin hazır kelimeleri: [{id, w, m, k: konu, o?: örnek cümle, c?: cümlenin uygulama dilindeki çevirisi}] */
 function kwHaz(d){
   const n=KW_DIL.findIndex(x=>x[0]===d)+1,a=DIL===d?0:KW_DIL.findIndex(x=>x[0]===DIL)+1; // anlam sütunu: uygulamanın dili (o dil çalışılıyorsa Türkçe)
-  return kwHazir[d]||(kwHazir[d]=KW_KONU.flatMap(([k,,t])=>t.split('\n').map((s,i)=>{const p=s.split('|');return {id:k+(i+1),w:p[n],m:p[a],k}})));
+  const co=KW_CUM_DIL.indexOf(d),cc=DIL===d?0:Math.max(0,KW_CUM_DIL.indexOf(DIL));
+  return kwHazir[d]||(kwHazir[d]=KW_KONU.flatMap(([k,,t])=>{
+    const cl=co>0&&KW_CUM[k]?KW_CUM[k].split('\n'):[];
+    return t.split('\n').map((s,i)=>{const p=s.split('|'),c=cl[i]&&cl[i].split('|');return Object.assign({id:k+(i+1),w:p[n],m:p[a],k},c&&{o:c[co],c:c[cc]})});
+  }));
 }
 const kwBen=()=>Object.entries(kwVeri().k).sort((a,b)=>a[1].t-b[1].t||trCmp(a[1].w,b[1].w)).map(([id,x])=>({id,w:x.w,m:x.m,o:x.o,k:'ben'}));
 const kwHepsi=()=>kwBen().concat(kwHaz(KWC.d));
@@ -181,6 +185,8 @@ function kwSoyle(w,oto,yavas){
 }
 const kwSesDug=w=>kwSesVar?`<button type="button" class="round kwses" data-kws="${esc(w)}" aria-label="${T`Dinle: ${esc(w)}`}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>`:'';
 const kwYab=(w,et)=>`<${et||'b'} lang="${KWC.d}">${esc(w)}</${et||'b'}>`;
+/* Örnek cümle: dinlenebilir; hazır cümlenin altında çevirisi */
+const kwOrn=x=>x.o?`<div class="kwor"><div class="kww"><p class="kwo" lang="${KWC.d}">${esc(x.o)}</p>${kwSesDug(x.o)}</div>${x.c?`<p class="mute">${esc(x.c)}</p>`:''}</div>`:'';
 $('kw').addEventListener('click',e=>{const b=e.target.closest('[data-kws]');if(b)kwSoyle(b.dataset.kws,false,!!b.dataset.kwy)});
 
 /* ---------- Ana ekran ---------- */
@@ -350,9 +356,9 @@ function kwSor(){
   $('kwPr').max=o.n||1;$('kwPr').value=o.bit;$('kwPrT').textContent=o.bit+' / '+o.n;
   $('kwPrW').hidden=!k;
   if(!k){kwYaz();kwSonuc();return}
-  const x=k.x,orn=x.o?`<p class="kwo" lang="${KWC.d}">${esc(x.o)}</p>`:'';
+  const x=k.x;
   if(k.tanit){
-    kwKart(`<p class="mute">${T('Yeni kelime')}</p><div class="kww">${kwYab(x.w,'h2')}${kwSesDug(x.w)}</div><p class="kwm">${esc(x.m)}</p>${orn}`,
+    kwKart(`<p class="mute">${T('Yeni kelime')}</p><div class="kww">${kwYab(x.w,'h2')}${kwSesDug(x.w)}</div><p class="kwm">${esc(x.m)}</p>${kwOrn(x)}`,
       `<button type="button" class="btn" data-kwt="ogren">${T('Öğreneceğim')}</button><button type="button" class="ghost" data-kwt="bil">${T('Zaten biliyorum')}</button>`);
     kwSoyle(x.w,true);
     return;
@@ -391,7 +397,7 @@ function kwCevap(dogru,secim,yazi,yakin){
     const d=o.tur==='art'?kwArt(x.w,'de'):o.tur==='sec'?x.m:x.w;
     for(const b of $('kwC').querySelectorAll('[data-kwc]')){const s=o.sik[+b.dataset.kwc];b.disabled=true;if(s===d)b.classList.add('dog');else if(+b.dataset.kwc===secim)b.classList.add('yan')}
   }else{$('kwYI').readOnly=true;for(const b of $('kwYF').querySelectorAll('button,.kwh'))b.hidden=true}
-  $('kwC').insertAdjacentHTML('beforeend',`<div class="card kwg ${dogru?'dog':'yan'}" role="status"><b>${yakin?T('Doğru sayıldı, küçük bir yazım hatası var'):dogru?T('Doğru'):T('Yanlış')}</b>${yazi&&(yakin||!dogru)?`<p class="mute">${T`Senin cevabın: ${esc(yazi)}`}</p>`:''}<div class="kww"><p>${kwYab(x.w)} · ${esc(x.m)}</p>${kwSesDug(x.w)}</div>${x.o?`<p class="kwo" lang="${KWC.d}">${esc(x.o)}</p>`:''}<button type="button" class="btn" data-kwt="devam">${T('Devam')}</button>${!dogru&&o.tur==='yaz'&&secim?`<button type="button" class="link" data-kwt="say">${T('Yine de doğru say')}</button>`:''}${yakin?`<button type="button" class="link" data-kwt="yansay">${T('Yanlış say')}</button>`:''}</div>`);
+  $('kwC').insertAdjacentHTML('beforeend',`<div class="card kwg ${dogru?'dog':'yan'}" role="status"><b>${yakin?T('Doğru sayıldı, küçük bir yazım hatası var'):dogru?T('Doğru'):T('Yanlış')}</b>${yazi&&(yakin||!dogru)?`<p class="mute">${T`Senin cevabın: ${esc(yazi)}`}</p>`:''}<div class="kww"><p>${kwYab(x.w)} · ${esc(x.m)}</p>${kwSesDug(x.w)}</div>${kwOrn(x)}<button type="button" class="btn" data-kwt="devam">${T('Devam')}</button>${!dogru&&o.tur==='yaz'&&secim?`<button type="button" class="link" data-kwt="say">${T('Yine de doğru say')}</button>`:''}${yakin?`<button type="button" class="link" data-kwt="yansay">${T('Yanlış say')}</button>`:''}</div>`);
   const b=$('kwC').querySelector('[data-kwt=devam]');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
   if(o.tur!=='sec')kwSoyle(x.w,true);
 }

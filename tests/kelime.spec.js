@@ -33,6 +33,24 @@ test('hazır kelimeler: her satır bütün dillerde dolu, aynı dilde tekrar yok
   expect(KONU.map(([, , t]) => t.split('\n')[19].split('|')[0]).slice(0, 4)).toEqual(['iyi şanslar', 'birinci', 'asla', 'düğün']);
 });
 
+test('örnek cümleler: her hazır kelimenin cümlesi var, bütün dillerde dolu ve kısa; Almanca cümlede kelime geçer', () => {
+  const { CD, C } = new Function(fs.readFileSync(path.join(__dirname, '..', 'apps/kelime/cumleler.js'), 'utf8') + ';return {CD:KW_CUM_DIL,C:KW_CUM}')();
+  const sorun = [], sade = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  expect(Object.keys(C)).toEqual(KONU.map(x => x[0]));
+  for (const [k, , t] of KONU) {
+    const w = t.split('\n'), c = C[k].split('\n');
+    expect(c.length, k).toBe(w.length);
+    c.forEach((s, i) => {
+      const p = s.split('|'), de = w[i].split('|')[1];
+      if (p.length !== CD.length || p.some(x => !x || x !== x.trim() || x.length > 80)) sorun.push(k + (i + 1) + ': ' + s);
+      // Fiil çekimlenir (können → kann): kelimenin başı yeter
+      const parca = sade(de).split(/[^\p{L}]+/u).filter(x => x && !['der', 'die', 'das', 'sich'].includes(x));
+      if (de !== 'können' && !parca.some(x => sade(p[1]).includes(x.slice(0, Math.max(3, x.length - 2))))) sorun.push(de + ' yok: ' + p[1]);
+    });
+  }
+  expect(sorun).toEqual([]);
+});
+
 test.describe('ilk açılış', () => {
   test.use({ state: { user: RECEP, docs: {} } });
 
@@ -66,6 +84,24 @@ test.describe('ilk açılış', () => {
     await expect(page.locator('#kwSay b').nth(1)).toHaveText('1');
     await page.goto('/#ana');
     await expect(page.locator('#hTodayL')).toContainText('Bugünlük tamam');
+  });
+
+  test('hazır kelimede örnek cümle ve çevirisi görünür; cümlesi olmayan dilde yer kaplamaz', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.click('[data-kwd=de]');
+    await page.click('#kwGo');
+    await expect(page.locator('.kwc .kwo')).toHaveText('Hallo, ich bin Emma.');
+    await expect(page.locator('.kwc .kwor .mute')).toHaveText('Merhaba, ben Emma.');
+    for (const w of ['hallo', 'guten Morgen', 'guten Abend']) { await expect(page.locator('.kwc h2')).toHaveText(w); await page.click('[data-kwt=ogren]'); }
+    // Soruda cümle ipucu verir, cevaptan sonra gelir
+    await expect(page.locator('.kwo')).toHaveCount(0);
+    await page.locator('[data-kwc]').first().click();
+    await expect(page.locator('.kwg .kwo')).toHaveText('Hallo, ich bin Emma.');
+    await page.click('#kwBack');
+    await page.selectOption('#kwDil', 'fr');
+    await page.click('#kwGo');
+    await expect(page.locator('.kwc h2')).toHaveText('salut');
+    await expect(page.locator('.kwor')).toHaveCount(0);
   });
 
   test('dil seçilmeden çalışma ekranı açılırsa takılmaz', async ({ page }) => {
@@ -243,6 +279,7 @@ test.describe('tekrar', () => {
     test('"Şu an dinleyemiyorum" bu çalışmada yazılı soruya döner ve kendiliğinden okumayı da susturur, cevap sayılmaz', async ({ page }) => {
       await page.addInitScript(SES);
       await hazirla(page, '{"d":"de","y":5,"o":1}');
+      await expect(page.locator('.kwdn')).toBeVisible();
       expect(await page.evaluate(() => window.__ses.splice(0))).toEqual([['die Kartoffel', 0.9]]);
       await page.click('[data-kwt=sus]');
       await expect(page.locator('.kwq')).toHaveText('patates');
