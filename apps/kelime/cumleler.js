@@ -15,7 +15,7 @@ Teşekkürler! – Rica ederim.|Danke! – Gern geschehen.|Thanks! – You're we
 Evet, bu doğru.|Ja, das stimmt.|Yes, that's right.|Da, to je tačno.|Oui, c'est vrai.|Sí, es verdad.|Sì, è vero.
 Hayır, vaktim yok.|Nein, ich habe keine Zeit.|No, I don't have time.|Ne, nemam vremena.|Non, je n'ai pas le temps.|No, no tengo tiempo.|No, non ho tempo.
 Özür dilerim, geç kaldım.|Entschuldigung, ich bin zu spät.|Sorry, I'm late.|Izvini, kasnim.|Pardon, je suis en retard.|Perdón, llego tarde.|Scusa, sono in ritardo.
-Belki yarın gelirim.|Vielleicht komme ich morgen.|Maybe I'll come tomorrow.|Možda ću doći sutra.|Je viendrai peut-être demain.|Quizás venga mañana.|Forse vengo domani.
+Belki yarın gelirim.|Vielleicht komme ich morgen.|Maybe I'll come tomorrow.|Možda ću doći sutra.|Je viendrai peut-être demain.|Quizás vaya mañana.|Forse vengo domani.
 Tabii ki sana yardım ederim.|Natürlich helfe ich dir.|Of course I'll help you.|Naravno da ću ti pomoći.|Bien sûr, je t'aide.|Claro, te ayudo.|Certo, ti aiuto.
 Şimdi gitmem lazım, yarın görüşürüz!|Ich muss jetzt gehen, bis morgen!|I have to go now, see you tomorrow!|Moram sada ići, vidimo se sutra!|Je dois partir maintenant, à demain !|Tengo que irme ahora, ¡hasta mañana!|Adesso devo andare, a domani!
 Merhaba Ali, bugün nasılsın?|Hallo Ali, wie geht's dir heute?|Hi Ali, how are you today?|Zdravo Ali, kako si danas?|Salut Ali, comment ça va aujourd'hui ?|Hola, Ali, ¿cómo estás hoy?|Ciao Ali, come stai oggi?
@@ -60,7 +60,7 @@ Gelecek hafta tatildeyim.|Nächste Woche habe ich Urlaub.|Next week I'm on holid
 Bir aydır burada yaşıyorum.|Ich wohne seit einem Monat hier.|I've lived here for a month.|Živim ovdje mjesec dana.|J'habite ici depuis un mois.|Vivo aquí desde hace un mes.|Abito qui da un mese.
 Bu yıl Almanca öğreniyorum.|Dieses Jahr lerne ich Deutsch.|This year I'm learning German.|Ove godine učim njemački.|Cette année, j'apprends l'allemand.|Este año aprendo alemán.|Quest'anno imparo il tedesco.
 Yolculuk bir saat sürüyor.|Die Fahrt dauert eine Stunde.|The journey takes an hour.|Vožnja traje jedan sat.|Le trajet dure une heure.|El viaje dura una hora.|Il viaggio dura un'ora.
-Lütfen bir dakika bekle.|Warte bitte eine Minute.|Please wait a minute.|Sačekaj jednu minutu, molim te.|Attendez une minute, s'il vous plaît.|Espere un minuto, por favor.|Aspetti un minuto, per favore.
+Lütfen bir dakika bekle.|Warte bitte eine Minute.|Please wait a minute.|Sačekaj jednu minutu, molim te.|Attends une minute, s'il te plaît.|Espera un minuto, por favor.|Aspetta un minuto, per favore.
 O her zaman güler yüzlü.|Sie ist immer freundlich.|She is always friendly.|Ona je uvijek ljubazna.|Elle est toujours aimable.|Ella siempre es amable.|Lei è sempre gentile.
 Bazen akşamları yemek yapıyorum.|Manchmal koche ich am Abend.|Sometimes I cook in the evening.|Ponekad kuham navečer.|Parfois, je cuisine le soir.|A veces cocino por la noche.|A volte cucino la sera.
 O asla kahve içmez.|Er trinkt nie Kaffee.|He never drinks coffee.|On nikad ne pije kafu.|Il ne boit jamais de café.|Nunca bebe café.|Non beve mai caffè.`,
@@ -161,7 +161,7 @@ Köprü çok eski.|Die Brücke ist sehr alt.|The bridge is very old.|Most je veo
 Sonra sola dönün.|Biegen Sie dann links ab.|Then turn left.|Zatim skrenite lijevo.|Ensuite, tournez à gauche.|Luego gire a la izquierda.|Poi giri a sinistra.
 Banka sağda.|Die Bank ist rechts.|The bank is on the right.|Banka je desno.|La banque est à droite.|El banco está a la derecha.|La banca è a destra.
 Trafik ışığına kadar düz gidin.|Gehen Sie geradeaus bis zur Ampel.|Go straight ahead to the traffic lights.|Idite pravo do semafora.|Allez tout droit jusqu'au feu.|Siga todo recto hasta el semáforo.|Vada sempre dritto fino al semaforo.
-Okul buraya çok yakın.|Die Schule ist ganz nah.|The school is very near.|Škola je veoma blizu.|L'école est très proche.|La escuela está muy cerca.|La scuola è molto vicino.
+Okul buraya çok yakın.|Die Schule ist ganz nah.|The school is very near.|Škola je veoma blizu.|La gare est loin ?|¿Está lejos la estación?|La stazione è lontana?
 İstasyon uzak mı?|Ist es weit bis zum Bahnhof?|Is it far to the station?|Je li daleko do stanice?|La gare est loin ?|¿Está lejos la estación?|È lontano fino alla stazione?
 Yolculuk üç gün sürüyor.|Die Reise dauert drei Tage.|The journey takes three days.|Putovanje traje tri dana.|Le voyage dure trois jours.|El viaje dura tres días.|Il viaggio dura tre giorni.`,
 i:`Dükkân akşam altıda kapanıyor.|Das Geschäft schließt um sechs Uhr.|The shop closes at six o'clock.|Prodavnica se zatvara u šest sati.|Le magasin ferme à six heures.|La tienda cierra a las seis.|Il negozio chiude alle sei.
@@ -229,8 +229,8 @@ Bir köpek sahibi olmak istiyorum.|Ich möchte einen Hund haben.|I would like to
 Bugün ne yapmak istiyorsun?|Was möchtest du heute machen?|What do you want to do today?|Šta želiš danas uraditi?|Que veux-tu faire aujourd'hui ?|¿Qué quieres hacer hoy?|Cosa vuoi fare oggi?
 Artık eve gitmek istiyorum.|Ich möchte jetzt nach Hause gehen.|I want to go home now.|Želim sada ići kući.|Je veux aller à la maison maintenant.|Quiero ir a casa ahora.|Voglio andare a casa adesso.
 Partiye gelebilir misin?|Kannst du zur Party kommen?|Can you come to the party?|Možeš li doći na zabavu?|Tu peux venir à la fête ?|¿Puedes venir a la fiesta?|Puoi venire alla festa?
-İnsan bir şeyi gerçekten istemeli.|Man muss es wirklich wollen.|You have to really want it.|Moraš to zaista htjeti.|Il faut vraiment le vouloir.|Hay que querer de verdad.|Bisogna volere davvero.
-Bugün gelebilirim.|Ich kann heute kommen.|I can come today.|Mogu doći danas.|Je peux venir aujourd'hui.|Puedo venir hoy.|Posso venire oggi.
+İnsan bir şeyi gerçekten istemeli.|Man muss es wirklich wollen.|You have to really want it.|Moraš to zaista htjeti.|Il faut vraiment le vouloir.|Hay que quererlo de verdad.|Bisogna volerlo davvero.
+Bugün gelebilirim.|Ich kann heute kommen.|I can come today.|Mogu doći danas.|Je peux venir aujourd'hui.|Puedo ir hoy.|Posso venire oggi.
 Eve gitmek zorundayım.|Ich muss nach Hause gehen.|I must go home.|Moram ići kući.|Je dois rentrer à la maison.|Debo ir a casa.|Devo andare a casa.
 Gerçeği bilmek istiyorum.|Ich will die Wahrheit wissen.|I want to know the truth.|Želim znati istinu.|Je veux savoir la vérité.|Quiero saber la verdad.|Voglio sapere la verità.
 Seni yarın görebilir miyim?|Kann ich dich morgen sehen?|Can I see you tomorrow?|Mogu li te vidjeti sutra?|Je peux te voir demain ?|¿Te puedo ver mañana?|Ti posso vedere domani?
@@ -242,8 +242,8 @@ Bir taksi almak istiyoruz.|Wir wollen ein Taxi nehmen.|We want to take a taxi.|�
 Yeni bir iş bulmak istiyor.|Er möchte eine neue Arbeit finden.|He wants to find a new job.|On želi naći novi posao.|Il veut trouver un nouveau travail.|Quiere encontrar un trabajo nuevo.|Vuole trovare un nuovo lavoro.
 Seni seviyorum.|Ich liebe dich.|I love you.|Volim te.|Je t'aime.|Te amo.|Ti amo.
 Bu cümleyi anlamak zor.|Dieser Satz ist schwer zu verstehen.|This sentence is hard to understand.|Ovu rečenicu je teško razumjeti.|Cette phrase est difficile à comprendre.|Esta frase es difícil de entender.|Questa frase è difficile da capire.
-Size bir şey sorabilir miyim?|Darf ich Sie etwas fragen?|May I ask you something?|Mogu li Vas nešto pitati?|Je peux te demander quelque chose ?|¿Te puedo preguntar algo?|Ti posso chiedere qualcosa?
-Lütfen soruya cevap verin.|Bitte antworten Sie auf die Frage.|Please answer the question.|Molim Vas, odgovorite na pitanje.|Vous devez répondre à la question.|Tiene que responder a la pregunta.|Deve rispondere alla domanda.`,
+Size bir şey sorabilir miyim?|Darf ich Sie etwas fragen?|May I ask you something?|Mogu li Vas nešto pitati?|Je peux vous demander quelque chose ?|¿Le puedo preguntar algo?|Le posso chiedere qualcosa?
+Lütfen soruya cevap verin.|Bitte antworten Sie auf die Frage.|Please answer the question.|Molim Vas, odgovorite na pitanje.|Répondez à la question, s'il vous plaît.|Responda a la pregunta, por favor.|Risponda alla domanda, per favore.`,
 m:`Bugün pizza yemek istiyoruz.|Wir wollen heute Pizza essen.|We want to eat pizza today.|Danas želimo jesti picu.|Nous voulons manger une pizza aujourd'hui.|Hoy queremos comer pizza.|Oggi vogliamo mangiare la pizza.
 Çok su içmelisin.|Du musst viel Wasser trinken.|You need to drink a lot of water.|Moraš piti puno vode.|Tu dois boire beaucoup d'eau.|Tienes que beber mucha agua.|Devi bere molta acqua.
 Yorgunum ve uyumak istiyorum.|Ich bin müde und möchte schlafen.|I'm tired and want to sleep.|Umoran sam i želim spavati.|Je suis fatigué et je veux dormir.|Estoy cansado y quiero dormir.|Sono stanco e voglio dormire.
@@ -257,7 +257,7 @@ Kartla ödeyebilir miyim?|Kann ich mit Karte bezahlen?|Can I pay by card?|Mogu l
 Bu akşam ne pişirelim?|Was wollen wir heute Abend kochen?|What shall we cook tonight?|Šta ćemo večeras kuhati?|Qu'est-ce qu'on va cuisiner ce soir ?|¿Qué vamos a cocinar esta noche?|Cosa vogliamo cucinare stasera?
 Mutfağı temizlemem lazım.|Ich muss die Küche putzen.|I have to clean the kitchen.|Moram očistiti kuhinju.|Je dois nettoyer la cuisine.|Tengo que limpiar la cocina.|Devo pulire la cucina.
 Pencereyi açabilir misin?|Kannst du das Fenster öffnen?|Can you open the window?|Možeš li otvoriti prozor?|Tu peux ouvrir la fenêtre ?|¿Puedes abrir la ventana?|Puoi aprire la finestra?
-Kapıyı kapatabilir misiniz?|Können Sie die Tür schließen?|Can you close the door?|Možete li zatvoriti vrata?|Tu peux fermer la porte ?|¿Puedes cerrar la puerta?|Puoi chiudere la porta?
+Kapıyı kapatabilir misiniz?|Können Sie die Tür schließen?|Can you close the door?|Možete li zatvoriti vrata?|Vous pouvez fermer la porte ?|¿Puede cerrar la puerta?|Può chiudere la porta?
 Burada beklemeniz gerekiyor.|Sie müssen hier warten.|You have to wait here.|Morate čekati ovdje.|Vous devez attendre ici.|Tiene que esperar aquí.|Deve aspettare qui.
 Bana yardım edebilir misin?|Kannst du mir helfen?|Can you help me?|Možeš li mi pomoći?|Tu peux m'aider ?|¿Me puedes ayudar?|Mi puoi aiutare?
 Anahtarımı aramam lazım.|Ich muss meinen Schlüssel suchen.|I have to look for my key.|Moram tražiti svoj ključ.|Je dois chercher ma clé.|Tengo que buscar mi llave.|Devo cercare la mia chiave.
@@ -481,7 +481,7 @@ Cevabın doğru.|Deine Antwort ist richtig.|Your answer is correct.|Tvoj odgovor
 Bu numara yanlış.|Diese Nummer ist falsch.|This number is wrong.|Ovaj broj je pogrešan.|Ce numéro est faux.|Este número es incorrecto.|Questo numero è sbagliato.
 Otobüs dolu.|Der Bus ist voll.|The bus is full.|Autobus je pun.|Le bus est plein.|El autobús está lleno.|L'autobus è pieno.
 Şişe boş.|Die Flasche ist leer.|The bottle is empty.|Boca je prazna.|La bouteille est vide.|La botella está vacía.|La bottiglia è vuota.
-Burası çok sessiz.|Hier ist es sehr ruhig.|It is very quiet here.|Ovdje je veoma tiho.|C'est très calme ici.|Aquí es muy tranquilo.|Qui è molto silenzioso.
+Burası çok sessiz.|Hier ist es sehr ruhig.|It is very quiet here.|Ovdje je veoma tiho.|C'est très calme ici.|Este lugar es muy tranquilo.|Qui è molto silenzioso.
 Müzik çok gürültülü.|Die Musik ist zu laut.|The music is too loud.|Muzika je previše bučna.|La musique est trop bruyante.|La música es demasiado ruidosa.|La musica è troppo rumorosa.
 Bu yol tehlikeli.|Diese Straße ist gefährlich.|This road is dangerous.|Ovaj put je opasan.|Cette route est dangereuse.|Esta calle es peligrosa.|Questa strada è pericolosa.`,
 y:`Bavulum çok ağır.|Mein Koffer ist sehr schwer.|My suitcase is very heavy.|Moj kofer je veoma težak.|Ma valise est très lourde.|Mi maleta es muy pesada.|La mia valigia è molto pesante.
@@ -557,7 +557,7 @@ Bu işi bugün bitirmem lazım.|Ich muss die Arbeit heute beenden.|I have to fin
 Pencerenin yanında oturmak istiyorum.|Ich möchte am Fenster sitzen.|I want to sit by the window.|Želim sjediti pored prozora.|Je veux être assis près de la fenêtre.|Quiero estar sentado junto a la ventana.|Voglio sedere vicino alla finestra.
 Otobüste ayakta durmak zorundayız.|Im Bus müssen wir stehen.|We have to stand on the bus.|U autobusu moramo stajati.|Dans le bus, nous devons être debout.|En el autobús tenemos que estar de pie.|In autobus dobbiamo stare in piedi.
 Çiçekleri masaya koyabilirsin.|Du kannst die Blumen auf den Tisch stellen.|You can put the flowers on the table.|Možeš staviti cvijeće na sto.|Tu peux mettre les fleurs sur la table.|Puedes poner las flores en la mesa.|Puoi mettere i fiori sul tavolo.
-Çantanı taşıyabilirim.|Ich kann deine Tasche tragen.|I can carry your bag.|Mogu nositi tvoju torbu.|Je peux porter ton sac.|Puedo llevar tu bolso.|Posso trasportare la tua borsa.
+Çantanı taşıyabilirim.|Ich kann deine Tasche tragen.|I can carry your bag.|Mogu nositi tvoju torbu.|Je peux porter ton sac.|Puedo llevar tu bolso.|Posso portare la tua borsa.
 Planımızı değiştirmek zorundayız.|Wir müssen unseren Plan ändern.|We have to change our plan.|Moramo promijeniti plan.|Nous devons changer notre plan.|Tenemos que cambiar nuestro plan.|Dobbiamo cambiare il nostro programma.
 Sana bir hikâye anlatmak istiyorum.|Ich möchte dir eine Geschichte erzählen.|I want to tell you a story.|Želim ti ispričati priču.|Je veux te raconter une histoire.|Te quiero contar una historia.|Ti voglio raccontare una storia.
 Bunu bana açıklayabilir misin?|Kannst du mir das erklären?|Can you explain this to me?|Možeš li mi to objasniti?|Tu peux m'expliquer ça ?|¿Me puedes explicar esto?|Mi puoi spiegare questo?
@@ -603,9 +603,9 @@ Daha fazla zamana ihtiyacım var.|Ich brauche mehr Zeit.|I need more time.|Treba
 Daha az şeker yemelisin.|Du solltest weniger Zucker essen.|You should eat less sugar.|Trebaš jesti manje šećera.|Tu devrais manger moins de sucre.|Deberías comer menos azúcar.|Dovresti mangiare meno zucchero.
 Yeterince paramız var.|Wir haben genug Geld.|We have enough money.|Imamo dovoljno novca.|Nous avons assez d'argent.|Tenemos bastante dinero.|Abbiamo abbastanza soldi.
 Bu aşırı fazla.|Das ist zu viel.|That is too much.|To je previše.|C'est trop.|Eso es demasiado.|Questo è troppo.
-Yarın tekrar geleceğim.|Morgen komme ich wieder.|I'll come again tomorrow.|Sutra dolazim ponovo.|Demain, je viens de nouveau.|Mañana vengo otra vez.|Domani vengo di nuovo.`,
+Yarın tekrar geleceğim.|Morgen komme ich wieder.|I'll come again tomorrow.|Sutra dolazim ponovo.|Demain, je viens de nouveau.|Mañana vuelvo otra vez.|Domani vengo di nuovo.`,
 ae:`Anahtar çantanın içinde.|Der Schlüssel ist in der Tasche.|The key is in the bag.|Ključ je u torbi.|La clé est dans le sac.|La llave está en el bolso.|La chiave è in borsa.
-Kitap masanın üstünde.|Das Buch liegt auf dem Tisch.|The book is on the table.|Knjiga je na stolu.|Le livre est sur la table.|El libro está sobre la mesa.|Il libro è sopra il tavolo.
+Kitap masanın üstünde.|Das Buch liegt auf dem Tisch.|The book is on the table.|Knjiga je na stolu.|Le livre est sur la table.|El libro está encima de la mesa.|Il libro è sopra il tavolo.
 Kedi yatağın altında uyuyor.|Die Katze schläft unter dem Bett.|The cat is sleeping under the bed.|Mačka spava ispod kreveta.|Le chat dort sous le lit.|El gato duerme debajo de la cama.|Il gatto dorme sotto il letto.
 Bahçe evin arkasında.|Der Garten ist hinter dem Haus.|The garden is behind the house.|Bašta je iza kuće.|Le jardin est derrière la maison.|El jardín está detrás de la casa.|Il giardino è dietro la casa.
 Eczane okulun yanında.|Die Apotheke ist neben der Schule.|The pharmacy is next to the school.|Apoteka je pored škole.|La pharmacie est à côté de l'école.|La farmacia está al lado de la escuela.|La farmacia è accanto alla scuola.
