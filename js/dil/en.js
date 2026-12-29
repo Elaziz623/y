@@ -1898,5 +1898,12 @@ dilYukle({
 'Şu an dinleyemiyorum':'I can\'t listen right now',
 'Duyduğun kelimeyi yaz':'Write the word you hear',
 'Duyduğun kelimenin anlamı hangisi?':'What does the word you hear mean?',
-'Dinleme soruları da sor':'Include listening questions'
+'Dinleme soruları da sor':'Include listening questions',
+'Zorlandıkların':'Words you struggle with',
+'Bu kelimeleri çalış':'Practise these words',
+'Birkaç kez yanıldığın kelimeler. Kelimeyi yüksek sesle söyle, sesini bildiğin bir kelimeye ya da gözünde canlanan bir görüntüye bağla. Öğrenince listeden çıkar.':'Words you got wrong a few times. Say the word out loud and link its sound to a word you know or to a picture in your mind. It leaves the list once you learn it.',
+'Şu an zorlandığın kelime yok.':'You have no difficult words right now.',
+'Boşluğa gelen kelimeyi yaz':'Type the missing word',
+'Boşluğa hangisi gelir?':'Which word fits the gap?',
+'boşluk':'blank'
 });

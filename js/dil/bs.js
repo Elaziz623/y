@@ -1898,5 +1898,12 @@ dilYukle({
 'Şu an dinleyemiyorum':'Trenutno ne mogu slušati',
 'Duyduğun kelimeyi yaz':'Napiši riječ koju čuješ',
 'Duyduğun kelimenin anlamı hangisi?':'Šta znači riječ koju čuješ?',
-'Dinleme soruları da sor':'Postavljaj i pitanja sa slušanjem'
+'Dinleme soruları da sor':'Postavljaj i pitanja sa slušanjem',
+'Zorlandıkların':'Teške riječi',
+'Bu kelimeleri çalış':'Vježbaj ove riječi',
+'Birkaç kez yanıldığın kelimeler. Kelimeyi yüksek sesle söyle, sesini bildiğin bir kelimeye ya da gözünde canlanan bir görüntüye bağla. Öğrenince listeden çıkar.':'Riječi koje si nekoliko puta pogriješio. Izgovori riječ naglas i poveži njen zvuk s riječju koju znaš ili sa slikom u mislima. Kad je naučiš, nestaje s liste.',
+'Şu an zorlandığın kelime yok.':'Trenutno nemaš teških riječi.',
+'Boşluğa gelen kelimeyi yaz':'Napiši riječ koja nedostaje',
+'Boşluğa hangisi gelir?':'Koja riječ ide u prazninu?',
+'boşluk':'praznina'
 });
