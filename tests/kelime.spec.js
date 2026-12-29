@@ -489,6 +489,69 @@ test.describe('tekrar', () => {
     expect(Object.values(await oku(page, DE, 'k'))).toContainEqual({ w: 'der Feierabend', m: 'iş çıkışı', o: 'Schönen Feierabend!', t: expect.any(Number) });
   });
 
+  test('topluca ekleme: yapıştırılan liste önizlenir, sorunlu satır nedeniyle atlanır, hepsi geri alınır', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.click('[data-kwk=ben]');
+    const once = await oku(page, DE, 'k');
+    await page.click('#kwKTop');
+    await page.click('#kwTGo');
+    await expect(page.locator('#kwTE')).toHaveText('Önce kelimeleri yaz ya da yapıştır.');
+    await page.fill('#kwTM', 'der Hase - tavşan, ada tavşanı\n\ndie Ente – ördek\nder <b>zug</b> - x\nder Igel\ndie ente - y\ndas <b>X</b> - <i>z</i>');
+    await expect(page.locator('#kwTE')).toHaveText('');
+    await expect(page.locator('#kwTS')).toHaveText('3 kelime eklenecek. 3 satır atlanacak.');
+    await expect(page.locator('#kwTO .kwth')).toHaveText(['Zaten listende', 'Anlamı yok', 'İki kez yazılmış']);
+    await expect(page.locator('#kwTO .kwr').nth(1)).toContainText('5. satır');
+    await expect(page.locator('#kwTO')).toContainText('das <b>X</b>');
+    await page.click('#kwTGo');
+    await expect(page.locator('#kwKL')).toContainText('tavşan, ada tavşanı');
+    const k = await oku(page, DE, 'k'), yeni = Object.entries(k).filter(([id]) => !once[id]).map(([, x]) => x).sort((a, b) => a.t - b.t);
+    expect(yeni.map(x => [x.w, x.m])).toEqual([['der Hase', 'tavşan, ada tavşanı'], ['die Ente', 'ördek'], ['das <b>X</b>', '<i>z</i>']]);
+    await expect(page.locator('#undoT')).toHaveText('3 kelime eklendi');
+    await page.click('#undoB');
+    await expect(page.locator('#kwKL')).not.toContainText('Hase');
+    expect(await oku(page, DE, 'k')).toEqual(once);
+  });
+
+  test('topluca ekleme: tek kelime formundan açılır, önce anlam yazan liste çevrilir', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.click('#kwAdd');
+    await page.fill('#kwFW', 'die Ente');
+    await page.fill('#kwFM', 'ördek');
+    await page.click('#kwFTop');
+    await expect(page.locator('#kwTM')).toHaveValue('die Ente - ördek\n');
+    await page.fill('#kwTM', 'tavşan\tder Hase');
+    await page.check('#kwTTers');
+    await expect(page.locator('#kwTO b')).toHaveText('der Hase');
+    await page.click('#kwTGo');
+    await expect(page.locator('#kwKL')).toContainText('der Hase');
+    await page.click('#kwBack');
+    await expect(page.locator('#v-kelime')).toBeVisible();
+  });
+
+  test('topluca ekleme: ayırıcılar, örnek cümle, tırnak, numara ve sınırlar', async ({ page }) => {
+    await page.goto('/#kwtoplu');
+    await expect(page.locator('#kwTF')).toBeVisible();
+    const o = (m, ters) => page.evaluate(([a, b]) => kwTOku(a, b).map(x => [x.w, x.m, x.o].filter(Boolean).join('|')), [m, !!ters]);
+    expect(await o('#separator:tab\n#html:false\nder Hase\ttavşan\tDer Hase läuft - schnell.\r\ndie Ente\tördek, kuş')).toEqual(['der Hase|tavşan|Der Hase läuft - schnell.', 'die Ente|ördek, kuş']);
+    expect(await o('"der Hase";"tavşan; ada tavşanı";"Ein ""Hase""."\nEnte;ördek')).toEqual(['der Hase|tavşan; ada tavşanı|Ein "Hase".', 'Ente|ördek']);
+    expect(await o('Hase,tavşan\nEnte,"ördek, kuş"')).toEqual(['Hase|tavşan', 'Ente|ördek, kuş']);
+    expect(await o('1. gehen, ging, gegangen - gitmek\n2. E-Mail - e-posta\n3. Igel')).toEqual(['gehen, ging, gegangen|gitmek', 'E-Mail|e-posta', 'Igel']);
+    expect(await o('• Hase = tavşan\n- Ente: ördek\n* Igel=kirpi')).toEqual(['Hase|tavşan', 'Ente|ördek', 'Igel|kirpi']);
+    expect(await o('Hase - tavşan - ada')).toEqual(['Hase|tavşan - ada']);
+    expect(await o('gehen - gitmek\nHaus - ev = konut\nOst–West-Konflikt - doğu | batı\nIgel–kirpi')).toEqual(['gehen|gitmek', 'Haus|ev = konut', 'Ost–West-Konflikt|doğu | batı', 'Igel|kirpi']);
+    expect(await o('Hase - tavşan (a = b)')).toEqual(['Hase|tavşan (a = b)']);
+    expect(await o('Ente\t"ördek\nkuş"\nHaus\tev\t"Hallo", sagte er.')).toEqual(['Ente|ördek kuş', 'Haus|ev|"Hallo", sagte er.']);
+    expect(await page.evaluate(() => kwTOku('Ente\t"ördek\nkuş"\nHaus').map(x => x.no))).toEqual([1, 3]);
+    expect(await o('"Guten Tag", sagte er - dedi')).toEqual(['"Guten Tag", sagte er|dedi']);
+    expect(await o('1\tHase\ttavşan\n2\tEnte\tördek')).toEqual(['Hase|tavşan', 'Ente|ördek']);
+    expect(await o('1.Hase - tavşan\n2.\tEnte - ördek')).toEqual(['Hase|tavşan', 'Ente|ördek']);
+    expect(await o('1\teins\n2\tzwei', true)).toEqual(['eins|1', 'zwei|2']);
+    expect(await o('')).toEqual([]);
+    expect(await o('\ttavşan\nEnte\tördek')).toEqual(['tavşan', 'Ente|ördek']);
+    const s = await page.evaluate(() => { const l = kwTAyir(kwTOku(Array.from({ length: 1600 }, (_, i) => 'Wort' + i + ' - x').join('\n') + '\n' + 'a'.repeat(81) + ' - b\nder - c', false)); return [l.filter(x => x.x).length + Object.keys(kwVeri().k).length, l[1599].hata, l[1600].hata, l[1601].hata]; });
+    expect(s).toEqual([1500, 'Yer kalmadı', 'Çok uzun', 'Kelime yok']);
+  });
+
   test('çalışma sürerken: arka plana geçince yazılan yanlış düzeltilebilir, dil başka cihazda değişse de karışmaz', async ({ page }) => {
     await page.goto('/#kwcalis');
     await page.fill('#kwYI', 'Hnud');

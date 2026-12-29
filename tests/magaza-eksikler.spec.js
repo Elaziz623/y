@@ -151,6 +151,12 @@ test('anımsatıcı, bütçe, ders, alışkanlık ve kelime formları geri gelir
   await page.fill('#kwFW', 'der Baum');
   await kapatAc(page);
   await expect(page.locator('#kwFW')).toHaveValue('der Baum');
+
+  await git(page, 'kwtoplu', 'kwK="ben"');
+  await page.fill('#kwTM', 'der Baum - ağaç');
+  await kapatAc(page);
+  await expect(page.locator('#kwTM')).toHaveValue('der Baum - ağaç');
+  await expect(page.locator('#kwTO')).toContainText('ağaç');
 });
 
 test('ders ekranı yeniden yüklenince aynı ders ve yarım devamsızlık kaydı durur', async ({ page }) => {

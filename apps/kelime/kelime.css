@@ -42,3 +42,6 @@
 #kwFH{margin:-4px 0 12px}
 .kwfa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-4px 0 12px}
 .kwfa [aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+/* Topluca ekleme */
+#kwTM{min-height:200px}.kwts:empty{display:none}.kwts{margin:14px 0 0}
+#kw .kwr .kwth{color:var(--bad);margin-right:8px}
