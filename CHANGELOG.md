@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.155.2 — 2026-12-29
+- Y Fit › Plan: Kalori kontrolü kayıtlarından hesap yapabiliyorsa "Ayarlama kuralları"ndaki sabit kalori öğütleri gizlenir; iki yerde farklı sayı yazmaz.
+- Y Fit › Planımı ayarla: Plan ekranındakiyle aynı işi yapan ikinci "Yeni program oluştur" düğmesi kaldırıldı.
+
 ## 1.155.1 — 2026-12-28
 - Y Takvim › Ay kısaldı: seçili günün etkinlikleri, dersleri, anımsatıcıları, ödev ve sınavları artık tek listede, saat sırasıyla.
 - Uzun adlı derslerin saati adının altında kalmıyor.
