@@ -1905,5 +1905,17 @@ dilYukle({
 'Şu an zorlandığın kelime yok.':'You have no difficult words right now.',
 'Boşluğa gelen kelimeyi yaz':'Type the missing word',
 'Boşluğa hangisi gelir?':'Which word fits the gap?',
-'boşluk':'blank'
+'boşluk':'blank',
+'Zamirler ve küçük sözcükler':'Pronouns and small words',
+'En çok kullanılan fiiller':'Most used verbs',
+'Bir gün boyunca':'Through the day',
+'Zarflar ve bağlaçlar':'Adverbs and conjunctions',
+'Yer ve yön':'Place and direction',
+'Yolda ve trafikte':'On the road',
+'Doktorda ve eczanede':'At the doctor and pharmacy',
+'Evin içi':'Inside the home',
+'Akrabalar ve ilişkiler':'Relatives and relationships',
+'Doğa, hava ve hayvanlar 2':'Nature, weather and animals 2',
+'İş hayatı':'Working life',
+'Daha çok sıfat':'More adjectives'
 });

@@ -132,7 +132,7 @@ const kwHazir={};
 function kwHaz(d){
   const n=KW_DIL.findIndex(x=>x[0]===d)+1,a=DIL===d?0:KW_DIL.findIndex(x=>x[0]===DIL)+1; // anlam sütunu: uygulamanın dili (o dil çalışılıyorsa Türkçe)
   const co=KW_CUM_DIL.indexOf(d),cc=DIL===d?0:Math.max(0,KW_CUM_DIL.indexOf(DIL));
-  return kwHazir[d]||(kwHazir[d]=KW_KONU.flatMap(([k,,t])=>{
+  return kwHazir[d]||(kwHazir[d]=KW_KSIRA.flatMap(([k,,t])=>{
     const cl=co>0&&KW_CUM[k]?KW_CUM[k].split('\n'):[];
     return t.split('\n').map((s,i)=>{const p=s.split('|'),c=cl[i]&&cl[i].split('|');return Object.assign({id:k+(i+1),w:p[n],m:p[a],k},c&&{o:c[co],c:c[cc]})});
   }));
@@ -212,7 +212,7 @@ function kwRenderAna(){
   const ogr=l.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length;
   kwHtml('kwSay',[[kwSayi(today()),T('Bugün (kart)')],[kwSeri(),T('Üst üste gün')],[ogr,T('Öğrenilen')]].map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join(''));
   /* Sıra: zorlandıkların (varsa), kendi kelimelerin, başlanan konular, yeni konular, biten konular; ilk KW_ILK satır, gerisi "Tümünü göster" ile */
-  const s=['ben',...KW_KONU.map(x=>x[0])].map(k=>{
+  const s=['ben',...KW_KSIRA.map(x=>x[0])].map(k=>{
     const c=l.filter(x=>x.k===k),o=c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs=c.filter(x=>dr[x.id]).length;
     return {k,n:c.length,o,bs,r:k==='ben'?0:!bs?2:o<c.length?1:3};
   }).sort((a,b)=>a.r-b.r),zor=kwZor(l).length;
@@ -292,12 +292,21 @@ function kwSade(s,ara){
   if(!ara&&d==='bs')x=x.replace(/dj/g,'d');
   return x.replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 }
+/* Aksanıyla yazım, tanımlıksız. Cevap aksanı atılınca tutsa da listedeki başka bir kelimeyse (schön yerine schon, sí yerine si) doğru sayılmaz. */
+function kwTam(s){
+  const x=s.replace(/[()]/g,' ').trim().toLowerCase().normalize('NFC'),a=kwArt(x,KWC.d);
+  return (a?x.slice(a.length):x.replace(new RegExp('^('+(KW_ONEK[KWC.d]||'-')+') +(?=.)','u'),'')).replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function kwBaskaMi(c,w){
+  const x=kwTam(c),f=z=>kwParca(z).some(k=>kwTam(k)===x||kwTam(kwYalin(k))===x);
+  return !f(w)&&kwHepsi().some(z=>f(z.w));
+}
 /* Yazılan cevap doğru mu; "Auto / Wagen" gibi birkaç karşılıktan biri yeter, parantez içi yazılsa da yazılmasa da olur.
    Boşluk ve kısa çizgi fark etmez (e-mail, email). Yanlış tanımlık (das Hund) yanlıştır, tanımlıksız yazmak değil. */
 const kwAcik=s=>s.replace(/[()]/g,'').trim();
 function kwDogruMu(c,w){
   const y=kwAcik(c),x=kwSade(y),a=kwArt(y,KWC.d);
-  return !!x&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x.replace(/ /g,'')===kwSade(k).replace(/ /g,'')&&(!a||!b||a===b)});
+  return !!x&&!kwBaskaMi(y,w)&&[w,...kwParca(w)].flatMap(k=>[kwYalin(k),kwAcik(k)]).some(k=>{const b=kwArt(k,KWC.d);return x.replace(/ /g,'')===kwSade(k).replace(/ /g,'')&&(!a||!b||a===b)});
 }
 /* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
    harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir.

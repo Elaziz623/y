@@ -1905,5 +1905,17 @@ dilYukle({
 'Şu an zorlandığın kelime yok.':'Trenutno nemaš teških riječi.',
 'Boşluğa gelen kelimeyi yaz':'Napiši riječ koja nedostaje',
 'Boşluğa hangisi gelir?':'Koja riječ ide u prazninu?',
-'boşluk':'praznina'
+'boşluk':'praznina',
+'Zamirler ve küçük sözcükler':'Zamjenice i male riječi',
+'En çok kullanılan fiiller':'Najčešći glagoli',
+'Bir gün boyunca':'Tokom dana',
+'Zarflar ve bağlaçlar':'Prilozi i veznici',
+'Yer ve yön':'Mjesto i smjer',
+'Yolda ve trafikte':'Na putu i u saobraćaju',
+'Doktorda ve eczanede':'Kod doktora i u apoteci',
+'Evin içi':'U kući',
+'Akrabalar ve ilişkiler':'Rodbina i odnosi',
+'Doğa, hava ve hayvanlar 2':'Priroda, vrijeme i životinje 2',
+'İş hayatı':'Radni život',
+'Daha çok sıfat':'Još pridjeva'
 });

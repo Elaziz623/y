@@ -523,5 +523,245 @@ Yoğurdu meyveyle yerim.|Ich esse den Joghurt mit Obst.|I eat yoghurt with fruit
 Sosis ızgarada.|Die Wurst liegt auf dem Grill.|The sausage is on the grill.|Kobasica je na roštilju.
 Bu ceviz çok sert.|Diese Walnuss ist sehr hart.|This walnut is very hard.|Ovaj orah je veoma tvrd.
 Çikolata yemeyi severim.|Ich esse gern Schokolade.|I like to eat chocolate.|Rado jedem čokoladu.
-Çocuklar dondurma istiyor.|Die Kinder möchten ein Eis.|The children want an ice cream.|Djeca žele sladoled.`
+Çocuklar dondurma istiyor.|Die Kinder möchten ein Eis.|The children want an ice cream.|Djeca žele sladoled.`,
+aa:`Ben Türkiye'den geliyorum.|Ich komme aus der Türkei.|I come from Turkey.|Ja dolazim iz Turske.
+Sen çok hızlı konuşuyorsun.|Du sprichst sehr schnell.|You speak very fast.|Ti govoriš veoma brzo.
+O benim en iyi arkadaşım.|Er ist mein bester Freund.|He is my best friend.|On je moj najbolji prijatelj.
+O bir hastanede çalışıyor.|Sie arbeitet in einem Krankenhaus.|She works in a hospital.|Ona radi u bolnici.
+Biz bu akşam sinemaya gidiyoruz.|Heute Abend gehen wir ins Kino.|Tonight we are going to the cinema.|Mi večeras idemo u kino.
+Siz nerede oturuyorsunuz?|Wo wohnt ihr?|Where do you all live?|Gdje vi stanujete?
+Onlar yarın tatile çıkıyor.|Morgen fahren sie in den Urlaub.|Tomorrow they are going on holiday.|Oni sutra idu na odmor.
+Benim kardeşim on yaşında.|Mein Bruder ist zehn Jahre alt.|My brother is ten years old.|Moj brat ima deset godina.
+Senin telefonun çalıyor.|Dein Handy klingelt.|Your phone is ringing.|Tvoj mobitel zvoni.
+Bizim arabamız küçük.|Unser Auto ist klein.|Our car is small.|Naš auto je mali.
+Bu tren Berlin'e gidiyor.|Dieser Zug fährt nach Berlin.|This train goes to Berlin.|Ovaj voz ide u Berlin.
+Sana bir şey sormak istiyorum.|Ich möchte dich etwas fragen.|I want to ask you something.|Želim te nešto pitati.
+Kutuda hiçbir şey yok.|In der Kiste ist nichts.|There is nothing in the box.|U kutiji nema ništa.
+Burada herkes onu tanıyor.|Hier kennt ihn jeder.|Here everyone knows him.|Ovdje ga svi poznaju.
+Kapıda birisi var.|Jemand ist an der Tür.|There is someone at the door.|Neko je na vratima.
+Evde hiç kimse yok.|Niemand ist zu Hause.|There is nobody at home.|Niko nije kod kuće.
+Diğer öğrenciler okulda.|Die anderen Schüler sind in der Schule.|The other pupils are at school.|Ostali učenici su u školi.
+Biz aynı otobüse biniyoruz.|Wir nehmen den gleichen Bus.|We take the same bus.|Idemo na isti autobus.
+İki cevap da doğru.|Beide Antworten sind richtig.|Both answers are correct.|Oba odgovora su tačna.
+Hangi otobüs merkeze gidiyor?|Welcher Bus fährt ins Zentrum?|Which bus goes to the centre?|Koji autobus ide u centar?`,
+ab:`Bugün evde kalmak istiyorum.|Ich möchte heute zu Hause bleiben.|I want to stay at home today.|Danas želim ostati kod kuće.
+Büyük bir şehirde yaşamak istiyoruz.|Wir möchten in einer großen Stadt wohnen.|We want to live in a big city.|Želimo stanovati u velikom gradu.
+Yavaş sürmen lazım.|Du musst langsam fahren.|You must drive slowly.|Moraš voziti polako.
+Bana bir bardak su getirebilir misin?|Kannst du mir ein Glas Wasser bringen?|Can you bring me a glass of water?|Možeš li mi donijeti čašu vode?
+Yardımına ihtiyacımız olabilir.|Wir könnten deine Hilfe brauchen.|We might need your help.|Mogla bi nam trebati tvoja pomoć.
+Telefonunu kullanabilir miyim?|Kann ich dein Handy benutzen?|Can I use your phone?|Mogu li koristiti tvoj mobitel?
+Bana yolu gösterebilir misiniz?|Können Sie mir den Weg zeigen?|Can you show me the way?|Možete li mi pokazati put?
+Tekrar denemek istiyorum.|Ich möchte es noch einmal versuchen.|I want to try again.|Želim pokušati ponovo.
+Ne zaman başlayabiliriz?|Wann können wir anfangen?|When can we start?|Kada možemo početi?
+Bu işi bugün bitirmem lazım.|Ich muss die Arbeit heute beenden.|I have to finish the work today.|Moram danas završiti posao.
+Pencerenin yanında oturmak istiyorum.|Ich möchte am Fenster sitzen.|I want to sit by the window.|Želim sjediti pored prozora.
+Otobüste ayakta durmak zorundayız.|Im Bus müssen wir stehen.|We have to stand on the bus.|U autobusu moramo stajati.
+Çiçekleri masaya koyabilirsin.|Du kannst die Blumen auf den Tisch stellen.|You can put the flowers on the table.|Možeš staviti cvijeće na sto.
+Çantanı taşıyabilirim.|Ich kann deine Tasche tragen.|I can carry your bag.|Mogu nositi tvoju torbu.
+Planımızı değiştirmek zorundayız.|Wir müssen unseren Plan ändern.|We have to change our plan.|Moramo promijeniti plan.
+Sana bir hikâye anlatmak istiyorum.|Ich möchte dir eine Geschichte erzählen.|I want to tell you a story.|Želim ti ispričati priču.
+Bunu bana açıklayabilir misin?|Kannst du mir das erklären?|Can you explain this to me?|Možeš li mi to objasniti?
+Buna inanmak zor.|Das ist schwer zu glauben.|This is hard to believe.|U to je teško vjerovati.
+Arkadaşlarımla gülmeyi severim.|Ich mag es, mit Freunden zu lachen.|I like to laugh with my friends.|Volim se smijati s prijateljima.
+Bir renk seçebilirsin.|Du kannst eine Farbe wählen.|You can choose a colour.|Možeš izabrati boju.`,
+ac:`Spordan sonra duş almak istiyorum.|Nach dem Sport möchte ich duschen.|I want to have a shower after sport.|Poslije sporta želim se tuširati.
+Çocuk tek başına giyinebiliyor.|Das Kind kann sich allein anziehen.|The child can get dressed alone.|Dijete se može samo obući.
+Doktorda soyunmam gerekti.|Beim Arzt musste ich mich ausziehen.|I had to get undressed at the doctor's.|Kod doktora sam se morao svući.
+Ellerimi yıkamam lazım.|Ich muss mir die Hände waschen.|I have to wash my hands.|Moram oprati ruke.
+Yarın erken uyanmam lazım.|Morgen muss ich früh aufwachen.|I have to wake up early tomorrow.|Sutra se moram rano probuditi.
+Yürüyebiliriz, uzak değil.|Wir können zu Fuß gehen, es ist nicht weit.|We can walk, it isn't far.|Možemo hodati, nije daleko.
+Cumartesi alışveriş yapmak istiyoruz.|Am Samstag wollen wir einkaufen.|We want to go shopping on Saturday.|U subotu želimo ići u kupovinu.
+Saat altıda buluşabiliriz.|Wir können uns um sechs treffen.|We can meet at six.|Možemo se sresti u šest.
+Hafta sonu büyükannemi ziyaret etmek istiyorum.|Ich will am Wochenende meine Oma besuchen.|I want to visit my grandma at the weekend.|Za vikend želim posjetiti nanu.
+Komşuları da davet etmek istiyoruz.|Wir möchten auch die Nachbarn einladen.|We also want to invite the neighbours.|Želimo pozvati i komšije.
+Doğum gününü kutlamak istiyoruz.|Wir wollen deinen Geburtstag feiern.|We want to celebrate your birthday.|Želimo slaviti tvoj rođendan.
+Bu akşam televizyon izlemek istiyorum.|Heute Abend möchte ich fernsehen.|I want to watch TV tonight.|Večeras želim gledati televiziju.
+Beni dinlemen lazım.|Du musst mir gut zuhören.|You have to listen to me.|Moraš me slušati.
+Burada sigara içmek yasak.|Hier ist es verboten zu rauchen.|It is forbidden to smoke here.|Ovdje je zabranjeno pušiti.
+İşten sonra dinlenmek istiyorum.|Nach der Arbeit will ich mich ausruhen.|I want to rest after work.|Poslije posla želim se odmarati.
+Ekmeği kesebilir misin?|Kannst du das Brot schneiden?|Can you cut the bread?|Možeš li rezati hljeb?
+Bisikletimi onarabilir misiniz?|Können Sie mein Fahrrad reparieren?|Can you repair my bicycle?|Možete li popraviti moj bicikl?
+Bebek ağlamaya başlıyor.|Das Baby fängt an zu weinen.|The baby is starting to cry.|Beba počinje plakati.
+Dikkat et, merdivenden düşebilirsin!|Vorsicht, du kannst von der Leiter fallen!|Careful, you can fall off the ladder!|Pazi, možeš pasti s ljestava!
+Acele etmemiz lazım, tren beklemez.|Wir müssen uns beeilen, der Zug wartet nicht.|We have to hurry, the train won't wait.|Moramo žuriti, voz ne čeka.`,
+ad:`Onu sık sık görüyorum.|Ich sehe ihn oft.|I often see him.|Često ga viđam.
+Nadiren et yerim.|Ich esse selten Fleisch.|I rarely eat meat.|Rijetko jedem meso.
+Genellikle altıda kalkarım.|Normalerweise stehe ich um sechs auf.|I usually get up at six.|Obično ustajem u šest.
+Tren çoktan gitti.|Der Zug ist schon weg.|The train has already left.|Voz je već otišao.
+Hâlâ uyuyor musun?|Schläfst du noch?|Are you still asleep?|Spavaš li još?
+Sadece beş avrom var.|Ich habe nur fünf Euro.|I only have five euros.|Imam samo pet eura.
+Ayrıca Almanca da konuşuyorum.|Ich spreche auch Deutsch.|I also speak German.|Govorim također njemački.
+Hemen gelmen lazım!|Du musst sofort kommen!|You must come immediately!|Moraš odmah doći!
+Yakında tatil var.|Bald ist Urlaub.|The holidays are coming soon.|Uskoro je odmor.
+Birlikte yemek yapıyoruz.|Wir kochen zusammen.|We are cooking together.|Kuhamo zajedno.
+Evde kalıyorum çünkü hastayım.|Ich bleibe zu Hause, weil ich krank bin.|I'm staying at home because I'm ill.|Ostajem kod kuće jer sam bolestan.
+Eğer yağmur yağarsa evde kalırız.|Wir bleiben zu Hause, wenn es regnet.|We'll stay at home if it rains.|Ostajemo kod kuće ako pada kiša.
+Hastayım, bu yüzden gelemiyorum.|Ich bin krank, deshalb komme ich nicht.|I'm ill, so I can't come.|Bolestan sam, zato ne dolazim.
+Önce yemek yeriz, ondan sonra gideriz.|Erst essen wir, dann gehen wir.|First we eat, then we go.|Prvo jedemo, onda idemo.
+Neredeyse hazırım.|Ich bin fast fertig.|I'm almost ready.|Skoro sam gotov.
+Daha fazla zamana ihtiyacım var.|Ich brauche mehr Zeit.|I need more time.|Treba mi više vremena.
+Daha az şeker yemelisin.|Du solltest weniger Zucker essen.|You should eat less sugar.|Trebaš jesti manje šećera.
+Yeterince paramız var.|Wir haben genug Geld.|We have enough money.|Imamo dovoljno novca.
+Bu aşırı fazla.|Das ist zu viel.|That is too much.|To je previše.
+Yarın tekrar geleceğim.|Morgen komme ich wieder.|I'll come again tomorrow.|Sutra dolazim ponovo.`,
+ae:`Anahtar çantanın içinde.|Der Schlüssel ist in der Tasche.|The key is in the bag.|Ključ je u torbi.
+Kitap masanın üstünde.|Das Buch liegt auf dem Tisch.|The book is on the table.|Knjiga je na stolu.
+Kedi yatağın altında uyuyor.|Die Katze schläft unter dem Bett.|The cat is sleeping under the bed.|Mačka spava ispod kreveta.
+Bahçe evin arkasında.|Der Garten ist hinter dem Haus.|The garden is behind the house.|Bašta je iza kuće.
+Eczane okulun yanında.|Die Apotheke ist neben der Schule.|The pharmacy is next to the school.|Apoteka je pored škole.
+Banka, otel ile park arasında.|Die Bank ist zwischen dem Hotel und dem Park.|The bank is between the hotel and the park.|Banka je između hotela i parka.
+İstasyon otelin karşısında.|Der Bahnhof ist gegenüber dem Hotel.|The station is opposite the hotel.|Stanica je preko puta hotela.
+Banyo yukarıda.|Das Bad ist oben.|The bathroom is upstairs.|Kupatilo je gore.
+Mutfak aşağıda.|Die Küche ist unten.|The kitchen is downstairs.|Kuhinja je dolje.
+Çocuklar dışarıda oynuyor.|Die Kinder spielen draußen.|The children are playing outside.|Djeca se igraju vani.
+İçerisi sıcak.|Hier drinnen ist es warm.|It's warm inside.|Unutra je toplo.
+Her yerde insanlar vardı.|Überall waren Menschen.|There were people everywhere.|Svuda su bili ljudi.
+Anahtar hiçbir yerde yok.|Der Schlüssel ist nirgendwo.|The key is nowhere to be found.|Ključa nema nigdje.
+Köşede bir fırın var.|An der Ecke ist eine Bäckerei.|There is a bakery on the corner.|Na uglu je pekara.
+Masa ortada duruyor.|Der Tisch steht in der Mitte.|The table is in the middle.|Sto je u sredini.
+Yarın geri gelmem lazım.|Morgen muss ich zurückkommen.|I have to come back tomorrow.|Moram se sutra vratiti.
+Rüzgâr kuzeyden geliyor.|Der Wind kommt aus dem Norden.|The wind is coming from the north.|Vjetar dolazi sa sjevera.
+Güneyde hava daha sıcak.|Im Süden ist es wärmer.|It's warmer in the south.|Na jugu je toplije.
+Güneş doğudan doğar.|Die Sonne geht im Osten auf.|The sun rises in the east.|Sunce izlazi na istoku.
+Güneş batıdan batar.|Die Sonne geht im Westen unter.|The sun sets in the west.|Sunce zalazi na zapadu.`,
+af:`Buradan binebilirsiniz.|Sie können hier einsteigen.|You can get on here.|Ovdje možete ući.
+Bir sonraki durakta inmem lazım.|Ich muss an der nächsten Haltestelle aussteigen.|I have to get off at the next stop.|Moram izaći na sljedećoj stanici.
+Münih'te aktarma yapmanız gerekiyor.|In München müssen Sie umsteigen.|You have to change trains in Munich.|U Minhenu morate presjedati.
+Peron çok kalabalık.|Der Bahnsteig ist sehr voll.|The platform is very crowded.|Peron je veoma pun.
+Tramvay beş dakikada bir geliyor.|Die Straßenbahn kommt alle fünf Minuten.|The tram comes every five minutes.|Tramvaj dolazi svakih pet minuta.
+Metro hızlı.|Die U-Bahn ist schnell.|The underground is fast.|Metro je brz.
+Trafik ışığı kırmızı.|Die Ampel ist rot.|The traffic light is red.|Semafor je crven.
+Otoyolda trafik sıkışıklığı var.|Auf der Autobahn ist ein Stau.|There is a traffic jam on the motorway.|Na autoputu je saobraćajna gužva.
+Dün burada bir kaza oldu.|Gestern war hier ein Unfall.|There was an accident here yesterday.|Jučer je ovdje bila nesreća.
+Ehliyetim nerede?|Wo ist mein Führerschein?|Where is my driving licence?|Gdje je moja vozačka dozvola?
+Yakınlarda benzin istasyonu var mı?|Gibt es hier in der Nähe eine Tankstelle?|Is there a petrol station near here?|Je li ovdje blizu neka benzinska pumpa?
+Park yeri arıyoruz.|Wir suchen einen Parkplatz.|We are looking for a car park.|Tražimo parking.
+Otoyol bugün boş.|Die Autobahn ist heute leer.|The motorway is empty today.|Autoput je danas prazan.
+Bu kavşak tehlikeli.|Diese Kreuzung ist gefährlich.|This crossroads is dangerous.|Ova raskrsnica je opasna.
+Kaldırım çok dar.|Der Bürgersteig ist sehr schmal.|The pavement is very narrow.|Trotoar je veoma uzak.
+Lastik patlak.|Der Reifen ist platt.|The tyre is flat.|Guma je probušena.
+Sefer saatleri internette var.|Der Fahrplan steht im Internet.|The timetable is on the internet.|Red vožnje je na internetu.
+Bu koltuk boş mu?|Ist dieser Sitzplatz frei?|Is this seat free?|Da li je ovo sjedište slobodno?
+Bu doğru yön mü?|Ist das die richtige Richtung?|Is this the right direction?|Je li ovo pravi smjer?
+Burada sağa dönmen lazım.|Hier musst du rechts abbiegen.|You have to turn right here.|Ovdje moraš skrenuti desno.`,
+ag:`Grip çok bulaşıcı.|Die Grippe ist sehr ansteckend.|The flu is very contagious.|Gripa je veoma zarazna.
+Sadece bir soğuk algınlığı.|Es ist nur eine Erkältung.|It's only a cold.|To je samo prehlada.
+Öksürük gece daha kötü.|Der Husten ist nachts schlimmer.|The cough is worse at night.|Kašalj je gori noću.
+Bu bir alerji.|Das ist eine Allergie.|That is an allergy.|To je alergija.
+Bu ilaç için reçete gerekiyor.|Für dieses Medikament brauchen Sie ein Rezept.|You need a prescription for this medicine.|Za ovaj lijek vam treba recept.
+Sabah bir hap yeter.|Morgens reicht eine Tablette.|One tablet in the morning is enough.|Ujutro je dovoljna jedna tableta.
+Yara derin değil.|Die Wunde ist nicht tief.|The wound is not deep.|Rana nije duboka.
+Bir yara bandına ihtiyacım var.|Ich brauche ein Pflaster.|I need a plaster.|Treba mi flaster.
+Parmağında kan var.|Da ist Blut an deinem Finger.|There is blood on your finger.|Na tvom prstu je krv.
+Şiddetli baş ağrım var.|Ich habe starke Kopfschmerzen.|I have a bad headache.|Imam jaku glavobolju.
+Diş ağrım var.|Ich habe Zahnschmerzen.|I have toothache.|Imam zubobolju.
+Acil servis nerede?|Wo ist die Notaufnahme?|Where is the emergency department?|Gdje je hitna pomoć?
+Ambulans yolda.|Der Krankenwagen ist unterwegs.|The ambulance is on its way.|Vozilo hitne pomoći je na putu.
+Hasta bekleme odasında.|Der Patient ist im Wartezimmer.|The patient is in the waiting room.|Pacijent je u čekaonici.
+Muayene yarın saat dokuzda.|Die Untersuchung ist morgen um neun.|The check-up is tomorrow at nine.|Pregled je sutra u devet.
+Ameliyat başarılı geçti.|Die Operation war erfolgreich.|The operation was successful.|Operacija je uspjela.
+Ablam hamile.|Meine Schwester ist schwanger.|My sister is pregnant.|Moja sestra je trudna.
+Aşı ücretsiz.|Die Impfung ist kostenlos.|The vaccination is free.|Vakcina je besplatna.
+Bu acı verecek mi?|Wird das wehtun?|Will it hurt?|Hoće li to boljeti?
+Boğazım ağrıyor.|Mir tut der Hals weh.|My throat hurts.|Boli me grlo.`,
+ah:`Tuvalet nerede?|Wo ist die Toilette?|Where is the toilet?|Gdje je toalet?
+Duş bozuk.|Die Dusche ist kaputt.|The shower is broken.|Tuš je pokvaren.
+Balkon çok büyük.|Der Balkon ist sehr groß.|The balcony is very big.|Balkon je veoma velik.
+Bahçe çok güzel.|Der Garten ist sehr schön.|The garden is very beautiful.|Bašta je veoma lijepa.
+Oturma odası çok aydınlık.|Das Wohnzimmer ist sehr hell.|The living room is very bright.|Dnevna soba je veoma svijetla.
+Yatak odası küçük ama sessiz.|Das Schlafzimmer ist klein, aber ruhig.|The bedroom is small but quiet.|Spavaća soba je mala, ali mirna.
+Kanepe yeni.|Das Sofa ist neu.|The sofa is new.|Kauč je nov.
+Bu yastık çok sert.|Dieses Kissen ist zu hart.|This pillow is too hard.|Ovaj jastuk je pretvrd.
+Yorgan çok sıcak tutuyor.|Die Bettdecke ist sehr warm.|The duvet is very warm.|Jorgan je veoma topao.
+Halıyı temizlemem lazım.|Ich muss den Teppich reinigen.|I have to clean the carpet.|Moram očistiti tepih.
+Duvar beyaz.|Die Wand ist weiß.|The wall is white.|Zid je bijel.
+Kalorifer çalışmıyor.|Die Heizung funktioniert nicht.|The heating isn't working.|Grijanje ne radi.
+Ocak yeni.|Der Herd ist neu.|The cooker is new.|Šporet je nov.
+Dikkat et, fırın sıcak!|Vorsicht, der Backofen ist heiß!|Careful, the oven is hot!|Pazi, rerna je vruća!
+Tencere sıcak!|Der Topf ist heiß!|The pot is hot!|Lonac je vruć!
+Tava eski.|Die Pfanne ist alt.|The frying pan is old.|Tava je stara.
+Elektrik süpürgesi çok gürültülü.|Der Staubsauger ist sehr laut.|The vacuum cleaner is very loud.|Usisivač je veoma glasan.
+Lütfen ışığı kapat.|Mach bitte das Licht aus.|Please turn off the light.|Molim te, ugasi svjetlo.
+Ev sahibi yukarıda oturuyor.|Der Vermieter wohnt oben.|The landlord lives upstairs.|Stanodavac živi gore.
+Gelecek ay taşınmak istiyoruz.|Wir wollen nächsten Monat umziehen.|We want to move house next month.|Sljedeći mjesec se želimo preseliti.`,
+ai:`Kocası aşçı.|Ihr Ehemann ist Koch.|Her husband is a cook.|Njen muž je kuhar.
+Karısı doktor.|Seine Ehefrau ist Ärztin.|His wife is a doctor.|Njegova supruga je doktorica.
+Amcam İzmir'de yaşıyor.|Mein Onkel lebt in Izmir.|My uncle lives in Izmir.|Moj amidža živi u Izmiru.
+Teyzem çok iyi yemek yapar.|Meine Tante kocht sehr gut.|My aunt cooks very well.|Moja tetka odlično kuha.
+Kuzenim Viyana'da okuyor.|Mein Cousin studiert in Wien.|My cousin is studying in Vienna.|Moj rođak studira u Beču.
+Kız top oynuyor.|Das Mädchen spielt mit dem Ball.|The girl is playing with the ball.|Djevojčica se igra loptom.
+Çocuk altı yaşında.|Der Junge ist sechs Jahre alt.|The boy is six years old.|Dječak ima šest godina.
+Bir yetişkin on avro ödüyor.|Ein Erwachsener zahlt zehn Euro.|An adult pays ten euros.|Odrasla osoba plaća deset eura.
+Erkek kardeşim evli.|Mein Bruder ist verheiratet.|My brother is married.|Moj brat je oženjen.
+Hâlâ bekârım.|Ich bin noch ledig.|I am still single.|Još sam neoženjen.
+Boşanmış ve iki çocuğu var.|Er ist geschieden und hat zwei Kinder.|He is divorced and has two children.|On je razveden i ima dvoje djece.
+Yazın evlenmek istiyoruz.|Wir wollen im Sommer heiraten.|We want to get married in summer.|Želimo se vjenčati na ljeto.
+Doğum günün ne zaman?|Wann ist dein Geburtstag?|When is your birthday?|Kada je tvoj rođendan?
+Yaş önemli değil.|Das Alter ist nicht wichtig.|Age is not important.|Starost nije važna.
+Soyadınız nedir?|Wie ist Ihr Nachname?|What is your surname?|Kako glasi vaše prezime?
+Seni daha iyi tanımak istiyorum.|Ich möchte dich besser kennenlernen.|I want to get to know you better.|Želim te bolje upoznati.
+Bu güzel bir sohbetti.|Das war ein gutes Gespräch.|That was a good conversation.|To je bio dobar razgovor.
+Bana güvenebilirsin.|Du kannst mir vertrauen.|You can trust me.|U mene možeš imati povjerenja.
+Tartışmak istemiyorum.|Ich will nicht streiten.|I don't want to argue.|Ne želim se svađati.
+O burada yabancı.|Er ist hier Ausländer.|He is a foreigner here.|On je ovdje stranac.`,
+aj:`Bugün hava güzel.|Das Wetter ist heute schön.|The weather is nice today.|Danas je lijepo vrijeme.
+Bu gece fırtına geliyor.|Heute Nacht kommt ein Sturm.|A storm is coming tonight.|Noćas dolazi oluja.
+Sis bugün çok yoğun.|Der Nebel ist heute sehr dicht.|The fog is very thick today.|Magla je danas veoma gusta.
+Bugün bir derece daha sıcak.|Es ist heute ein Grad wärmer.|It is one degree warmer today.|Danas je jedan stepen toplije.
+Göl çok derin.|Der See ist sehr tief.|The lake is very deep.|Jezero je veoma duboko.
+Ada küçük ama güzel.|Die Insel ist klein, aber schön.|The island is small but beautiful.|Ostrvo je malo, ali lijepo.
+Ay bu gece çok parlak.|Der Mond ist heute Nacht sehr hell.|The moon is very bright tonight.|Mjesec je noćas veoma sjajan.
+Gökyüzünde bir yıldız var.|Am Himmel ist ein Stern.|There is a star in the sky.|Na nebu je zvijezda.
+Dünya küçük.|Die Welt ist klein.|The world is small.|Svijet je mali.
+Çevreyi korumalıyız.|Wir müssen die Umwelt schützen.|We must protect the environment.|Moramo čuvati okoliš.
+Çimen ıslak.|Das Gras ist nass.|The grass is wet.|Trava je mokra.
+Ağaçtan bir yaprak düşüyor.|Ein Blatt fällt vom Baum.|A leaf is falling from the tree.|Jedan list pada s drveta.
+Ayakkabımda bir taş var.|Ich habe einen Stein im Schuh.|There is a stone in my shoe.|U cipeli mi je kamen.
+Ateş hâlâ sıcak.|Das Feuer ist noch heiß.|The fire is still hot.|Vatra je još vruća.
+Koyun çimen yiyor.|Das Schaf frisst Gras.|The sheep is eating grass.|Ovca jede travu.
+Tavşan havuç yiyor.|Das Kaninchen frisst eine Karotte.|The rabbit is eating a carrot.|Kunić jede mrkvu.
+Mutfakta bir fare var!|In der Küche ist eine Maus!|There is a mouse in the kitchen!|U kuhinji je miš!
+Ayı ormanda yaşıyor.|Der Bär lebt im Wald.|The bear lives in the forest.|Medvjed živi u šumi.
+Arı çiçeğin üstünde.|Die Biene sitzt auf der Blume.|The bee is on the flower.|Pčela je na cvijetu.
+Bir böceğin altı bacağı vardır.|Ein Insekt hat sechs Beine.|An insect has six legs.|Insekt ima šest nogu.`,
+ak:`Toplantı saat onda başlıyor.|Die Besprechung beginnt um zehn.|The meeting starts at ten.|Sastanak počinje u deset.
+Müşteri memnun.|Der Kunde ist zufrieden.|The customer is satisfied.|Klijent je zadovoljan.
+Şirketin elli çalışanı var.|Die Firma hat fünfzig Mitarbeiter.|The company has fifty employees.|Firma ima pedeset radnika.
+Fabrika şehrin dışında.|Die Fabrik liegt vor der Stadt.|The factory is outside the city.|Fabrika je izvan grada.
+Bu görev kolay değil.|Diese Aufgabe ist nicht einfach.|This task is not easy.|Ovaj zadatak nije lagan.
+Proje pazartesi başlıyor.|Das Projekt beginnt am Montag.|The project starts on Monday.|Projekat počinje u ponedjeljak.
+Vardiyam altıda başlıyor.|Meine Schicht beginnt um sechs.|My shift starts at six.|Moja smjena počinje u šest.
+Şimdi mola var.|Jetzt ist Pause.|It's time for a break now.|Sada je pauza.
+Mesleğiniz nedir?|Was ist Ihr Beruf?|What is your profession?|Koje je vaše zanimanje?
+Üç aydır işsiz.|Er ist seit drei Monaten arbeitslos.|He has been unemployed for three months.|On je tri mjeseca nezaposlen.
+Daha çok para kazanmak istiyorum.|Ich möchte mehr Geld verdienen.|I want to earn more money.|Želim više zarađivati.
+İşten ayrılmak istiyor.|Sie will ihre Stelle kündigen.|She wants to resign.|Ona želi dati otkaz.
+Staj üç ay sürüyor.|Das Praktikum dauert drei Monate.|The internship lasts three months.|Praksa traje tri mjeseca.
+Meslek eğitimi üç yıl sürüyor.|Die Ausbildung dauert drei Jahre.|The training takes three years.|Obuka traje tri godine.
+İş ilanı internette.|Die Stellenanzeige steht im Internet.|The job advert is on the internet.|Oglas za posao je na internetu.
+İş görüşmesi yarın.|Das Vorstellungsgespräch ist morgen.|The job interview is tomorrow.|Razgovor za posao je sutra.
+Bu iyi bir örnek.|Das ist ein gutes Beispiel.|This is a good example.|Ovo je dobar primjer.
+Bu doğru alet.|Das ist das richtige Werkzeug.|This is the right tool.|Ovo je pravi alat.
+Bu büyük bir sorumluluk.|Das ist eine große Verantwortung.|That is a big responsibility.|To je velika odgovornost.
+İyi bir planımız var.|Wir haben einen guten Plan.|We have a good plan.|Imamo dobar plan.`,
+al:`Bu kule çok yüksek.|Dieser Turm ist sehr hoch.|This tower is very high.|Ovaj toranj je veoma visok.
+Masa çok alçak.|Der Tisch ist sehr niedrig.|The table is very low.|Sto je veoma nizak.
+Bavul çok ağır.|Der Koffer ist sehr schwer.|The suitcase is very heavy.|Kofer je veoma težak.
+Sırt çantam hafif.|Mein Rucksack ist leicht.|My backpack is light.|Moj ruksak je lak.
+Yatak geniş.|Das Bett ist breit.|The bed is wide.|Krevet je širok.
+Yol çok dar.|Der Weg ist sehr eng.|The path is very narrow.|Put je veoma uzak.
+Yorgan kalın.|Die Bettdecke ist dick.|The duvet is thick.|Jorgan je debeo.
+Buz henüz ince.|Das Eis ist noch dünn.|The ice is still thin.|Led je još tanak.
+Kuyu çok derin.|Der Brunnen ist sehr tief.|The well is very deep.|Bunar je veoma dubok.
+Havlu hâlâ ıslak.|Das Handtuch ist noch nass.|The towel is still wet.|Peškir je još mokar.
+Havlu kuru.|Das Handtuch ist trocken.|The towel is dry.|Peškir je suh.
+Araban kirli.|Dein Auto ist schmutzig.|Your car is dirty.|Tvoj auto je prljav.
+Koridor çok karanlık.|Der Flur ist sehr dunkel.|The hallway is very dark.|Hodnik je veoma mračan.
+Daire çok aydınlık.|Die Wohnung ist sehr hell.|The flat is very bright.|Stan je veoma svijetao.
+Ekmek taze.|Das Brot ist frisch.|The bread is fresh.|Hljeb je svjež.
+Bu sos çok acı.|Diese Soße ist sehr scharf.|This sauce is very spicy.|Ovaj sos je veoma ljut.
+Limon ekşidir.|Die Zitrone ist sauer.|The lemon is sour.|Limun je kiseo.
+Hazır mısın?|Bist du bereit?|Are you ready?|Jesi li spreman?
+Bu masa serbest mi?|Ist dieser Tisch frei?|Is this table free?|Je li ovaj sto slobodan?
+Anlaşma hâlâ mümkün.|Eine Einigung ist noch möglich.|An agreement is still possible.|Dogovor je još moguć.`
 };
