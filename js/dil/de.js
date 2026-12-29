@@ -1892,5 +1892,11 @@ dilYukle({
 'Meslekler':'Berufe',
 'İnsanı ve eşyayı anlatmak':'Menschen und Dinge beschreiben',
 'Seyahat ve otel':'Reise und Hotel',
-'Meyve, sebze ve mutfak':'Obst, Gemüse und Küche'
+'Meyve, sebze ve mutfak':'Obst, Gemüse und Küche',
+'Dinle':'Anhören',
+'Yavaş dinle':'Langsam anhören',
+'Şu an dinleyemiyorum':'Ich kann gerade nicht zuhören',
+'Duyduğun kelimeyi yaz':'Schreib das Wort, das du hörst',
+'Duyduğun kelimenin anlamı hangisi?':'Was bedeutet das Wort, das du hörst?',
+'Dinleme soruları da sor':'Auch Hörfragen stellen'
 });

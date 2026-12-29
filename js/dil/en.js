@@ -1892,5 +1892,11 @@ dilYukle({
 'Meslekler':'Jobs',
 'İnsanı ve eşyayı anlatmak':'Describing people and things',
 'Seyahat ve otel':'Travel and hotel',
-'Meyve, sebze ve mutfak':'Fruit, vegetables and kitchen'
+'Meyve, sebze ve mutfak':'Fruit, vegetables and kitchen',
+'Dinle':'Listen',
+'Yavaş dinle':'Listen slowly',
+'Şu an dinleyemiyorum':'I can\'t listen right now',
+'Duyduğun kelimeyi yaz':'Write the word you hear',
+'Duyduğun kelimenin anlamı hangisi?':'What does the word you hear mean?',
+'Dinleme soruları da sor':'Include listening questions'
 });
