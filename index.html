@@ -821,7 +821,7 @@
   <div id="kwKK" hidden>
    <h2 class="pt" id="kwKT"></h2>
    <div class="tkbtns kwkb"><button class="btn" type="button" id="kwKGo">Bu konuyu çalış</button><button class="ghost" type="button" id="kwKHep">Hepsini biliyorum</button></div>
-   <div id="kwKBen" hidden><div class="adds"><button class="lk" type="button" id="kwKEk">+ Kelime ekle</button></div></div>
+   <div id="kwKBen" hidden><div class="adds"><button class="lk" type="button" id="kwKEk">+ Kelime ekle</button><button class="lk" type="button" id="kwKTop">Topluca ekle</button></div></div>
    <p class="mute" id="kwKBos" hidden>Derste, işte ya da yolda duyduğun kelimeleri ekle; hazır kelimelerle birlikte sorulur.</p>
    <p class="mute" id="kwKZor" hidden></p>
    <div class="fld tkq" id="kwQW" hidden><input id="kwQ" type="search" autocomplete="off" placeholder="Kelimelerimde ara" aria-label="Kelimelerimde ara"></div>
@@ -839,9 +839,22 @@
    <label class="fld">Örnek cümle (isteğe bağlı)<input id="kwFO" type="text" maxlength="160" autocomplete="off"></label>
    <p id="kwFE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="kwFVaz" href="#kelime">Vazgeç</a></div>
-   <div class="tkbtns" id="kwFYn"><button class="ghost" type="button">Kaydet ve yenisini ekle</button></div>
+   <div class="tkbtns" id="kwFYn"><button class="ghost" type="button">Kaydet ve yenisini ekle</button><button class="ghost" type="button" id="kwFTop">Topluca ekle</button></div>
    <div class="tkbtns" id="kwFX" hidden><button class="ghost tkdel" type="button" id="kwFDel">Sil</button></div>
   </form>
+</section>
+<section id="v-kwtoplu" class="view" aria-label="Topluca kelime ekleme">
+  <p class="mute" id="kwTY" hidden></p>
+  <form id="kwTF" class="card" novalidate hidden>
+   <h2 class="pt">Topluca ekle</h2>
+   <p class="mute">Her satıra bir kelime yaz: önce kelime, sonra anlamı, arada tire. Excel, Quizlet ya da notlarından kopyaladığın listeyi de yapıştırabilirsin.</p>
+   <label class="fld"><span id="kwTL">Kelimeler</span><textarea id="kwTM" rows="8" maxlength="200000" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
+   <label class="tkchk"><input type="checkbox" id="kwTTers"> Listede önce anlam yazıyor</label>
+   <p id="kwTE" class="anerr" role="alert"></p>
+   <div class="tkbtns"><button class="btn" type="submit" id="kwTGo">Ekle</button><a class="ghost" id="kwTVaz" href="#kelime">Vazgeç</a></div>
+  </form>
+  <p class="mute kwts" id="kwTS" role="status"></p>
+  <div class="card kwkl" id="kwTO"></div>
 </section>
 </main>
 </div>
