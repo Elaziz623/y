@@ -1892,5 +1892,11 @@ dilYukle({
 'Meslekler':'Zanimanja',
 'İnsanı ve eşyayı anlatmak':'Opisivanje ljudi i stvari',
 'Seyahat ve otel':'Putovanje i hotel',
-'Meyve, sebze ve mutfak':'Voće, povrće i kuhinja'
+'Meyve, sebze ve mutfak':'Voće, povrće i kuhinja',
+'Dinle':'Slušaj',
+'Yavaş dinle':'Slušaj sporo',
+'Şu an dinleyemiyorum':'Trenutno ne mogu slušati',
+'Duyduğun kelimeyi yaz':'Napiši riječ koju čuješ',
+'Duyduğun kelimenin anlamı hangisi?':'Šta znači riječ koju čuješ?',
+'Dinleme soruları da sor':'Postavljaj i pitanja sa slušanjem'
 });
