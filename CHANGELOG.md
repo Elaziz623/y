@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.157.0 — 2026-12-29
+- Y Kelime: dinleme soruları geldi. Oturmaya başlayan kelimeler bazen yazıyla değil sesle sorulur: önce anlamını seçersin, iyice öğrenince duyduğunu yazarsın.
+- Y Kelime: dinleme sorusunda "Yavaş dinle" ve sessiz bir yerdeysen "Şu an dinleyemiyorum" düğmesi var. Ayarlar'dan tamamen kapatılabilir.
+
 ## 1.156.0 — 2026-12-29
 - Y Alışkanlık: hasta ya da yolculukta olduğun gün için "İzin günü yap"; o gün hiçbir alışkanlık beklenmez, serilerin bozulmaz. Geçmiş günlere de verilebilir, istediğin zaman kaldırılır.
 - Alışkanlığın ay görünümünde izin günleri kesik çizgiyle görünür.
