@@ -81,7 +81,7 @@ test.describe('Program oluştur', () => {
     await expect(page.locator('#wName')).toHaveText('Lower A');
   });
 
-  test('hazır program tek dokunuşla seçilir; plan ekranından ve ayarlardan açılır', async ({ page }) => {
+  test('hazır program tek dokunuşla seçilir; plan ekranından açılır', async ({ page }) => {
     await page.goto('/#plan');
     await page.click('#v-plan a[href="#program"]');
     await expect(page.locator('[data-preset]')).toHaveCount(7);
@@ -89,9 +89,10 @@ test.describe('Program oluştur', () => {
     await expect(page.locator('.pw h3')).toHaveText(['Üst vücut A', 'Alt vücut A', 'Üst vücut B', 'Alt vücut B']);
     await page.click('[data-prestart]');
     await expect(page.locator('[data-preset]')).toHaveCount(7);
+    // Aynı düğme Planımı ayarla'da tekrar etmez
     await page.evaluate(() => { location.hash = 'ayarlar'; });
-    await page.click('#v-ayarlar a[href="#program"]');
-    await expect(page.locator('#v-program')).toBeVisible();
+    await expect(page.locator('#cAddWk')).toBeVisible();
+    await expect(page.locator('#v-ayarlar a[href="#program"]')).toHaveCount(0);
   });
 
   test('yapay zeka notla programı düzenler, günler korunur; hata mesajı gösterilir', async ({ page }) => {

@@ -19,6 +19,7 @@ for (const [kind, ad] of [['man', 'Elle gir'], ['bar', 'Barkod']]) {
 }
 
 test('panel açıkken su ve haftalık grafik gizlenir, yediklerin görünür; kapanınca geri gelir', async ({ page }) => {
+  await page.clock.setFixedTime(SALI); // örnek veri bu tarihe göre; gerçek saatle "Son 7 gün" boş kalır
   await page.goto('/#menu');
   await expect(page.locator('#suCard')).toBeVisible();
   for (const ac of ['[data-add="fav"]', '#fOner']) {
