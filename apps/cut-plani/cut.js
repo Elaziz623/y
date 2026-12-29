@@ -1268,6 +1268,10 @@ function renderLabels(){
   const rules=m==='koru'?[T('2 haftalık ortalaman hedef aralığın dışına çıkarsa günde 100–150 kcal ayarla: artıyorsa azalt, düşüyorsa artır.'),T('Proteini her gün hedefte tut; kasını korumanın en önemli kısmı bu.'),T('Antrenmanda ağırlığı ya da tekrarı yavaş yavaş artır.'),T('Ayda bir bel çevreni ölç ve aynı ışıkta fotoğraf çek.')]
    :m==='bulk'?[T('2 hafta üst üste ortalama artmazsa: günde 100–150 kcal artır.'),T`Haftada ${nk(gr?c.gainHi:0.3)} kg'dan hızlı artıyorsan ya da bel çevren hızla büyüyorsa: günde 100–150 kcal azalt.`,T('Her antrenmanda ağırlığı ya da tekrarı biraz artırmaya çalış; kas büyümesinin ana sinyali bu.'),T('Hedefe ulaşınca ya da bel çevren belirgin artınca 1–2 hafta koruma kalorisinde kal, sonra karar ver.'),T('Ayda bir bel çevreni ölç ve aynı ışıkta fotoğraf çek.')]
    :[T('2 hafta üst üste ortalama düşmezse: günde 150–200 kcal azalt ya da haftada 2–3 kez 20–30 dk tempolu kardiyo ekle.'),T`Haftada ${nk(Math.max(1,c.lossHi))} kg'dan hızlı düşüyorsan ya da gücün belirgin azalıyorsa: günde 150–200 kcal artır.`,T`${nk(c.kcalLo)} kcal'nin altına inmeden önce adım ve kardiyoyu artır.`,T('Hedefe ulaşınca 1–2 hafta koruma kalorisinde ara ver, sonra devam et ya da yavaşça kilo al.'),T('Ayda bir bel çevreni ölç ve aynı ışıkta fotoğraf çek.')];
+  /* Kalori kontrolü kayıtlardan hesap yapabiliyorsa sabit kalori öğütleri (listenin başındakiler) gizlenir: iki ayrı sayı söylenmesin */
+  const kk=L.length&&!c.hy?kalKontrol(L,c):null,kkVar=!!kk&&!kk.msg;
+  if(kkVar)rules.splice(0,m==='koru'?1:m==='bulk'?2:3);
+  $('planRS').textContent=kkVar?T('Kalori önerin: Vücut › Kalori kontrolü'):T('Kaloriyi ne zaman değiştireceğin');
   $('planR').innerHTML=rules.map(t=>`<li>${esc(t)}</li>`).join('');
   planKas(c);
   /* Örnek plandayken asıl düğme "Yeni program", kendi planında (ve veri yüklenene kadar) "Planımı düzenle" */

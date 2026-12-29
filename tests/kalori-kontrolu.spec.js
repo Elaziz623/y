@@ -87,3 +87,21 @@ test('hiç tartı yoksa kart gizli', async ({ page }) => {
   await kur(page, CUT, { gun: 0 });
   await expect(page.locator('#kkCard')).toBeHidden();
 });
+
+test('hesap yapılabiliyorsa Plan’daki sabit kalori öğütleri gizlenir, yapılamıyorsa durur', async ({ page }) => {
+  const git = () => page.evaluate(() => { location.hash = 'plan'; });
+  await kur(page, CUT, { kayit: 6 });
+  await git();
+  await page.click('#planRD summary');
+  await expect(page.locator('#planRS')).toHaveText('Kaloriyi ne zaman değiştireceğin');
+  await expect(page.locator('#planR li')).toHaveCount(5);
+  await expect(page.locator('#planR')).toContainText('150–200 kcal azalt');
+  // cut, bulk ve koru: kalori öğütleri gider, diğerleri kalır
+  for (const [mode, n] of [['cut', 2], ['bulk', 3], ['koru', 3]]) {
+    await kur(page, Object.assign({}, CUT, { mode }));
+    await expect(page.locator('#planRS')).toHaveText('Kalori önerin: Vücut › Kalori kontrolü');
+    await expect(page.locator('#planR li')).toHaveCount(n);
+    await expect(page.locator('#planR')).not.toContainText(/\d kcal/);
+    await expect(page.locator('#planR')).toContainText('Ayda bir bel çevreni ölç');
+  }
+});
