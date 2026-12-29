@@ -105,10 +105,13 @@
 
   const DEL = { __del: true };     // FieldValue.delete()
   const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v, (k, x) => x === DEL ? undefined : x));
-  function merge(cur, data) {     // set(..., {merge:true}): iç içe nesneler alan alan birleşir
+  // set(..., {merge:true}): iç içe nesneler alan alan birleşir. Boş harita ({}) ise gerçek Firestore'daki gibi o alanın tamamını siler
+  // (emülatörde doğrulandı). Uygulamada bu hep hatadır, konsola yazılır ki yazan her test kırmızı olsun.
+  function merge(cur, data) {
     const out = Object.assign({}, cur || {});
     for (const [k, v] of Object.entries(data)) {
       if (v === DEL) delete out[k];
+      else if (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) { console.error('merge ile boş harita yazıldı, alan silinir: ' + k); out[k] = {}; }
       else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = merge(out[k] && typeof out[k] === 'object' ? out[k] : {}, v);
       else out[k] = clone(v);
     }

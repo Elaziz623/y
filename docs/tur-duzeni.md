@@ -19,3 +19,11 @@ Otomatik geliştirmede, günlük görevde ve her uzun işte:
 10. **Otomatik geliştirmede en fazla 3 PR.** Her başlatmada 3 PR birleşince (Sürüm PR'ları ve bu çalışmanın bozduğu bir şeyin düzeltmesi sayılmaz) tek özet yazıp dur; büyük iş yarım kaldıysa kalan adımları listeye yaz. Recep yeniden "başlat" demeden devam etme. Recep o çalışma için başka bir sayı söylerse o geçerlidir.
 
 - **Otomatik geliştirmede** küçük işler bitince Claude sıradaki büyük işi kendisi seçer, kart açmaz; büyük işi tek PR'lık adımlara böler. Çalışma şekli 5'teki sınırlar aynen geçerli. Tek istisna Recep'in seçimidir: uygulamanın genel görünümünü baştan değiştiren tema (bkz. "Öncelikler" 5). Yeni alt uygulama için sorulmaz ("Öncelikler" 6).
+
+## Sıkı test (Recep 2026-12-30: "Testleri daha sıkı tut, her konuda hata riskini düşürmeye çalış")
+Her işte geçerli, küçük düzeltmede de:
+- **Önce kırmızı.** Hata düzeltmesinde hatayı yakalayan test önce düzeltmesiz kodda kırmızı olmalı; "test düzeltmeyi yakalıyor mu" diye bir kez denenir. Aynı hata başka uygulamada da olabilir mi diye bak, varsa aynı PR'da kapat.
+- **Kayıt kaybı en ağır hatadır.** Veri yazan her değişiklikte şunların testi olur: yazmanın dokunmadığı kayıtlar yerinde kalıyor, çevrimdışı yazılan kayıt uygulama kapanıp açılınca duruyor, reddedilen yazmada yazılanlar kaybolmuyor.
+- **Taklit Firestore gerçeği gibi davranmalı** (`tests/firebase-stub.js`). Gerçeğinden farkını bulursan önce taklidi düzelt. Örnek: `merge` ile yazılan boş harita (`{r:{}}`) alanın tamamını siler; değişmeyen alanı hiç yazma (1.162.0'a kadar Y Anımsatıcı'da liste eklemek bütün anımsatıcıları bu yüzden siliyordu, testler görmüyordu).
+- **"Sanal telefon" yeşil olmadan yayın yok.** Auto-merge o iş bitip yeşil olunca açılır, yayın geç çıksa da. Kırmızıysa nedenini günlükten bul: uygulama hatasıysa düzelt; denemenin kendisi takıldıysa denemeyi düzelt, en azından aynı commit'te yeniden çalıştırıp yeşil gör ve PR'a yaz.
+- Test kapatmak, atlamak ya da beklentiyi gevşetmek düzeltme değildir.

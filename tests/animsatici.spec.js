@@ -70,6 +70,38 @@ test.describe('Y Anımsatıcı', () => {
     await expect(page.locator('#anL .anr')).toHaveCount(1);
   });
 
+  test('liste eklemek, düzenlemek ve boş listeyi silmek anımsatıcılara dokunmaz', async ({ page }) => {
+    // Boş haritayla (r: {}) yazmak gerçek Firestore'da bütün anımsatıcıları siliyordu (1.162 ve öncesi)
+    await page.clock.setFixedTime(PERSEMBE);
+    await page.goto('/#animsatici');
+    await expect(page.locator('#anSt')).toHaveText('Kaydedildi');
+    await seed(page, { a: { n: 'Kira öde', d: '2026-12-11' }, b: { n: 'Süt al' } });
+    const once = await items(page);
+    expect(Object.keys(once)).toEqual(['a', 'b']);
+    const duruyor = async neden => {
+      await expect(page.locator('#anSt'), neden).toHaveText('Kaydedildi');
+      expect(await items(page), neden).toEqual(once);
+      expect(await page.evaluate(() => Object.keys(AN)), neden).toEqual(['a', 'b']);
+    };
+    await page.click('#anLAdd');
+    await page.fill('#anLN', 'Market');
+    await page.click('#anLForm button[type=submit]');
+    await expect(page.locator('#anLH')).toHaveText('Market');
+    await duruyor('liste eklenince');
+    await page.click('#anLEd');
+    await page.fill('#anLN', 'Pazar');
+    await page.click('#anLForm button[type=submit]');
+    await expect(page.locator('#anLH')).toHaveText('Pazar');
+    await duruyor('liste adı değişince');
+    await page.click('#anLEd');
+    await page.click('#anLDel');
+    await expect(page.locator('#undoT')).toHaveText('"Pazar" listesi silindi');
+    await duruyor('boş liste silinince');
+    await page.click('#undoB');
+    await duruyor('boş liste geri alınınca');
+    expect((await lists(page)).map(l => l.n)).toEqual(['Anımsatıcılar', 'Pazar']);
+  });
+
   test('form: gün, saat, tekrar, bayrak, öncelik, alt görevler; tekrarlanan tamamlanınca sonraki güne geçer', async ({ page }) => {
     await page.clock.setFixedTime(PERSEMBE);
     await page.goto('/#animsatici');
