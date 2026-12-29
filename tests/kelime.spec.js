@@ -7,7 +7,7 @@ const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, pa
 const DOC = 'users/u-recep/apps/kelime', DE = DOC + '/dil/de';
 const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
 const oku = (page, yol, a) => page.evaluate(([d, k]) => Object.fromEntries(Object.entries((window.__fb.docs[d] || {})[k] || {}).filter(([, v]) => v).map(([k, v]) => [k, typeof v === 'string' ? JSON.parse(v) : v])), [yol, a]);
-const { DIL, KONU } = new Function(fs.readFileSync(path.join(__dirname, '..', 'apps/kelime/kelimeler.js'), 'utf8') + ';return {DIL:KW_DIL,KONU:KW_KONU}')();
+const { DIL, KONU, KSIRA } = new Function(fs.readFileSync(path.join(__dirname, '..', 'apps/kelime/kelimeler.js'), 'utf8') + ';return {DIL:KW_DIL,KONU:KW_KONU,KSIRA:KW_KSIRA}')();
 const SOZ = Object.fromEntries(KONU.flatMap(([, , t]) => t.split('\n').map(s => s.split('|'))).flatMap(p => [[p[1], p[0]], [p[0], p[1]]]));
 const devam = page => page.click('[data-kwt=devam]');
 
@@ -26,7 +26,9 @@ test('hazır kelimeler: her satır bütün dillerde dolu, aynı dilde tekrar yok
   }
   expect(sorun).toEqual([]);
   // İlerleme satır sırasıyla saklanır: konuların sırası, boyu ve uçları kaymamalı (sona eklemek serbest)
-  expect(KONU.map(x => x[0]).join('')).toMatch(/^abcdefghijklmnopqrstuvwxyz/);
+  expect(KONU.map(x => x[0]).join(' ')).toMatch(/^a b c d e f g h i j k l m n o p q r s t u v w x y z aa ab ac ad ae af ag ah ai aj ak al/);
+  // Ekrandaki sıra her konuyu bir kez içerir
+  expect(KSIRA.map(x => x && x[0]).sort()).toEqual(KONU.map(x => x[0]).sort());
   for (const [k, , t] of KONU) expect(t.split('\n').length, k).toBeGreaterThanOrEqual(20);
   expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(0, 4)).toEqual(['merhaba', 'bir', 'pazartesi', 'anne']);
   expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(18, 26)).toEqual(['ocak (ay)', 'on üç', 'spor', 'cep telefonu', 'avukat', 'genç', 'bavul', 'portakal']);
@@ -395,7 +397,7 @@ test.describe('tekrar', () => {
     await page.goto('/#kelime');
     const ad = page.locator('#kwL [data-kwk]'), dug = page.locator('#kwLT');
     await expect(ad).toHaveCount(7);
-    expect(await ad.evaluateAll(l => l.map(b => b.dataset.kwk).join())).toBe('ben,a,d,k,b,c,e');
+    expect(await ad.evaluateAll(l => l.map(b => b.dataset.kwk).join())).toBe('ben,a,d,k,aa,b,l');
     // İlerleme çubuğu sadece başlanan konuda
     await expect(page.locator('#kwL i')).toHaveCount(3);
     await expect(dug).toHaveText(`Tümünü göster (${KONU.length + 1})`);
@@ -417,6 +419,7 @@ test.describe('tekrar', () => {
 
   test('konu: biliyorum, geri al, hepsini biliyorum; konu çalışması günlük paya bakmaz', async ({ page }) => {
     await page.goto('/#kelime');
+    await page.click('#kwLT');
     await page.click('[data-kwk=e]');
     await expect(page.locator('#kwKT')).toHaveText('Yiyecekler');
     await page.click('[data-kwb=e1]');
@@ -513,6 +516,7 @@ test.describe('kayıt reddedilirse', () => {
 test('telefonda dilin sesi yoksa uyarı çıkar, ekran değişince ya da 6 saniyede kapanır; gelen hatırlatma kapanmaz', async ({ page }) => {
   await page.addInitScript(() => { window.__TEST__ = { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true }, docs: { 'users/u-recep/apps/kelime': { v: 1, t: 1, cfg: '{"d":"de"}' } } }; });
   await page.goto('/#kelime');
+  await page.click('#kwLT');
   await page.click('#kwL [data-kwk=e]');
   await page.evaluate(() => { speechSynthesis.getVoices = () => [{ lang: 'tr-TR', localService: true }]; });
   const dinle = page.locator('#kwKL [data-kws]').first(), uyari = page.locator('#tkToast');

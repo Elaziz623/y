@@ -1905,5 +1905,17 @@ dilYukle({
 'Şu an zorlandığın kelime yok.':'Im Moment hast du keine schwierigen Wörter.',
 'Boşluğa gelen kelimeyi yaz':'Schreib das fehlende Wort',
 'Boşluğa hangisi gelir?':'Welches Wort passt in die Lücke?',
-'boşluk':'Lücke'
+'boşluk':'Lücke',
+'Zamirler ve küçük sözcükler':'Pronomen und kleine Wörter',
+'En çok kullanılan fiiller':'Die häufigsten Verben',
+'Bir gün boyunca':'Durch den Tag',
+'Zarflar ve bağlaçlar':'Adverbien und Konjunktionen',
+'Yer ve yön':'Ort und Richtung',
+'Yolda ve trafikte':'Unterwegs und im Verkehr',
+'Doktorda ve eczanede':'Beim Arzt und in der Apotheke',
+'Evin içi':'In der Wohnung',
+'Akrabalar ve ilişkiler':'Verwandte und Beziehungen',
+'Doğa, hava ve hayvanlar 2':'Natur, Wetter und Tiere 2',
+'İş hayatı':'Arbeitsleben',
+'Daha çok sıfat':'Mehr Adjektive'
 });

@@ -1,6 +1,6 @@
 'use strict';
 /* Y Kelime — hazır kelimeler. Her satır: Türkçe|Almanca|İngilizce|Fransızca|İspanyolca|İtalyanca|Boşnakça (KW_DIL sırası).
-   Kelimenin kimliği konu harfi + satır sırasıdır (a1, a2…) ve kullanıcının ilerlemesi bu kimlikle saklanır:
+   Kelimenin kimliği konu harfi (z'den sonra iki harf: aa, ab…) + satır sırasıdır (a1, a2…) ve kullanıcının ilerlemesi bu kimlikle saklanır:
    satır silme, yer değiştirme, araya ekleme; yeni kelimeyi konunun SONUNA, yeni konuyu listenin sonuna ekle (yazım düzeltmek serbest).
    Her satırın örnek cümlesi cumleler.js'te aynı yerdedir: yeni satıra orada da cümle ekle.
    İsimler tanımlıkla yazılır (der Hund, le chien); Boşnakçada tanımlık yoktur. Aynı dilde aynı kelime ya da aynı Türkçe karşılık iki kez geçmez
@@ -526,5 +526,247 @@ yoğurt|der Joghurt|yoghurt / yogurt|le yaourt|el yogur|lo yogurt|jogurt
 sosis|die Wurst|sausage|la saucisse|la salchicha|la salsiccia|kobasica
 ceviz|die Walnuss|walnut|la noix|la nuez|la noce|orah
 çikolata|die Schokolade|chocolate|le chocolat|el chocolate|il cioccolato|čokolada
-dondurma|das Eis|ice cream|la glace|el helado|il gelato|sladoled`]
+dondurma|das Eis|ice cream|la glace|el helado|il gelato|sladoled`],
+['aa','Zamirler ve küçük sözcükler',`ben|ich|I|je|yo|io|ja
+sen|du|you|tu|tú|tu|ti
+o (erkek)|er|he|il|él|lui|on
+o (kadın)|sie (Einzahl)|she|elle|ella|lei|ona
+biz|wir|we|nous|nosotros|noi|mi
+siz (çoğul)|ihr|you (plural)|vous|vosotros|voi|vi
+onlar|sie (Mehrzahl)|they|ils|ellos|loro|oni
+benim|mein|my|mon|mi|mio|moj
+senin|dein|your|ton|tu|tuo|tvoj
+bizim|unser|our|notre|nuestro|nostro|naš
+bu|dieser|this|ce|este|questo|ovaj
+bir şey|etwas|something|quelque chose|algo|qualcosa|nešto
+hiçbir şey|nichts|nothing|rien|nada|niente|ništa
+herkes|jeder|everyone|tout le monde|todos|tutti|svi
+birisi|jemand|someone|quelqu'un|alguien|qualcuno|neko
+hiç kimse|niemand|nobody|personne|nadie|nessuno|niko
+diğer|andere|other|autre|otro|altro|ostali
+aynı|gleich|same|même|mismo|stesso|isti
+ikisi de|beide|both|les deux|ambos|entrambi|oba
+hangi|welcher|which|quel|cuál|quale|koji`],
+['ab','En çok kullanılan fiiller',`kalmak|bleiben|to stay|rester|quedarse|rimanere|ostati
+yaşamak (bir yerde)|wohnen|to live|habiter|vivir|abitare|stanovati
+araba sürmek|fahren|to drive|conduire|conducir|guidare|voziti
+getirmek|bringen|to bring|apporter|traer|portare|donijeti
+ihtiyacı olmak|brauchen|to need|avoir besoin de|necesitar|avere bisogno di|trebati
+kullanmak|benutzen|to use|utiliser|usar|usare|koristiti
+göstermek|zeigen|to show|montrer|mostrar|mostrare|pokazati
+denemek|versuchen|to try|essayer|intentar|provare|pokušati
+başlamak|anfangen|to start|commencer|empezar|iniziare|početi
+bitirmek|beenden|to finish|finir|terminar|finire|završiti
+oturmak (sandalyede)|sitzen|to sit|être assis|estar sentado|sedere|sjediti
+ayakta durmak|stehen|to stand|être debout|estar de pie|stare in piedi|stajati
+koymak|stellen|to put|mettre|poner|mettere|staviti
+taşımak (elinde)|tragen|to carry|porter|llevar|trasportare|nositi
+değiştirmek|ändern|to change|changer|cambiar|cambiare|promijeniti
+anlatmak|erzählen|to tell|raconter|contar|raccontare|ispričati
+açıklamak|erklären|to explain|expliquer|explicar|spiegare|objasniti
+inanmak|glauben|to believe|croire|creer|credere|vjerovati
+gülmek|lachen|to laugh|rire|reír|ridere|smijati se
+seçmek|wählen|to choose|choisir|elegir|scegliere|izabrati`],
+['ac','Bir gün boyunca',`duş almak|duschen|to have a shower|prendre une douche|ducharse|fare la doccia|tuširati se
+giyinmek|sich anziehen|to get dressed|s'habiller|vestirse|vestirsi|obući se
+soyunmak|sich ausziehen|to get undressed|se déshabiller|desvestirse|spogliarsi|svući se
+yıkamak|waschen|to wash|laver|lavar|lavare|prati
+uyanmak|aufwachen|to wake up|se réveiller|despertarse|svegliarsi|probuditi se
+yürümek|zu Fuß gehen|to walk|marcher|caminar|camminare|hodati
+alışveriş yapmak|einkaufen|to go shopping|faire les courses|ir de compras|fare la spesa|ići u kupovinu
+buluşmak|sich treffen|to meet|se retrouver|encontrarse|incontrarsi|sresti se
+ziyaret etmek|besuchen|to visit|rendre visite|visitar|visitare|posjetiti
+davet etmek|einladen|to invite|inviter|invitar|invitare|pozvati
+kutlamak|feiern|to celebrate|fêter|celebrar|festeggiare|slaviti
+televizyon izlemek|fernsehen|to watch TV|regarder la télé|ver la tele|guardare la TV|gledati televiziju
+dinlemek|zuhören|to listen|écouter|escuchar|ascoltare|slušati
+sigara içmek|rauchen|to smoke|fumer|fumar|fumare|pušiti
+dinlenmek|sich ausruhen|to rest|se reposer|descansar|riposarsi|odmarati se
+kesmek|schneiden|to cut|couper|cortar|tagliare|rezati
+onarmak|reparieren|to repair|réparer|reparar|riparare|popraviti
+ağlamak|weinen|to cry|pleurer|llorar|piangere|plakati
+düşmek|fallen|to fall|tomber|caer|cadere|pasti
+acele etmek|sich beeilen|to hurry|se dépêcher|darse prisa|sbrigarsi|žuriti`],
+['ad','Zarflar ve bağlaçlar',`sık sık|oft|often|souvent|a menudo|spesso|često
+nadiren|selten|rarely|rarement|rara vez|raramente|rijetko
+genellikle|normalerweise|usually|d'habitude|normalmente|di solito|obično
+çoktan|schon|already|déjà|ya|già|već
+hâlâ|noch|still|encore|todavía|ancora|još
+sadece|nur|only|seulement|solo|solo|samo
+ayrıca|auch|also|aussi|también|anche|također
+hemen|sofort|immediately|tout de suite|enseguida|subito|odmah
+yakında|bald|soon|bientôt|pronto|tra poco|uskoro
+birlikte|zusammen|together|ensemble|juntos|insieme|zajedno
+çünkü|weil|because|parce que|porque|perché (risposta)|jer
+eğer|wenn|if|si|si|se|ako
+bu yüzden|deshalb|so|donc|por eso|quindi|zato
+ondan sonra|dann|then|puis|luego|poi|onda
+neredeyse|fast|almost|presque|casi|quasi|skoro
+daha fazla|mehr|more|plus|más|più|više
+daha az|weniger|less|moins|menos|meno|manje
+yeterince|genug|enough|assez|bastante|abbastanza|dovoljno
+aşırı fazla|zu viel|too much|trop|demasiado|troppo|previše
+tekrar, yine|wieder|again|de nouveau|otra vez|di nuovo|ponovo`],
+['ae','Yer ve yön',`içinde|in|in|dans|en|in|u
+üstünde|auf|on|sur|sobre|sopra|na
+altında|unter|under|sous|debajo de|sotto|ispod
+arkasında|hinter|behind|derrière|detrás de|dietro|iza
+yanında|neben|next to|à côté de|al lado de|accanto a|pored
+arasında|zwischen|between|entre|entre|tra|između
+karşısında|gegenüber|opposite|en face de|enfrente de|di fronte a|preko puta
+yukarıda|oben|upstairs|en haut|arriba|di sopra|gore
+aşağıda|unten|downstairs|en bas|abajo|di sotto|dolje
+dışarıda|draußen|outside|dehors|fuera|fuori|vani
+içeride|drinnen|inside|à l'intérieur|dentro|dentro|unutra
+her yerde|überall|everywhere|partout|en todas partes|dappertutto|svuda
+hiçbir yerde|nirgendwo|nowhere|nulle part|en ninguna parte|da nessuna parte|nigdje
+köşe|die Ecke|corner|le coin|la esquina|l'angolo|ugao
+orta|die Mitte|middle|le milieu|el centro|il centro|sredina
+geri gelmek|zurückkommen|to come back|revenir|volver|tornare|vratiti se
+kuzey|der Norden|north|le nord|el norte|il nord|sjever
+güney|der Süden|south|le sud|el sur|il sud|jug
+doğu|der Osten|east|l'est|el este|l'est|istok
+batı|der Westen|west|l'ouest|el oeste|l'ovest|zapad`],
+['af','Yolda ve trafikte',`binmek (araca)|einsteigen|to get on|monter|subir|salire|ući
+inmek (araçtan)|aussteigen|to get off|descendre|bajar|scendere|izaći
+aktarma yapmak|umsteigen|to change trains|changer de train|hacer transbordo|cambiare treno|presjedati
+peron|der Bahnsteig|platform|le quai|el andén|il binario|peron
+tramvay|die Straßenbahn|tram|le tramway|el tranvía|il tram|tramvaj
+metro|die U-Bahn|underground|le métro|el metro|la metropolitana|metro
+trafik ışığı|die Ampel|traffic light|le feu rouge|el semáforo|il semaforo|semafor
+trafik sıkışıklığı|der Stau|traffic jam|l'embouteillage|el atasco|l'ingorgo|saobraćajna gužva
+kaza|der Unfall|accident|l'accident|el accidente|l'incidente|nesreća
+ehliyet|der Führerschein|driving licence|le permis de conduire|el carné de conducir|la patente|vozačka dozvola
+benzin istasyonu|die Tankstelle|petrol station|la station-service|la gasolinera|il distributore di benzina|benzinska pumpa
+park yeri|der Parkplatz|car park|le parking|el aparcamiento|il parcheggio|parking
+otoyol|die Autobahn|motorway|l'autoroute|la autopista|l'autostrada|autoput
+kavşak|die Kreuzung|crossroads|le carrefour|el cruce|l'incrocio|raskrsnica
+kaldırım|der Bürgersteig|pavement|le trottoir|la acera|il marciapiede|trotoar
+lastik (araba)|der Reifen|tyre|le pneu|el neumático|la gomma|guma
+sefer saatleri|der Fahrplan|timetable|l'horaire|el horario|l'orario|red vožnje
+koltuk (yolcu)|der Sitzplatz|seat|le siège|el asiento|il posto|sjedište
+yön|die Richtung|direction|la direction|el sentido|la direzione|smjer
+dönmek (sağa, sola)|abbiegen|to turn|tourner|girar|girare|skrenuti`],
+['ag','Doktorda ve eczanede',`grip|die Grippe|flu|la grippe|la gripe|l'influenza|gripa
+soğuk algınlığı|die Erkältung|a cold|le rhume|el resfriado|il raffreddore|prehlada
+öksürük|der Husten|cough|la toux|la tos|la tosse|kašalj
+alerji|die Allergie|allergy|l'allergie|la alergia|l'allergia|alergija
+reçete|das Rezept|prescription|l'ordonnance|la receta|la ricetta|recept
+hap|die Tablette|tablet|le comprimé|la pastilla|la compressa|tableta
+yara|die Wunde|wound|la blessure|la herida|la ferita|rana
+yara bandı|das Pflaster|plaster|le pansement|la tirita|il cerotto|flaster
+kan|das Blut|blood|le sang|la sangre|il sangue|krv
+baş ağrısı|die Kopfschmerzen|headache|le mal de tête|el dolor de cabeza|il mal di testa|glavobolja
+diş ağrısı|die Zahnschmerzen|toothache|le mal de dents|el dolor de muelas|il mal di denti|zubobolja
+acil servis|die Notaufnahme|emergency department|les urgences|las urgencias|il pronto soccorso|hitna pomoć
+ambulans|der Krankenwagen|ambulance|l'ambulance|la ambulancia|l'ambulanza|vozilo hitne pomoći
+hasta (kişi)|der Patient|patient|le patient|el paciente|il paziente|pacijent
+muayene|die Untersuchung|check-up|l'examen médical|la revisión|la visita medica|pregled
+ameliyat|die Operation|operation|l'opération|la operación|l'operazione|operacija
+hamile|schwanger|pregnant|enceinte|embarazada|incinta|trudna
+aşı|die Impfung|vaccination|le vaccin|la vacuna|il vaccino|vakcina
+acı vermek|wehtun|to hurt|faire mal|doler|fare male|boljeti
+boğaz|der Hals|throat|la gorge|la garganta|la gola|grlo`],
+['ah','Evin içi',`tuvalet|die Toilette|toilet|les toilettes|el servicio|il gabinetto|toalet
+duş|die Dusche|shower|la douche|la ducha|la doccia|tuš
+balkon|der Balkon|balcony|le balcon|el balcón|il balcone|balkon
+bahçe|der Garten|garden|le jardin|el jardín|il giardino|bašta
+oturma odası|das Wohnzimmer|living room|le salon|el salón|il soggiorno|dnevna soba
+yatak odası|das Schlafzimmer|bedroom|la chambre à coucher|el dormitorio|la camera da letto|spavaća soba
+kanepe|das Sofa|sofa|le canapé|el sofá|il divano|kauč
+yastık|das Kissen|pillow|l'oreiller|la almohada|il cuscino|jastuk
+yorgan|die Bettdecke|duvet|la couette|el edredón|il piumone|jorgan
+halı|der Teppich|carpet|le tapis|la alfombra|il tappeto|tepih
+duvar|die Wand|wall|le mur|la pared|il muro|zid
+kalorifer, ısıtma|die Heizung|heating|le chauffage|la calefacción|il riscaldamento|grijanje
+ocak (mutfak)|der Herd|cooker|la cuisinière|el fogón|i fornelli|šporet
+fırın (mutfak)|der Backofen|oven|le four|el horno|il forno|rerna
+tencere|der Topf|pot|la casserole|la olla|la pentola|lonac
+tava|die Pfanne|frying pan|la poêle|la sartén|la padella|tava
+elektrik süpürgesi|der Staubsauger|vacuum cleaner|l'aspirateur|la aspiradora|l'aspirapolvere|usisivač
+ışık|das Licht|light|la lumière|la luz|la luce|svjetlo
+ev sahibi (kiralayan)|der Vermieter|landlord|le propriétaire|el casero|il padrone di casa|stanodavac
+taşınmak|umziehen|to move house|déménager|mudarse|traslocare|preseliti se`],
+['ai','Akrabalar ve ilişkiler',`koca|der Ehemann|husband|le mari|el marido|il marito|muž
+karı (eş)|die Ehefrau|wife|l'épouse|la esposa|la moglie|supruga
+amca, dayı|der Onkel|uncle|l'oncle|el tío|lo zio|amidža / daidža
+teyze, hala|die Tante|aunt|la tante|la tía|la zia|tetka
+kuzen|der Cousin|cousin|le cousin|el primo|il cugino|rođak
+kız çocuk|das Mädchen|girl|la petite fille|la chica|la ragazza|djevojčica
+erkek çocuk|der Junge|boy|le garçon|el chico|il ragazzo|dječak
+yetişkin|der Erwachsene|adult|l'adulte|el adulto|l'adulto|odrasla osoba
+evli|verheiratet|married|marié|casado|sposato|oženjen
+bekâr|ledig|single|célibataire|soltero|celibe|neoženjen
+boşanmış|geschieden|divorced|divorcé|divorciado|divorziato|razveden
+evlenmek|heiraten|to get married|se marier|casarse|sposarsi|vjenčati se
+doğum günü|der Geburtstag|birthday|l'anniversaire|el cumpleaños|il compleanno|rođendan
+yaş|das Alter|age|l'âge|la edad|l'età|starost
+soyadı|der Nachname|surname|le nom de famille|el apellido|il cognome|prezime
+tanışmak|kennenlernen|to get to know|faire la connaissance de|conocer|conoscere|upoznati
+sohbet, konuşma|das Gespräch|conversation|la conversation|la conversación|la conversazione|razgovor
+güvenmek|vertrauen|to trust|faire confiance|confiar|fidarsi|imati povjerenja
+tartışmak (kavga)|streiten|to argue|se disputer|discutir|litigare|svađati se
+yabancı (başka ülkeden)|der Ausländer|foreigner|l'étranger|el extranjero|lo straniero|stranac`],
+['aj','Doğa, hava ve hayvanlar 2',`hava (güneşli, yağmurlu)|das Wetter|weather|le temps|el tiempo|il tempo|vrijeme
+fırtına|der Sturm|storm|la tempête|la tormenta|la tempesta|oluja
+sis|der Nebel|fog|le brouillard|la niebla|la nebbia|magla
+derece (sıcaklık)|der Grad|degree|le degré|el grado|il grado|stepen
+göl|der See|lake|le lac|el lago|il lago|jezero
+ada|die Insel|island|l'île|la isla|l'isola|ostrvo
+ay (gökyüzü)|der Mond|moon|la lune|la luna|la luna|mjesec (na nebu)
+yıldız|der Stern|star|l'étoile|la estrella|la stella|zvijezda
+dünya|die Welt|world|le monde|el mundo|il mondo|svijet
+çevre (doğa)|die Umwelt|environment|l'environnement|el medio ambiente|l'ambiente|okoliš
+çimen|das Gras|grass|l'herbe|la hierba|l'erba|trava
+yaprak|das Blatt|leaf|la feuille|la hoja|la foglia|list
+taş|der Stein|stone|la pierre|la piedra|la pietra|kamen
+ateş (yanan)|das Feuer|fire|le feu|el fuego|il fuoco|vatra
+koyun|das Schaf|sheep|le mouton|la oveja|la pecora|ovca
+tavşan|das Kaninchen|rabbit|le lapin|el conejo|il coniglio|kunić
+fare|die Maus|mouse|la souris|el ratón|il topo|miš
+ayı|der Bär|bear|l'ours|el oso|l'orso|medvjed
+arı|die Biene|bee|l'abeille|la abeja|l'ape|pčela
+böcek|das Insekt|insect|l'insecte|el insecto|l'insetto|insekt`],
+['ak','İş hayatı',`toplantı|die Besprechung|meeting|la réunion|la reunión|la riunione|sastanak
+müşteri|der Kunde|customer|le client|el cliente|il cliente|klijent
+şirket|die Firma|company|l'entreprise|la empresa|l'azienda|firma
+fabrika|die Fabrik|factory|l'usine|la fábrica|la fabbrica|fabrika
+görev|die Aufgabe|task|la tâche|la tarea|il compito|zadatak
+proje|das Projekt|project|le projet|el proyecto|il progetto|projekat
+vardiya|die Schicht|shift|le poste|el turno|il turno|smjena
+mola|die Pause|break|la pause|la pausa|la pausa|pauza
+meslek|der Beruf|profession|le métier|la profesión|la professione|zanimanje
+işsiz|arbeitslos|unemployed|au chômage|desempleado|disoccupato|nezaposlen
+para kazanmak|verdienen|to earn|gagner sa vie|ganar dinero|guadagnare|zarađivati
+işten ayrılmak|kündigen|to resign|démissionner|dimitir|dimettersi|dati otkaz
+staj|das Praktikum|internship|le stage|las prácticas|il tirocinio|praksa
+meslek eğitimi|die Ausbildung|training|la formation|la formación|la formazione|obuka
+iş ilanı|die Stellenanzeige|job advert|l'offre d'emploi|la oferta de trabajo|l'annuncio di lavoro|oglas za posao
+iş görüşmesi|das Vorstellungsgespräch|job interview|l'entretien d'embauche|la entrevista de trabajo|il colloquio di lavoro|razgovor za posao
+örnek|das Beispiel|example|l'exemple|el ejemplo|l'esempio|primjer
+alet|das Werkzeug|tool|l'outil|la herramienta|l'attrezzo|alat
+sorumluluk|die Verantwortung|responsibility|la responsabilité|la responsabilidad|la responsabilità|odgovornost
+plan|der Plan|plan|le plan|el plan|il programma|plan`],
+['al','Daha çok sıfat',`yüksek|hoch|high|haut|alto|alto|visok
+alçak, düşük|niedrig|low|bas|bajo|basso|nizak
+ağır|schwer|heavy|lourd|pesado|pesante|težak (teret)
+hafif|leicht|light (weight)|léger|ligero|leggero|lak
+geniş|breit|wide|large|ancho|largo|širok
+dar|eng|narrow|étroit|estrecho|stretto|uzak
+kalın|dick|thick|épais|grueso|spesso (misura)|debeo
+ince|dünn|thin|mince|delgado|sottile|tanak
+derin|tief|deep|profond|profundo|profondo|dubok
+ıslak|nass|wet|mouillé|mojado|bagnato|mokar
+kuru|trocken|dry|sec|seco|asciutto|suh
+kirli|schmutzig|dirty|sale|sucio|sporco|prljav
+karanlık|dunkel|dark|sombre|oscuro|buio|mračan
+aydınlık|hell|bright|clair|luminoso|luminoso|svijetao
+taze|frisch|fresh|frais|fresco|fresco|svjež
+acı (baharatlı)|scharf|spicy|épicé|picante|piccante|ljut (hrana)
+ekşi|sauer|sour|acide|ácido|aspro|kiseo
+hazır|bereit|ready|prêt|listo|pronto|spreman
+serbest|frei|free|libre|libre|libero|slobodan
+mümkün|möglich|possible|possible|posible|possibile|moguć`]
 ];
+/* Konuların ekrandaki ve öğrenme sırası: en çok gerekenler önce. Kimliklerle ilgisi yok, istenince değişir; her konu bir kez geçer. */
+const KW_KSIRA='a aa b l o c ab d ad e ae f n g m h ac i j ag k p ak q x al ah ai af u v s t z y aj w r'.split(' ').map(k=>KW_KONU.find(x=>x[0]===k));

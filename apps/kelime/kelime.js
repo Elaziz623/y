@@ -132,7 +132,7 @@ const kwHazir={};
 function kwHaz(d){
   const n=KW_DIL.findIndex(x=>x[0]===d)+1,a=DIL===d?0:KW_DIL.findIndex(x=>x[0]===DIL)+1; // anlam sütunu: uygulamanın dili (o dil çalışılıyorsa Türkçe)
   const co=KW_CUM_DIL.indexOf(d),cc=DIL===d?0:Math.max(0,KW_CUM_DIL.indexOf(DIL));
-  return kwHazir[d]||(kwHazir[d]=KW_KONU.flatMap(([k,,t])=>{
+  return kwHazir[d]||(kwHazir[d]=KW_KSIRA.flatMap(([k,,t])=>{
     const cl=co>0&&KW_CUM[k]?KW_CUM[k].split('\n'):[];
     return t.split('\n').map((s,i)=>{const p=s.split('|'),c=cl[i]&&cl[i].split('|');return Object.assign({id:k+(i+1),w:p[n],m:p[a],k},c&&{o:c[co],c:c[cc]})});
   }));
@@ -212,7 +212,7 @@ function kwRenderAna(){
   const ogr=l.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length;
   kwHtml('kwSay',[[kwSayi(today()),T('Bugün (kart)')],[kwSeri(),T('Üst üste gün')],[ogr,T('Öğrenilen')]].map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join(''));
   /* Sıra: zorlandıkların (varsa), kendi kelimelerin, başlanan konular, yeni konular, biten konular; ilk KW_ILK satır, gerisi "Tümünü göster" ile */
-  const s=['ben',...KW_KONU.map(x=>x[0])].map(k=>{
+  const s=['ben',...KW_KSIRA.map(x=>x[0])].map(k=>{
     const c=l.filter(x=>x.k===k),o=c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs=c.filter(x=>dr[x.id]).length;
     return {k,n:c.length,o,bs,r:k==='ben'?0:!bs?2:o<c.length?1:3};
   }).sort((a,b)=>a.r-b.r),zor=kwZor(l).length;
