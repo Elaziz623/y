@@ -172,7 +172,7 @@ function kwUyariSil(){if(kwUyari&&$('tkToastT').textContent===kwUyari)$('tkToast
 window.addEventListener('hashchange',kwUyariSil);
 /* oto: kendiliğinden okuma; ses yoksa her kartta uyarı çıkmaz. yavas: dinleme sorusunda ağır okuma */
 function kwSoyle(w,oto,yavas){
-  if(!kwSesVar||oto&&!KWC.o)return;
+  if(!kwSesVar||oto&&(!KWC.o||kwO&&kwO.sus))return;
   const v=kwSesBul(KWC.d);
   if(v===null){if(!oto)kwSesUyar();return}
   const u=new SpeechSynthesisUtterance(kwYalin(w)||w);
@@ -330,7 +330,10 @@ function kwDinMi(k){
   if(k.tekrar||!s||s[0]<2||KWC.l===0||kwO.sus||!kwSesVar||(s[0]+k.x.id.charCodeAt(k.x.id.length-1))%2||kwTur(k)==='art')return false;
   const v=kwSesBul(KWC.d);return !!v&&(v.localService||navigator.onLine);
 }
-const kwDinUst=(x,s)=>`<p class="mute">${s}</p><div class="kwdn"><button type="button" class="btn" data-kws="${esc(kwParca(x.w)[0])}">${T('Dinle')}</button><button type="button" class="ghost" data-kws="${esc(kwParca(x.w)[0])}" data-kwy="1">${T('Yavaş dinle')}</button></div>`;
+/* Birkaç karşılıktan ilki okunur; "der/die Angestellte" gibi ilk parça sadece tanımlıksa hepsi */
+const kwIlk=w=>{const p=kwParca(w)[0].trim();return !p||(KW_ART[KWC.d]||[]).includes(p.toLowerCase())?w:p};
+/* Yazarken anlam da görünür: aynı okunan başka kelimeyle (son, sun) karışmasın */
+const kwDinUst=(x,s,m)=>`<p class="mute">${s}</p>${m?`<h2 class="kwq">${esc(x.m)}</h2>`:''}<div class="kwdn"><button type="button" class="btn" data-kws="${esc(kwIlk(x.w))}">${T('Dinle')}</button><button type="button" class="ghost" data-kws="${esc(kwIlk(x.w))}" data-kwy="1">${T('Yavaş dinle')}</button></div>`;
 const kwSusDug=()=>`<button type="button" class="link" data-kwt="sus">${T('Şu an dinleyemiyorum')}</button>`;
 /* Üç yanlış şık: önce aynı konudan; anlamı ya da yazılışı aynı olan şık olmaz */
 function kwSik(x,alan){
@@ -356,16 +359,16 @@ function kwSor(){
   }
   const din=kwDinMi(k),t=o.tur=din?kwDur(x.id)[0]<KW_OGR?'sec':'yaz':kwTur(k);
   if(t==='yaz'){
-    kwKart(din?kwDinUst(x,T('Duyduğun kelimeyi yaz')):`<p class="mute">${T`${kwDilAd()} karşılığını yaz`}</p><h2 class="kwq">${esc(x.m)}</h2>`,
+    kwKart(din?kwDinUst(x,T('Duyduğun kelimeyi yaz'),true):`<p class="mute">${T`${kwDilAd()} karşılığını yaz`}</p><h2 class="kwq">${esc(x.m)}</h2>`,
       `<form id="kwYF" novalidate><label class="fld">${T('Cevabın')}<input id="kwYI" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${KWC.d}" enterkeyhint="done"></label>${KW_HARF[KWC.d]?`<div class="kwh" role="group" aria-label="${T('Özel harfler')}">${kwHarfler()}</div>`:''}<button class="btn" type="submit">${T('Kontrol et')}</button><button type="button" class="ghost" data-kwt="bos">${T('Bilmiyorum')}</button>${din?kwSusDug():''}</form>`);
-    $('kwYI').focus({preventScroll:true});if(din)kwSoyle(kwParca(x.w)[0],true);return;
+    $('kwYI').focus({preventScroll:true});if(din)kwSoyle(kwIlk(x.w),true);return;
   }
   const s=t==='art'?KW_ART.de:kwSik(x,t==='sec'?'m':'w'),yab=t!=='sec';o.sik=s;
   kwKart(din?kwDinUst(x,T('Duyduğun kelimenin anlamı hangisi?')):t==='sec'?`<p class="mute">${T('Anlamı hangisi?')}</p><div class="kww">${kwYab(x.w,'h2')}${kwSesDug(x.w)}</div>`
     :t==='art'?`<p class="mute">${T('Hangi tanımlık?')}</p>${kwYab(x.w.replace(/^\S+ /,'… '),'h2')}<p class="kwm">${esc(x.m)}</p>`
     :`<p class="mute">${T`${kwDilAd()} karşılığı hangisi?`}</p><h2 class="kwq">${esc(x.m)}</h2>`,
     `<div class="kws${t==='art'?' kw3':''}">${s.map((y,i)=>`<button type="button" class="ghost" data-kwc="${i}"${yab?` lang="${KWC.d}"`:''}>${esc(y)}</button>`).join('')}</div>${din?kwSusDug():''}`);
-  if(t==='sec')kwSoyle(din?kwParca(x.w)[0]:x.w,true);
+  if(t==='sec')kwSoyle(din?kwIlk(x.w):x.w,true);
 }
 /* Yeni kart çizilince ekran okuyucu ve klavye kartın başından başlasın */
 function kwKart(ust,alt){$('kwC').innerHTML=`<div class="card kwc">${ust}</div><div class="kwa">${alt}</div>`;const c=$('kwC').firstChild;c.tabIndex=-1;c.focus({preventScroll:true})}

@@ -221,7 +221,7 @@ test.describe('tekrar', () => {
       await page.addInitScript(SES);
       await hazirla(page);
       await expect(page.locator('.kwc')).toContainText('Duyduğun kelimeyi yaz');
-      expect(await page.locator('#kwC').innerText()).not.toMatch(/Kartoffel|patates/i);
+      expect(await page.locator('#kwC').innerText()).not.toMatch(/Kartoffel/i);
       expect(await page.evaluate(() => window.__ses)).toEqual([]);
       await page.click('.kwdn .btn');
       await page.click('.kwdn .ghost');
@@ -229,7 +229,7 @@ test.describe('tekrar', () => {
       await expect(page.locator('#kwYI')).toBeFocused();
       await page.fill('#kwYI', 'kartoffel');
       await page.keyboard.press('Enter');
-      await expect(page.locator('.kwg')).toContainText('patates');
+      await expect(page.locator('.kwg')).toContainText('die Kartoffel');
       await expect(page.locator('[data-kwt=sus]')).toBeHidden();
       await devam(page);
       await expect(page.locator('.kwc')).toContainText('Duyduğun kelimenin anlamı hangisi?');
@@ -240,9 +240,10 @@ test.describe('tekrar', () => {
       await expect.poll(async () => { const i = await oku(page, DE, 'i'); return [i.e8[0], i.d2[0]]; }).toEqual([5, 3]);
     });
 
-    test('"Şu an dinleyemiyorum" bu çalışmada yazılı soruya döner, cevap sayılmaz', async ({ page }) => {
+    test('"Şu an dinleyemiyorum" bu çalışmada yazılı soruya döner ve kendiliğinden okumayı da susturur, cevap sayılmaz', async ({ page }) => {
       await page.addInitScript(SES);
-      await hazirla(page);
+      await hazirla(page, '{"d":"de","y":5,"o":1}');
+      expect(await page.evaluate(() => window.__ses.splice(0))).toEqual([['die Kartoffel', 0.9]]);
       await page.click('[data-kwt=sus]');
       await expect(page.locator('.kwq')).toHaveText('patates');
       await expect(page.locator('#kwPrT')).toContainText('0 / ');
@@ -251,6 +252,8 @@ test.describe('tekrar', () => {
       await devam(page);
       await expect(page.locator('.kwq')).toHaveText('baba');
       await expect(page.locator('.kwdn')).toHaveCount(0);
+      expect(await page.evaluate(() => window.__ses)).toEqual([]);
+      expect(await page.evaluate(() => ['die Bahn / der Zug', 'der/die Angestellte'].map(kwIlk))).toEqual(['die Bahn', 'der/die Angestellte']);
     });
 
     test('ses yoksa, internetsizken ses internetteyse ya da ayar kapalıysa sorulmaz; ayar saklanır', async ({ page }) => {
