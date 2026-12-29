@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.160.0 — 2026-12-29
+- Y Kelime: 12 yeni konu, 240 yeni kelime (toplam 760): zamirler, en çok kullanılan fiiller, bağlaçlar, yer ve yön, trafik, doktorda, evin içi, akrabalar, iş hayatı ve daha fazlası. Almanca, İngilizce ve Boşnakçada örnek cümleleriyle.
+- Y Kelime: yeni kelimeler artık günlük hayatta en çok gereken konulardan başlayarak gelir. Çalıştığın kelimeler ve ilerlemen aynen durur.
+- Y Kelime: yazarken sadece aksanı farklı başka bir kelime (schon yerine schön) artık doğru sayılmıyor.
+
 ## 1.159.0 — 2026-12-29
 - Y Kelime: cümlede boşluk doldurma sorusu. Kelimeyi biraz öğrenince örnek cümlenin içinde sorulur; önce şıklardan seçersin, sonra yazarsın.
 - Y Kelime: birkaç kez yanıldığın kelimeler "Zorlandıkların" listesinde toplanır, istediğin an sadece onları çalışabilirsin.
