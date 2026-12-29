@@ -560,7 +560,7 @@ bitirmek|beenden|to finish|finir|terminar|finire|završiti
 oturmak (sandalyede)|sitzen|to sit|être assis|estar sentado|sedere|sjediti
 ayakta durmak|stehen|to stand|être debout|estar de pie|stare in piedi|stajati
 koymak|stellen|to put|mettre|poner|mettere|staviti
-taşımak (elinde)|tragen|to carry|porter|llevar|trasportare|nositi
+taşımak (elinde)|tragen|to carry|porter|llevar|portare (in mano)|nositi
 değiştirmek|ändern|to change|changer|cambiar|cambiare|promijeniti
 anlatmak|erzählen|to tell|raconter|contar|raccontare|ispričati
 açıklamak|erklären|to explain|expliquer|explicar|spiegare|objasniti
@@ -608,7 +608,7 @@ yeterince|genug|enough|assez|bastante|abbastanza|dovoljno
 aşırı fazla|zu viel|too much|trop|demasiado|troppo|previše
 tekrar, yine|wieder|again|de nouveau|otra vez|di nuovo|ponovo`],
 ['ae','Yer ve yön',`içinde|in|in|dans|en|in|u
-üstünde|auf|on|sur|sobre|sopra|na
+üstünde|auf|on|sur|encima de|sopra|na
 altında|unter|under|sous|debajo de|sotto|ispod
 arkasında|hinter|behind|derrière|detrás de|dietro|iza
 yanında|neben|next to|à côté de|al lado de|accanto a|pored
