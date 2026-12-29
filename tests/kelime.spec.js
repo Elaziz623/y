@@ -156,7 +156,7 @@ test.describe('tekrar', () => {
     await page.click('#kwBack');
     await expect(page.locator('#kwDolu')).toBeVisible();
     const i = await oku(page, DE, 'i').catch(() => null);
-    expect(i).toMatchObject({ k13: [5, '2027-01-24', '2026-12-01'], k14: [1, '2026-12-26', '2026-12-01'], d1: [3, '2027-01-01', '2026-12-01'], a1: [2, '2026-12-28', '2026-12-01'] });
+    expect(i).toMatchObject({ k13: [5, '2027-01-24', '2026-12-01'], k14: [1, '2026-12-26', '2026-12-01', 1], d1: [3, '2027-01-01', '2026-12-01'], a1: [2, '2026-12-28', '2026-12-01'] });
     // 400 günden eski gün silinir
     expect(await oku(page, DOC, 's')).toEqual({ '2026-12-23': 4, '2026-12-24': 9, '2026-12-25': 4 });
   });
@@ -198,7 +198,7 @@ test.describe('tekrar', () => {
     await page.click('[data-kwt=yansay]');
     await expect(page.locator('#kwPrT')).toContainText('0 / ');
     await page.click('#kwBack');
-    await expect.poll(async () => (await oku(page, DE, 'i')).e8).toEqual([1, '2026-12-26', '2026-12-01']);
+    await expect.poll(async () => (await oku(page, DE, 'i')).e8).toEqual([1, '2026-12-26', '2026-12-01', 1]);
     expect((await oku(page, DOC, 's'))['2026-12-25']).toBe(1);
   });
 
@@ -314,6 +314,69 @@ test.describe('tekrar', () => {
       await page.evaluate(() => { speechSynthesis.getVoices = () => [{ lang: 'tr-TR', localService: true }]; });
       expect(await sor()).toBe(false);
     });
+  });
+
+  test('cümlede boşluk: 3. kutuda şıklı, sonra yazarak; kelime sorudan önce görünmez, cevapta tam cümle gelir', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    // n2 schlecht (3): sıfat, tanımlık sorusu yok; o1 wer (4): 4 + "1" (49) = 53, 53 % 4 = 1
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ n2: [3, '2026-12-02', '2026-11-01'], o1: [4, '2026-12-01', '2026-11-01'] })]);
+    await page.click('#kwGo');
+    const [wer, kotu] = await page.evaluate(() => ['o1', 'n2'].map(id => { const x = kwHaz('de').find(y => y.id === id); return { b: kwBosluk(x), o: x.o, c: x.c }; }));
+    await expect(page.locator('.kwc')).toContainText('Boşluğa gelen kelimeyi yaz');
+    await expect(page.locator('.kwbl')).toHaveText(wer.b[0] + wer.b[2]);
+    await expect(page.locator('.kwc')).toContainText(wer.c);
+    await expect(page.locator('.kwc .kwm')).toHaveText('kim');
+    await page.fill('#kwYI', 'wer');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kwg')).toContainText('Doğru');
+    await expect(page.locator('.kwg .kwo')).toHaveText(wer.o);
+    await devam(page);
+    await expect(page.locator('.kwc')).toContainText('Boşluğa hangisi gelir?');
+    await expect(page.locator('.kwbl')).toHaveText(kotu.b[0] + kotu.b[2]);
+    await expect(page.locator('[data-kwc]')).toHaveCount(4);
+    await page.locator('[data-kwc]').getByText('schlecht', { exact: true }).click();
+    await expect(page.locator('[data-kwc].dog')).toHaveText('schlecht');
+    await page.click('#kwBack');
+    await expect.poll(async () => { const i = await oku(page, DE, 'i'); return [i.o1, i.n2]; }).toEqual([[5, '2027-01-24', '2026-11-01'], [4, '2027-01-08', '2026-11-01']]);
+  });
+
+  test('cümlede boşluk: kelimenin çekimsiz hali tam bir kez geçerse sorulur, tanımlık boşluğa girmez', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const s = await page.evaluate(() => {
+      const d = (dil, w, o) => { KWC = { d: dil }; return kwBosluk({ w, o }); };
+      return [d('de', 'der Hund', 'Der Hund schläft.'), d('de', 'der Hund', 'Die Hunde schlafen.'), d('de', 'gut', 'Gut, sehr gut!'), d('fr', "l'eau", "Je bois de l'eau."), d('en', 'to go', 'I have to go now.'), d('de', 'ja', 'Jana sagt ja.'),
+        d('bs', 'šest', 'Imam šest godina.'), d('de', 'das Auto / der Wagen', 'Mein Auto ist rot.'), d('de', 'hallo', 'Hallo!'), d('de', 'der Hund', ''), d('es', '¿Cómo estás?', 'Hola, ¿cómo estás?')];
+    });
+    expect(s).toEqual([['Der ', 'Hund', ' schläft.'], null, null, ["Je bois de l'", 'eau', '.'], ['I have to ', 'go', ' now.'], ['Jana sagt ', 'ja', '.'],
+      ['Imam ', 'šest', ' godina.'], ['Mein ', 'Auto', ' ist rot.'], null, null, ['Hola, ', '¿cómo estás?', '']]);
+  });
+
+  test('zorlandıkların: iki kez yanlış bilinen listeye girer, zamanı gelmeden de çalışılır, öğrenilince çıkar; eski kayıt sayılmaz', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    await expect(page.locator('[data-kwk=zor]')).toHaveCount(0);
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ a3: [1, '2026-12-26', '2026-12-01', 1], a4: [1, '2026-12-26', '2026-12-01', 3], a5: [4, '2027-01-20', '2026-12-01', 5], a6: [1, '2026-12-26', '2026-12-01', 'x'] })]);
+    await expect(page.locator('#kwL [data-kwk]').first()).toHaveText('Zorlandıkların1 kelime');
+    // a3 bir kez daha yanlış: listeye girer
+    await page.evaluate(() => { kwO = { dil: 'de' }; kwIsle({ x: { id: 'a3' } }, false, kwDur('a3'), true); kwO = null; kwYaz(); });
+    expect((await oku(page, DE, 'i')).a3).toEqual([1, '2026-12-26', '2026-12-01', 2]);
+    await page.click('[data-kwk=zor]');
+    await expect(page.locator('#kwKT')).toHaveText('Zorlandıkların');
+    await expect(page.locator('#kwKL .kwr b')).toHaveText(['gute Nacht', 'guten Abend']);
+    await expect(page.locator('#kwKHep')).toBeHidden();
+    await page.click('#kwKGo');
+    await expect(page.locator('#kwPrT')).toHaveText('0 / 2');
+    // Zamanı gelmemiş kelimeyi bilmek ilerletmez, sayısı da korunur
+    await page.locator('[data-kwc]').getByText(SOZ[await page.locator('.kwc h2').textContent()], { exact: true }).click();
+    await devam(page);
+    await page.click('#kwBack');
+    await expect.poll(async () => (await oku(page, DOC, 's'))['2026-12-25']).toBe(2);
+    expect(await oku(page, DE, 'i')).toMatchObject({ a3: [1, '2026-12-26', '2026-12-01', 2], a4: [1, '2026-12-26', '2026-12-01', 3] });
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ a3: [4, '2027-01-20', '2026-12-01', 2], a4: [4, '2027-01-20', '2026-12-01', 3] })]);
+    await expect(page.locator('#kwKZor')).toHaveText('Şu an zorlandığın kelime yok.');
+    await expect(page.locator('#kwKGo')).toBeHidden();
   });
 
   test('cevap karşılaştırma: aksan, ae/ä, noktalama ve birkaç karşılık', async ({ page }) => {

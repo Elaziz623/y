@@ -1898,5 +1898,12 @@ dilYukle({
 'Şu an dinleyemiyorum':'Ich kann gerade nicht zuhören',
 'Duyduğun kelimeyi yaz':'Schreib das Wort, das du hörst',
 'Duyduğun kelimenin anlamı hangisi?':'Was bedeutet das Wort, das du hörst?',
-'Dinleme soruları da sor':'Auch Hörfragen stellen'
+'Dinleme soruları da sor':'Auch Hörfragen stellen',
+'Zorlandıkların':'Schwierige Wörter',
+'Bu kelimeleri çalış':'Diese Wörter üben',
+'Birkaç kez yanıldığın kelimeler. Kelimeyi yüksek sesle söyle, sesini bildiğin bir kelimeye ya da gözünde canlanan bir görüntüye bağla. Öğrenince listeden çıkar.':'Wörter, die du ein paarmal falsch hattest. Sprich das Wort laut aus und verbinde seinen Klang mit einem Wort, das du kennst, oder mit einem Bild im Kopf. Sobald du es gelernt hast, verschwindet es aus der Liste.',
+'Şu an zorlandığın kelime yok.':'Im Moment hast du keine schwierigen Wörter.',
+'Boşluğa gelen kelimeyi yaz':'Schreib das fehlende Wort',
+'Boşluğa hangisi gelir?':'Welches Wort passt in die Lücke?',
+'boşluk':'Lücke'
 });
