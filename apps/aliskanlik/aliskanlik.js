@@ -264,19 +264,19 @@ function alOpenForm(){
   /* Veri gelmeden form görünmez: başka cihazdaki alışkanlığın üstüne boş form yazılmasın */
   $('alF').hidden=!!alRef&&!alMainOk;$('alFY').hidden=!$('alF').hidden;$('alFY').textContent=yukYazi();
   alYukle();const x=alGeri==='aldetay'&&alId&&AL[alId]||null;if(!x&&alMainOk)alGeri='aliskanlik';
-  $('alFT').textContent=x?T('Alışkanlığı düzenle'):T('Yeni alışkanlık');$('alFE').textContent='';
+  $('alFT').textContent=x?T('Alışkanlığı düzenle'):T('Yeni alışkanlık');formHata('alFE','');
   $('alFN').value=x?x.n:'';alRenk=x?x.c||0:Object.keys(AL).length%TK_COL.length;
   alSik=x&&x.w?'w':x&&x.hf?'h':'g';alGun=x&&x.w?x.w.slice():[];$('alFH').value=x&&x.hf||3;$('alFK').value=x&&x.k||1;
   $('alFVaz').href='#'+alGeri;$('alFX').hidden=!x;$('alFAr').textContent=x&&x.ar?T('Yeniden başlat'):T('Bitir');
   alFormUI();
-  if(!x)setTimeout(()=>{if(location.hash==='#alform'&&!$('alF').contains(document.activeElement))$('alFN').focus()},50);
+  if(!x)formOdak('alform','alFN');
 }
 $('alF').addEventListener('submit',e=>{
   e.preventDefault();if(!alRef||!alMainOk||alBitti)return;
-  const er=s=>{$('alFE').textContent=s},n=$('alFN').value.trim(),eski=alGeri==='aldetay'&&AL[alId]||null;
+  const er=(s,...a)=>formHata('alFE',s,...a),n=$('alFN').value.trim(),eski=alGeri==='aldetay'&&AL[alId]||null;
   if(alGeri==='aldetay'&&!eski)return er(T('Bu alışkanlık başka bir cihazda silinmiş.'));
-  if(!n)return er(T('Alışkanlığın adını yaz. Örnek: Kitap oku'));
-  if(alSik==='w'&&!alGun.length)return er(T('En az bir gün seç.'));
+  if(!n)return er(T('Alışkanlığın adını yaz. Örnek: Kitap oku'),$('alFN'));
+  if(alSik==='w'&&!alGun.length)return er(T('En az bir gün seç.'),$('alFW'),$('alFS'));
   if(!eski&&Object.keys(alHam).length>=AL_MAX)return er(T`En fazla ${AL_MAX} alışkanlık olabilir.`);
   const h=alHedefTmz({w:alSik==='w'?alGun:null,hf:alSik==='h'?+$('alFH').value:0,k:+$('alFK').value}),t=today(),onc=!eski?[]:JSON.stringify(h)===JSON.stringify(alHedefTmz(eski))?eski.e:alOnceki(alId);
   const x=alClean(Object.assign({n,c:alRenk,e:onc,b:eski?eski.b:t,t:eski?eski.t:Date.now(),ar:eski&&eski.ar},h));

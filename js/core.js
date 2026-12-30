@@ -287,6 +287,40 @@ function taslakKoy(){
   for(let i=0;i<2;i++){for(const e of taslakAlan(b.h))if(e.id in b.f)e[taslakOz(e)]=b.f[e.id];if(t.ui)t.ui(x)}
 }
 
+/* ---------- Form hatası ----------
+   formHata(kutu, yazı, alan, …): yazı kırmızı satırda çıkar (kutu: role="alert" paragrafının kimliği). Alan verilirse satır o alanın hemen
+   altına gelir, alan kırmızı çerçeveyle işaretlenir ve imleç oraya gider; uzun formda hatanın nerede olduğu aranmasın. Alan düğme grubu da olabilir.
+   Yan yana kutularda satır sıranın altına iner: HATA_SATIR sıranın kutusudur; ızgaranın içinde data-hy="n" kaç kutu atlanacağını söyler.
+   Alanlardan biri değişince (hatayı iki kutu birlikte yapıyorsa ikisi de verilir) ya da formHata(kutu,'') ile yazı silinir, satır yerine döner. */
+const hataAcik=new Map(); /* kutu → {p, y: satırın asıl yerindeki işaret, l: izlenen alanlar, v: hatadaki değerleri} */
+const HATA_SATIR='.tk2,.f2,.ai4,.pair,.hnum,.tkinl,.btsl,.btsy,.wform',HATA_ALAN='input,select,textarea';
+const hataDeger=l=>l.map(x=>x.value).join('\n');
+function formHata(id,s,...l){
+  const o=hataAcik.get(id),a=l[0];
+  if(o){hataAcik.delete(id);o.y.replaceWith(o.p);o.p.classList.remove('fhata');for(const k of ['aria-invalid','aria-describedby'])o.l[0].removeAttribute(k)}
+  const p=$(id);if(!p)return; /* içinde olduğu panel kapandı */
+  p.textContent=s||'';
+  if(!s||!a)return;
+  const y=document.createComment('');
+  /* Altta sabit duran çubuktaki satır (Y Fit plan ayarları) zaten hep görünür: yerinde kalır */
+  if(!p.closest('.sbar')){
+    let k=a.closest(HATA_SATIR)||a.closest('label')||a;for(let n=+a.dataset.hy||0;n--;)k=k.nextElementSibling;
+    p.before(y);k.after(p);p.classList.add('fhata');
+  }
+  hataAcik.set(id,{p,y,l,v:hataDeger(l)});
+  a.setAttribute('aria-describedby',id);if(a.matches(HATA_ALAN))a.setAttribute('aria-invalid','true');
+  for(let b=a.closest('details');b;b=b.parentElement.closest('details'))b.open=true;
+  (a.matches(HATA_ALAN)?a:a.querySelector('button')||a).focus({preventScroll:true});a.scrollIntoView({block:'center'});
+}
+/* Uygulamaların kendi dinleyicilerinden sonra çalışır: hızlı gün düğmesi gibi kutuyu kendisi dolduran dokunuş da sayılır.
+   composedPath: dokunulan düğme o sırada yeniden çizilmiş olabilir */
+for(const o of ['input','change','click'])document.addEventListener(o,e=>{
+  for(const [id,h] of hataAcik)if(!h.l[0].isConnected||hataDeger(h.l)!==h.v||o==='click'&&h.l.some(x=>!x.matches(HATA_ALAN)&&e.composedPath().includes(x)))formHata(id,'');
+});
+/* Yeni kayıt formu açılınca imleç ilk kutuya gelir. Kullanıcı o arada formda başka bir alana dokunduysa oradan alınmaz
+   (yoksa not için yazılan metin başlığa karışır). */
+function formOdak(h,id){setTimeout(()=>{const i=$(id);if(location.hash==='#'+h&&!i.form.contains(document.activeElement))i.focus()},50)}
+
 /* ---------- Uygulamayı yükle ve paylaş ----------
    Android/Chrome: tarayıcı kurulabilir sayfada beforeinstallprompt verir; saklayıp düğmeye basınca tek dokunuşla kurulum açılır.
    iPhone/iPad: bu olay yok; "Paylaş → Ana Ekrana Ekle" adımları gösterilir. Uygulama zaten kuruluysa (standalone) kartlar gizli.
@@ -606,10 +640,10 @@ function repKoy(){
 }
 $('repText').addEventListener('input',repSakla);
 $('repForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('repMsg').textContent='';
+  e.preventDefault();formHata('repMsg','');
   if(!user||!db)return;
   const text=$('repText').value.trim();
-  if(text.length<5){$('repMsg').textContent=T('Mesajını birkaç kelimeyle yaz.');return}
+  if(text.length<5)return formHata('repMsg',T('Mesajını birkaç kelimeyle yaz.'),$('repText'));
   let last=0;try{last=+localStorage.getItem('y-rep-last')||0}catch(x){}
   if(Math.floor(Date.now()/600000)===Math.floor(last/600000)){$('repMsg').textContent=T('Az önce bir mesaj gönderdin. 10 dakika sonra tekrar dene.');return}
   $('repGo').disabled=true;$('repMsg').textContent=T('Gönderiliyor…');

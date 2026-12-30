@@ -1484,6 +1484,7 @@ dilYukle({
 'Eklendi':'Hinzugefügt',
 'Sil?':'Löschen?',
 'Tarifin adını yaz.':'Gib den Namen des Rezepts ein.',
+'{0} malzeme. 1 porsiyon: {1} kcal · {2} g protein':'{0} {0/Zutat/Zutaten}. 1 Portion: {1} kcal · {2} g Eiweiß',
 'En az bir malzemeye porsiyon yaz.':'Gib bei mindestens einer Zutat Portionen ein.',
 'Porsiyon sayısı 0,25–50 arasında olmalı.':'Die Portionszahl muss zwischen 0,25 und 50 liegen.',
 'Tarif: {0}':'Rezept: {0}',

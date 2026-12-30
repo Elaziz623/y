@@ -492,9 +492,6 @@ function anQuickDay(k,t){
 }
 $('anQD').addEventListener('click',e=>{const b=e.target.closest('[data-qd]');if(!b)return;$('anD').value=anQuickDay(b.dataset.qd,today());anFormUI()});
 $('anDX').addEventListener('click',()=>{$('anD').value='';$('anS').value='';$('anR').value='';anFormUI()});
-/* Yeni kayıt formu açılınca imleç başlığa gelir. Kullanıcı o arada formda başka bir alana dokunduysa imleç oradan alınmaz
-   (yoksa not için yazılan metin başlığa karışır). */
-function anFocus(h,id){setTimeout(()=>{const i=$(id);if(location.hash==='#'+h&&!i.form.contains(document.activeElement))i.focus()},50)}
 /* Kapalı bölümün başlığında dolu olanlar: "Not · 2 alt görev · Yüksek öncelik · Bayraklı" */
 function anDetUI(){
   const p=+$('anP').value,l=[$('anNot').value.trim()&&T('Not'),anSubs.length&&T`${anSubs.length} alt görev`,p&&T`${['',T('Düşük'),T('Orta'),T('Yüksek')][p]} öncelik`,$('anF').checked&&T('Bayraklı')].filter(Boolean);
@@ -505,7 +502,7 @@ function anOpenForm(){
   const x=anEdit&&AN[anEdit];
   if(anEdit&&!x){anEdit=null}
   $('anFormH').textContent=x?T('Anımsatıcı'):T('Yeni anımsatıcı');
-  $('anErr').textContent='';$('anIcsMsg').textContent='';
+  formHata('anErr','');$('anIcsMsg').textContent='';
   $('anLSel').innerHTML=anLists.map(L=>`<option value="${esc(L.id)}">${esc(L.n)}</option>`).join('');
   const v=x||{};
   $('anN').value=v.n||'';$('anNot').value=v.not||'';
@@ -523,23 +520,23 @@ function anOpenForm(){
   $('anSnz').hidden=!x||!x.d||!!x.ok||!!x.r;
   $('anSnzA').hidden=anNowHM()>='18:30';
   anFormUI();
-  if(!x)anFocus('anform','anN');
+  if(!x)formOdak('anform','anN');
 }
 function anFromForm(){
   const n=$('anN').value.trim();
-  if(!n){$('anErr').textContent=T('Başlık yaz.');return null}
+  if(!n){formHata('anErr',T('Başlık yaz.'),$('anN'));return null}
   const old=anEdit&&AN[anEdit],x={n:n.slice(0,200),c:old&&old.c||Date.now()};
   const l=$('anLSel').value;if(l&&l!==AN_DEF&&anLists.some(L=>L.id===l))x.l=l;
   let d=$('anD').value;const s=$('anS').value,r=$('anR').value;
   if(!d&&(s||r))d=today();
   if(d){
-    if(!tkOk(d)){$('anErr').textContent=T('Geçerli bir gün seç.');return null}
+    if(!tkOk(d)){formHata('anErr',T('Geçerli bir gün seç.'),$('anD'));return null}
     x.d=d;
     if(TK_HM.test(s))x.s=s;
     if(r==='hi'){x.r='h';x.w=[1,2,3,4,5]}
     else if(TK_FREQ[r]){x.r=r;const i=Math.round(+$('anI').value);if(i>1&&i<100)x.i=i}
     const u=$('anU').value;
-    if(x.r&&u){if(!tkOk(u)||u<d){$('anErr').textContent=T('Tekrarın son günü, anımsatıcının gününden önce olamaz.');return null}x.u=u}
+    if(x.r&&u){if(!tkOk(u)||u<d){formHata('anErr',T('Tekrarın son günü, anımsatıcının gününden önce olamaz.'),$('anU'),$('anD'));return null}x.u=u}
   }
   const not=$('anNot').value.trim();if(not)x.not=not.slice(0,1000);
   if($('anF').checked)x.f=1;
@@ -552,8 +549,8 @@ $('anForm').addEventListener('submit',e=>{
   e.preventDefault();
   const x=anFromForm();if(!x)return;
   const id=anEdit&&AN[anEdit]?anEdit:anNewId();
-  if(!AN[id]&&Object.keys(AN).length>=AN_MAX){$('anErr').textContent=T`En fazla ${AN_MAX} anımsatıcı olabilir. Tamamlananları silerek yer aç.`;return}
-  if(anBytes({[id]:x})>AN_BYTES){$('anErr').textContent=T('Anımsatıcılar çok yer kaplıyor. Eski ya da uzun notlu anımsatıcıları sil.');return}
+  if(!AN[id]&&Object.keys(AN).length>=AN_MAX)return formHata('anErr',T`En fazla ${AN_MAX} anımsatıcı olabilir. Tamamlananları silerek yer aç.`);
+  if(anBytes({[id]:x})>AN_BYTES)return formHata('anErr',T('Anımsatıcılar çok yer kaplıyor. Eski ya da uzun notlu anımsatıcıları sil.'));
   anPut(id,x);
   if(x.d&&!x.ok)anAskNotify();
   anEdit=null;anNav(anBack);
@@ -617,20 +614,20 @@ function anOpenLForm(){
   if(!L)anLEdit=null;
   $('anLFH').textContent=L?T('Listeyi düzenle'):T('Yeni liste');
   $('anLN').value=L?L.n:'';anLCol=L?L.c:(anLists.length%TK_COL.length);anLColUI();
-  $('anLErr').textContent='';
+  formHata('anLErr','');
   $('anLDel').hidden=!L||L.id===AN_DEF;
-  if(!L)anFocus('anlform','anLN');
+  if(!L)formOdak('anlform','anLN');
 }
 $('anLAdd').addEventListener('click',()=>{anLEdit=null;location.hash='anlform'});
 $('anLEd').addEventListener('click',()=>{anLEdit=anCur;location.hash='anlform'});
 $('anLForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const n=$('anLN').value.trim();if(!n){$('anLErr').textContent=T('Liste adı yaz.');return}
-  if(!anLoaded){$('anLErr').textContent=T('Veriler yükleniyor, biraz sonra tekrar dene.');return}
+  const n=$('anLN').value.trim();if(!n)return formHata('anLErr',T('Liste adı yaz.'),$('anLN'));
+  if(!anLoaded)return formHata('anLErr',T('Veriler yükleniyor, biraz sonra tekrar dene.'));
   const i=anLists.findIndex(x=>x.id===anLEdit);
   if(i>=0)anLists[i]=Object.assign({},anLists[i],{n:n.slice(0,40),c:anLCol});
   else{
-    if(anLists.length>=AN_LMAX){$('anLErr').textContent=T`En fazla ${AN_LMAX} liste olabilir.`;return}
+    if(anLists.length>=AN_LMAX)return formHata('anLErr',T`En fazla ${AN_LMAX} liste olabilir.`);
     const id=Date.now().toString(36);anLists.push({id,n:n.slice(0,40),c:anLCol});anCur=id;
   }
   anPutMany({},true);
