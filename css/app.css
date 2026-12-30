@@ -4,7 +4,8 @@
    Renk değişkenleri: --hd başlık bandı (üstünde beyaz yazı), --acc vurgu, --on vurgunun üstündeki yazı, --soft açık vurgu zemini; alt uygulama kendi #ekran'ında ezer (js/core.js APPS color = açık temadaki --hd).
    TYPE: Barlow Condensed başlık + Barlow metin. LAYOUT: tek sütun telefon uygulaması, uygulama içinde alt sekme çubuğu. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f2f6,#121015);--card:light-dark(#ffffff,#1f1c24);--ink:light-dark(#17141c,#f3f0f7);--mute:light-dark(#5f5968,#aaa3b5);--line:light-dark(#e1dde8,#37323f);--acc:light-dark(#6d28d9,#b79cff);--on:light-dark(#ffffff,#1c0b3d);--soft:light-dark(#ece4fc,#30244f);--bad:light-dark(#c2273b,#ff7a88);--hd:light-dark(#6d28d9,#4c1d95);--sh:0 1px 2px rgb(30 15 60/.07),0 4px 14px rgb(30 15 60/.06),inset 0 0 0 1px light-dark(transparent,rgb(255 255 255/.06));
- --golge:linear-gradient(160deg,transparent 35%,rgb(0 0 0/.2))}
+ /* Gölge yukarıdan aşağı: bandın üst kenarı baştan sona --hd, telefonun durum çubuğuyla arada çizgi olmaz */
+ --golge:linear-gradient(transparent,rgb(0 0 0/.2))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}

@@ -54,15 +54,15 @@ const subsStop=()=>{for(const s of SUBS)if(s.stop)s.stop()};
 let user=null,ready=false;
 /* Açık ekranın renkli başlık bandı (giriş ve doğrulama öncesi yok) */
 const bant=()=>document.querySelector('.screen.on>header,.screen.on>.hd,.screen.on .htop');
-let bantEski=''; /* ekran değiştiyse önceki bandın rengi: geçişte yeni renge döner */
+let bantDegisti=false; /* bantlı bir ekrandan başka ekrana geçildi: yeni ekranın bandı da geçişe katılır */
 function show(id){
-  const degisti=!$(id).classList.contains('on'),b=bant();
-  if(degisti&&b&&b.getAnimations)for(const a of b.getAnimations())a.cancel(); /* geçiş bitmeden yine geçildi: ara renk okunmasın */
-  bantEski=degisti&&b?getComputedStyle(b).backgroundColor:'';
+  const degisti=!$(id).classList.contains('on');
+  bantDegisti=degisti&&!!bant();
   for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
   temaCubuk();return degisti;
 }
-/* Telefonun durum çubuğu açık ekranın başlık bandıyla aynı renkte olsun */
+/* Telefonun durum çubuğu açık ekranın başlık bandıyla aynı renkte olsun. Kuruluyken alttaki şerit (hareket çubuğunun yeri) buradan
+   değişmez, rengi manifest theme_color'dır. */
 function temaCubuk(){
   const b=bant();
   document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:$('splash').classList.contains('on')?'#7c3aed':'#6d28d9';
@@ -108,16 +108,16 @@ window.addEventListener('hashchange',()=>{
   navSon=navAl(k);
 });
 /* Ekran geçişi: ileri giderken sağdan, geri dönerken soldan hafifçe kayar; sekmede sadece belirir. Açılışta yok. */
-/* Ekran (uygulama) değişince başlık bandı ve alt menü de geçişe katılır: bandın zemini eski renkten yeniye döner, içindekiler sayfayla
-   birlikte kayar, alt menü aşağıdan gelir. Aynı uygulamanın sekmeleri arasında bant ve menü yerinde durur. */
+/* Ekran (uygulama) değişince başlık bandı ve alt menü de geçişe katılır: bandın içindekiler sayfayla birlikte kayar, alt menü aşağıdan
+   gelir. Bandın zemini yeni renge hemen geçer: durum çubuğunun rengi de bir anda değişiyor, yavaş geçse arada iki renk görünür.
+   Aynı uygulamanın sekmeleri arasında bant ve menü yerinde durur. */
 function gecis(el){
   if(!gecisVar||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   /* transform, içindeki sabit çubuğu (dinlenme sayacı) yerinden oynatır: o görünürken kaydırma */
   const kay=el.querySelector('.restt:not([hidden])')?0:navYon*28;
   const sure={duration:200,easing:'ease-out',id:'gecis'},kayan=x=>x.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],sure);
-  const b=bantEski&&bant(),alt=b&&b.parentElement.querySelector(':scope>nav');
+  const b=bantDegisti&&bant(),alt=b&&b.parentElement.querySelector(':scope>nav');
   if(!b){kayan(el);return}
-  b.animate([{backgroundColor:bantEski},{backgroundColor:getComputedStyle(b).backgroundColor}],sure).onfinish=temaCubuk;
   /* Bant ekranın içindeyse (ana menü, Hesap) ekranın bütünü değil, banttan başka parçaları kayar */
   for(const x of b.children)kayan(x);
   for(const x of el.contains(b)?b.parentElement.children:[el])if(x!==b)kayan(x);
