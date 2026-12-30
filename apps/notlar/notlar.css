@@ -33,6 +33,12 @@
 .ynar .tkcols button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c,var(--card));box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}
 .ynar .tkcols .on::before{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
 .ynar .anerr{flex:1 0 100%;margin:0}
+/* Telefonun Kes/Kopyala çubuğu seçili yazının hemen üstünü örter: seçim araç satırının dibindeyse satır ekranın altına, klavyenin üstüne iner (ynSecim).
+   --ynar: satırın akışta bıraktığı boşluk (yazı yerinden oynamasın), --klv: klavyenin kapladığı yer */
+@media(pointer:coarse){
+.ynsec .ynar{position:fixed;top:auto;left:0;right:0;bottom:max(var(--klv,0px),env(safe-area-inset-bottom));padding:8px 16px;box-shadow:0 -4px 14px rgb(0 0 0/.14)}
+.ynsec .ynar+textarea{margin-top:var(--ynar,0px)}
+}
 /* 320 px: Boşnakça "Kontrolna lista" ile üç düğme tek satıra sığsın */
 @media(max-width:345px){#ynLi svg{display:none}}
 .ynf p{margin:0;font-size:13px}

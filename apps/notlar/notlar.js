@@ -197,7 +197,7 @@ function ynArac(){
   $('ynMod').hidden=!ynOku&&!ynZengin($('ynM').value);$('ynMod').textContent=ynOku?T('Düzenle'):T('Bitti');
 }
 function ynGoster(oku){
-  ynOku=oku;ynArac();
+  ynOku=oku;if(oku)$('ynM').blur();ynArac();ynSecim(); /* gizlenen kutu her tarayıcıda odağını kendiliğinden bırakmaz */
   if(!oku){$('ynO').textContent='';ynBoy();return}
   $('ynO').innerHTML=$('ynM').value.split('\n').map((s,i)=>{
     const e=YN_MAD.exec(s),m=ynParca(e?e[3]:s).map(([y,h])=>h?`<a href="${esc(h)}"${h.startsWith('tel:')?'':' target="_blank" rel="noopener noreferrer"'}>${esc(y)}</a>`:esc(y)).join('');
@@ -235,6 +235,21 @@ function ynSatir(){
   const bas=v.lastIndexOf('\n',p-2)+1,e=p>1&&YN_MAD.exec(v.slice(bas,p-1));if(!e)return;
   if(!e[3].trim()&&(p===v.length||v[p]==='\n'))ynKoy('',bas,p);
   else ynKoy(e[1]+(/[☐☑]/.test(e[2])?'☐ ':e[2][0]+' [ ] '),p,p);
+}
+/* Seçimin ilk satırı kutunun kaç px altında? Kutunun eşi çizilip ölçülür (yazı kutusu bunu söylemiyor) */
+function ynSecY(t){
+  const e=document.createElement('div'),s=document.createElement('span'),c=getComputedStyle(t);
+  e.style.cssText=`position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;width:${t.clientWidth}px;font:${c.font};line-height:${c.lineHeight}`;
+  e.textContent=t.value.slice(0,t.selectionStart);s.textContent=t.value.slice(t.selectionStart).split(/\s/)[0]||'.';e.append(s);
+  t.parentNode.append(e);const y=s.offsetTop;e.remove();return y;
+}
+/* Telefonun Kes/Kopyala çubuğu seçimin üstünde 60 px kadar yer kaplar; seçim araç satırına bundan yakınsa satır aşağı iner (.ynsec, notlar.css) */
+function ynSecim(){
+  const t=$('ynM'),f=$('ynF'),a=f.querySelector('.ynar'),v=window.visualViewport,ust=t.getBoundingClientRect().top,boy=f.classList.contains('ynsec')?parseFloat(f.style.getPropertyValue('--ynar')):a.offsetHeight;
+  const sec=!ynOku&&document.activeElement===t&&t.selectionStart!==t.selectionEnd&&ust+ynSecY(t)-Math.max(ust,boy)<64;
+  if(sec!==f.classList.contains('ynsec')){if(sec)f.style.setProperty('--ynar',a.offsetHeight+'px');f.classList.toggle('ynsec',sec)}
+  if(!sec||!v)return;
+  a.style.bottom='0';f.style.setProperty('--klv',Math.max(0,Math.round(a.getBoundingClientRect().bottom-v.offsetTop-v.height))+'px');a.style.bottom='';
 }
 function ynBoy(){const t=$('ynM');if(t.scrollHeight>t.clientHeight)t.style.height=t.scrollHeight+2+'px'}
 function ynDoldur(ac){
@@ -335,7 +350,7 @@ window.addEventListener('pagehide',ynKaydet);
 $('ynF').addEventListener('submit',e=>{e.preventDefault();if(ynOku)ynYaz();else $('ynM').focus()});
 $('ynB').addEventListener('input',ynDegisti);
 $('ynM').addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'||e.data==='\n')ynSatir();ynBoy();ynArac();ynDegisti()});
-for(const id of ['ynLi','ynRe','ynC'])$(id).addEventListener('mousedown',e=>e.preventDefault()); /* yazı kutusu odağını, klavye de yerini korusun */
+$('ynLi').parentNode.addEventListener('mousedown',e=>e.preventDefault()); /* araç satırı: yazı kutusu odağını, klavye de yerini korusun */
 $('ynLi').addEventListener('click',ynListe);
 $('ynMod').addEventListener('click',()=>{if(ynOku)ynYaz();else{ynKaydet();ynGoster(true)}});
 $('ynO').addEventListener('click',e=>{
@@ -343,6 +358,9 @@ $('ynO').addEventListener('click',e=>{
   if(s&&s.classList.contains('ynmd'))ynIsaretle(+s.dataset.yns);else ynYaz(s?+s.dataset.yns:undefined);
 });
 $('ynRe').addEventListener('click',()=>ynRenkAc($('ynC').hidden));
+document.addEventListener('selectionchange',ynSecim);
+for(const e of ['select','focus','blur'])$('ynM').addEventListener(e,ynSecim);
+if(window.visualViewport)for(const e of ['resize','scroll'])visualViewport.addEventListener(e,()=>{if($('ynF').classList.contains('ynsec'))ynSecim()});
 $('ynC').addEventListener('click',e=>{
   const b=e.target.closest('[data-ync]');if(!b)return;
   const odak=b===document.activeElement; /* klavyeyle seçildiyse odak kaybolmasın */

@@ -88,6 +88,71 @@ test('yazarken renk seçmek klavyeyi kapatmaz; klavyeyle seçince odak Renk dü�
   expect(await not(page, 'renkli')).toMatchObject({ m: 'Yazıyorum hâlâ', c });
 });
 
+test('yazı seçilince araç satırı telefonun Kes/Kopyala çubuğunun altında kalmaz: klavyenin üstüne iner, yazı yerinden oynamaz, seçim bitince döner', async ({ page }) => {
+  await ac(page, 'Uzun');
+  // Klavye: görünen kısım kısalır, sayfanın boyu aynı kalır
+  await page.evaluate(() => { for (const [k, v] of [['height', 400], ['offsetTop', 30]]) Object.defineProperty(visualViewport, k, { value: v, configurable: true }); });
+  await page.locator('#ynM').focus();
+  await page.evaluate(() => window.scrollTo(0, 120));
+  const yazi = () => page.locator('#ynM').boundingBox(), satir = () => page.locator('.ynar').boundingBox();
+  const y = await yazi(), s = await satir();
+  expect(s.y + s.height).toBeLessThanOrEqual(y.y + 20);
+  await page.locator('#ynM').evaluate(t => t.setSelectionRange(0, 60));
+  await expect(page.locator('#ynF')).toHaveClass(/ynsec/);
+  const a = await satir();
+  expect(a.y + a.height, 'klavyenin hemen üstünde').toBeCloseTo(430, 0);
+  expect(await yazi(), 'yazı yerinde').toEqual(y);
+  expect(a.height, 'satır uzamaz').toBeLessThan(62);
+  await page.click('#ynLi');
+  await expect(page.locator('#ynM')).toHaveValue(/^☐ 1\. satır: tezin giriş bölümü\n☐ 2\. satır.*\n☐ 3\. satır/);
+  await expect(page.locator('#ynF')).not.toHaveClass(/ynsec/);
+  await expect(page.locator('#ynM')).toBeFocused();
+  expect((await satir()).y).toBeLessThan(200);
+  // Seçim satırdan uzaktaysa Kes/Kopyala çubuğu satıra değmez: satır yerinde kalır, seçilen yazıyı örtmez
+  await page.locator('#ynM').evaluate(t => { const i = t.value.indexOf('9. satır'); t.setSelectionRange(i, i + 8); });
+  await page.waitForTimeout(100);
+  await expect(page.locator('#ynF')).not.toHaveClass(/ynsec/);
+  // Seçiliyken renk: satır yine aşağıda açılır, seçim durur; kutudan çıkınca satır yerine döner
+  await page.locator('#ynM').evaluate(t => t.setSelectionRange(0, 10));
+  await page.click('#ynRe');
+  await page.click('[data-ync="5"]');
+  expect(await page.locator('#ynM').evaluate(t => t.selectionEnd - t.selectionStart)).toBe(10);
+  expect(await not(page, 'uzun')).toMatchObject({ c: 5 });
+  await page.locator('#ynB').focus();
+  await expect(page.locator('#ynF')).not.toHaveClass(/ynsec/);
+});
+
+test('seçimin yeri doğru ölçülür: alta taşan satırlarla birlikte', async ({ page }) => {
+  await ac(page, 'Uzun');
+  // Okuma görünümü aynı yazıyı aynı genişlikte satır satır çizer: ölçü onunla karşılaştırılır
+  const fark = await page.evaluate(() => {
+    const t = $('ynM');
+    t.value = Array.from({ length: 30 }, (_, i) => (i + 1) + '. satır ' + 'uzunca bir cümle '.repeat(i % 5)).join('\n');
+    const olcu = [...Array(30)].map((_, i) => { const p = t.value.indexOf((i + 1) + '. satır'); t.setSelectionRange(p, p + 3); return ynSecY(t); });
+    ynGoster(true);
+    const y0 = $('ynO').getBoundingClientRect().top, l = [...$('ynO').children].map(e => e.getBoundingClientRect().top - y0);
+    ynGoster(false);
+    return olcu.map((y, i) => Math.abs(y - l[i]));
+  });
+  expect(fark.length).toBe(30);
+  for (const f of fark) expect(f).toBeLessThan(8);
+});
+
+test('seçim varken "Bitti" ilk dokunuşta okuma görünümüne geçer: satır parmağın altından kaçmaz', async ({ page }) => {
+  await ac(page, 'Renkli');
+  await page.fill('#ynM', '☐ Süt\n☐ Ekmek');
+  await page.locator('#ynM').evaluate(t => t.setSelectionRange(2, 5));
+  await expect(page.locator('#ynF')).toHaveClass(/ynsec/);
+  const b = await page.locator('#ynMod').boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  expect(await page.locator('#ynMod').boundingBox()).toEqual(b);
+  await page.mouse.up();
+  await expect(page.locator('#ynO')).toBeVisible();
+  await expect(page.locator('#ynF')).not.toHaveClass(/ynsec/);
+  expect(await not(page, 'renkli')).toMatchObject({ m: '☐ Süt\n☐ Ekmek', c: 2, p: 1 });
+});
+
 test('uzun notun ortasında kaydedilemezse uyarı ekranda görünür', async ({ page }) => {
   await ac(page, 'Uzun');
   await page.evaluate(() => window.scrollTo(0, 900));
