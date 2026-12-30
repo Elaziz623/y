@@ -3,6 +3,7 @@
    Sadece okur. takvim.js'ten sonra yüklenir; tkDay, tkHolOf, tkSel, tkEdit… oradan. Gösterilen hafta, seçili günün (tkSel) haftasıdır.
    Kutuya dokununca kaydı açar; boş saate dokununca o saate yeni etkinlik (tkSaat); günün adına dokununca Ay görünümünde o gün. */
 const HG_PX=46,HG_EN=20,HG_BOY=34; /* bir saatin yüksekliği (px); kısa kayda yan yana dizerken ayrılan en az süre; altı boşsa kutunun uzayacağı boy (dk) */
+const HG_DOK=40,HG_UST=45; /* dokunma alanının en az yüksekliği (px); bu kadar (dk) sonra başlayan kayıt, öncekinin yanına değil üstüne konur */
 /* Boş saate dokununca formun başlangıç saati; form açılınca bir kez kullanılır (takvim.js tkOpenForm) */
 let tkSaat=null;
 const hgGunler=()=>{const b=tkAdd(tkSel,-((tkDate(tkSel).getDay()-tkFirst()+7)%7));return [0,1,2,3,4,5,6].map(i=>tkAdd(b,i))};
@@ -25,7 +26,8 @@ function hgGun(d,drD){
     kutu.push({n:a.n,c:anColor(anList(anLid(a))),t:'an',ac:`data-tkan="${esc(id)}"`,s:tkMin(a.s),b:Math.min(1440,tkMin(a.s)+30),saat:a.s});
   return {ust,kutu:hgYerlestir(kutu)};
 }
-/* Aynı saatte olanlar yan yana (sıra l, toplam n). En fazla 2 sütun: gerisi "+N" kutusu, dokununca o gün açılır. */
+/* Aynı saatte olanlar yan yana (sıra l; sol ve en, sütunun yüzdesi). En fazla 2 sütun: gerisi "+N" kutusu, dokununca o gün açılır.
+   Öbürü en az HG_UST dakika sonra başlıyorsa ilk kayıt tam genişlikte kalır, öbürü sağda onun üstüne biner; yaz: adın sığacağı yerin sonu (dk). */
 function hgYerlestir(l){
   /* 15 dakikalık kayıtlar üst üste binmesin, gece yarısı kutusu tablodan taşmasın */
   for(const x of l){x.s=Math.min(x.s,1440-HG_EN);x.b=Math.max(x.b,x.s+HG_EN)}
@@ -35,8 +37,13 @@ function hgYerlestir(l){
     const uc=[];
     for(const x of grup){let i=uc.findIndex(u=>u<=x.s);if(i<0)i=uc.length;uc[i]=x.b;x.l=i}
     const cok=grup.filter(x=>x.l>1);
-    for(const x of grup)if(x.l<2)out.push(Object.assign(x,{k:cok.length?3:uc.length}));
-    if(cok.length)out.push({t:'cok',n:'+'+cok.length,l:2,k:3,s:Math.min(...cok.map(x=>x.s)),b:Math.max(...cok.map(x=>x.b))});
+    const k=cok.length?3:uc.length,kesisen=(x,l)=>grup.filter(y=>y.l===l&&y.s<x.b&&y.b>x.s);
+    for(const x of grup)if(x.l<2)out.push(Object.assign(x,{sol:x.l/k*100,en:100/k}));
+    if(k===2){
+      for(const x of grup)if(!x.l){const u=kesisen(x,1);if(u.every(y=>y.s>=x.s+HG_UST)){x.en=100;x.yaz=Math.min(...u.map(y=>y.s))}}
+      for(const x of grup)if(x.l&&kesisen(x,0).every(y=>y.yaz))Object.assign(x,{sol:38,en:62});
+    }
+    if(cok.length)out.push({t:'cok',n:'+'+cok.length,sol:200/3,en:100/3,s:Math.min(...cok.map(x=>x.s)),b:Math.max(...cok.map(x=>x.b))});
     grup=[];
   };
   for(const x of l){if(grup.length&&x.s>=son)bitir();son=grup.length?Math.max(son,x.b):x.b;grup.push(x)}
@@ -44,6 +51,18 @@ function hgYerlestir(l){
   /* Kısa kutu, sonraki kayda kadar yer varsa kolay dokunulacak boya uzar */
   for(const x of out)if(x.b<x.s+HG_BOY)x.b=Math.max(x.b,Math.min(1440,x.s+HG_BOY,...l.filter(y=>y.s>=x.b).map(y=>y.s)));
   return out;
+}
+/* Kutuların yeri (px): y, boy ve dokunma alanının üste/alta uzaması (du, da). Kısa kutunun görünen boyu değişmez, düğmesi HG_DOK px'e kadar
+   çevresindeki boşluğa uzar; komşu kutuyla arasındaki boşluğun yarısını geçmez. Uzun kaydın üstüne binen kutu sadece alta uzar: yukarısı uzun kaydın
+   adıdır. h: sütunun boyu */
+function hgOlc(kutu,a,h){
+  for(const x of kutu){x.y=(x.s-a*60)/60*HG_PX;x.boy=(x.b-x.s)/60*HG_PX-1}
+  for(const x of kutu){
+    const alt=x.y+x.boy,yan=kutu.filter(o=>o!==x&&o.sol<x.sol+x.en-.1&&x.sol<o.sol+o.en-.1),ac=l=>Math.max(0,Math.min(...l));
+    const u=ac([x.y,...yan.filter(o=>o.y<x.y).map(o=>(x.y-o.y-o.boy)/2)]),d=ac([h-alt,...yan.filter(o=>o.y>=x.y).map(o=>(o.y-alt)/2)]),ek=Math.max(0,HG_DOK-x.boy);
+    x.du=Math.min(ek/2,u);x.da=Math.min(ek-x.du,d);x.du=Math.min(ek-x.da,u);
+  }
+  return kutu;
 }
 function hgRender(){
   if(!$('tk').classList.contains('on')||location.hash!=='#tkhafta')return;
@@ -58,12 +77,12 @@ function hgRender(){
   const ustVar=v.some(x=>x.ust.length);
   $('hgUst').hidden=!ustVar;
   $('hgUst').innerHTML=ustVar?'<span></span>'+v.map((x,i)=>`<div>${x.ust.slice(0,3).map(u=>u.ac?`<button type="button" class="hgu" style="--c:${u.c}" ${u.ac}>${esc(u.n)}</button>`:`<span class="hgu hol">${esc(u.n)}</span>`).join('')}${x.ust.length>3?`<button type="button" class="hgu cok" data-hgay="${g[i]}" aria-label="${T`${x.ust.length-3} kayıt daha`}">+${x.ust.length-3}</button>`:''}</div>`).join(''):'';
-  const y=m=>(m-a*60)/60*HG_PX;
-  $('hgG').style.height=(z-a)*HG_PX+'px';
-  $('hgG').innerHTML=`<div class="hgs" aria-hidden="true">${Array.from({length:z-a},(_,i)=>`<span style="top:${i*HG_PX}px">${String(a+i).padStart(2,'0')}</span>`).join('')}</div>${v.map((x,i)=>`<div class="hgk${g[i]===t?' bu':''}" data-hgk="${g[i]}">${x.kutu.map(k=>{
-      const boy=y(k.b)-y(k.s)-1,yer=k.yer&&k.k===1&&k.b-k.s>=75,st=`top:${y(k.s)}px;height:${boy}px;left:${k.l/k.k*100}%;width:${100/k.k}%`;
-      return k.t==='cok'?`<button type="button" class="hgb cok" data-hgay="${g[i]}" style="${st}" aria-label="${T`${k.n.slice(1)} kayıt daha`}">${k.n}</button>`
-        :`<button type="button" class="hgb ${k.t}" ${k.ac} style="--c:${k.c};${st}" aria-label="${esc(tkLong(g[i])+' '+k.saat+' '+k.n+(k.t==='hgd'?T(', ders'):k.t==='an'?T(', anımsatıcı'):''))}"><b style="-webkit-line-clamp:${Math.max(1,Math.floor((boy-4-(yer?16:0))/13))}">${esc(k.n)}</b>${yer?`<small>${esc(k.yer)}</small>`:''}</button>`}).join('')}${g[i]===t?'<i class="hgn" hidden></i>':''}</div>`).join('')}`;
+  const h=(z-a)*HG_PX;
+  $('hgG').style.height=h+'px';
+  $('hgG').innerHTML=`<div class="hgs" aria-hidden="true">${Array.from({length:z-a},(_,i)=>`<span style="top:${i*HG_PX}px">${String(a+i).padStart(2,'0')}</span>`).join('')}</div>${v.map((x,i)=>`<div class="hgk${g[i]===t?' bu':''}" data-hgk="${g[i]}">${hgOlc(x.kutu,a,h).map(k=>{
+      const yazi=k.yaz?(k.yaz-k.s)/60*HG_PX:k.boy,yer=k.yer&&k.en===100&&!k.yaz&&k.b-k.s>=75,st=`top:${k.y-k.du}px;height:${k.boy+k.du+k.da}px;padding:${k.du}px 0 ${k.da}px;left:${k.sol}%;width:${k.en}%`;
+      return k.t==='cok'?`<button type="button" class="hgb cok" data-hgay="${g[i]}" style="${st}" aria-label="${T`${k.n.slice(1)} kayıt daha`}"><span>${k.n}</span></button>`
+        :`<button type="button" class="hgb ${k.t}" ${k.ac} style="--c:${k.c};${st}" aria-label="${esc(tkLong(g[i])+' '+k.saat+' '+k.n+(k.t==='hgd'?T(', ders'):k.t==='an'?T(', anımsatıcı'):''))}"><span><b style="-webkit-line-clamp:${Math.max(1,Math.floor((yazi-4-(yer?16:0))/13))}">${esc(k.n)}</b>${yer?`<small>${esc(k.yer)}</small>`:''}</span></button>`}).join('')}${g[i]===t?'<i class="hgn" hidden></i>':''}</div>`).join('')}`;
   $('hgG').dataset.a=a;hgCizgi();
 }
 /* Şu anki saat çizgisi: ekran açık kaldıkça dakikada bir ve uygulamaya dönünce yerini bulur */

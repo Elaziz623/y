@@ -8,7 +8,13 @@ const UZUN = Array.from({ length: 80 }, (_, i) => `${i + 1}. satır: tezin giri�
 const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
 const N = { uzun: { b: 'Uzun', m: UZUN, t: MS - GUN }, renkli: { b: 'Renkli', m: 'Kısa', t: MS - 2 * GUN, c: 2, p: 1 } };
 const not = (page, id) => page.evaluate(([d, i]) => JSON.parse(window.__fb.docs[d].n[i]), [BOL, id]);
-const ac = async (page, ad) => { await page.goto('/#notlar'); await page.locator('.ynk', { hasText: ad }).click(); await expect(page.locator('#ynB')).toHaveValue(ad); };
+/* Ekran açılınca core.js bir sonraki karede bir kez daha başa kaydırır: kaydırmadan ve odaklamadan önce ekran yerleşsin */
+const yerles = async (page, ad) => {
+  await expect(page.locator('#ynB')).toHaveValue(ad);
+  await expect(page.locator('#ynRe')).toBeVisible();
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+};
+const ac = async (page, ad) => { await page.goto('/#notlar'); await page.locator('.ynk', { hasText: ad }).click(); await yerles(page, ad); };
 
 test.use({ viewport: { width: 360, height: 700 }, state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1 }, [BOL]: { t: 1, n: J(N) } } } });
 test.beforeEach(async ({ page }) => { await page.clock.install({ time: SIMDI }); });
@@ -76,6 +82,7 @@ test('yazarken renk seçmek klavyeyi kapatmaz; klavyeyle seçince odak Renk dü�
   await expect(page.locator('.ynk', { hasText: 'Yazıyorum hâlâ' })).toBeVisible();
   expect(await not(page, 'renkli')).toMatchObject({ m: 'Yazıyorum hâlâ', c: 1, p: 1 });
   await page.locator('.ynk', { hasText: 'Renkli' }).click();
+  await yerles(page, 'Renkli');
   await page.locator('#ynRe').focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
