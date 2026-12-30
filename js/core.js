@@ -46,7 +46,8 @@ for(const a of APPS){const k=$('v-'+a.open.slice(1)).querySelector('.bosk');if(k
 
 /* ---------- Ekranlar ve yönlendirme ----------
    Her alt uygulama kendi dosyasında SUBS.push({screen, views, open(h), start(uid), stop()}) ile kaydolur:
-   screen = .screen kimliği, views = adres (#görünüm) listesi; görünüm öğeleri #v-<ad>. start/stop oturum açılınca/kapanınca çağrılır. */
+   screen = .screen kimliği, views = adres (#görünüm) listesi; görünüm öğeleri #v-<ad>. start/stop oturum açılınca/kapanınca çağrılır.
+   İsteğe bağlı kalan(): sunucunun reddettiği kaydı telefonda tutan uygulama, çıkışta kaybolacak bir şey varsa uyarı metnini verir. */
 const SUBS=[];
 const subOf=h=>SUBS.find(s=>s.views.includes(h));
 const subsStop=()=>{for(const s of SUBS)if(s.stop)s.stop()};
@@ -446,14 +447,18 @@ $('aForgot').addEventListener('click',async()=>{
   try{await auth.sendPasswordResetEmail(mail);$('aMsg').textContent=T`Şifre sıfırlama bağlantısını ${mail} adresine gönderdik. Gereksiz (spam) klasörüne de bak.`}
   catch(x){$('aErr').textContent=errMsg(x)}
 });
-/* Çıkış: önce bekleyen kayıtlar gönderilir (internet yoksa ikinci dokunuşta yine de çıkılır),
-   sonra telefondaki Firestore kopyası (IndexedDB) silinir; ortak telefonda sonraki kişi eski veriyi göremez. */
-let outForce=false;
-async function signOutClean(force){
-  if(!auth)return;
+/* Çıkış: önce bekleyen kayıtlar gönderilir. Gönderilemeyen ya da kaydedilemeyen bir şey varsa çıkmaz, uyarı metnini döner
+   (gordu: ekranda duran uyarı; hâlâ aynıysa kullanıcı bilerek çıkıyordur). Beklerken Hesap'tan ayrılmak vazgeçmektir. force: sormadan.
+   Sonra telefondaki Firestore kopyası (IndexedDB) silinir; ortak telefonda sonraki kişi eski veriyi göremez. Çıkıldıysa true döner. */
+let hesapCik=0; /* Hesap ekranından kaç kez ayrılındı */
+async function signOutClean(force,gordu){
+  if(!auth)return '';
+  const cik=hesapCik;
   if(db&&!force){
     const ok=await Promise.race([db.waitForPendingWrites().then(()=>true,()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
-    if(!ok)return false;
+    await new Promise(r=>setTimeout(r)); /* beklerken reddedilen yazma kalan()'da sayılsın */
+    const uyari=SUBS.map(s=>s.kalan?s.kalan():'').concat(ok?'':T('Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.')).filter(Boolean).join(' ');
+    if(cik!==hesapCik||uyari&&uyari!==gordu)return uyari;
   }
   subsStop();
   try{await auth.signOut()}catch(x){}
@@ -463,19 +468,23 @@ async function signOutClean(force){
   location.hash='';location.reload();
   return true;
 }
-let guestOutAsk=false;
+/* Hesap ekranından ayrılınca uyarı baştan başlar: sonradan kaydedilemeyen bir şey sorulmadan silinmesin */
+window.addEventListener('hashchange',()=>{hesapCik++;$('accMsg').textContent=''});
+/* Uyarı okunmadan çift dokunuşla geçilmesin */
+function cikisUyar(t){$('accMsg').textContent=t;$('accOut').disabled=true;setTimeout(()=>{$('accOut').disabled=false},1000)}
 $('accOut').addEventListener('click',async()=>{
+  const gordu=$('accMsg').textContent;
   if(isGuest()){
-    if(!guestOutAsk){guestOutAsk=true;$('accMsg').textContent=T('Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.');return}
+    const soru=T('Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.');
+    if(gordu!==soru)return cikisUyar(soru);
     $('accOut').disabled=true;$('accMsg').textContent=T('Kapatılıyor…');
     try{await wipeAccount();await signOutClean(true)}
     catch(x){await signOutClean(true)}
     return;
   }
   $('accOut').disabled=true;$('accMsg').textContent=T('Çıkış yapılıyor…');
-  const r=await signOutClean(outForce);
-  if(r===false){outForce=true;$('accMsg').textContent=T('Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.')}
-  $('accOut').disabled=false;
+  const r=await signOutClean(false,gordu);
+  if(r===true)$('accOut').disabled=false;else cikisUyar(r);
 });
 /* Görünüm: Sistem / Açık / Koyu (js/tema.js uygular, cihaza özel) */
 function temaRender(){

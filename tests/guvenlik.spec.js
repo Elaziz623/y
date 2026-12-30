@@ -32,6 +32,36 @@ test.describe('Çıkış, gönderilmemiş değişiklik varken', () => {
   });
 });
 
+test.describe('Çıkıştan vazgeçme', () => {
+  test.use({ state: { user: RECEP, pendingForever: true } });
+  test('ikinci dokunuşta beklerken ekrandan ayrılınca çıkılmaz', async ({ page }) => {
+    await page.goto('/#hesap');
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toContainText('henüz gönderilmedi', { timeout: 8000 });
+    await page.click('#accOut');
+    // Başka ekrana gidip dönmek de vazgeçmektir
+    await page.evaluate(() => { location.hash = 'notlar'; });
+    await expect(page.locator('#s-hesap')).toBeHidden();
+    await page.evaluate(() => { location.hash = 'hesap'; });
+    await expect(page.locator('#accOut')).toBeEnabled({ timeout: 8000 });
+    await expect(page.locator('#accMsg')).toContainText('henüz gönderilmedi');
+    expect(await page.evaluate(() => !!window.__fb.calls.terminated)).toBe(false);
+  });
+  test('beklerken başka ekrana geçilirse kayıtlar gönderilse de çıkılmaz', async ({ page }) => {
+    await page.goto('/#hesap');
+    await page.evaluate(() => {
+      const d = Object.getPrototypeOf(db).waitForPendingWrites ? Object.getPrototypeOf(db) : db;
+      d.waitForPendingWrites = () => new Promise(r => { window.gonderildi = r; });
+    });
+    await page.click('#accOut');
+    await page.evaluate(() => { location.hash = 'notlar'; });
+    await expect(page.locator('#s-hesap')).toBeHidden();
+    await page.evaluate(() => window.gonderildi());
+    await expect(page.locator('#accOut')).toBeEnabled();
+    expect(await page.evaluate(() => !!window.__fb.calls.terminated)).toBe(false);
+  });
+});
+
 test.describe('Doğrulanmamış hesaptan çıkış', () => {
   test.use({ state: { user: { uid: 'u-x', email: 'x@test.com', emailVerified: false } } });
   test('önbellek silinir', async ({ page }) => {

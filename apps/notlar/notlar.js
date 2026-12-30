@@ -12,15 +12,26 @@ let YN={},ynB={},ynRef=null,ynUnsub=null,ynPend=false,ynOk=false,ynErr=false,ynF
 /* Açık not: ynId kimliği (yeni notta da baştan verilir), ynHam forma en son konan ya da kaydedilen hali, ynKirli: kaydedilmemiş yazı var */
 let ynId=null,ynHam='',ynKirli=false,ynRenk=0,ynSabit=0,ynT1=null,ynT2=null,ynAra='',ynBitti=false;
 /* Kaydedilemeyen notlar {id: not} (sunucu reddetti ya da yer kalmadı): listede durur, açılınca yeniden denenir.
-   Uygulama kapanınca kaybolmasın diye telefonda da durur; "y-tk-" ile başlayan anahtarlar çıkışta silinir (core.js signOutClean) */
-let ynTas={},ynTasKey='';
+   Uygulama kapanınca kaybolmasın diye telefonda da durur; "y-tk-" ile başlayan anahtarlar çıkışta silinir, önce uyarılır
+   (core.js signOutClean, kalan). Çıkışta kendiliğinden yeniden denenmez: başka cihazda sonradan değişen ya da silinen notu ezebilir */
+let ynTas={},ynTasKey='',ynTasDis=false; /* ynTasDis: telefondaki kopya yazılamadı (yer yok ya da kapalı) */
 /* ynSira: {id: o nota kaçıncı yazma}; eski bir yazmanın reddi, sonradan silinen ya da yeniden yazılan notu geri getirmesin.
    ynCev: henüz hiç cevap yok (internet yok, telefonda kopya da yok); eski notlar görünmez ama yenisi yazılabilir */
 let ynSira={},ynCev=false;
 const ynHazir=()=>ynOk||ynCev;
+/* Telefondaki kopya; bozuk olan atılır */
+function ynTasOku(){
+  const o={};let l={};try{l=JSON.parse(localStorage.getItem(ynTasKey))||{}}catch(e){/* bozuk ya da kapalı */}
+  for(const [id,x] of Object.entries(l)){const y=/^[a-z0-9]{1,20}$/.test(id)&&ynClean(x);if(y)o[id]=y}
+  return o;
+}
+/* Y başka sekmede de açık olabilir: telefondaki kopya geçerlidir (orada kaydedilen düşer, kaydedilemeyen eklenir).
+   Yer olmadığı için yazılamadıysa kopya eskidir, bellekteki geçerlidir */
+function ynTasEs(){if(!ynTasDis)ynTas=ynTasOku()}
 function ynTasYaz(id,x){
+  ynTasEs();
   if(x)ynTas[id]=x;else if(ynTas[id])delete ynTas[id];else return;
-  try{if(Object.keys(ynTas).length)localStorage.setItem(ynTasKey,JSON.stringify(ynTas));else localStorage.removeItem(ynTasKey)}catch(e){/* kapalı ya da dolu: sadece bu açılışta */}
+  try{if(Object.keys(ynTas).length)localStorage.setItem(ynTasKey,JSON.stringify(ynTas));else localStorage.removeItem(ynTasKey);ynTasDis=false}catch(e){ynTasDis=true}
 }
 
 /* ---------- Veri ---------- */
@@ -85,6 +96,7 @@ function ynPut(id,x){
 function ynGeri(id,x){if(!ynPut(id,x)&&ynRef){ynTasYaz(id,x);ynRender()}}
 /* Kaydedilemeyen not başka cihazda sonradan değiştiyse ikisi de kalsın: elde kalan ayrı not olur */
 function ynAyir(){
+  ynTasEs();
   for(const [id,x] of Object.entries(ynTas))if(YN[id]&&ynSon(YN[id])>ynSon(x)){const y=tkNewId();ynTasYaz(y,x);ynTasYaz(id,null);if((ynId||ynOturumda())===id){if(ynId)ynId=y;ynOturum(y)}}
 }
 /* Kaydedilemeyen notu elde tut */
@@ -96,7 +108,7 @@ const ynAyni=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).len
 function ynStart(uid){
   ynStop();
   ynTasKey='y-tk-not-'+uid;
-  try{for(const [id,x] of Object.entries(JSON.parse(localStorage.getItem(ynTasKey)||'{}'))){const y=/^[a-z0-9]{1,20}$/.test(id)&&ynClean(x);if(y)ynTas[id]=y}}catch(e){/* bozuk ya da kapalı */}
+  ynTas=ynTasOku();
   ynRef=db.collection('users').doc(uid).collection('apps').doc('notlar');
   ynUnsub=ynRef.collection('bolum').onSnapshot({includeMetadataChanges:true},q=>{
     ynPend=q.metadata.hasPendingWrites;
@@ -110,7 +122,7 @@ function ynStart(uid){
 }
 function ynStop(){
   if(ynUnsub)ynUnsub();
-  ynZaman();YN={};ynB={};ynTas={};ynSira={};ynCev=false;ynRef=ynUnsub=ynId=null;ynHam=ynAra='';$('ynQ').value='';ynPend=ynOk=ynErr=ynFail=ynKirli=false;
+  ynZaman();YN={};ynB={};ynTas={};ynTasDis=false;ynSira={};ynCev=false;ynRef=ynUnsub=ynId=null;ynHam=ynAra='';$('ynQ').value='';ynPend=ynOk=ynErr=ynFail=ynKirli=false;
   ynSt();ynRender();
 }
 for(const e of ['online','offline'])window.addEventListener(e,()=>{ynSt();ynRender()});
@@ -284,6 +296,7 @@ const YN_GKEY='y-gelen';
 }
 function ynAc(){
   $('ynF').hidden=!ynHazir();ynE('');ynRenkAc(false);if(!ynHazir())return;
+  ynTasEs();
   const g=!ynId&&ynGelen; /* listeden başka nota dokunulduysa o açılır, gelen bir sonraki yeni notta */
   if(g){ynId=tkNewId();ynGelen=null;try{sessionStorage.removeItem(YN_GKEY)}catch(e){/* kapalı */}}
   if(!ynId)ynId=ynOturumda();
@@ -397,5 +410,10 @@ SUBS.push({screen:'yn',views:YN_VIEWS,
   bos:()=>ynOk&&!Object.keys(YN).length&&!Object.keys(ynTas).length,
   start(uid){ynStart(uid)},
   stop(){ynStop()},
+  kalan(){
+    ynAyir();ynRender(); /* başka sekmede kaydedilemeyen de silinecek: sayılsın, listede de görünsün */
+    const n=Object.keys(ynTas).length;
+    return n?T`${n} not kaydedilemedi, çıkarsan silinir. Y Notlar'da açıp yeniden dene ya da yine de çıkmak için tekrar dokun.`:'';
+  },
   day(){ynRender()}
 });

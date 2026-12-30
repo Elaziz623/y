@@ -534,6 +534,7 @@ dilYukle({
 'Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.':'If you end the guest session, all your data is permanently deleted. To keep it, create an account above. Tap again to end it anyway.',
 'Kapatılıyor…':'Ending…',
 'Çıkış yapılıyor…':'Signing out…',
+'{0} not kaydedilemedi, çıkarsan silinir. Y Notlar\'da açıp yeniden dene ya da yine de çıkmak için tekrar dokun.':'{0} {0/note/notes} couldn\'t be saved and will be deleted if you sign out. Open Y Notes to try again, or tap again to sign out anyway.',
 'Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.':'Some changes haven\'t been sent yet (no internet). Try again when you\'re online, or tap again to sign out anyway; unsent changes will be lost.',
 'Y kullanım ({0} tarihinden beri, sürüm {1})\nEkranlar:\n{2}\nDüğmeler:\n{3}':'Y usage (since {0}, version {1})\nScreens:\n{2}\nButtons:\n{3}',
 '{0} tarihinden beri':'Since {0}',

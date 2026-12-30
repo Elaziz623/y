@@ -534,6 +534,7 @@ dilYukle({
 'Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.':'Ako završiš sesiju gosta, svi podaci se trajno brišu. Da ih sačuvaš, gore napravi račun. Dodirni ponovo da ipak završiš.',
 'Kapatılıyor…':'Završavanje…',
 'Çıkış yapılıyor…':'Odjava…',
+'{0} not kaydedilemedi, çıkarsan silinir. Y Notlar\'da açıp yeniden dene ya da yine de çıkmak için tekrar dokun.':'{0} {0/bilješka nije sačuvana i briše/bilješke nisu sačuvane i brišu/bilješki nije sačuvano i briše} se pri odjavi. Otvori Y Bilješke i pokušaj ponovo ili dodirni ponovo da se ipak odjaviš.',
 'Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.':'Neke promjene još nisu poslane (nema interneta). Pokušaj kad se povežeš ili dodirni ponovo da se ipak odjaviš; neposlano se gubi.',
 'Y kullanım ({0} tarihinden beri, sürüm {1})\nEkranlar:\n{2}\nDüğmeler:\n{3}':'Korištenje Y (od {0}, verzija {1})\nEkrani:\n{2}\nDugmad:\n{3}',
 '{0} tarihinden beri':'Od {0}',
