@@ -1250,9 +1250,9 @@ function drawChart(){
 const ro=new ResizeObserver(drawChart);ro.observe($('fig'));
 $('wForm').addEventListener('submit',e=>{
   e.preventDefault();const v=parseFloat(String($('wIn').value).replace(',','.'));
-  if(isNaN(v)){$('wErr').textContent=T('Kilonu sayı olarak yaz (örn. 78,4).');return}
-  if(v<40||v>200){$('wErr').textContent=T('Kilo 40–200 kg arasında olmalı.');return}
-  $('wErr').textContent='';
+  if(isNaN(v))return formHata('wErr',T('Kilonu sayı olarak yaz (örn. 78,4).'),$('wIn'));
+  if(v<40||v>200)return formHata('wErr',T('Kilo 40–200 kg arasında olmalı.'),$('wIn'));
+  formHata('wErr','');
   syncWDate();const d=$('wDate').value;
   const kg=Math.round(v*10)/10,m=MODE(C()),prev=S.w.filter(p=>p.d!==d);
   wNew=prev.length&&m!=='koru'&&prev.every(p=>m==='bulk'?kg>p.kg:kg<p.kg)?d:null;
@@ -1420,7 +1420,7 @@ function fillCfg(){
   /* Hedefler: "Hedefleri değiştir" ya da "Hedeflerimi hesapla"dan gelince açık, yoksa özet satırı */
   $('cHd').open=navFrom==='hafta'||navFrom==='hedef';$('cPr').open=false;
   if(!$('exLib').options.length&&typeof EX_NAMES!=='undefined')$('exLib').innerHTML=EX_NAMES.map(n=>`<option value="${esc(adG(n))}">`).join('');
-  $('cErr').textContent='';
+  formHata('cErr','');
 }
 /* Kapalı başlıkların özeti: hedefler (formdaki değerler) ve antrenman günleri */
 const cfgHyBos=()=>C().hy&&$('cMode').value==='cut'&&+$('cLLo').value===DEF.lossLo&&+$('cLHi').value===DEF.lossHi&&['cGLo','cGHi','cKLo','cKHi','cPLo','cPHi','cFLo','cFHi','cCLo','cCHi'].every(i=>!String($(i).value).trim());
@@ -1445,15 +1445,15 @@ function cfgMode(){
   $('cLLo').value=lo;$('cLHi').value=hi;
 }
 $('cMode').addEventListener('change',cfgMode);
-/* Ayarlar formu ve hedef yardımcısı için ortak kontrol. v: {goalLo,…}; opt: boş bırakılabilen alanlar. Hata metni ya da '' döner. */
+/* Ayarlar formu ve hedef yardımcısı için ortak kontrol. v: {goalLo,…}; opt: boş bırakılabilen alanlar. Hata varsa [metin, hatalı alanın adı, onunla ilgili alan], yoksa null döner. */
 function cfgCheck(v,list,opt){
   for(const [a,b,l] of list){
     if(opt&&opt.includes(a)&&isNaN(v[a])&&isNaN(v[b])){delete v[a];delete v[b];continue}
-    if(isNaN(v[a])||isNaN(v[b])||v[a]<0||v[b]<0)return T`${l} için iki sayı yaz.${opt&&opt.includes(a)?' '+T('İstemiyorsan ikisini de boş bırak.'):''}`;
-    if(v[a]>v[b])return T`${l}: "en az", "en çok"tan büyük olamaz.`;
+    if(isNaN(v[a])||isNaN(v[b])||v[a]<0||v[b]<0)return [T`${l} için iki sayı yaz.${opt&&opt.includes(a)?' '+T('İstemiyorsan ikisini de boş bırak.'):''}`,...(isNaN(v[a])||v[a]<0?[a,b]:[b,a])];
+    if(v[a]>v[b])return [T`${l}: "en az", "en çok"tan büyük olamaz.`,a,b];
   }
-  if(v.goalLo<30||v.goalHi>250)return T('Hedef kilo 30–250 kg arasında olmalı.');
-  return '';
+  if(v.goalLo<30||v.goalHi>250)return [T('Hedef kilo 30–250 kg arasında olmalı.'),...(v.goalLo<30?['goalLo','goalHi']:['goalHi','goalLo'])];
+  return null;
 }
 const CFG_RANGES=[['goalLo','goalHi',T('Hedef kilo')],['kcalLo','kcalHi',T('Kalori')],['protLo','protHi',T('Protein')],['fatLo','fatHi',T('Yağ')],['carbLo','carbHi',T('Karbonhidrat')]];
 $('cfgForm').addEventListener('submit',e=>{
@@ -1463,7 +1463,9 @@ $('cfgForm').addEventListener('submit',e=>{
   const v=hyBos?{}:{goalLo:num('cGLo'),goalHi:num('cGHi'),kcalLo:num('cKLo'),kcalHi:num('cKHi'),protLo:num('cPLo'),protHi:num('cPHi'),fatLo:num('cFLo'),fatHi:num('cFHi'),carbLo:num('cCLo'),carbHi:num('cCHi')};
   const ch=hyBos||mode==='koru'?[]:[[mode==='bulk'?'gainLo':'lossLo',mode==='bulk'?'gainHi':'lossHi',mode==='bulk'?T('Haftalık artış'):T('Haftalık kayıp')]];
   if(ch.length){v[ch[0][0]]=num('cLLo');v[ch[0][1]]=num('cLHi')}
-  const err=hyBos?'':cfgCheck(v,CFG_RANGES.concat(ch),['fatLo','carbLo']);if(err){$('cHd').open=true;$('cErr').textContent=err;return}
+  const err=hyBos?null:cfgCheck(v,CFG_RANGES.concat(ch),['fatLo','carbLo']);
+  /* goalLo → cGLo, kcalHi → cKHi; haftalık kayıp ve artış aynı kutularda (cLLo, cLHi) */
+  if(err)return formHata('cErr',err[0],...err.slice(1).map(k=>$('c'+(/^(loss|gain)/.test(k)?'L':k[0].toUpperCase())+k.slice(-2))));
   if(!hyBos){if(mode!=='cut'){v.lossLo=0;v.lossHi=0}v.mode=mode}
   v.rest=+$('cRest').value||0;
   const workouts={};
@@ -1473,8 +1475,9 @@ $('cfgForm').addEventListener('submit',e=>{
       const r=[String(e[0]).trim().slice(0,40),Math.min(10,Math.max(1,Math.round(+e[1]||1))),String(e[2]||'').trim().slice(0,20)];
       if(YER[e[3]]&&e[3]!==yerDef(r[0]))r.push(e[3]);return r;
     });
-    if(!n){$('cErr').textContent=T('Her antrenmana bir ad ver.');return}
-    if(!x.length){$('cErr').textContent=T`${adG(n)} antrenmanına en az bir hareket ekle.`;return}
+    const wk=s=>$('cWk').querySelector(`.wk[data-w="${CSS.escape(id)}"] ${s}`);
+    if(!n)return formHata('cErr',T('Her antrenmana bir ad ver.'),wk('[data-wf="n"]'));
+    if(!x.length)return formHata('cErr',T`${adG(n)} antrenmanına en az bir hareket ekle.`,wk('[data-ef="0"]')||wk('.acts'));
     workouts[id]={n,s:String(w.s||'').trim().slice(0,30),x};
   }
   const days={},times={};

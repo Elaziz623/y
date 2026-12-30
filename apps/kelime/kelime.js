@@ -482,10 +482,10 @@ $('kwFA').innerHTML=KW_ART.de.map(a=>`<button type="button" class="ghost" data-k
 function kwFormAc(){
   const y=kwLoaded()&&!!KWC.d;$('kwFF').hidden=!y;$('kwFY').hidden=y;if(!y){$('kwFY').textContent=kwLoaded()?T('Önce bir dil seç.'):yukYazi();return}
   const x=kwF&&kwVeri().k[kwF]||null;if(!x)kwF=null;
-  $('kwFT').textContent=x?T('Kelimeyi düzenle'):T('Yeni kelime');$('kwFE').textContent='';
+  $('kwFT').textContent=x?T('Kelimeyi düzenle'):T('Yeni kelime');formHata('kwFE','');
   $('kwFWL').textContent=T`${kwDilAd()} kelime¦dil`;$('kwFW').lang=KWC.d;$('kwFW').value=x?x.w:'';$('kwFM').value=x?x.m:'';$('kwFO').value=x&&x.o||'';
   $('kwFA').hidden=KWC.d!=='de';$('kwFH').innerHTML=kwHarfler();$('kwFH').hidden=!KW_HARF[KWC.d];$('kwFX').hidden=!x;$('kwFYn').hidden=!!x;$('kwFVaz').href='#'+(kwK==='ben'?'kwkonu':'kelime');kwFArt();
-  if(!x)setTimeout(()=>{if(location.hash==='#kwform'&&!$('kwFF').contains(document.activeElement))$('kwFW').focus()},50);
+  if(!x)formOdak('kwform','kwFW');
 }
 /* Kutuda sadece tanımlık varken de ("der ") tanınsın */
 const kwFArtOku=()=>{const v=$('kwFW').value.trim();return KW_ART.de.includes(v.toLowerCase())?v.toLowerCase():kwArt(v,'de')};
@@ -498,17 +498,17 @@ $('kwFA').addEventListener('click',e=>{
 });
 function kwFKaydet(yine){
   if(kwBitti||!kwRef||!kwLoaded()||!KWC.d)return;
-  const er=(s,id)=>{$('kwFE').textContent=s;if(id)$(id).focus()},eski=kwF&&kwVeri().k[kwF];
+  const er=(s,a)=>formHata('kwFE',s,a),eski=kwF&&kwVeri().k[kwF];
   if(kwF&&!eski)return er(T('Bu kelime başka bir cihazda silinmiş.'));
   const x=kwKelTmz({w:$('kwFW').value,m:$('kwFM').value,o:$('kwFO').value,t:eski?eski.t:Date.now()});
-  if(!kwMetin($('kwFW').value,KW_WMAX)||KWC.d==='de'&&KW_ART.de.includes($('kwFW').value.trim().toLowerCase()))return er(T('Kelimeyi yaz.'),'kwFW');
-  if(!x)return er(T('Türkçe anlamını yaz.'),'kwFM');
+  if(!kwMetin($('kwFW').value,KW_WMAX)||KWC.d==='de'&&KW_ART.de.includes($('kwFW').value.trim().toLowerCase()))return er(T('Kelimeyi yaz.'),$('kwFW'));
+  if(!x)return er(T('Türkçe anlamını yaz.'),$('kwFM'));
   const l=Object.entries(kwVeri().k),ayni=l.find(([id,y])=>id!==kwF&&y.w.toLowerCase()===x.w.toLowerCase());
-  if(ayni)return er(T`Bu kelime zaten listende: ${ayni[1].m}`,'kwFW');
+  if(ayni)return er(T`Bu kelime zaten listende: ${ayni[1].m}`,$('kwFW'));
   if(!eski&&l.length>=KW_MAX)return er(T`Bir dilde en fazla ${KW_MAX} kelime eklenebilir.`);
   if(new Blob([JSON.stringify(l),JSON.stringify(x)]).size>KW_BAYT)return er(T('Bu dil için ayrılan yer doldu. Kullanmadığın kelimelerden birkaçını sil.'));
   const id=eski?kwF:tkNewId(),d=KWC.d;kwPut(null,{k:{[id]:x}});
-  if(yine){for(const id of ['kwFW','kwFM','kwFO'])$(id).value='';kwFArt();$('kwFE').textContent='';undoBar(T`Eklendi: ${x.w}`,()=>kwPut(null,{k:{[id]:null}},d));$('kwFW').focus();return}
+  if(yine){for(const id of ['kwFW','kwFM','kwFO'])$(id).value='';kwFArt();formHata('kwFE','');undoBar(T`Eklendi: ${x.w}`,()=>kwPut(null,{k:{[id]:null}},d));$('kwFW').focus();return}
   kwBitti=true;navDone(kwK==='ben'?'kwkonu':'kelime');
 }
 $('kwFF').addEventListener('submit',e=>{e.preventDefault();kwFKaydet(false)});
@@ -574,7 +574,7 @@ function kwTAyir(l){
 }
 const kwTListe=()=>kwTAyir(kwTOku($('kwTM').value,$('kwTTers').checked));
 function kwTAc(){
-  const y=kwLoaded()&&!!KWC.d;$('kwTF').hidden=!y;$('kwTY').hidden=y;$('kwTM').value=kwTIlk&&kwTIlk+'\n';kwTIlk='';$('kwTTers').checked=false;$('kwTE').textContent='';
+  const y=kwLoaded()&&!!KWC.d;$('kwTF').hidden=!y;$('kwTY').hidden=y;$('kwTM').value=kwTIlk&&kwTIlk+'\n';kwTIlk='';$('kwTTers').checked=false;formHata('kwTE','');
   if(!y){$('kwTY').textContent=kwLoaded()?T('Önce bir dil seç.'):yukYazi();$('kwTS').textContent='';kwHtml('kwTO','');return}
   $('kwTL').textContent=T`${kwDilAd()} kelimeler ve anlamları`;$('kwTM').placeholder=kwHaz(KWC.d).filter(x=>x.k==='d').slice(0,3).map(x=>x.w+' - '+x.m).join('\n');
   $('kwTVaz').href='#'+(kwK==='ben'?'kwkonu':'kelime');kwTCiz();
@@ -589,12 +589,12 @@ function kwTCiz(){
     +iyi.slice(0,KW_GOR).map(({x})=>`<div class="kwr"><div class="kwrb">${kwYab(x.w)}<span>${esc(x.m)}</span>${x.o?`<span class="kwo" lang="${KWC.d}">${esc(x.o)}</span>`:''}</div></div>`).join('')
     +(Math.max(kotu.length,iyi.length)>KW_GOR?`<p class="mute">${T('Liste uzun, tamamı burada görünmüyor.')}</p>`:''));
 }
-$('kwTM').addEventListener('input',()=>{$('kwTE').textContent='';kwTCiz()});
+$('kwTM').addEventListener('input',kwTCiz);
 $('kwTTers').addEventListener('change',kwTCiz);
 $('kwTF').addEventListener('submit',e=>{
   e.preventDefault();if(kwBitti||!kwRef||!kwLoaded()||!KWC.d)return;
   const l=kwTListe().filter(y=>y.x),d=KWC.d,k={};
-  if(!l.length){$('kwTE').textContent=$('kwTM').value.trim()?T('Eklenecek kelime yok. Satırları kontrol et.'):T('Önce kelimeleri yaz ya da yapıştır.');$('kwTM').focus();return}
+  if(!l.length)return formHata('kwTE',$('kwTM').value.trim()?T('Eklenecek kelime yok. Satırları kontrol et.'):T('Önce kelimeleri yaz ya da yapıştır.'),$('kwTM'));
   for(const {x} of l){let id=tkNewId();while(k[id])id=tkNewId();k[id]=x}
   kwBitti=true;kwPut(null,{k});
   window.addEventListener('hashchange',()=>undoBar(T`${l.length} kelime eklendi`,()=>kwPut(null,{k:Object.fromEntries(Object.keys(k).map(id=>[id,null]))},d)),{once:true});

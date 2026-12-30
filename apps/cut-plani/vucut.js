@@ -116,11 +116,11 @@ $('olForm').addEventListener('submit',e=>{
     const x=String($(OLID[k]).value).trim();
     if(x===''){patch[k]=null;continue}
     const v=parseFloat(x.replace(',','.'));
-    if(isNaN(v)||v<15||v>250){$('olErr').textContent=T`${l} 15–250 cm arasında bir sayı olmalı.`;return}
+    if(isNaN(v)||v<15||v>250)return formHata('olErr',T`${l} 15–250 cm arasında bir sayı olmalı.`,$(OLID[k]));
     patch[k]=Math.round(v*10)/10;any=true;
   }
-  if(!any&&!OLC.some(([k])=>vnum(bodyOf(d)[k])!=null)){$('olErr').textContent=T('En az bir ölçü yaz.');return}
-  $('olErr').textContent='';setBody(d,patch);
+  if(!any&&!OLC.some(([k])=>vnum(bodyOf(d)[k])!=null))return formHata('olErr',T('En az bir ölçü yaz.'),...OLC.map(([k])=>$(OLID[k])));
+  formHata('olErr','');setBody(d,patch);
 });
 $('olMore').addEventListener('click',()=>{olAll=!olAll;olRender();if(!olAll)$('olHd').scrollIntoView({block:'nearest'})});
 $('olList').addEventListener('click',e=>{

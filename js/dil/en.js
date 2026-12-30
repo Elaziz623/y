@@ -1484,6 +1484,7 @@ dilYukle({
 'Eklendi':'Added',
 'Sil?':'Delete?',
 'Tarifin adını yaz.':'Enter the recipe\'s name.',
+'{0} malzeme. 1 porsiyon: {1} kcal · {2} g protein':'{0} {0/ingredient/ingredients}. 1 serving: {1} kcal · {2} g protein',
 'En az bir malzemeye porsiyon yaz.':'Enter portions for at least one ingredient.',
 'Porsiyon sayısı 0,25–50 arasında olmalı.':'The number of portions must be between 0.25 and 50.',
 'Tarif: {0}':'Recipe: {0}',
