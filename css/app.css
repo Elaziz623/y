@@ -57,9 +57,9 @@ select{-webkit-appearance:none;appearance:none;background:url("data:image/svg+xm
 .ghost{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px;font-weight:600}
 a.ghost{color:inherit}
 .screen{display:none}.screen.on{display:block}.view{display:none}.view.on{display:block}
-/* Açılan çubuk ve tam ekran paneller aşağıdan gelir; listelerin hareketi js/hareket.js'te */
+/* Açılan çubuk ve tam ekran paneller aşağıdan gelir; dinlenme sayacının ve listelerin hareketi js/hareket.js'te */
 @keyframes alttan{from{transform:translateY(20px);opacity:0}}
-.undo,.restt,.tkmapw{animation:alttan .22s cubic-bezier(.2,.8,.2,1)}
+.undo,.tkmapw{animation:alttan .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes belir{from{opacity:0}}
 .foview{animation:belir .16s}
 /* hareket.js: silinen satırın görüntüsü ve listeden çıkarken görünen işareti */

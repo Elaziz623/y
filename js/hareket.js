@@ -7,7 +7,7 @@
 const HR_SATIR='.anr,.anlr,.alr,.alar,.dro,.drr,.drs,.drk,.btt1,.btlst .btr,.ynk,.tkev,.fe,.card.ex,.wl li';
 const HR_ISARET='.anck,.alc,.drok,.st>button';
 /* Bunlara dokununca başka bir gün, ay ya da süzgeç açılır: liste değişmez, yenisi gelir. Kaydırmak yanlış olur */
-const HR_BASKA='nav,summary,.drgun,.days,.tkg,.hg,.tkm,.btm,.fdate,.drh,.gz,.ftoday,.btk,#btKX,.tkcols';
+const HR_BASKA='nav,summary,.drgun,.days,.tkg,.hg,.tkm,.btm,.fdate,.drh,.gz,.ftoday,.fweek,.btk,#btKX,.tkcols';
 /* Yerinden oynatılmayan: ekrana sabit olanlar */
 const HR_SABIT='.restt,.foview,.tkmapw,.hrg';
 const HR_MS=220,HR_EGRI='cubic-bezier(.2,.8,.2,1)';
@@ -22,23 +22,27 @@ function hrOynat(e,kare,ek){
   if(hr&&hr.sur)a.currentTime=hr.sur;
   hrAn.push(a);return a;
 }
-/* Parçanın değişmeyen adı: kimliği, satırsa kaydı (ilk data-*), liste kabıysa türü, başlıksa yazısı */
-function hrAd(e,satir,kap){
+/* Parçanın değişmeyen adı: kimliği, satırsa kaydı (ilk data-*), değilse türü ve başlığı. Başlıktan başka yazı ada girmez: içindeki sayı değişince
+   aynı parça yeni gelmiş sanılırdı */
+function hrAd(e,satir){
   if(e.id)return '#'+e.id;
   const tur=e.tagName+'.'+(e.classList[0]||'');
   if(satir){const v=[e,...e.querySelectorAll('[class]')].find(x=>Object.values(x.dataset).some(Boolean));return tur+(v?JSON.stringify(v.dataset):e.textContent.slice(0,80))}
-  if(kap)return tur;
-  const b=e.querySelector('h2,h3,h4,b')||e,t=b.firstChild;
-  return tur+(t&&t.nodeType===3?t.data:b.textContent).slice(0,60);
+  const b=[...e.querySelectorAll('h2,h3,h4')].find(h=>!h.closest(HR_SATIR)),t=b&&b.firstChild;
+  return tur+(b?(t&&t.nodeType===3?t.data:b.textContent).slice(0,60):'');
 }
-/* Görünümdeki parçalar: ad → {öğe, yeri, satır mı, içinde satır var mı, üst parçanın adı}. Satır olmayan parçanın sadece içinde satır varsa içine bakılır. */
-function hrOlc(v){
-  const m=new Map(),say={};
+/* Görünümdeki parçalar: ad → {öğe, yeri, satır mı, içinde satır var mı, üst parçanın adı}. Satır olmayan parçanın sadece içinde satır varsa içine bakılır.
+   once: değişmeden önceki ölçü. Yeniden çizilmeyen parça adını oradan alır, içindeki yazı ne olursa olsun aynı parçadır */
+function hrOlc(v,once){
+  const m=new Map(),say={},eski=new Map(),dolu=new Set();
   if(v.querySelectorAll(HR_SATIR).length>200)return null;
+  if(once)for(const [a,x] of once)if(!x.satir&&v.contains(x.e)){eski.set(x.e,a);dolu.add(a)}
   const gez=(k,ust)=>{for(const e of k.children){
     if(e.matches(HR_SABIT))continue;
     const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;
-    const satir=e.matches(HR_SATIR),kap=!satir&&!!e.querySelector(HR_SATIR),a=hrAd(e,satir,kap),ad=a+'~'+(say[a]=(say[a]||0)+1);
+    const satir=e.matches(HR_SATIR),kap=!satir&&!!e.querySelector(HR_SATIR);
+    let ad=eski.get(e);
+    if(!ad){const a=hrAd(e,satir);do ad=a+'~'+(say[a]=(say[a]||0)+1);while(dolu.has(ad))}
     m.set(ad,{e,r,satir,kap,ust});
     if(kap)gez(e,ad);
   }};
@@ -64,7 +68,7 @@ function hrCiz(kayit){
   for(const a of hrAn)a.cancel();
   hrAn=[];
   for(const g of s.v.querySelectorAll('.hrg'))g.remove();
-  const yeni=hrOlc(s.v);if(!yeni){hrBirak();return}
+  const yeni=hrOlc(s.v,s.once);if(!yeni){hrBirak();return}
   const H=window.innerHeight,gorunur=r=>r.bottom>-40&&r.top<H+40;
   const giden=[...s.once].filter(([a,x])=>x.satir&&!yeni.has(a)),gelen=[...yeni].filter(([a])=>!s.once.has(a)),gs=gelen.filter(([,x])=>x.satir).length;
   const isaret=s.isaret&&[...s.v.querySelectorAll(HR_ISARET)].find(x=>JSON.stringify(x.dataset)===s.isaret.ad);
@@ -83,13 +87,13 @@ function hrCiz(kayit){
 }
 const hrGolgeMi=n=>!!n.classList&&n.classList.contains('hrg');
 const hrBasla=s=>{if(!s.bas){s.bas=hrSaat();s.y=window.scrollY}};
+/* Aşağıdan gelen çubuk. CSS animasyonu olsaydı sekmeye her dönüşte yeniden başlardı */
+const hrAlttan=e=>{if(hareketVar())e.animate([{transform:'translateY(20px)',opacity:0},{transform:'none',opacity:1}],{duration:HR_MS,easing:HR_EGRI,id:'gecis'})};
 const hrIsaret=e=>hrOynat(e,[{transform:'scale(.6)'},{transform:'scale(1.15)',offset:.6},{transform:'none'}]);
 function hrTasi(s,yeni,gelen,giden,isaret,gorunur,H){
   let n=0;const kay=new Map();
   /* İşaretlenince listeden çıkan satır: önce işareti görünür, sonra gider; ötekiler onu bekler */
-  const isaretli=!!s.isaret&&!isaret&&giden.length===1,bekle=isaretli?140:0;
-  /* Antrenman kartının görüntüsü kalmaz: cut.js kartları sırasıyla sayar */
-  for(const [,x] of giden)if(gorunur(x.r)&&!x.e.matches('.card')){hrGolge(s,yeni,x,isaretli);n++}
+  const isaretli=!!s.isaret&&s.isaret.on!=='true'&&!isaret&&giden.length===1,bekle=isaretli?140:0;
   for(const [a,x] of yeni){
     const o=s.once.get(a),u=kay.get(x.ust)||[0,0];
     const d=o?[o.r.left-x.r.left,o.r.top-x.r.top]:[0,0];
@@ -104,6 +108,9 @@ function hrTasi(s,yeni,gelen,giden,isaret,gorunur,H){
     /* Ekranın yarısından büyük parça saydam başlamaz: koyu temada ekran kararıp açılıyor gibi görünür */
     hrOynat(x.e,[Object.assign({transform:'translateY(-10px)'},x.r.height<H/2&&{opacity:0}),{transform:'none',opacity:1}],{delay:bekle});n++;
   }
+  /* Silinenler en son: kabı da kayıyorsa görüntü kabın içinde, onunla birlikte yer değiştirir (kayan öğe içindekinin ölçü noktası olur).
+     Antrenman kartının görüntüsü kalmaz: cut.js kartları sırasıyla sayar */
+  for(const [,x] of giden)if(gorunur(x.r)&&!x.e.matches('.card')){hrGolge(s,yeni,x,isaretli);n++}
   return n;
 }
 /* Silinen satırın kısa ömürlü görüntüsü: eski yerinde durur, solup gider. Dokunulmaz, ekran okuyucu görmez, kimliği yok.

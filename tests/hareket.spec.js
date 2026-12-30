@@ -177,6 +177,56 @@ test('hızlı eklenen kayıt yerine kayarak gelir; başka güne ve aya geçince 
   await yok('#days button:nth-child(5)');
 });
 
+test('ekranda duran parça yeni gelmiş gibi sönüp belirmez: toplamı değişen kart, boşalan liste, sekmeye dönünce dinlenme sayacı', async ({ page }) => {
+  // Dokunmadan önce görünen öğelerden saydam başlatılanlar
+  const sonen = sel => page.evaluate(async sel => {
+    const vardi = new Set([...document.querySelectorAll('.screen.on .view.on *')].filter(e => e.checkVisibility()));
+    document.querySelector(sel).click();
+    await new Promise(r => requestAnimationFrame(r));
+    const a = document.getAnimations().filter(a => a.id === 'gecis');
+    return { n: a.length, sonen: a.filter(a => vardi.has(a.effect.target) && a.effect.getKeyframes()[0].opacity === '0').map(a => a.effect.target.outerHTML.slice(0, 80)) };
+  }, sel);
+  const bak = async (ad, sel) => { await page.locator(sel).first().evaluate(async e => { e.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 60)); }); const r = await sonen(sel); expect(r.n, ad).toBeGreaterThan(0); expect(r.sonen, ad).toEqual([]); await dursun(page); };
+  await git(page, 'menu');
+  // Silinen yemek: üstünde "Son yediklerin" açılıp liste aşağı kaysa da görüntüsü eski yerinde belirir
+  const satir = page.locator('#fList .fe').first();
+  await satir.evaluate(async e => { e.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 60)); });
+  const [y, liste] = await page.evaluate(() => [document.querySelector('#fList .fe').getBoundingClientRect().top, $('fList').offsetTop]);
+  const k = await kareler(page, '#fList [data-fdel]', () => [document.querySelector('.hrg'), $('fList')].map((e, i) => e && (i ? e.offsetTop : e.getBoundingClientRect().top)));
+  expect(k[0][1], 'liste kaydı').toBeGreaterThan(liste + 20);
+  expect(k[0][0]).toBeCloseTo(y, 0);
+  await bak('kalori toplamı', '#v-menu [data-fdel]');
+  await git(page, 'ders');
+  await page.evaluate(() => { drId = 'd3'; location.hash = '#drders'; });
+  await expect(page.locator('#v-drders')).toBeVisible();
+  await dursun(page);
+  await bak('tek not', '#drNL .x');
+  await expect(page.locator('#drNL .drs')).toHaveCount(0);
+  for (const n of [1, 0]) { await bak('devamsızlık', '#drYL .x'); await expect(page.locator('#drYL .drs')).toHaveCount(n); }
+  await git(page, 'bugun');
+  await page.evaluate(() => restStart());
+  await dursun(page);
+  await page.click('#cut nav a[data-v="kilo"]');
+  await dursun(page);
+  await page.click('#cut nav a[data-v="bugun"]');
+  await expect(page.locator('#restT')).toBeVisible();
+  expect(await page.evaluate(() => $('restT').getAnimations().length)).toBe(0);
+});
+
+test('tamamlanan anımsatıcıyı geri açınca işaret çizilmez; grafikten başka gün seçince o günün yemekleri silinmiş gibi olmaz', async ({ page }) => {
+  await git(page, 'animsatici');
+  await page.click('#anDoneL');
+  await expect(page.locator('#v-anliste')).toBeVisible();
+  await dursun(page);
+  const k = await kareler(page, '#v-anliste .anck[aria-pressed=true]', () => [document.querySelectorAll('.hrg').length, document.querySelectorAll('.hrt').length]);
+  expect(k[0]).toEqual([1, 0]);
+  await git(page, 'menu');
+  await page.evaluate(() => { S.log[$('fWeek').querySelector('[data-fw]').dataset.fw] = []; $('fWeekC').open = true; });
+  const say = () => document.getAnimations().filter(a => a.id === 'gecis').length;
+  expect((await kareler(page, '#fWeek [data-fw]', say))[0]).toBe(0);
+  await expect(page.locator('#fList .fe')).toHaveCount(0);
+});
+
 test('hatalı formda uygulama kutuya kaydırınca form başlıktan kopup ardından gelmez', async ({ page }) => {
   await git(page, 'etkinlik');
   await page.evaluate(() => { $('tkN').value = 'Gezi'; $('tkB').value = '00:01'; });

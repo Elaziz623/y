@@ -948,7 +948,7 @@ function restStart(n){
   if(n!==undefined)restLast=n;
   const ex=restLast!=null?restOf(restLast):null,sec=ex!=null?ex:REST();if(!sec)return;
   clearTimeout(restHide);restEnd=Date.now()+sec*1000;
-  $('restT').classList.remove('end');$('restT').firstChild.textContent=T('Dinlen');$('restT').hidden=false;
+  $('restT').classList.remove('end');$('restT').firstChild.textContent=T('Dinlen');if($('restT').hidden)hrAlttan($('restT'));$('restT').hidden=false;
   clearInterval(restTick);restTick=setInterval(restShow,250);restShow();restAwake(true);
 }
 function restStop(){clearInterval(restTick);clearTimeout(restHide);restTick=null;restEnd=0;$('restT').hidden=true;restAwake(false)}
