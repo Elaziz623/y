@@ -19,8 +19,9 @@ jobs:
       - name: Sürüm numarasına elle dokunulmamış olmalı
         # "Sürüm x.y.z" başlıklı PR (npm run surum) sürümü değiştirebilir
         if: ${{ !startsWith(github.event.pull_request.title, 'Sürüm ') }}
+        # HEAD, GitHub'ın deneme birleştirmesidir; ilk atası şu anki main. Olaydaki base.sha eski kalabiliyor: araya giren Sürüm PR'ı bu PR'ın sanılıyordu
         run: |
-          base=${{ github.event.pull_request.base.sha }}
+          base=$(git rev-parse HEAD^1)
           if git diff "$base"...HEAD -- js/core.js | grep -q '^[-+]const APP_VERSION'; then
             echo "::error file=js/core.js::APP_VERSION'ı PR'da değiştirme; degisiklikler/ klasörüne not ekle (bkz. degisiklikler/README.md)."; exit 1
           fi
