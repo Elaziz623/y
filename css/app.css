@@ -57,6 +57,19 @@ select{-webkit-appearance:none;appearance:none;background:url("data:image/svg+xm
 .ghost{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px;font-weight:600}
 a.ghost{color:inherit}
 .screen{display:none}.screen.on{display:block}.view{display:none}.view.on{display:block}
+/* Açılan çubuk ve tam ekran paneller aşağıdan gelir; dinlenme sayacının ve listelerin hareketi js/hareket.js'te */
+@keyframes alttan{from{transform:translateY(20px);opacity:0}}
+.undo,.tkmapw{animation:alttan .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes belir{from{opacity:0}}
+.foview{animation:belir .16s}
+/* hareket.js: silinen satırın görüntüsü ve listeden çıkarken görünen işareti */
+.hrg{position:absolute!important;margin:0!important;pointer-events:none}
+.hrt:is(.anck,.drok)::before{border-color:var(--c);background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+/* Açılır bölüm: dokununca (.hra) yüksekliği değişerek açılır, kapanır */
+@supports (interpolate-size:allow-keywords) and selector(::details-content){
+ details{interpolate-size:allow-keywords}details::details-content{block-size:0}details[open]::details-content{block-size:auto}
+ .hra::details-content{overflow-y:clip;transition:block-size .22s cubic-bezier(.2,.8,.2,1),content-visibility .22s allow-discrete}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Telefonun kendi açılış ekranıyla (manifest background_color + simge) aynı, arada renk değişmez */

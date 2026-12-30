@@ -107,20 +107,26 @@ window.addEventListener('hashchange',()=>{
   }
   navSon=navAl(k);
 });
-/* Ekran geçişi: ileri giderken sağdan, geri dönerken soldan hafifçe kayar; sekmede sadece belirir. Açılışta yok. */
-/* Ekran (uygulama) değişince başlık bandı ve alt menü de geçişe katılır: bandın içindekiler sayfayla birlikte kayar, alt menü aşağıdan
+/* Ekran geçişi: yeni ekran kısa bir mesafeden kayarak yerine oturur. İleride sağdan, geri dönüşte soldan, sekmede dokunulan sekmenin
+   olduğu yandan, yönü belli değilse aşağıdan. İçerik saydam başlamaz: koyu zeminde saydam başlayınca ekran bir an kararıp açılıyordu. Açılışta yok.
+   Ekran (uygulama) değişince başlık bandı ve alt menü de geçişe katılır: bandın içindekiler sayfayla birlikte kayar, alt menü aşağıdan
    gelir. Bandın zemini yeni renge hemen geçer: durum çubuğunun rengi de bir anda değişiyor, yavaş geçse arada iki renk görünür.
    Aynı uygulamanın sekmeleri arasında bant ve menü yerinde durur. */
+const sekmeYon=h=>{const l=[...document.querySelectorAll('.screen.on nav a')].map(a=>a.getAttribute('href').slice(1)),a=l.indexOf(navFrom),b=l.indexOf(h);return a<0||b<0?0:Math.sign(b-a)};
+/* Geri kaydırma hareketinin görüntüsünü telefon kendisi çizdiyse bizimki üstüne binmesin */
+let telGecis=0;
+window.addEventListener('popstate',e=>{telGecis=e.hasUAVisualTransition?Date.now():0});
 function gecis(el){
-  if(!gecisVar||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  /* transform, içindeki sabit çubuğu (dinlenme sayacı) yerinden oynatır: o görünürken kaydırma */
-  const kay=el.querySelector('.restt:not([hidden])')?0:navYon*28;
-  const sure={duration:200,easing:'ease-out',id:'gecis'},kayan=x=>x.animate([{opacity:.2,...(kay&&{transform:`translateX(${kay}px)`})},{opacity:1,...(kay&&{transform:'none'})}],sure);
+  if(!gecisVar||Date.now()-telGecis<500||!hareketVar())return;
   const b=bantDegisti&&bant(),alt=b&&b.parentElement.querySelector(':scope>nav');
-  if(!b){kayan(el);return}
+  const yon=!b&&sekmeYon(location.hash.slice(1))||navYon,sure={duration:240,easing:HR_EGRI,id:'gecis'};
+  const kayan=x=>x.animate([{transform:yon?`translateX(${yon*28}px)`:'translateY(14px)'},{transform:'none'}],sure);
+  /* transform, içindeki sabit çubuğu (dinlenme sayacı) yerinden oynatır: o görünürken görünümün kendisi değil öteki parçaları kayar */
+  const sayfa=x=>{const r=x.querySelector(':scope>.restt:not([hidden])');for(const y of r?x.children:[x])if(y!==r)kayan(y)};
+  if(!b){sayfa(el);return}
   /* Bant ekranın içindeyse (ana menü, Hesap) ekranın bütünü değil, banttan başka parçaları kayar */
   for(const x of b.children)kayan(x);
-  for(const x of el.contains(b)?b.parentElement.children:[el])if(x!==b)kayan(x);
+  for(const x of el.contains(b)?b.parentElement.children:[el])if(x!==b)sayfa(x);
   if(alt)alt.animate([{transform:'translateY(100%)'},{transform:'none'}],sure);
 }
 /* Geçmişte n. kayda dön; ekran h değilse o kaydı h ile değiştir. Dönüş bitene kadar yeni dokunuş yok sayılır (çift dokunma iki kez dönmesin). */

@@ -2,7 +2,7 @@
 
 CLAUDE.md'den taşındı. Bir dosyayı değiştirmeden önce **o dosyanın satırını** oku; tamamı gerekmez: `grep -n "apps/butce" docs/dosyalar.md`. Dosya ya da ortak parça eklersen satırını buraya yaz.
 
-Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil; sonra hata → core → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → kelime → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
+Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil; sonra hata → core → hareket → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → kelime → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
 
 | Dosya | Ne yapar |
 | --- | --- |
@@ -10,6 +10,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil;
 | `gizlilik.html` | Herkese açık gizlilik sayfası (Hesap'tan açılır). Saklanan veri, dış adres ya da yedek süresi değişirse burayı da güncelle. |
 | `css/app.css` | Çekirdek stiller; renkler `:root`'ta. Açık ve koyu tema birlikte çalışmalı. |
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, `$`/`esc`, `APPS` rafı, `SUBS` kaydı, `route`, giriş/kayıt, hesap silme, ana menü "Bugün" kartı. |
+| `js/hareket.js` | Küçük hareketler (sadece görüntü): dokununca listeye giren, çıkan, yer değiştiren satır yumuşakça oturur, işaret belirginleşir, açılan bölüm belirir. Uygulamalar bilmez; ekran yeniden çizilince eski ve yeni yerler karşılaştırılır. **Yeni satır sınıfını `HR_SATIR`'a, işaret düğmesini `HR_ISARET`'e, başka gün/ay açan şeridi `HR_BASKA`'ya ekle.** "Animasyonları azalt" açıkken hiçbiri çalışmaz. Ekran geçişi core.js `gecis`'te: saydamlık yok (koyu temada ekran kararıyordu). Bütün hareketlerin kimliği `gecis` (testler bitmesini bununla bekler). |
 | `js/hata.js` | Uygulama içi hata kaydı → `errors/`. Core'dan önce yüklenir. |
 | `js/tema.js` | Görünüm (Sistem/Açık/Koyu), `<head>`'de yüklenir; `gizlilik.html`'de telefonun durum çubuğunu başlığın renginde tutar (uygulamada bunu core.js `temaCubuk` yapar). |
 | `js/dil.js`, `js/dil/<dil>.js` | Diller (Türkçe, İngilizce, Almanca, Boşnakça). Kullanıcının gördüğü her yeni metin kodda `T('…')` ya da ``T`… ${x} …` `` ile yazılır (anahtar Türkçe metindir), `index.html`'dekiler kendiliğinden çevrilir (cümlenin içinde `<b>` gibi etiket varsa `data-t` koy); çevirisi üç sözlüğe de eklenir (`node scripts/dil-tara.js` eksikleri yazar, test de yakalar). Kullanıcının yazdığı şey `T`'den geçmez. Tarih ve sayı biçimi `YEREL`. Saklanan hazır adlar (hareket, öğün, varsayılan liste) veride Türkçe kalır, ekranda çevrilir (`adG`/`adK`). İlk açılışta telefonun dili seçilir (`y-dil`). |

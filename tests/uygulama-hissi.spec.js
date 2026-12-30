@@ -171,10 +171,13 @@ test('geçiş: başlık ve alt menü sayfayla birlikte değişir, sekmede yerind
   await page.click('#apps a[href="#bugun"]');
   await expect(page.locator('#v-bugun')).toBeVisible();
   expect(await al()).toContainEqual(['NAV', 'translateY(100%)']);
-  // Aynı uygulamanın sekmesi: sadece sayfa, kaymadan
+  // Aynı uygulamanın sekmesi: sadece sayfa, dokunulan sekmenin olduğu yandan
   await page.click('#cut nav a[data-v="kilo"]');
   await expect(page.locator('#v-kilo')).toBeVisible();
-  expect(await al()).toEqual([['v-kilo', '']]);
+  expect(await al()).toEqual([['v-kilo', 'translateX(28px)']]);
+  await page.click('#cut nav a[data-v="bugun"]');
+  await expect(page.locator('#v-bugun')).toBeVisible();
+  expect(await al()).toEqual([['v-bugun', 'translateX(-28px)']]);
   await page.goBack();
   await expect(page.locator('#home')).toBeVisible();
   await al();
