@@ -78,7 +78,7 @@ async function calistir(ortam) {
   const kayit = {}; let g = null;
   const o = Object.assign({}, ortam, {
     log: x => { for (const k of Object.values(g)) k.push('-- ' + x); },
-    soz: p => p.then(() => { g.soz.push('yazıldı'); g.ana.push('söz'); }, e => { g.soz.push('reddedildi ' + e.code); g.ana.push('söz'); }),
+    soz: p => p.then(() => { g.soz.push('yazıldı'); }, e => { g.soz.push('reddedildi ' + e.code); }),
     yaz: (yol, v, merge) => o.soz(ortam.db.doc(yol).set(v, merge ? { merge: true } : {})),
     sil: yol => o.soz(ortam.db.doc(yol).delete()),
     toplu: l => { const b = ortam.db.batch(); for (const [yol, v] of l) b.set(ortam.db.doc(yol), v, { merge: true }); return o.soz(b.commit()); },
@@ -87,7 +87,8 @@ async function calistir(ortam) {
   const yeni = () => ({ soz: [], ana: [], tak: [], kol: [] });
   g = yeni();
   const im = s => (s.metadata.hasPendingWrites ? ' bekliyor' : '') + (s.metadata.fromCache ? ' telefondan' : '');
-  // ana: Bütçe ana belgesi; sözler de aynı listede ki sırası (bildirim, söz, bildirim) karşılaştırılsın
+  // Bildirimlerin sırası ve sözlerin sırası ayrı ayrı karşılaştırılır. Birbirine göre sıraları gerçekte de değişiyor (yazma sözü ile
+  // bildirim ayrı yollardan gelir; bilgisayar yavaşken yer değiştirir): uygulama ona güvenmemeli
   ortam.db.doc(BUT).onSnapshot({ includeMetadataChanges: true }, s => g.ana.push(J(s.data()) + im(s)));
   ortam.db.doc(TAK).onSnapshot({ includeMetadataChanges: true }, s => g.tak.push(J(s.data()) + im(s)));
   ortam.db.collection(AY).onSnapshot({ includeMetadataChanges: true }, q => g.kol.push(q.docs.map(d => d.id + J(d.data())).join() + im(q)));
