@@ -289,7 +289,7 @@ function alOnceki(id){
   return e;
 }
 /* Dönüşten sonra geri al çubuğu (çubuk adres değişince kapanır) */
-function alDon(to,text,fn){window.addEventListener('hashchange',()=>undoBar(text,fn),{once:true});location.replace('#'+to)}
+function alDon(to,text,fn){window.addEventListener('hashchange',()=>undoBar(text,fn),{once:true});navUst(to)}
 $('alFAr').addEventListener('click',()=>{
   const id=alId,x=AL[id];if(!x||alBitti)return;
   const y=alClean(Object.assign({},x,{e:alOnceki(id),ar:x.ar?0:1}));

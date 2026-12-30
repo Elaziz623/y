@@ -21,7 +21,7 @@ function hatalar(page, liste) {
 }
 
 test('ilk kez açan biri: hesap, bütün uygulamalar, geri tuşu, internetsiz, kapatıp açma', async ({ context, page, site }) => {
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   const hata = [];
   hatalar(page, hata);
   const t = {

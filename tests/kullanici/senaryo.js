@@ -1,31 +1,12 @@
 // Y'yi ilk kez açan birinin baştan sona kullanımı: yanlış yere dokunur, formu boş gönderir, çift dokunur, geri tuşuna basar,
-// interneti kesilir, uygulamayı kapatıp açar. Aynı adımlar bilgisayardaki telefon boyutlu tarayıcılarda (tests/kullanici.spec.js)
+// interneti kesilir, uygulamayı kapatıp açar. Ertesi gün yazdıklarını düzeltir, siler, geri alır, ayar değiştirir (ikinci-gun.js).
+// Aynı adımlar bilgisayardaki telefon boyutlu tarayıcılarda (tests/kullanici.spec.js)
 // ve GitHub'daki sanal Android telefonda çalışır (tests/telefon/deneme.js).
 // t: { page, url, geri(), internet(açıkMı), kapatAc(), adim(ad) }; kapatAc uygulamayı kapatıp yeniden açar, t.page'i yeniler.
 // İsteğe bağlı t.dokun(seçici), t.ciftDokun(seçici): dokunma telefonun kendisinden gelsin (yoksa tarayıcıya söylenir).
-const { expect: temel } = require('@playwright/test');
-// Sanal telefon yavaş: orada daha uzun beklenir
-const expect = temel.configure({ timeout: Number(process.env.BEKLE) || 5000 });
+const { expect, bekle, dokun, ciftDokun, yaz, kayitli, uygulama, anaMenu, hepsiDuruyor } = require('./yardim');
 const denetle = require('./denetle');
-
-const bekle = (t, sel) => expect(t.page.locator(sel)).toBeVisible();
-const dokun = (t, sel) => t.dokun ? t.dokun(sel) : t.page.locator(sel).tap();
-// Telefonda sık olan: düğmeye iki kez üst üste dokunmak. Tek kayıt oluşmalı, tek ekran geri gidilmeli.
-const ciftDokun = async (t, sel) => {
-  if (t.ciftDokun) return t.ciftDokun(sel);
-  const l = t.page.locator(sel);
-  await l.scrollIntoViewIfNeeded();
-  const k = await l.boundingBox(), x = k.x + k.width / 2, y = k.y + k.height / 2;
-  await t.page.touchscreen.tap(x, y);
-  await t.page.touchscreen.tap(x, y);
-};
-const yaz = async (t, sel, v) => { await dokun(t, sel); await t.page.locator(sel).fill(v); };
-const kayitli = (t, sel) => expect(t.page.locator(sel)).toHaveText('Kaydedildi');
-const uygulama = async (t, ad, gorunum) => { await dokun(t, `#apps .tile:has(b:text-is("${ad}"))`); await bekle(t, '#v-' + gorunum); };
-async function anaMenu(t) {
-  await t.geri();
-  await bekle(t, '#home');
-}
+const { IKINCI_GUN } = require('./ikinci-gun');
 
 async function hesapAc(t) {
   const { page } = t;
@@ -199,22 +180,15 @@ async function fit(t) {
   await anaMenu(t); // sekmeler geri tuşunda tek tek geri alınmaz
 }
 
-// Uygulamayı kapatıp açınca her şey yerinde mi
-async function hepsiDuruyor(t) {
-  await t.kapatAc();
-  await bekle(t, '#home');
-  await expect(t.page.locator('#hToday')).toContainText('Anımsatıcı');
-  for (const [ad, gorunum, sel, metin] of [
+async function durduMu(t) {
+  await hepsiDuruyor(t, [
     ['Y Fit', 'bugun', null], ['Y Takvim', 'takvim', '#tkList', 'Dişçi randevusu'], ['Y Anımsatıcı', 'animsatici', '#anBug', 'Süt al'], ['Y Bütçe', 'butce', '#btL', 'Ekmek'], ['Y Ders', 'ders', '#dr', 'Matematik'],
     ['Y Alışkanlık', 'aliskanlik', '#alL', 'Kitap oku'], ['Y Notlar', 'notlar', '#ynL', 'Alışveriş'], ['Y Kelime', 'kelime', '#kwBT', 'yeni kelime']
-  ]) {
-    await uygulama(t, ad, gorunum);
-    if (sel) await expect(t.page.locator(sel), ad + ' verisi durmalı').toContainText(metin);
-    await anaMenu(t);
-  }
+  ]);
+  await expect(t.page.locator('#hToday')).toContainText('Anımsatıcı');
 }
 
-const ADIMLAR = { 'hesap aç': hesapAc, 'Y Takvim': takvim, 'Y Anımsatıcı': animsatici, 'Y Bütçe, internetsiz': butceInternetsiz, 'Y Ders': ders, 'Y Alışkanlık': aliskanlik, 'Y Notlar': notlar, 'Y Kelime': kelime, 'Y Fit': fit, 'kapatıp açınca hepsi duruyor': hepsiDuruyor };
+const ADIMLAR = { 'hesap aç': hesapAc, 'Y Takvim': takvim, 'Y Anımsatıcı': animsatici, 'Y Bütçe, internetsiz': butceInternetsiz, 'Y Ders': ders, 'Y Alışkanlık': aliskanlik, 'Y Notlar': notlar, 'Y Kelime': kelime, 'Y Fit': fit, 'kapatıp açınca hepsi duruyor': durduMu, ...IKINCI_GUN };
 
 async function senaryo(t) {
   for (const [ad, is] of Object.entries(ADIMLAR)) await t.adim(ad, async () => {

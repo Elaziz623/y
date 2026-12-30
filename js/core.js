@@ -203,6 +203,11 @@ function navDone(to,from){
   const k=navKayit(),x=k&&navigation.entries()[k.index-1],alt=k?x&&navEkran(x):history.length>1&&navFrom;
   if((from||[to]).includes(alt))history.back();else location.replace('#'+to);
 }
+/* Kayıt silinince bir üst ekrana: geçmişte zaten varsa oraya dönülür, geri tuşu silinen kaydın ekranına götürmesin */
+function navUst(to){
+  const k=navKayit(),l=k?navigation.entries().map(navEkran):[],n=k&&k.index?l.lastIndexOf(to,k.index-1):-1,s=subOf(to);
+  if(n>=0&&l.slice(n,k.index).every(x=>x!==null&&subOf(x)===s))navDon(n,to);else location.replace('#'+to);
+}
 
 /* ---------- Geri tuşu önce açık olanı kapatır ----------
    Ekranın üstünde açılan şey (yemek paneli, fotoğraf, harita) katAc(kapat) ile geçmişe aynı adresli bir kayıt ekler: telefonun geri tuşu

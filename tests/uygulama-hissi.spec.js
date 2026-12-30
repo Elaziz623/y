@@ -11,6 +11,28 @@ test.use({ contextOptions: { reducedMotion: 'no-preference' }, viewport: { width
 test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(SALI); });
 test.afterEach(async ({ page }) => { expect(page.errors).toEqual([]); });
 
+test('kaydı silince geri tuşu silinen kaydın ekranına götürmez', async ({ page }) => {
+  for (const [uyg, ac, sil, ekran] of [
+    ['animsatici', ['#anLs [data-anl]:last-child', '#anLEd'], '#anLDel', '#v-anlform'],
+    ['ders', ['#drK [data-drd]', '#v-drders a[href="#drform"]'], '#drFDel', '#v-drform'],
+    ['aliskanlik', ['#alL [data-ald]', '#alDE'], '#alFDel', '#v-alform']
+  ]) {
+    await page.goto('/#ana');
+    await page.click(`#apps a[href="#${uyg}"]`);
+    await expect(page.locator('#v-' + uyg)).toBeVisible();
+    const alt = await sira(page);
+    for (const x of ac) await page.click(x + ' >> nth=0');
+    await expect(page.locator(ekran)).toBeVisible();
+    await page.click(sil);
+    await expect(page.locator('#v-' + uyg), uyg).toBeVisible();
+    await expect(page.locator('#undo'), uyg).toBeVisible();
+    expect(await sira(page), uyg).toBe(alt);
+    await page.click('#undoB');
+    await page.goBack();
+    await expect(page.locator('#home'), uyg).toBeVisible();
+  }
+});
+
 test('sekmeler geri tuşunda tek tek geri alınmaz, ok ana menüye geri döner', async ({ page }) => {
   await page.goto('/#ana');
   const ilk = await sira(page);
