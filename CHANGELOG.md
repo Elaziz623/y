@@ -3,6 +3,12 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.164.2 — 2026-12-31
+- Kurulu uygulamada ekran iki parmakla büyüyüp küçülmüyor. Tarayıcıda açınca büyütme eskisi gibi çalışır.
+- Android'de sayfayı aşağı çekince Y Fit'in alt menüsü esneyip ekranın dışına kaymıyor.
+- Y açılırken altta siyah çizgi görünmüyor: açılış ekranı artık koyu, simge telefonun gösterdiğiyle aynı boyda.
+- Kurulu uygulamada koyu temada Y Fit'in alt menüsü, telefonun en alttaki şeridiyle aynı renkte.
+
 ## 1.164.1 — 2026-12-30
 - Açılır bölümler (Son 7 gün, Paylaş, Isınma setleri…) iPhone'da da yumuşakça açılıp kapanıyor; eskiden bir anda açılıyordu.
 - Android'de içinde liste olan bölümler (Isınma setleri, geçmiş antrenmanlar) açılıp kapanırken altındakiler sıçramıyor.
