@@ -11,8 +11,8 @@ module.exports = () => {
     if (g.length && g.filter(gorunur).length !== 1) out.push('açık görünüm sayısı ' + g.filter(gorunur).length + ' (' + location.hash + ')');
   }
   const kayar = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
-  // Ekran geçişi sürerken görünüm bilerek kayıktır
-  const geciste = document.getAnimations().some(a => a.playState === 'running' && a.id === 'gecis');
+  // Ekran geçişi sürerken görünüm bilerek kayıktır. "finished" da sayılır: yavaş telefonda WebKit geçiş bittikten sonraki kareye kadar öğeyi hâlâ kayık ölçer
+  const geciste = document.getAnimations().some(a => a.id === 'gecis');
   if (!geciste) for (const e of document.querySelectorAll('body *')) {
     const r = e.getBoundingClientRect();
     if ((r.right > W + 1 || r.left < -1) && gorunur(e) && !kayar(e)) { out.push('ekrandan taşıyor: ' + ad(e)); break; }
