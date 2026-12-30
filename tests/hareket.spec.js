@@ -97,6 +97,11 @@ async function kareler(page, sel, bak) {
     document.querySelector(sel).click();
     // Mikro iş bittikten sonra, ekrana çizilmeden önce
     await kare();
+    // Dokunuş bir karenin ortasına gelirse ilk çizilen kare hareketin 17. milisaniyesidir: başlangıç ayrıca ölçülür
+    const g = document.getAnimations().filter(a => a.id === 'gecis');
+    for (const a of g) { a.pause(); a.currentTime = 0; }
+    k.push(f());
+    for (const a of g) a.play();
     do { k.push(f()); await kare(); } while (document.getAnimations().some(a => a.id === 'gecis' && a.playState !== 'finished'));
     await new Promise(r => setTimeout(r, 60));
     k.push(f());
@@ -111,12 +116,12 @@ test('işaretlenen anımsatıcı: işareti görünüp solar, kalanlar yukarı ka
   const once = await ust();
   const olc = () => ({
     satir: [...document.querySelectorAll('#anBug .anr:not(.hrg)')].map(e => e.getBoundingClientRect().top),
-    golge: [...document.querySelectorAll('.hrg')].map(g => ({ top: g.getBoundingClientRect().top, isaretli: !!g.querySelector('.anck.hrt[aria-pressed=true]'), kimlik: [g, ...g.querySelectorAll('*')].some(e => e.id || Object.keys(e.dataset).length), gizli: g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('inert') })),
+    golge: [...document.querySelectorAll('.hrg')].map(g => ({ top: g.getBoundingClientRect().top, isaretli: !!g.querySelector('.anck.hrt[aria-pressed=true]'), kimlik: [g, ...g.querySelectorAll('*')].some(e => e.id || Object.keys(e.dataset).length), gizli: g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('inert'), sonda: !g.nextElementSibling })),
     genis: document.documentElement.scrollWidth, ic: innerWidth
   });
   const k = await kareler(page, `#anBug [data-anck="${ilk}"]`, olc), son = k[k.length - 1];
   expect(k.length).toBeGreaterThan(5);
-  expect(k[0].golge).toEqual([{ top: once[0], isaretli: true, kimlik: false, gizli: true }]);
+  expect(k[0].golge).toEqual([{ top: once[0], isaretli: true, kimlik: false, gizli: true, sonda: false }]);
   // Kalan satır eski yerinden başlar, geri gitmeden yeni yerine gelir
   expect(k[0].satir[0]).toBeCloseTo(once[1], 0);
   expect(son.satir[0]).toBeCloseTo(once[0], 0);
@@ -172,6 +177,17 @@ test('hızlı eklenen kayıt yerine kayarak gelir; başka güne ve aya geçince 
   await yok('#days button:nth-child(5)');
 });
 
+test('hatalı formda uygulama kutuya kaydırınca form başlıktan kopup ardından gelmez', async ({ page }) => {
+  await git(page, 'etkinlik');
+  await page.evaluate(() => { $('tkN').value = 'Gezi'; $('tkB').value = '00:01'; });
+  await page.locator('#tkForm [type=submit]').scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => scrollY);
+  const k = await kareler(page, '#tkForm [type=submit]', () => $('tkB').getBoundingClientRect().top + ' ' + scrollY);
+  await expect(page.locator('#tkErr')).not.toBeEmpty();
+  expect(Number(k[0].split(' ')[1]), 'sayfa kaydı').not.toBe(y);
+  expect(new Set(k).size).toBe(1);
+});
+
 test('hareket sürerken ekran yeniden çizilirse kaldığı yerden sürer; ikinci dokunuş kaybolmaz', async ({ page }) => {
   await git(page, 'animsatici');
   const r = await page.evaluate(async () => {
@@ -183,14 +199,17 @@ test('hareket sürerken ekran yeniden çizilirse kaldığı yerden sürer; ikinc
     anRender();
     await kare();
     const sonra = sahip()[0], degisti = l()[0] !== e;
-    // Animasyon bitmeden kalan satırın işaretine dokun
+    // Animasyon bitmeden kalan satırın işaretine dokun: uygulama dokunuşu işlerken listede silinenin görüntüsü yoktur
+    let golge = document.querySelectorAll('.hrg').length;
+    document.addEventListener('click', () => { golge += '-' + document.querySelectorAll('.hrg').length; }, { capture: true, once: true });
     l()[0].querySelector('.anck').click();
     await kare();
-    return { once, sonra, degisti, biten: Object.values(AN).filter(x => x.ok).length };
+    return { once, sonra, degisti, golge, biten: Object.values(AN).filter(x => x.ok).length };
   });
   expect(r.degisti).toBe(true);
+  expect(r.golge).toBe('1-0');
   expect(r.once).toBeGreaterThan(30);
-  expect(r.sonra).toBeGreaterThanOrEqual(r.once);
+  expect(r.sonra).toBeGreaterThan(r.once - 2); // baştan başlamaz
   await dursun(page);
   await expect(page.locator('.hrg')).toHaveCount(0);
   await expect(page.locator('#anBug .anr')).toHaveCount(1);

@@ -19,7 +19,7 @@ let hr=null,hrAn=[]; /* hr: dokunuş anının kaydı, hrAn: süren hareketler */
 function hrOynat(e,kare,ek){
   const a=e.animate(kare,Object.assign({duration:HR_MS,easing:HR_EGRI,fill:'backwards',id:'gecis'},ek));
   /* Ekran bu arada bir daha çizildiyse hareket kaldığı yerden sürer */
-  if(hr&&hr.bas)a.currentTime=hrSaat()-hr.bas;
+  if(hr&&hr.sur)a.currentTime=hr.sur;
   hrAn.push(a);return a;
 }
 /* Parçanın değişmeyen adı: kimliği, satırsa kaydı (ilk data-*), liste kabıysa türü, başlıksa yazısı */
@@ -47,17 +47,20 @@ function hrOlc(v){
 function hrBirak(){if(hr)hr.goz.disconnect();hr=null}
 function hrBak(e){
   hrBirak();
+  /* Uygulama dokunuşu işlerken listede sadece kendi satırları olsun */
+  for(const g of document.querySelectorAll('.hrg'))g.remove();
   const v=document.querySelector('.screen.on .view.on'),t=e.target;
   if(!v||!t.closest||!hareketVar()||t.closest(HR_BASKA)||/^v-(notyaz|kwcalis)$/.test(v.id))return;
   const once=hrOlc(v);if(!once)return;
   const i=v.contains(t)&&t.closest(HR_ISARET);
-  hr={v,h:location.hash,t:hrSaat(),bas:0,once,isaret:i&&{ad:JSON.stringify(i.dataset),on:i.getAttribute('aria-pressed'),html:i.outerHTML},goz:new MutationObserver(hrCiz)};
+  hr={v,h:location.hash,t:hrSaat(),bas:0,kayma:window.scrollY,once,isaret:i&&{ad:JSON.stringify(i.dataset),on:i.getAttribute('aria-pressed'),html:i.outerHTML},goz:new MutationObserver(hrCiz)};
   hr.goz.observe(v,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
 }
 /* Uygulama ekranı değiştirdi (dokunuşun hemen ardından, ekrana daha hiçbir şey çizilmeden çalışır) */
 function hrCiz(kayit){
   const s=hr;if(!s||kayit.every(k=>[...k.addedNodes,...k.removedNodes].some(hrGolgeMi)))return; /* biten görüntünün kaldırılması ekranı değiştirmez */
   if(location.hash!==s.h||!s.v.classList.contains('on')||hrSaat()-(s.bas||s.t)>(s.bas?400:700)||s.bas&&Math.abs(window.scrollY-s.y)>1){hrBirak();return}
+  s.sur=s.bas?Math.max(0,...hrAn.map(a=>a.currentTime||0)):0;
   for(const a of hrAn)a.cancel();
   hrAn=[];
   for(const g of s.v.querySelectorAll('.hrg'))g.remove();
@@ -67,7 +70,9 @@ function hrCiz(kayit){
   const isaret=s.isaret&&[...s.v.querySelectorAll(HR_ISARET)].find(x=>JSON.stringify(x.dataset)===s.isaret.ad);
   /* Çok satır birden değiştiyse ya da hiçbiri kalmadıysa liste değişmiş değil, başka bir liste gelmiştir */
   const kalan=[...yeni].some(([a,x])=>x.satir&&s.once.has(a));
-  if(giden.length+gs<=4&&(kalan||!giden.length||!gs)){
+  /* Yeni ya da silinen parça yok, uygulama sayfayı kaydırdıysa (formda hatalı kutuya gitme) parçalar oynamaz: yoksa başlıktan kopup ardından gelirlerdi */
+  const kaydi=window.scrollY!==s.kayma&&!s.isaret&&!giden.length&&!gelen.length;
+  if(!kaydi&&giden.length+gs<=4&&(kalan||!giden.length||!gs)){
     if(hrTasi(s,yeni,gelen,giden,isaret,gorunur,H))hrBasla(s);
   }
   if(isaret){
@@ -83,7 +88,8 @@ function hrTasi(s,yeni,gelen,giden,isaret,gorunur,H){
   let n=0;const kay=new Map();
   /* İşaretlenince listeden çıkan satır: önce işareti görünür, sonra gider; ötekiler onu bekler */
   const isaretli=!!s.isaret&&!isaret&&giden.length===1,bekle=isaretli?140:0;
-  for(const [,x] of giden)if(gorunur(x.r)){hrGolge(s,yeni,x,isaretli);n++}
+  /* Antrenman kartının görüntüsü kalmaz: cut.js kartları sırasıyla sayar */
+  for(const [,x] of giden)if(gorunur(x.r)&&!x.e.matches('.card')){hrGolge(s,yeni,x,isaretli);n++}
   for(const [a,x] of yeni){
     const o=s.once.get(a),u=kay.get(x.ust)||[0,0];
     const d=o?[o.r.left-x.r.left,o.r.top-x.r.top]:[0,0];
@@ -111,7 +117,8 @@ function hrGolge(s,yeni,x,isaretli){
   }
   for(const y of [g,...g.querySelectorAll('*')])for(const a of [...y.attributes])if(/^(id|name|for|href|data-)/.test(a.name))y.removeAttribute(a.name);
   g.classList.add('hrg');g.setAttribute('aria-hidden','true');g.setAttribute('inert','');
-  k.append(g);
+  /* Araya girer: son ya da ilk satırın çizgisi (:first-child, :last-child) değişmesin */
+  k.insertBefore(g,k.children[1]||null);
   const st=g.style;st.left=st.top='0';st.width=x.r.width+'px';st.height=x.r.height+'px';
   const r=g.getBoundingClientRect();st.left=x.r.left-r.left+'px';st.top=x.r.top-r.top+'px';
   const a=hrOynat(g,isaretli?[{opacity:1},{opacity:1,offset:.45},{opacity:0,transform:'scale(.97)'}]:[{opacity:1},{opacity:0,transform:'scale(.97)'}],{duration:isaretli?320:160,fill:'both'});
