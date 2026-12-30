@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.163.0 — 2026-12-30
+- Y Fit › Antrenman: Ekran kısaldı. Sadece sıradaki hareketin setleri açık; diğer hareketler tek satır, dokununca açılır. Hareketi bitirince sıradaki kendiliğinden açılır.
+
 ## 1.162.6 — 2026-12-30
 - Y Notlar: Renk düğmeleri büyüdü, parmakla rahat basılıyor. Notun üstündeki satıra "Renk" düğmesi geldi; uzun notta sonuna kadar inmeden renk seçebilirsin.
 - Y Notlar: Not kaydedilemezse uyarı artık yazının altında değil, hep görünen üst satırda çıkıyor.
