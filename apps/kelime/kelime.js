@@ -4,7 +4,7 @@
    Firestore: ana belge users/{uid}/apps/kelime : {v:1, t, cfg:"<JSON>", s:{"YYYY-AA-GG": o gün cevaplanan kart}}
      cfg {d: seçili dil, y?: günde yeni kelime (yoksa 10), o?: 1 = kelime çalışırken kendiliğinden okunur, l?: 0 = dinleme sorusu sorulmaz,
        a?: 0 = çalışmanın sonunda pekiştirme (cümle kurma, eşleştirme) yok, h?: günlük hedef, kart (yoksa KW_HED[0]),
-       u?: eskidiği için silinen günlerdeki en uzun seri}
+       u?: eskidiği için silinen günlerdeki en uzun seri, v?: 2 = yeni kelimeler önce bir üst seviyeden}
    Dil belgeleri users/{uid}/apps/kelime/dil/{de|en|…} : {t, k:{id:"<JSON>"}, i:{id:"<JSON>"}, n:{id:"<JSON metin>"}}
      k: kullanıcının kelimeleri {w: kelime, m: Türkçesi, o?: örnek cümle, t: ekleme (ms)}
      i: çalışılan kelimeler [kutu 1–7, sıradaki tekrar günü, ilk çalışıldığı gün ("" = zaten biliyordu), yanlış sayısı? (yoksa 0)]
@@ -30,6 +30,7 @@ function kwCfgTmz(j){
   if(x.l===0)o.l=0;
   if(x.a===0)o.a=0;
   if(KW_HED.includes(x.h))o.h=x.h;
+  if(x.v===2)o.v=2;
   if(Number.isInteger(x.u)&&x.u>0&&x.u<1e5)o.u=x.u;
   return o;
 }
@@ -155,11 +156,14 @@ const kwKonu=k=>k==='zor'?kwZor():k==='ben'?kwBen():kwHaz(KWC.d).filter(x=>x.k==
 const kwKonuAd=k=>k==='zor'?T('Zorlandıkların'):k==='ben'?T('Kelimelerim'):T((KW_KONU.find(x=>x[0]===k)||[])[1]||'');
 const kwDilAd=()=>T((KW_DIL.find(x=>x[0]===KWC.d)||[])[1]||'');
 const kwYeniHak=()=>KWC.y||10,kwHedef=()=>KWC.h||KW_HED[0];
-/* Bugün: tekrar zamanı gelenler (en eskisi önce) ve günlük paydan kalan yeni kelimeler */
+/* Seçilen seviyenin konusu mu */
+const KW_UST=new Set(KW_KONU.filter(x=>x[3]===2).map(x=>x[0])),kwSevi=k=>KW_UST.has(k)===(KWC.v===2);
+/* Bugün: tekrar zamanı gelenler (en eskisi önce) ve günlük paydan kalan yeni kelimeler (kendi kelimeleri, seçilen seviye, öbür seviye) */
 function kwBugun(l){
   const t=today(),dr=kwDurumlar();let bas=0;for(const x of Object.values(dr))if(x[2]===t)bas++;
   const tek=l.filter(x=>dr[x.id]&&dr[x.id][1]<=t).sort((a,b)=>dr[a.id][1]<dr[b.id][1]?-1:dr[a.id][1]>dr[b.id][1]?1:dr[a.id][0]-dr[b.id][0]);
-  return {tek,yeni:l.filter(x=>!dr[x.id]),hak:Math.max(0,kwYeniHak()-bas)};
+  const y=l.filter(x=>!dr[x.id]),on=x=>x.k==='ben'||kwSevi(x.k);
+  return {tek,yeni:y.filter(on).concat(y.filter(x=>!on(x))),hak:Math.max(0,kwYeniHak()-bas)};
 }
 /* Üst üste çalışılan günler: şimdiki ve en uzun. Takvim haftası başına (Y Takvim'in ilk günüyle) bir boş gün seriyi bozmaz ama güne de sayılmaz;
    aynı haftada ikinci boş gün gelince seri birinci boş günden sonrasına iner. Bugün henüz çalışılmadıysa boş sayılmaz.
@@ -233,7 +237,8 @@ function kwRenderAna(){
   $('kwHP').max=h;$('kwHP').value=Math.min(h,s0);$('kwHT').textContent=T`${s0} / ${h} kart`+(s0>=h?' ✓':'');
   kwHtml('kwSay',kwKutu([[ogr,T('Öğrenilen')],[se.n,T('Üst üste gün')],[se.uzun,T('En uzun seri')]]));
   /* Sıra: zorlandıkların (varsa), kendi kelimelerin, başlanan konular, yeni konular, biten konular; ilk KW_ILK satır, gerisi "Tümünü göster" ile */
-  const s=['ben',...KW_KSIRA.map(x=>x[0])].map(k=>{
+  for(const b of $('kwSev').children){const on=(b.dataset.kwv==='2')===(KWC.v===2);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  const s=['ben',...KW_KSIRA.map(x=>x[0]).filter(kwSevi)].map(k=>{
     const c=l.filter(x=>x.k===k),o=c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs=c.filter(x=>dr[x.id]).length;
     return {k,n:c.length,o,bs,r:k==='ben'?0:!bs?2:o<c.length?1:3};
   }).sort((a,b)=>a.r-b.r),zor=kwZor(l).length;
@@ -251,6 +256,7 @@ $('kwOto').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwOto'
 $('kwDin').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwDin').checked)delete KWC.l;else KWC.l=0;kwCfgYaz()});
 $('kwPek').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwPek').checked)delete KWC.a;else KWC.a=0;kwCfgYaz()});
 $('kwGo').addEventListener('click',()=>{kwK=null;kwO=null;location.hash='kwcalis'});
+$('kwSev').addEventListener('click',e=>{const b=e.target.closest('[data-kwv]');if(!b||(b.dataset.kwv==='2')===(KWC.v===2))return;KWC=Object.assign({},KWC);if(b.dataset.kwv==='2')KWC.v=2;else delete KWC.v;kwCfgYaz()});
 $('kwLT').addEventListener('click',()=>{kwTum=!kwTum;kwRenderAna()});
 $('kwL').addEventListener('click',e=>{
   const b=e.target.closest('[data-kwk]');if(!b)return;
