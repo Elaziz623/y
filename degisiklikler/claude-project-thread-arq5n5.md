@@ -3,3 +3,4 @@ tür: düzeltme
 - Kapalı bölümde kalan hatalı kutu (Y Fit hedefleri, Y Bütçe kategori sınırları) kendiliğinden açılıp gösterilir.
 - Yeni etkinlik, ders ve ödev formlarında da imleç ilk kutuda; hemen yazmaya başlayabilirsin.
 - Y Fit: tarif oluştururken toplam satırı İngilizce, Almanca ve Boşnakçada Türkçe kalıyordu; düzeltildi.
+- Y Anımsatıcı: "Hafta içi her gün" tekrarında da son günü seçebilirsin.

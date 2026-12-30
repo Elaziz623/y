@@ -184,6 +184,48 @@ test('hızlı gün düğmesi ve ders seçimi kutuyu doldurunca hata kalkar', asy
   await expect(page.locator('[aria-invalid]')).toHaveCount(0);
 });
 
+test('hatalı kutu gizlenince hata da kalkar', async ({ page }) => {
+  await page.clock.install({ time: GUN });
+  await ac(page, 'etkinlik', yaz({ '#tkN': 'Gezi', '#tkS': '' }));
+  await page.click(git('tkForm'));
+  await expect(page.locator('#tkErr')).toContainText('Başlangıç saatini seç');
+  await page.check('#tkAll'); // hatanın söylediği şey: Tüm gün'ü aç
+  await expect(page.locator('#tkErr')).toBeEmpty();
+  await page.selectOption('#tkR', 'g');
+  await page.selectOption('#tkUE', 'u');
+  await page.fill('#tkU', '');
+  await page.click(git('tkForm'));
+  await expect(page.locator('#tkU')).toBeFocused();
+  await page.selectOption('#tkUE', '');
+  await expect(page.locator('#tkErr')).toBeEmpty();
+  await expect(page.locator('[aria-invalid]')).toHaveCount(0);
+});
+
+test('anımsatıcı: hafta içi tekrarda da son gün görünür, hatası gizli kalmaz', async ({ page }) => {
+  await page.clock.install({ time: GUN });
+  await ac(page, 'anform');
+  await page.fill('#anN', 'Vitamin');
+  await page.selectOption('#anR', 'h');
+  await page.fill('#anU', '2026-12-01');
+  await page.selectOption('#anR', 'hi');
+  await expect(page.locator('#anI')).toBeHidden();
+  await page.click(git('anForm'));
+  await expect(page.locator('#anErr')).toBeVisible();
+  await expect(page.locator('#anErr')).toContainText('son günü');
+  await expect(page.locator('#anU')).toBeFocused();
+  await page.fill('#anU', '2027-01-31');
+  await page.click(git('anForm'));
+  await expect(page.locator('#v-anform')).toBeHidden();
+  const x = await page.evaluate(() => Object.values(AN).find(x => x.n === 'Vitamin'));
+  expect(x).toMatchObject({ r: 'h', w: [1, 2, 3, 4, 5], u: '2027-01-31' });
+});
+
+test('gizli kutunun hatası formun altında kalır', async ({ page }) => {
+  await ac(page, 'anform');
+  const yer = await page.evaluate(() => { const p = document.querySelector('#anErr'), o = p.nextElementSibling; formHata('anErr', 'Deneme', document.querySelector('#anU')); return p.nextElementSibling === o && p.checkVisibility(); });
+  expect(yer).toBe(true);
+});
+
 test('yeni kayıtta imleç ilk kutuda; düzenlerken klavye açılmaz', async ({ page }) => {
   await page.clock.install({ time: GUN });
   for (const [ekran, kutu] of [['etkinlik', '#tkN'], ['anform', '#anN'], ['anlform', '#anLN'], ['btform', '#btFA'], ['drform', '#drFN'], ['alform', '#alFN'], ['kwform', '#kwFW']]) {

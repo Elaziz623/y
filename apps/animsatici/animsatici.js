@@ -475,7 +475,8 @@ $('anSubB').addEventListener('click',anSubAdd);
 $('anSubN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();anSubAdd()}});
 function anFormUI(){
   const r=$('anR').value,hasD=!!$('anD').value;
-  $('anRepW').hidden=!r||r==='hi';
+  /* Hafta içi tekrarda aralık yok ama son gün var */
+  $('anRepW').hidden=!r;$('anIL').parentElement.hidden=r==='hi';
   $('anIL').textContent=r&&r!=='hi'?TK_FREQ[r]:'';
   $('anDX').hidden=!hasD&&!$('anS').value;
   $('anRemNote').hidden=!hasD&&!$('anS').value;

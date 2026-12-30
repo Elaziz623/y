@@ -291,16 +291,16 @@ function taslakKoy(){
    formHata(kutu, yazı, alan, …): yazı kırmızı satırda çıkar (kutu: role="alert" paragrafının kimliği). Alan verilirse satır o alanın hemen
    altına gelir, alan kırmızı çerçeveyle işaretlenir ve imleç oraya gider; uzun formda hatanın nerede olduğu aranmasın. Alan düğme grubu da olabilir.
    Yan yana kutularda satır sıranın altına iner: HATA_SATIR sıranın kutusudur; ızgaranın içinde data-hy="n" kaç kutu atlanacağını söyler.
-   Alanlardan biri değişince (hatayı iki kutu birlikte yapıyorsa ikisi de verilir) ya da formHata(kutu,'') ile yazı silinir, satır yerine döner. */
+   Alanlardan biri değişince (hatayı iki kutu birlikte yapıyorsa ikisi de verilir), alan gizlenince ya da formHata(kutu,'') ile yazı silinir, satır yerine döner. */
 const hataAcik=new Map(); /* kutu → {p, y: satırın asıl yerindeki işaret, l: izlenen alanlar, v: hatadaki değerleri} */
 const HATA_SATIR='.tk2,.f2,.ai4,.pair,.hnum,.tkinl,.btsl,.btsy,.wform',HATA_ALAN='input,select,textarea';
-const hataDeger=l=>l.map(x=>x.value).join('\n');
+const hataDeger=l=>l.map(x=>x.value).join('\n'),hataYok=a=>!a.isConnected||!!a.closest('[hidden]');
 function formHata(id,s,...l){
   const o=hataAcik.get(id),a=l[0];
   if(o){hataAcik.delete(id);o.y.replaceWith(o.p);o.p.classList.remove('fhata');for(const k of ['aria-invalid','aria-describedby'])o.l[0].removeAttribute(k)}
   const p=$(id);if(!p)return; /* içinde olduğu panel kapandı */
   p.textContent=s||'';
-  if(!s||!a)return;
+  if(!s||!a||hataYok(a))return; /* gizli kutunun yanında yazı da görünmezdi: satır yerinde kalır */
   const y=document.createComment('');
   /* Altta sabit duran çubuktaki satır (Y Fit plan ayarları) zaten hep görünür: yerinde kalır */
   if(!p.closest('.sbar')){
@@ -315,7 +315,7 @@ function formHata(id,s,...l){
 /* Uygulamaların kendi dinleyicilerinden sonra çalışır: hızlı gün düğmesi gibi kutuyu kendisi dolduran dokunuş da sayılır.
    composedPath: dokunulan düğme o sırada yeniden çizilmiş olabilir */
 for(const o of ['input','change','click'])document.addEventListener(o,e=>{
-  for(const [id,h] of hataAcik)if(!h.l[0].isConnected||hataDeger(h.l)!==h.v||o==='click'&&h.l.some(x=>!x.matches(HATA_ALAN)&&e.composedPath().includes(x)))formHata(id,'');
+  for(const [id,h] of hataAcik)if(hataYok(h.l[0])||hataDeger(h.l)!==h.v||o==='click'&&h.l.some(x=>!x.matches(HATA_ALAN)&&e.composedPath().includes(x)))formHata(id,'');
 });
 /* Yeni kayıt formu açılınca imleç ilk kutuya gelir. Kullanıcı o arada formda başka bir alana dokunduysa oradan alınmaz
    (yoksa not için yazılan metin başlığa karışır). */
