@@ -69,9 +69,11 @@ async function yaziyaDokun(url, yazi, panel) {
   for (let tur = 0; tur < 4 && !k; tur++) {
     if (tur) kabuk('am force-stop ' + CHROME); // Chrome bazen sayfadaki yazıları döküme vermiyor: kapatıp yeniden aç
     kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
-    for (let i = 0; i < 6 && !k; i++) {
+    for (let i = 0, basilan = 0; i < 6 && !k; i++) {
       await bekle(2000);
-      k = ekranDokumu().match(new RegExp(`text="[^"]*${yazi}[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+      const x = ekranDokumu();
+      k = x.match(new RegExp(`text="[^"]*${yazi}[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+      if (!k && basilan < 8 && chromePenceresi(x)) { basilan++; i = -1; } // ilk açılış ekranı geçildi: süre baştan
     }
   }
   if (!k) throw new Error(`"${yazi}" yazısı ekranda bulunamadı`);
@@ -86,7 +88,8 @@ async function yaziyaDokun(url, yazi, panel) {
   return { once, sonra, acildi };
 }
 
-// Chrome'un ilk açılış ekranlarını (hesapsız devam et…) kullanıcı gibi geçer. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
+// Chrome'un ilk açılış ekranları (hesapsız devam et…) kullanıcı gibi geçilir. Geçilmezse "dokunarak ara" gibi özellikler kapalı kalır.
+// Sayfa beklenen her yerde bakılır: Chrome bu ekranı bir kez geçildikten sonra yeniden gösterebiliyor.
 const ILK = /signin_fre_dismiss_button|terms_accept|negative_button|button_secondary|ack_button|more_button/;
 // Ekranda Chrome'un böyle bir penceresi varsa düğmesine basar
 function chromePenceresi(x) {
@@ -174,19 +177,6 @@ async function yarimForm(url, foto) {
   }
 }
 
-async function ilkAcilis() {
-  kabuk(`am start -n ${CHROME}/com.google.android.apps.chrome.Main`);
-  for (let i = 0; i < 12; i++) {
-    await bekle(3000);
-    const x = ekranDokumu();
-    if (chromePenceresi(x)) continue;
-    if (/id\/(toolbar|search_box)/.test(x)) return;
-    console.log('  ilk açılış: ' + kimlikler(x).join(', '));
-  }
-  console.log('  UYARI: Chrome ilk açılış ekranları geçilemedi');
-  hataFoto();
-}
-
 // Hatadaki ekran: calistir.sh bunu günlüğe de yazar (iş ekindeki görüntüler her yerden indirilemiyor)
 const hataFoto = () => { const f = path.join(CIKTI, 'hata.png'); try { fs.writeFileSync(f, adb('exec-out', 'screencap', '-p'), { flag: 'wx' }); } catch (e) { /* ilk hatanın resmi kalır */ } };
 
@@ -200,7 +190,6 @@ async function main() {
   console.log(`Telefon: ${cihaz.model()}, Android ${kabuk('getprop ro.build.version.release')}, Chrome ${kabuk(`dumpsys package ${CHROME} | grep -m1 versionName`).replace('versionName=', '')}`);
 
   kabuk(`pm grant ${CHROME} android.permission.POST_NOTIFICATIONS`); // Chrome'un kendi bildirim sorusu araya girmesin
-  await ilkAcilis();
   let no = 0, taban = null, adimAdi = 'açılış';
   const foto = ad => { fs.writeFileSync(path.join(CIKTI, `${String(++no).padStart(2, '0')}-${ad.replace(/[^\p{L}\d]+/gu, '-')}.png`), adb('exec-out', 'screencap', '-p')); };
   const izle = p => {
