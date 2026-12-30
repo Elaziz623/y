@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.167.0 — 2026-12-31
+- Y Kelime: 240 yeni kelime ve örnek cümle: "Bir üst seviye" (sohbet kalıpları, fikir söyleme, ev kiralama, banka, sipariş ve iade, haberler gibi 12 konu).
+- Y Kelime: Konular'ın üstünde seviye seçimi var. Yeni kelimeler önce seçtiğin seviyeden gelir; temel kelimeler ve ilerlemen durur.
+
 ## 1.166.0 — 2026-12-31
 - Y Kelime: günlük hedef var (başta 10 kart, ayarlardan 100'e kadar). Ana ekranda ve çalışmanın sonunda ne kadar kaldığı görünür.
 - Y Kelime: yeni İlerleme ekranı: son beş haftada çalıştığın günler, en uzun serin, öğrendiğin kelimeler ve gelecek günlerin tekrarları.
