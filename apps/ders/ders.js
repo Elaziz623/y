@@ -590,7 +590,7 @@ $('drFDel').addEventListener('click',()=>{
   const eski={d:{[id]:x},y:Object.fromEntries(drOf('y',id)),n:Object.fromEntries(drOf('n',id)),o:Object.fromEntries(drOf('o',id)),i:Object.fromEntries(drOf('i',id))},sil={};
   for(const m of Object.keys(eski))sil[m]=Object.fromEntries(Object.keys(eski[m]).map(k=>[k,null]));
   drId=null;drPut(sil);
-  window.addEventListener('hashchange',()=>undoBar(T`Silindi: ${x.n}`,()=>drPut(eski)),{once:true});location.replace('#ders');
+  window.addEventListener('hashchange',()=>undoBar(T`Silindi: ${x.n}`,()=>drPut(eski)),{once:true});navUst('ders');
 });
 
 /* ---------- Ayarlar: not sistemi ---------- */
@@ -627,7 +627,7 @@ $('drBit').addEventListener('submit',e=>{
   if(!l.length)return;
   if(Object.values(DR.d).some(x=>x.p===ad)){$('drBE').textContent=T('Bu adda bir geçmiş dönem var. Başka bir ad yaz.');return}
   drBitti=true;drPut({d:Object.fromEntries(l.map(([id,x])=>[id,Object.assign({},x,{p:ad},drNsOf(id)?{ns:drNsOf(id)}:{})]))});
-  window.addEventListener('hashchange',()=>undoBar(T`${ad}: ${l.length} ders geçmişe taşındı`,()=>drPut({d:Object.fromEntries(l)})),{once:true});location.replace('#ders');
+  window.addEventListener('hashchange',()=>undoBar(T`${ad}: ${l.length} ders geçmişe taşındı`,()=>drPut({d:Object.fromEntries(l)})),{once:true});navUst('ders');
 });
 
 /* "Şimdi" işareti ve ana menü satırı: bir ders başlayınca ya da bitince (sayfa geri açılınca da) yenilenir */

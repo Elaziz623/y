@@ -305,7 +305,7 @@ function anNav(go,u){
   const show=()=>{if(u)undoBar(u[0],u[1])};
   if(location.hash==='#'+(typeof go==='string'?go:'anliste')){show();return}
   window.addEventListener('hashchange',show,{once:true});
-  if(typeof go==='string')location.replace('#'+go);else go();
+  if(typeof go==='string')navUst(go);else go();
 }
 const anBack=()=>navDone('anliste',['anliste','animsatici','takvim','tkhafta','tkliste']);
 function anRowClick(e){
