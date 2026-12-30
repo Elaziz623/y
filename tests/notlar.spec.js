@@ -203,6 +203,7 @@ test.describe('kaydedilemeyen not', () => {
     await page.evaluate(() => { window.__TEST__.failWrites = false; });
     await page.click('#undoB');
     await expect(kart(page, 'Telefondaki')).toBeVisible();
+    await expect(page.locator('#ynSt')).toHaveText('Kaydedildi');
     // Reddi sonradan gelen yazma, o arada silinen notu geri getirmez
     await page.evaluate(() => {
       const id = Object.keys(YN)[0], eski = db.batch; let red;

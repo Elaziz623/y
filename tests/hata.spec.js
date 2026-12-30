@@ -7,7 +7,7 @@ const errorDocs = page => page.evaluate(() => Object.entries(window.__fb.docs).f
 const kayit = page => page.evaluate(() => JSON.parse(localStorage.getItem('y-hata') || '[]'));
 
 test.describe('Hata kaydı', () => {
-  test.use({ state: { user: RECEP } });
+  test.use({ state: { user: RECEP }, hataOlur: true });
 
   test('yakalanmayan hata kişisel veri olmadan kaydedilip gönderilir', async ({ page }) => {
     await page.goto('/#bugun');

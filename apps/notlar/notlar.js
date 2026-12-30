@@ -304,13 +304,14 @@ function ynFormdan(){
   if(x)o.s=Math.max(Date.now(),ynSon(x)+1);
   return ynClean(o);
 }
+const ynAyniNot=(x,y)=>x.m===y.m&&x.b===y.b&&x.c===y.c&&x.p===y.p;
 /* true: kaydedilecek bir şey kalmadı. Boş not kaydedilmez (ekrandan çıkınca silinir, ynBirak). */
 function ynKaydet(){
   ynZaman();
   if(!ynKirli||!ynRef||!ynHazir()||!ynId)return true;
   const y=ynFormdan(),x=YN[ynId];
   if(!y){ynKirli=false;ynSt();return true}
-  if(!ynTas[ynId]&&x&&x.m===y.m&&x.b===y.b&&x.c===y.c&&x.p===y.p){ynKirli=false;ynSt();return true}
+  if(!ynTas[ynId]&&x&&ynAyniNot(x,y)){ynKirli=false;ynSt();return true}
   ynKirli=false;
   if(!ynPut(ynId,y)){ynKirli=true;ynTasYaz(ynId,y);ynE(T('Notlar için ayrılan yer doldu. Eski notlardan birini silip tekrar dene.'));ynSt();return false}
   ynE('');ynHam=JSON.stringify(y);$('ynFT').textContent=T`Son değişiklik: ${ynZamanYaz(ynSon(y))}`;
@@ -344,7 +345,8 @@ $('ynC').addEventListener('click',e=>{
 $('ynPin').addEventListener('click',()=>{if(!ynHazir()||!ynId)return;ynSabit=ynSabit?0:1;ynKirli=true;ynKaydet();ynFormUI()});
 $('ynSil').addEventListener('click',()=>{
   if(ynBitti)return;ynBitti=true; /* ikinci dokunuş iki ekran geri götürmesin */
-  const id=ynId,x=ynHazir()&&id&&(ynFormdan()||ynTas[id]||YN[id]);
+  /* Değişmemiş not kendi tarihiyle saklanır: geri alınınca "şimdi değişti" görünüp listenin başına geçmesin */
+  const id=ynId,k=ynHazir()&&id&&(ynTas[id]||YN[id]),y=ynHazir()&&id&&ynFormdan(),x=y&&!(k&&ynAyniNot(k,y))?y:k;
   ynZaman();ynKirli=false;ynId=null;
   if(x){ynCikar(id);window.addEventListener('hashchange',()=>undoBar(T('Not silindi'),()=>ynGeri(id,x)),{once:true})}
   navDone('notlar');

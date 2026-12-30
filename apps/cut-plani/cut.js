@@ -226,8 +226,11 @@ function cpSend(w){
 const cpWait=on=>document.body.classList.toggle('cpwait',on);
 function save(){
   if(ref&&(cpMain===undefined||cpMon===undefined)){st(T('Yükleniyor…'));return}
-  S.t=Date.now();renderAll();
-  if(!ref)return;
+  S.t=Date.now();renderAll();cpYaz();
+}
+/* Değişenleri gönder; ekranı çizmez */
+function cpYaz(){
+  if(!ref||cpMain===undefined||cpMon===undefined)return;
   const next=cpFlat(S);
   const w=cpLegacy(cpMain)?cpFull(S):cpWrites(cpBase,next,S,firebase.firestore.FieldValue.delete());
   cpBase=next;
@@ -553,9 +556,12 @@ $('wShare').addEventListener('click',async()=>{
    Eski günlerde ag yoktur; geçmiş bu sürümden sonra birikir. Hareket adına göre tutulur (S.kg gibi). */
 function agSync(date,n){
   const on=((S.sets[date]||{})[n]||[]).some(Boolean),kg=S.kg[n];
+  agSet(date,n,on&&typeof kg==='number'&&isFinite(kg)?kg:0);
+}
+function agSet(date,n,kg){
   const b0=(S.body||{})[date],b=Object.assign({},b0&&typeof b0==='object'?b0:{});
   const ag=Object.assign({},b.ag&&typeof b.ag==='object'?b.ag:{});
-  if(on&&typeof kg==='number'&&isFinite(kg)&&kg>0)ag[n]=kg;else delete ag[n];
+  if(kg>0)ag[n]=kg;else delete ag[n];
   if(Object.keys(ag).length)b.ag=ag;else delete b.ag;
   S.body=Object.assign({},S.body||{});
   if(Object.keys(b).length)S.body[date]=b;else delete S.body[date];
@@ -941,30 +947,68 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('restT
 $('restAdd').addEventListener('click',()=>{if(!restEnd)return restStart(restLast);restEnd+=30000;restShow()});
 $('restSkip').addEventListener('click',restStop);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restEnd)restShow()});
+/* Yazılan kg ve tekrar kutudan çıkınca (change) kaydedilir. Telefon kilitlenince Y arkada kapanabilir: gizlenince yazılan sayı ekran
+   çizilmeden geçici olarak saklanır (exYaz). Kutudan çıkılınca önce eski hâl geri konur (exGeri), sonra change her zamanki işini yapar;
+   yazıp eski sayıya dönüldüyse tarayıcı change göndermez, eski hâl kalır. Boş kutu saklanmaz: belki daha yazıyor. */
+let exYarim=null; /* yazılmakta olan kutu: {el, d: gün, n: hareket, geri: saklamadan önceki hâl, yeni: saklanan} */
+const exHal=({d,n})=>{const ag=((S.body||{})[d]||{}).ag;return {kg:S.kg[n],ag:ag&&typeof ag==='object'?ag[n]:undefined,rp:rpOf(d,n)}};
+function exGeri(y){
+  const {d,n,geri:g,yeni}=y,h=exHal(y);y.geri=null;if(!g)return;
+  /* Bu arada başka cihazdan gelen değişikliğin üstüne yazılmaz */
+  if(h.kg===yeni.kg){if(g.kg===undefined)delete S.kg[n];else S.kg[n]=g.kg}
+  if(h.ag===yeni.ag)agSet(d,n,g.ag);else if(h.ag===yeni.kg)agSync(d,n); /* bu arada set işaretlendi */
+  if(h.rp.join()===yeni.rp.join())for(let j=0;j<Math.max(h.rp.length,g.rp.length);j++)rpSet(d,n,j,g.rp[j]);
+}
+function exYaz(y){
+  exGeri(y);
+  const {d,n}=y,rp=y.el.dataset.rp!=null,v=rp?rpNum(y.el.value)||NaN:parseFloat(y.el.value.replace(',','.'));
+  if(!isNaN(v)){
+    y.geri=exHal(y);
+    if(rp)rpSet(d,n,+y.el.dataset.s,v);
+    else if(v!==S.kg[n]){rpOf(d,n).forEach((x,j)=>{if(rpAuto.has(rpKey(d,n,j)))rpSet(d,n,j,0)});S.kg[n]=v;agSync(d,n)}
+    y.yeni=exHal(y);
+  }
+  S.t=Date.now();cpYaz();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden||!exYarim)return;
+  if(exYarim.el.isConnected)exYaz(exYarim);else exYarim=null;
+});
+$('exList').addEventListener('focusout',e=>{
+  const y=exYarim;if(!y||y.el!==e.target)return;
+  /* Pencerenin odağı gitti, kutudan çıkılmadı; ya da gün değişti ve kart kalkıyor (change ardından gelebilir) */
+  if(document.activeElement===y.el||dateFor(sel)!==y.d)return exYaz(y);
+  exYarim=null;if(y.geri){exGeri(y);S.t=Date.now();cpYaz();setTimeout(renderAll)}
+});
 $('exList').addEventListener('input',e=>{
-  const i=e.target.dataset.kg;if(i==null)return;
+  const i=e.target.dataset.kg;if(i==null&&e.target.dataset.rp==null)return;
+  const n=WK()[PLAN_OF(sel)].x[+(i==null?e.target.dataset.rp:i)][0];
+  if(!exYarim||exYarim.el!==e.target)exYarim={el:e.target,d:dateFor(sel),n,geri:null};
+  if(i==null)return;
   const p=$('exList').querySelector(`[data-pl="${i}"]`);if(!p)return;
-  const n=WK()[PLAN_OF(sel)].x[+i][0],v=parseFloat(String(e.target.value).replace(',','.'));
+  const v=parseFloat(String(e.target.value).replace(',','.'));
   p.textContent=plLine(n,isNaN(v)?null:v);
   const d=$('exList').querySelector(`[data-wu="${i}"]`);if(d)wuSet(d,isNaN(v)?null:v);
 });
 $('exList').addEventListener('change',e=>{
-  if(e.target.dataset.rp!=null){
-    const w=WK()[PLAN_OF(sel)],date=dateFor(sel),n=w.x[+e.target.dataset.rp][0],j=+e.target.dataset.s;
-    const v=rpNum(e.target.value),ok=v>0;
-    if(!ok)e.target.value='';
+  const t=e.target,rp=t.dataset.rp!=null,y=exYarim&&exYarim.el===t?exYarim:null;if(!rp&&t.dataset.kg==null)return;
+  exYarim=null;if(y)exGeri(y);
+  /* Yazarken gün değişti: kart ekrandan kalkarken tarayıcı yine change gönderir; sayı yazıldığı güne kaydedilir, süren çizim bitince ekran yenilenir */
+  const date=y?y.d:dateFor(sel),n=y?y.n:WK()[PLAN_OF(sel)].x[+(rp?t.dataset.rp:t.dataset.kg)][0];
+  const bitir=()=>{if(date===dateFor(sel))return save();S.t=Date.now();cpYaz();setTimeout(renderAll)};
+  if(rp){
+    const j=+t.dataset.s,v=rpNum(t.value),ok=v>0;
+    if(!ok)t.value='';
     rpSet(date,n,j,v);rpAuto.delete(rpKey(date,n,j));
     /* Tekrar yazılan set işaretli değilse işaretlenir (yaptığın seti yazıyorsun) */
     if(ok){S.sets[date]=S.sets[date]||{};const a=S.sets[date][n]=S.sets[date][n]||[];if(!a[j]){a[j]=true;rpTick={k:rpKey(date,n,j),t:Date.now()};agSync(date,n);if(date===today())wtMark(date)}}
-    save();return;
+    bitir();return;
   }
-  const i=e.target.dataset.kg;if(i==null)return;
-  const n=WK()[PLAN_OF(sel)].x[+i][0];const v=parseFloat(String(e.target.value).replace(',','.'));
-  const date=dateFor(sel),eski=S.kg[n];
+  const v=parseFloat(String(t.value).replace(',','.')),eski=S.kg[n];
   if(isNaN(v))delete S.kg[n];else S.kg[n]=v;
   /* kg değişti: eski kg'a göre kendiliğinden yazılmış tekrarlar silinir (yeni kg'da aynı tekrar yapılmış sayılmasın) */
   if(eski!==S.kg[n])rpOf(date,n).forEach((x,j)=>{if(rpAuto.delete(rpKey(date,n,j)))rpSet(date,n,j,0)});
-  agSync(date,n);save();
+  agSync(date,n);bitir();
 });
 
 const W_KISA=7; /* kapalıyken listede görünen tartı sayısı */

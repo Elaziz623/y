@@ -45,7 +45,8 @@ let btErkenC=false,btYeniK=null,btMainSrv=false,btErken=new Set(),btSP0='';
 const btSadeceErken=()=>Object.values(BT).every(m=>Object.keys(m).every(i=>btErken.has(i)));
 const btPbK=()=>btCfg.pb||((btYeniK===null?btSadeceErken():btYeniK)?btTahmin():'BAM');
 function btKarar(){
-  if(btYeniK!==null||!btMainSrv||!btSrv)return;
+  /* Telefondaki kopyada eski kayıt varsa sunucu beklenmez: o arada son kaydını silen eski kullanıcı yeni sanılmasın */
+  if(btYeniK!==null||!(btMainSrv&&btSrv)&&btSadeceErken())return;
   btYeniK=(!btCfgRaw||btErkenC)&&btSadeceErken();
   if(btYeniK&&!btCfg.pb&&(btErken.size||btErkenC))btCfgYaz(Object.assign({pb:btTahmin()},btCfg));else btRender();
   if(location.hash==='#btayar'&&$('btSP').value===btSP0)$('btSP').value=btSP0=btPbK();

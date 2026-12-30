@@ -41,6 +41,146 @@ test.describe('Set başına tekrar', () => {
     await expect(rp.first()).toHaveValue('5');
   });
 
+  // Telefon kilitlendi / kilit açıldı
+  const gizle = (page, h) => page.evaluate(x => {
+    for (const [k, v] of [['hidden', x], ['visibilityState', x ? 'hidden' : 'visible']]) Object.defineProperty(document, k, { value: v, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, h);
+  const kayitliKg = page => page.evaluate(p => JSON.parse(window.__fb.docs[p].kg).Squat, DOC);
+
+  test('tekrarı yazıp telefonu kilitleyince sayı kaydolur; dönünce set düğmesi seti işaretler, geri almaz', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const rp = squat(page).locator('input.rp'), set = squat(page).locator('button[data-ex]');
+    await rp.first().fill('6');
+    await gizle(page, true);
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ su: 500, rp: { Squat: [6] } });
+    await page.clock.runFor(60000);
+    await gizle(page, false);
+    await expect(rp.first()).toBeFocused();
+    await set.first().click();
+    await expect(set.first()).toHaveClass(/done/);
+    await expect(page.locator('#restT')).toBeVisible();
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 80 }, rp: { Squat: [6] } });
+  });
+
+  test('kg kutusu boşken kilitlenince kayıtlı kg ve tekrarlar silinmez; yazılan kg kaydolur, eski değere dönülünce geri gelir', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const kg = squat(page).locator('input[data-kg]'), set = squat(page).locator('button[data-ex]'), rp = squat(page).locator('input.rp');
+    await kg.fill('75'); // geçen seferki kg: tekrarlar kendiliğinden yazılır
+    await kg.press('Tab');
+    await set.first().click();
+    await expect(rp.first()).toHaveValue('6');
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 75 }, rp: { Squat: [6] } });
+    await kg.fill('');
+    await gizle(page, true); await gizle(page, false);
+    expect(await kayitliKg(page)).toBe(75);
+    expect(await body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 75 }, rp: { Squat: [6] } });
+    await kg.fill('90');
+    // Y arkada kapanırsa günün kaydı yeni kg'la tutarlı kalmalı: geçen seferden yazılan tekrar 90 kg'da yapılmış sayılmaz
+    await gizle(page, true); await gizle(page, false);
+    expect(await kayitliKg(page)).toBe(90);
+    expect(await body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 90 } });
+    // Bu sırada başka cihaz aynı güne su ekledi
+    await page.evaluate(p => { const m = window.__fb.docs[p], b = JSON.parse(m.body['2026-12-09']); window.__fb.put(p, { body: { '2026-12-09': JSON.stringify(Object.assign(b, { su: 750 })) } }, true); }, DOC + '/ay/2026-12');
+    await expect.poll(() => page.evaluate(() => S.body['2026-12-09'].su)).toBe(750);
+    // Yazmadan önceki değere döndü: tarayıcı change göndermez
+    await kg.fill('75');
+    await kg.press('Tab');
+    expect(await kayitliKg(page)).toBe(75);
+    expect(await body(page, '2026-12-09')).toEqual({ su: 750, ag: { Squat: 75 }, rp: { Squat: [6] } });
+    await expect(rp.first()).toHaveValue('6');
+    // 0 (vücut ağırlığı) da yazılan bir sayıdır
+    await kg.fill('0');
+    await gizle(page, true); await gizle(page, false);
+    expect(await kayitliKg(page)).toBe(0);
+    // Gerçekten değişen kg'da kendiliğinden yazılan tekrar, arada kilitlense de silinir
+    await kg.fill('80');
+    await gizle(page, true); await gizle(page, false);
+    await kg.press('Tab');
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ su: 750, ag: { Squat: 80 } });
+  });
+
+  test('eski günün kg kutusuna yazıp eski sayıya dönünce o günün kaydı değişmez, arada kilitlense de', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-02T10:00:00+01:00') }); // o gün 75 kg yapılmış, son kg 80
+    await page.goto('/#bugun');
+    const kg = squat(page).locator('input[data-kg]'), once = { ag: { Squat: 75 }, rp: { Squat: [6, 6, 5, 9] } };
+    for (const kilit of [false, true]) {
+      await kg.fill('85');
+      if (kilit) {
+        await gizle(page, true); await gizle(page, false);
+        expect(await kayitliKg(page)).toBe(85);
+        expect((await body(page, '2026-12-02')).ag).toEqual({ Squat: 85 });
+      }
+      await kg.fill('80');
+      await kg.press('Tab');
+      expect(await kayitliKg(page)).toBe(80);
+      expect(await body(page, '2026-12-02')).toEqual(once);
+    }
+  });
+
+  for (const kilit of [true, false]) test(`kg yazarken gün değişince ${kilit ? '(telefon kilitli) ' : ''}yazılan kg kalır, dünün kaydı bozulmaz`, async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-09T23:58:00+01:00') });
+    await page.goto('/#bugun');
+    const kg = squat(page).locator('input[data-kg]'), set = squat(page).locator('button[data-ex]');
+    await kg.fill('75');
+    await kg.press('Tab');
+    await set.first().click();
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 75 }, rp: { Squat: [6] } });
+    await kg.fill('90');
+    if (kilit) await gizle(page, true);
+    await page.clock.runFor(10 * 60000);
+    if (kilit) await gizle(page, false);
+    await expect(squat(page)).toHaveCount(0); // Perşembe dinlenme günü
+    await page.evaluate(() => save());
+    expect(await kayitliKg(page)).toBe(90);
+    expect(await body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 90 } });
+  });
+
+  test('kilitten sonra eski kg\'a dönülüp gece yarısı geçince vazgeçilen kg kalmaz', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-09T23:58:00+01:00') });
+    await page.goto('/#bugun');
+    const kg = squat(page).locator('input[data-kg]');
+    await squat(page).locator('button[data-ex]').first().click();
+    await kg.fill('90');
+    await gizle(page, true); await gizle(page, false);
+    expect(await kayitliKg(page)).toBe(90);
+    await kg.fill('80');
+    await page.clock.runFor(10 * 60000);
+    await expect(squat(page)).toHaveCount(0);
+    expect(await kayitliKg(page)).toBe(80);
+    expect(await body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 80 } });
+  });
+
+  test('tekrar yazarken gece yarısı geçince set dünün kaydına işaretli olarak yazılır', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-09T23:58:00+01:00') });
+    await page.goto('/#bugun');
+    await squat(page).locator('input.rp').first().fill('6');
+    await page.clock.runFor(10 * 60000);
+    await expect(squat(page)).toHaveCount(0);
+    await expect.poll(() => body(page, '2026-12-09')).toEqual({ su: 500, ag: { Squat: 80 }, rp: { Squat: [6] } });
+    expect((await mon(page, '2026-12')).sets).toEqual({ '2026-12-02': J({ Squat: [true, true, true, false] }), '2026-12-09': J({ Squat: [true] }) });
+  });
+
+  test('yazıp eski tekrara dönülen kutu, sonradan işareti kaldırılan seti kilitlenince yeniden işaretlemez', async ({ page }) => {
+    await page.clock.install({ time: WED });
+    await page.goto('/#bugun');
+    const rp = squat(page).locator('input.rp'), set = squat(page).locator('button[data-ex]');
+    await rp.first().fill('8');
+    await rp.first().press('Tab');
+    await expect(set.first()).toHaveClass(/done/);
+    await rp.first().fill('9');
+    await rp.first().fill('8');
+    await rp.first().press('Tab');
+    await page.clock.runFor(1000);
+    await set.first().click();
+    await expect(set.first()).not.toHaveClass(/done/);
+    await gizle(page, true);
+    await expect(set.first()).not.toHaveClass(/done/);
+    expect(await body(page, '2026-12-09')).toEqual({ su: 500, rp: { Squat: [8] } });
+  });
+
   test('geçmişte tekrar ve hacim, hareket grafiğinde tahmini 1 tekrar maks.', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#gecmis');

@@ -197,6 +197,7 @@ function tkBytes(ch){
 }
 /* Birden çok etkinliği tek yazmada değiştir: {id: etkinlik | null (sil)} */
 function tkPutMany(ch){
+  if(!Object.keys(ch).length)return; /* boş harita merge ile bile bütün etkinlikleri siler */
   const e={},DEL=firebase.firestore.FieldValue.delete();
   for(const [id,v] of Object.entries(ch)){if(v){TK[id]=v;e[id]=tkRaw.e[id]=JSON.stringify(v)}else{delete TK[id];delete tkRaw.e[id];e[id]=DEL}}
   tkRender();tkWrite({e});
