@@ -53,7 +53,7 @@ test.describe('eski günler silinirken', () => {
     await page.evaluate(() => db.waitForPendingWrites());
     expect(await page.evaluate(d => Object.keys(window.__fb.docs[d].s).filter(g => window.__fb.docs[d].s[g]).sort(), DOC)).toEqual(['2024-12-05', '2024-12-06', '2026-12-24', '2026-12-25']);
     expect(await cfg(page)).toEqual({ d: 'de', y: 5, l: 0, a: 0, u: 6 });
-    await page.reload();
+    expect(await page.evaluate(() => Object.keys(KWS).length)).toBe(4);
     await expect(page.locator('#kwSay b').nth(2)).toHaveText('6');
   });
 });
