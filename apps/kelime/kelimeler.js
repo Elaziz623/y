@@ -2,6 +2,7 @@
 /* Y Kelime — hazır kelimeler. Her satır: Türkçe|Almanca|İngilizce|Fransızca|İspanyolca|İtalyanca|Boşnakça (KW_DIL sırası).
    Kelimenin kimliği konu harfi (z'den sonra iki harf: aa, ab…) + satır sırasıdır (a1, a2…) ve kullanıcının ilerlemesi bu kimlikle saklanır:
    satır silme, yer değiştirme, araya ekleme; yeni kelimeyi konunun SONUNA, yeni konuyu listenin sonuna ekle (yazım düzeltmek serbest).
+   Konunun 4. öğesi 2 ise kelimeleri "Bir üst seviye"dir (A2–B1), yoksa "Temel seviye".
    Her satırın örnek cümlesi cumleler.js'te aynı yerdedir: yeni satıra orada da cümle ekle.
    İsimler tanımlıkla yazılır (der Hund, le chien); Boşnakçada tanımlık yoktur. Aynı dilde aynı kelime ya da aynı Türkçe karşılık iki kez geçmez
    (tests/kelime.spec.js denetler); karışabilecek anlam parantezle ayrılır. */
@@ -766,7 +767,247 @@ acı (baharatlı)|scharf|spicy|épicé|picante|piccante|ljut (hrana)
 ekşi|sauer|sour|acide|ácido|aspro|kiseo
 hazır|bereit|ready|prêt|listo|pronto|spreman
 serbest|frei|free|libre|libre|libero|slobodan
-mümkün|möglich|possible|possible|posible|possibile|moguć`]
+mümkün|möglich|possible|possible|posible|possibile|moguć`],
+['am','Sohbette işe yarayan sözler',`kendine iyi bak|mach's gut|take care|prends soin de toi|cuídate|stammi bene|čuvaj se
+sorun değil|kein Problem|no problem|pas de problème|no pasa nada|nessun problema|nema problema
+bana fark etmez|es ist mir egal|I don't mind|ça m'est égal|me da igual|per me è uguale|svejedno mi je
+duruma göre değişir|es kommt darauf an|it depends|ça dépend|depende|dipende|zavisi
+haklısın|du hast recht|you're right|tu as raison|tienes razón|hai ragione|u pravu si
+bence de|ich sehe das auch so|I think so too|je suis du même avis|yo también lo creo|anche secondo me|i ja tako mislim
+ne yazık ki|leider|unfortunately|malheureusement|por desgracia|purtroppo|nažalost
+neyse ki|zum Glück|luckily|heureusement|por suerte|per fortuna|srećom
+bu arada|übrigens|by the way|au fait|por cierto|a proposito|usput
+mesela|zum Beispiel|for example|par exemple|por ejemplo|per esempio|na primjer
+aslında|eigentlich|actually|en fait|en realidad|in realtà|zapravo
+bir dakika|einen Moment|just a moment|un instant|un momento|un attimo|trenutak
+tekrar eder misin?|Kannst du das wiederholen?|Can you repeat that?|Tu peux répéter ?|¿Puedes repetirlo?|Puoi ripetere?|Možeš li ponoviti?
+emin misin?|Bist du sicher?|Are you sure?|Tu es sûr ?|¿Estás seguro?|Sei sicuro?|Jesi li siguran?
+umarım|hoffentlich|hopefully|j'espère|ojalá|speriamo|nadam se
+tebrikler|herzlichen Glückwunsch|congratulations|félicitations|felicidades|congratulazioni|čestitam
+geçmiş olsun|gute Besserung|get well soon|bon rétablissement|que te mejores|buona guarigione|brzo ozdravi
+afiyet olsun|guten Appetit|enjoy your meal|bon appétit|buen provecho|buon appetito|prijatno
+ne demek istiyorsun?|Was meinst du damit?|What do you mean?|Qu'est-ce que tu veux dire ?|¿Qué quieres decir?|Che cosa vuoi dire?|Kako to misliš?
+acelesi yok|es eilt nicht|there's no rush|ça ne presse pas|no hay prisa|non c'è fretta|nije hitno`,2],
+['an','Fikrini söyleme',`bence|meiner Meinung nach|in my opinion|à mon avis|en mi opinión|secondo me|po mom mišljenju
+aynı fikirde olmak|zustimmen|to agree|être d'accord|estar de acuerdo|essere d'accordo|složiti se
+ikna etmek|überzeugen|to convince|convaincre|convencer|convincere|uvjeriti
+önermek|vorschlagen|to suggest|proposer|proponer|proporre|predložiti
+karar vermek|entscheiden|to decide|décider|decidir|decidere|odlučiti
+karşılaştırmak|vergleichen|to compare|comparer|comparar|confrontare|uporediti
+avantaj|der Vorteil|advantage|l'avantage|la ventaja|il vantaggio|prednost
+dezavantaj|der Nachteil|disadvantage|l'inconvénient|la desventaja|lo svantaggio|nedostatak
+-e rağmen|trotz|despite|malgré|a pesar de|nonostante|uprkos
+-dığı halde|obwohl|although|bien que|aunque|anche se|iako
+aksi halde|sonst|otherwise|sinon|si no|altrimenti|inače
+-in yerine|statt|instead of|au lieu de|en vez de|invece di|umjesto
+özellikle|besonders|especially|surtout|sobre todo|soprattutto|posebno
+muhtemelen|wahrscheinlich|probably|probablement|probablemente|probabilmente|vjerovatno
+kesinlikle|auf jeden Fall|definitely|absolument|sin duda|assolutamente|svakako
+en azından|wenigstens|at least|au moins|al menos|almeno|barem
+tam olarak|genau|exactly|exactement|exactamente|esattamente|tačno
+öte yandan|andererseits|on the other hand|d'un autre côté|por otro lado|d'altra parte|s druge strane
+görüş|die Meinung|opinion|l'opinion|la opinión|l'opinione|mišljenje
+sebep|der Grund|reason|la raison|la razón|il motivo|razlog`,2],
+['ao','Daha çok fiil',`hazırlamak|vorbereiten|to prepare|préparer|preparar|preparare|pripremiti
+geliştirmek|verbessern|to improve|améliorer|mejorar|migliorare|poboljšati
+söz vermek|versprechen|to promise|promettre|prometer|promettere|obećati
+izin vermek|erlauben|to allow|permettre|permitir|permettere|dozvoliti
+yasaklamak|verbieten|to forbid|interdire|prohibir|vietare|zabraniti
+kaçırmak (tren)|verpassen|to miss (a train)|rater|perder (el tren)|perdere (il treno)|propustiti
+pes etmek|aufgeben|to give up|abandonner|rendirse|arrendersi|odustati
+endişelenmek|sich Sorgen machen|to worry|s'inquiéter|preocuparse|preoccuparsi|brinuti se
+şikâyet etmek|sich beschweren|to complain|se plaindre|quejarse|lamentarsi|žaliti se
+alışmak|sich gewöhnen|to get used to|s'habituer|acostumbrarse|abituarsi|naviknuti se
+fark etmek|bemerken|to notice|remarquer|darse cuenta|accorgersi|primijetiti
+ödünç almak|ausleihen|to borrow|emprunter|pedir prestado|prendere in prestito|posuditi
+geri vermek|zurückgeben|to give back|rendre|devolver|restituire|vratiti
+doldurmak (form)|ausfüllen|to fill in|remplir|rellenar|compilare|ispuniti
+iptal etmek|absagen|to cancel|annuler|cancelar|annullare|otkazati
+ertelemek|verschieben|to postpone|reporter|aplazar|rimandare|odgoditi
+kontrol etmek|überprüfen|to check|vérifier|comprobar|controllare|provjeriti
+hayal etmek|sich vorstellen|to imagine|imaginer|imaginarse|immaginare|zamisliti
+kaybolmak|sich verlaufen|to get lost|se perdre|perderse|perdersi|izgubiti se
+-den kaçınmak|vermeiden|to avoid|éviter|evitar|evitare|izbjeći`,2],
+['ap','Ev kiralama',`kiralamak|mieten|to rent|louer|alquilar|affittare|iznajmiti
+kiracı|der Mieter|tenant|le locataire|el inquilino|l'inquilino|stanar
+depozito|die Kaution|deposit|la caution|la fianza|la cauzione|depozit
+yan giderler|die Nebenkosten|utility costs|les charges|los gastos de comunidad|le spese condominiali|režije
+emlakçı|der Immobilienmakler|estate agent|l'agent immobilier|el agente inmobiliario|l'agente immobiliare|agent za nekretnine
+mobilyalı|möbliert|furnished|meublé|amueblado|arredato|namješten
+mobilya|die Möbel|furniture|les meubles|los muebles|i mobili|namještaj
+mahalle|der Stadtteil|neighbourhood|le quartier|el barrio|il quartiere|naselje
+zemin kat|das Erdgeschoss|ground floor|le rez-de-chaussée|la planta baja|il piano terra|prizemlje
+bodrum|der Keller|cellar|la cave|el sótano|la cantina|podrum
+çatı|das Dach|roof|le toit|el tejado|il tetto|krov
+elektrik|der Strom|electricity|l'électricité|la electricidad|l'elettricità|struja
+priz|die Steckdose|socket|la prise|el enchufe|la presa|utičnica
+musluk|der Wasserhahn|tap|le robinet|el grifo|il rubinetto|slavina
+bulaşık makinesi|der Geschirrspüler|dishwasher|le lave-vaisselle|el lavavajillas|la lavastoviglie|mašina za suđe
+posta kutusu|der Briefkasten|letterbox|la boîte aux lettres|el buzón|la cassetta delle lettere|poštanski sandučić
+gürültü|der Lärm|noise|le bruit|el ruido|il rumore|buka
+metrekare|der Quadratmeter|square metre|le mètre carré|el metro cuadrado|il metro quadrato|kvadratni metar
+taşınma|der Umzug|move (to a new home)|le déménagement|la mudanza|il trasloco|selidba
+ev arkadaşı|der Mitbewohner|flatmate|le colocataire|el compañero de piso|il coinquilino|cimer`,2],
+['aq','Banka ve para',`banka|die Bank|bank|la banque|el banco|la banca|banka
+nakit para|das Bargeld|cash|les espèces|el efectivo|i contanti|gotovina
+kredi kartı|die Kreditkarte|credit card|la carte de crédit|la tarjeta de crédito|la carta di credito|kreditna kartica
+bankamatik|der Geldautomat|cash machine|le distributeur|el cajero automático|il bancomat|bankomat
+havale|die Überweisung|bank transfer|le virement|la transferencia|il bonifico|bankovni transfer
+para biriktirmek|sparen|to save (money)|économiser|ahorrar|risparmiare|štedjeti
+harcamak|ausgeben|to spend|dépenser|gastar|spendere|potrošiti
+borç|die Schulden|debt|la dette|la deuda|il debito|dug (novčani)
+kredi|der Kredit|loan|le prêt|el préstamo|il prestito|kredit
+faiz|die Zinsen|interest (on money)|les intérêts|los intereses|gli interessi|kamata
+hizmet ücreti|die Gebühr|fee|les frais|la comisión|la commissione|naknada
+fiş (kasadan)|der Kassenbon|receipt|le ticket de caisse|el recibo|lo scontrino|fiskalni račun
+bütçe|das Budget|budget|le budget|el presupuesto|il budget|budžet
+bozuk para|das Kleingeld|change (coins)|la monnaie|el dinero suelto|gli spiccioli|sitniš
+madeni para|die Münze|coin|la pièce|la moneda|la moneta|kovanica
+kâğıt para|der Geldschein|banknote|le billet de banque|el billete de banco|la banconota|novčanica
+para bozdurmak|Geld wechseln|to exchange money|changer de l'argent|cambiar dinero|cambiare i soldi|promijeniti novac
+bedava|kostenlos|free of charge|gratuit|gratis|gratuito|besplatan
+cüzdan|die Geldbörse|wallet|le portefeuille|la cartera|il portafoglio|novčanik
+değmek (buna değer)|sich lohnen|to be worth it|valoir la peine|valer la pena|valere la pena|isplatiti se`,2],
+['ar','Sağlıklı yaşam',`egzersiz yapmak|trainieren|to exercise|faire de l'exercice|hacer ejercicio|fare esercizio|vježbati
+beslenme|die Ernährung|diet|l'alimentation|la alimentación|l'alimentazione|prehrana
+kilo vermek|abnehmen|to lose weight|maigrir|adelgazar|dimagrire|smršati
+kilo almak|zunehmen|to gain weight|grossir|engordar|ingrassare|udebljati se
+alışkanlık|die Gewohnheit|habit|l'habitude|el hábito|l'abitudine|navika
+uyku|der Schlaf|sleep|le sommeil|el sueño (dormir)|il sonno|spavanje
+sağlık|die Gesundheit|health|la santé|la salud|la salute|zdravlje
+stresli|stressig|stressful|stressant|estresante|stressante|stresan
+rahatlamak|sich entspannen|to relax|se détendre|relajarse|rilassarsi|opustiti se
+nefes almak|atmen|to breathe|respirer|respirar|respirare|disati
+vitamin|das Vitamin|vitamin|la vitamine|la vitamina|la vitamina|vitamin
+yağlı|fettig|greasy|gras|grasiento|grasso|mastan
+kas|der Muskel|muscle|le muscle|el músculo|il muscolo|mišić
+diz|das Knie|knee|le genou|la rodilla|il ginocchio|koljeno
+omuz|die Schulter|shoulder|l'épaule|el hombro|la spalla|rame
+mide|der Magen|stomach|l'estomac|el estómago|lo stomaco|želudac
+cilt|die Haut|skin|la peau|la piel|la pelle|koža
+iyileşmek|gesund werden|to get better|guérir|curarse|guarire|ozdraviti
+bağımlı|süchtig|addicted|dépendant|adicto|dipendente|ovisan
+dikkat etmek|aufpassen|to be careful|faire attention|tener cuidado|fare attenzione|paziti`,2],
+['as','Çevre ve iklim',`iklim|das Klima|climate|le climat|el clima|il clima|klima
+hava kirliliği|die Luftverschmutzung|air pollution|la pollution de l'air|la contaminación del aire|l'inquinamento dell'aria|zagađenje zraka
+hava (solunan)|die Luft|air|l'air|el aire|l'aria|zrak
+enerji|die Energie|energy|l'énergie|la energía|l'energia|energija
+korumak|schützen|to protect|protéger|proteger|proteggere|zaštititi
+doğa|die Natur|nature|la nature|la naturaleza|la natura|priroda
+geri dönüştürmek|recyceln|to recycle|recycler|reciclar|riciclare|reciklirati
+plastik|das Plastik|plastic|le plastique|el plástico|la plastica|plastika
+çöpe atmak|wegwerfen|to throw away|jeter|tirar|buttare via|bacati
+israf etmek|verschwenden|to waste|gaspiller|desperdiciar|sprecare|rasipati
+toprak|die Erde|soil|la terre|la tierra|la terra|tlo
+tarla|das Feld|field|le champ|el campo|il campo|polje
+köy|das Dorf|village|le village|el pueblo|il villaggio|selo
+sel|das Hochwasser|flood|l'inondation|la inundación|l'alluvione|poplava
+deprem|das Erdbeben|earthquake|le tremblement de terre|el terremoto|il terremoto|zemljotres
+kıyı|die Küste|coast|la côte|la costa|la costa|obala
+gölge|der Schatten|shade|l'ombre|la sombra|l'ombra|hlad
+hayvan|das Tier|animal|l'animal|el animal|l'animale|životinja
+bitki|die Pflanze|plant|la plante|la planta (vegetal)|la pianta|biljka
+zarar, hasar|der Schaden|damage|les dégâts|los daños|i danni|šteta`,2],
+['at','Haberler ve toplum',`hükümet|die Regierung|government|le gouvernement|el gobierno|il governo|vlada
+seçim (oylama)|die Wahl|election|les élections|las elecciones|le elezioni|izbori
+oy vermek|wählen gehen|to vote|voter|votar|votare|glasati
+siyaset|die Politik|politics|la politique|la política|la politica|politika
+toplum|die Gesellschaft|society|la société|la sociedad|la società|društvo
+nüfus|die Bevölkerung|population|la population|la población|la popolazione|stanovništvo
+savaş|der Krieg|war|la guerre|la guerra|la guerra|rat
+barış|der Frieden|peace|la paix|la paz|la pace|mir
+ekonomi|die Wirtschaft|economy|l'économie|la economía|l'economia|ekonomija
+polis (kurum)|die Polizei|police|la police|la policía|la polizia|policija
+hırsız|der Dieb|thief|le voleur|el ladrón|il ladro|lopov
+çalmak (hırsızlık)|stehlen|to steal|voler|robar|rubare|ukrasti
+mahkeme|das Gericht|court|le tribunal|el tribunal|il tribunale|sud
+olay|das Ereignis|event|l'événement|el acontecimiento|l'evento|događaj
+program (TV, radyo)|die Sendung|programme|l'émission|el programa|la trasmissione|emisija
+protesto yürüyüşü|die Demonstration|protest|la manifestation|la manifestación|la manifestazione|protest
+grev|der Streik|strike|la grève|la huelga|lo sciopero|štrajk
+özgürlük|die Freiheit|freedom|la liberté|la libertad|la libertà|sloboda
+kültür|die Kultur|culture|la culture|la cultura|la cultura|kultura
+tarih (geçmiş)|die Geschichte|history|l'histoire|la historia|la storia|historija`,2],
+['au','Karakter ve ruh hali',`sabırlı|geduldig|patient (calm)|patient|paciente|paziente|strpljiv
+utangaç|schüchtern|shy|timide|tímido|timido|stidljiv
+cesur|mutig|brave|courageux|valiente|coraggioso|hrabar
+dürüst|ehrlich|honest|honnête|honesto|onesto|iskren
+tembel|faul|lazy|paresseux|perezoso|pigro|lijen
+çalışkan|fleißig|hard-working|travailleur|trabajador|laborioso|vrijedan
+meraklı|neugierig|curious|curieux|curioso|curioso|znatiželjan
+kıskanç|eifersüchtig|jealous|jaloux|celoso|geloso|ljubomoran
+gururlu|stolz|proud|fier|orgulloso|orgoglioso|ponosan
+hayal kırıklığına uğramış|enttäuscht|disappointed|déçu|decepcionado|deluso|razočaran
+şaşırmış|überrascht|surprised|surpris|sorprendido|sorpreso|iznenađen
+heyecanlı|aufgeregt|excited|excité|emocionado|emozionato|uzbuđen
+gergin|nervös|nervous|nerveux|nervioso|nervoso|nervozan
+yalnız|einsam|lonely|seul|solo (sin compañía)|solo (senza compagnia)|usamljen
+memnun|zufrieden|satisfied|satisfait|satisfecho|soddisfatto|zadovoljan
+kibar|höflich|polite|poli|educado|educato|učtiv
+kaba|unhöflich|rude|impoli|maleducado|maleducato|neučtiv
+duygu|das Gefühl|feeling|le sentiment|el sentimiento|il sentimento|osjećaj
+karakter|der Charakter|character|le caractère|el carácter|il carattere|karakter
+özlemek|vermissen|to miss (a person)|manquer (à quelqu'un)|echar de menos|sentire la mancanza|nedostajati`,2],
+['av','Yemek yaparken',`yemek tarifi|das Kochrezept|recipe|la recette|la receta de cocina|la ricetta di cucina|kuharski recept
+malzeme (yemek)|die Zutat|ingredient|l'ingrédient|el ingrediente|l'ingrediente|sastojak
+un|das Mehl|flour|la farine|la harina|la farina|brašno
+karıştırmak|mischen|to mix|mélanger|mezclar|mescolare|pomiješati
+eklemek|hinzufügen|to add|ajouter|añadir|aggiungere|dodati
+kızartmak|braten|to fry|faire frire|freír|friggere|ispržiti
+fırında pişirmek|backen|to bake|cuire au four|hornear|cuocere al forno|peći
+kaynatmak|zum Kochen bringen|to boil|faire bouillir|hervir|far bollire|prokuhati
+soymak (sebze)|schälen|to peel|éplucher|pelar|sbucciare|oguliti
+tadına bakmak|probieren|to taste|goûter|probar|assaggiare|probati
+çiğ|roh|raw|cru|crudo|crudo|sirov
+yanmış (yemek)|verbrannt|burnt|brûlé|quemado|bruciato|zagorio
+dilim|die Scheibe|slice|la tranche|la rebanada|la fetta|kriška
+kâse|die Schüssel|bowl|le bol|el bol|la ciotola|zdjela
+şişe|die Flasche|bottle|la bouteille|la botella|la bottiglia|flaša
+salata|der Salat|salad|la salade|la ensalada|l'insalata|salata
+sos|die Soße|sauce|la sauce|la salsa|la salsa|sos
+tuzlu|salzig|salty|salé|salado|salato|slan
+vejetaryen|vegetarisch|vegetarian|végétarien|vegetariano|vegetariano|vegetarijanski
+baharat|das Gewürz|spice|l'épice|la especia|la spezia|začin`,2],
+['aw','Sipariş, iade ve garanti',`sipariş etmek|bestellen|to order|commander|pedir|ordinare|naručiti
+sipariş|die Bestellung|order|la commande|el pedido|l'ordine|narudžba
+teslim etmek|liefern|to deliver|livrer|entregar|consegnare|dostaviti
+paket|das Paket|parcel|le colis|el paquete|il pacco|paket
+değiştirmek (ürün)|umtauschen|to exchange|échanger|cambiar (un producto)|cambiare (un prodotto)|zamijeniti
+garanti|die Garantie|guarantee|la garantie|la garantía|la garanzia|garancija
+şikâyet|die Beschwerde|complaint|la réclamation|la queja|il reclamo|žalba
+müşteri hizmetleri|der Kundendienst|customer service|le service client|la atención al cliente|l'assistenza clienti|korisnička služba
+eksik olmak|fehlen|to be missing|manquer|faltar|mancare|faliti
+hasarlı|beschädigt|damaged|endommagé|dañado|danneggiato|oštećen
+kalite|die Qualität|quality|la qualité|la calidad|la qualità|kvalitet
+ürün|das Produkt|product|le produit|el producto|il prodotto|proizvod
+üstünde denemek|anprobieren|to try on|essayer (un vêtement)|probarse|provare (un vestito)|isprobati
+deneme kabini|die Umkleidekabine|fitting room|la cabine d'essayage|el probador|il camerino|kabina za presvlačenje
+kuyruk (sıra)|die Schlange|queue|la queue|la cola|la fila|red (za čekanje)
+teklif, kampanya|das Angebot|offer|l'offre|la oferta|l'offerta|ponuda
+ikinci el|gebraucht|second-hand|d'occasion|de segunda mano|di seconda mano|polovan
+alışveriş merkezi|das Einkaufszentrum|shopping centre|le centre commercial|el centro comercial|il centro commerciale|tržni centar
+kullanım kılavuzu|die Gebrauchsanweisung|instruction manual|le mode d'emploi|las instrucciones|le istruzioni|uputstvo
+para iadesi|die Rückerstattung|refund|le remboursement|el reembolso|il rimborso|povrat novca`,2],
+['ax','Kavramlar',`fırsat|die Gelegenheit|opportunity|l'occasion|la oportunidad|l'occasione|prilika
+hedef|das Ziel|goal|le but|el objetivo|l'obiettivo|cilj
+karar|die Entscheidung|decision|la décision|la decisión|la decisione|odluka
+sonuç|das Ergebnis|result|le résultat|el resultado|il risultato|rezultat
+değişiklik|die Änderung|change (alteration)|le changement|el cambio|il cambiamento|promjena
+ilişki|die Beziehung|relationship|la relation|la relación|la relazione|odnos
+arkadaşlık|die Freundschaft|friendship|l'amitié|la amistad|l'amicizia|prijateljstvo
+güven|das Vertrauen|trust|la confiance|la confianza|la fiducia|povjerenje
+ilgi|das Interesse|interest|l'intérêt|el interés|l'interesse|interes
+destek|die Unterstützung|support|le soutien|el apoyo|il sostegno|podrška
+anlam|die Bedeutung|meaning|la signification|el significado|il significato|značenje
+fark|der Unterschied|difference|la différence|la diferencia|la differenza|razlika
+durum|die Situation|situation|la situation|la situación|la situazione|situacija
+kural|die Regel|rule|la règle|la regla|la regola|pravilo
+risk|das Risiko|risk|le risque|el riesgo|il rischio|rizik
+bilgi|die Information|information|l'information|la información|l'informazione|informacija
+tavsiye|der Rat|advice|le conseil|el consejo|il consiglio|savjet
+şans|das Glück|luck|la chance|la suerte|la fortuna|sreća
+sır|das Geheimnis|secret|le secret|el secreto|il segreto|tajna
+ilerleme|der Fortschritt|progress|le progrès|el progreso|il progresso|napredak`,2]
 ];
 /* Konuların ekrandaki ve öğrenme sırası: en çok gerekenler önce. Kimliklerle ilgisi yok, istenince değişir; her konu bir kez geçer. */
-const KW_KSIRA='a aa b l o c ab d ad e ae f n g m h ac i j ag k p ak q x al ah ai af u v s t z y aj w r'.split(' ').map(k=>KW_KONU.find(x=>x[0]===k));
+const KW_KSIRA='a aa b l o c ab d ad e ae f n g m h ac i j ag k p ak q x al ah ai af u v s t z y aj w r am an ao au av ap aq aw ar ax as at'.split(' ').map(k=>KW_KONU.find(x=>x[0]===k));

@@ -12,6 +12,7 @@
 .kwk b{font-weight:600}.kwk small{font-size:13px}
 .kwk i{display:flex;width:100%;height:4px;margin-top:4px;border-radius:2px;overflow:hidden;background:var(--line)}
 .kwk i span{background:var(--acc)}.kwk i span+span{opacity:.4}
+.kwsv{grid-template-columns:1fr 1fr;margin-top:12px}.kwsn{font-size:14px;margin:8px 0 12px}
 .kwkb{margin:0 0 12px}.kwkl{margin-top:12px;padding:4px 8px 4px 16px}.kwkl:empty{display:none}
 .kwr{display:flex;align-items:center;gap:6px;min-height:60px;border-top:1px solid var(--line)}.kwr:first-child{border-top:0}
 .kwrb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:52px;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0}

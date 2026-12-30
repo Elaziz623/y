@@ -21,18 +21,25 @@ test('hazır kelimeler: her satır bütün dillerde dolu, aynı dilde tekrar yok
     t.split('\n').forEach((s, i) => {
       const p = s.split('|');
       if (p.length !== DIL.length + 1 || p.some(x => !x || x !== x.trim())) sorun.push(k + (i + 1) + ': ' + s);
+      // Virgülden sonrası ayrı bir cevap sayılır (kwParca); tanımlıkla başlayan satır isim olmalı, yoksa "hangi tanımlık" diye sorulur
+      if (p.slice(1).some(x => /[,;]/.test(x))) sorun.push('virgül: ' + s);
+      if (/^(der|die|das) (?!\p{Lu})/u.test(p[1])) sorun.push('isim değil: ' + p[1]);
+      if (!/^(der|die|das) /.test(p[1]) && [3, 4, 5].some(j => /^(l[aeo]s? |l'|el |il |i |gli )/.test(p[j])) && p[3] !== 'les deux') sorun.push('isim değil: ' + s);
       p.forEach((x, j) => { const a = j + x.toLowerCase(); if (gor.has(a)) sorun.push('iki kez: ' + x); gor.add(a); });
     });
   }
   expect(sorun).toEqual([]);
   // İlerleme satır sırasıyla saklanır: konuların sırası, boyu ve uçları kaymamalı (sona eklemek serbest)
-  expect(KONU.map(x => x[0]).join(' ')).toMatch(/^a b c d e f g h i j k l m n o p q r s t u v w x y z aa ab ac ad ae af ag ah ai aj ak al/);
+  expect(KONU.map(x => x[0]).join(' ')).toMatch(/^a b c d e f g h i j k l m n o p q r s t u v w x y z aa ab ac ad ae af ag ah ai aj ak al am an ao ap aq ar as at au av aw ax/);
   // Ekrandaki sıra her konuyu bir kez içerir
   expect(KSIRA.map(x => x && x[0]).sort()).toEqual(KONU.map(x => x[0]).sort());
   for (const [k, , t] of KONU) expect(t.split('\n').length, k).toBeGreaterThanOrEqual(20);
   expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(0, 4)).toEqual(['merhaba', 'bir', 'pazartesi', 'anne']);
   expect(KONU.map(([, , t]) => t.split('\n')[0].split('|')[0]).slice(18, 26)).toEqual(['ocak (ay)', 'on üç', 'spor', 'cep telefonu', 'avukat', 'genç', 'bavul', 'portakal']);
   expect(KONU.map(([, , t]) => t.split('\n')[19].split('|')[0]).slice(0, 4)).toEqual(['iyi şanslar', 'birinci', 'asla', 'düğün']);
+  // Bir üst seviye: am–ax
+  expect(KONU.filter(x => x[3] === 2).map(x => x[0]).join(' ')).toBe('am an ao ap aq ar as at au av aw ax');
+  expect(KONU.filter(x => x[3] === 2).map(([, , t]) => t.split('\n')[0].split('|')[0])).toEqual(['kendine iyi bak', 'bence', 'hazırlamak', 'kiralamak', 'banka', 'egzersiz yapmak', 'iklim', 'hükümet', 'sabırlı', 'yemek tarifi', 'sipariş etmek', 'fırsat']);
 });
 
 test('örnek cümleler: her hazır kelimenin cümlesi var, bütün dillerde dolu ve kısa; Almanca cümlede kelime geçer', () => {
@@ -413,14 +420,14 @@ test.describe('tekrar', () => {
 
   test('ana ekran: başlanan konular üstte, ilk 7 satır görünür, düğme hepsini açar ve kapatır', async ({ page }) => {
     await page.goto('/#kelime');
-    const ad = page.locator('#kwL [data-kwk]'), dug = page.locator('#kwLT');
+    const ad = page.locator('#kwL [data-kwk]'), dug = page.locator('#kwLT'), temel = KONU.filter(x => x[3] !== 2).length + 1;
     await expect(ad).toHaveCount(7);
     expect(await ad.evaluateAll(l => l.map(b => b.dataset.kwk).join())).toBe('ben,a,d,k,aa,b,l');
     // İlerleme çubuğu sadece başlanan konuda
     await expect(page.locator('#kwL i')).toHaveCount(3);
-    await expect(dug).toHaveText(`Tümünü göster (${KONU.length + 1})`);
+    await expect(dug).toHaveText(`Tümünü göster (${temel})`);
     await dug.click();
-    await expect(ad).toHaveCount(KONU.length + 1);
+    await expect(ad).toHaveCount(temel);
     await expect(dug).toHaveAttribute('aria-expanded', 'true');
     await expect(dug).toHaveText('Daha az göster');
     await dug.click();
