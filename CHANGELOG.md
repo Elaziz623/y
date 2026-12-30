@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.164.1 — 2026-12-30
+- Açılır bölümler (Son 7 gün, Paylaş, Isınma setleri…) iPhone'da da yumuşakça açılıp kapanıyor; eskiden bir anda açılıyordu.
+- Android'de içinde liste olan bölümler (Isınma setleri, geçmiş antrenmanlar) açılıp kapanırken altındakiler sıçramıyor.
+
 ## 1.164.0 — 2026-12-30
 - Uygulama açınca, ana ekrana dönünce ve sekme değiştirince ekran artık bir an kararıp açılmıyor; yeni ekran kısa bir mesafeden kayarak yerine oturuyor. Sekmelerde dokunduğun sekmenin olduğu yandan geliyor.
 - Listelerde (anımsatıcı, ödev, alışkanlık, harcama, yemek, tartı…) eklenen satır yerine kayarak geliyor, silinen solup gidiyor, kalanlar boşluğu yumuşakça kapatıyor.
