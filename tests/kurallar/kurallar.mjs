@@ -185,6 +185,12 @@ await t('kelime ana belgesi yazılır', assertSucceeds(setDoc(doc(A, 'users/a/ap
 await t('kelime gün sayısı merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime'), { t: 2, s: { '2026-12-25': deleteField() } }, { merge: true })));
 await t('kelime dil belgesi yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), kwD, { merge: true })));
 await t('kelime merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), { t: 2, k: { a: deleteField() }, i: { a: deleteField() } }, { merge: true })));
+// Hatırlatma notu (n): not almayan eski sürümün yazdıkları, notu olan belgede de kabul edilir ve notu silmez
+await t('kelimeye not yazılır', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), { t: 3, n: { a: '"Hund: hav hav"', b: '"b"' } }, { merge: true })));
+await t('notlu dil belgesine eski sürüm yazar', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), kwD, { merge: true })));
+await t('eski sürümün yazması notu silmez', getDoc(doc(A, 'users/a/apps/kelime/dil/de')).then(s => { if (s.data().n?.a !== '"Hund: hav hav"') throw new Error('not silindi') }));
+await t('kelime notu merge ile silinir', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/de'), { t: 4, n: { a: deleteField() } }, { merge: true })));
+await t('başkasının kelimesine not yazamaz', assertFails(setDoc(doc(B, 'users/a/apps/kelime/dil/de'), { t: 5, n: { a: '"x"' } }, { merge: true })));
 await t('kelime dillerini okur', assertSucceeds(getDocs(collection(A, 'users/a/apps/kelime/dil'))));
 await t('misafir kelime ana belgesi yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/kelime'), kw)));
 await t('misafir kelime yazar', assertSucceeds(setDoc(doc(G, 'users/g/apps/kelime/dil/en'), kwD)));
@@ -203,7 +209,7 @@ await t('20000 karakterden uzun kelime ayarı olmaz', assertFails(setDoc(doc(A, 
 await t('kelime gün sayıları liste olamaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, s: [] })));
 await t('en fazla 800 kelime günü', assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, s: btCok(800) })));
 await t('800 kelime günü sınırı aşılamaz', assertFails(setDoc(doc(A, 'users/a/apps/kelime'), { v: 1, s: btCok(801) })));
-for (const [k, en] of [['k', 1500], ['i', 5000]]) {
+for (const [k, en] of [['k', 1500], ['i', 5000], ['n', 500]]) {
   await t(`kelime dilinde ${k} liste olamaz`, assertFails(setDoc(doc(A, 'users/a/apps/kelime/dil/it'), { t: 1, [k]: [] })));
   await t(`kelime dilinde ${k} en fazla ${en}`, assertSucceeds(setDoc(doc(A, 'users/a/apps/kelime/dil/it'), { t: 1, [k]: btCok(en) })));
   await t(`kelime dilinde ${k} ${en} sınırı aşılamaz`, assertFails(setDoc(doc(A, 'users/a/apps/kelime/dil/it'), { t: 1, [k]: btCok(en + 1) })));
