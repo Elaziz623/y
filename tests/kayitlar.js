@@ -52,7 +52,7 @@ const ALISKANLIK = {
 };
 const NOTLAR = { n1: { m: '☑ Süt\n☐ Yumurta\n\nPazar: https://www.ornek.com', t: MS - 9e6, b: 'Alışveriş', s: MS - 8e6, c: 3, p: 1 }, n2: { m: 'Başlıksız not', t: MS - 7e6 } };
 const KELIME = { k1: { w: 'die Geschwindigkeit', m: 'hız', t: MS - 3000, o: 'Die Geschwindigkeit ist hoch.' }, k2: { w: 'gehen', m: 'gitmek', t: MS - 2000 } };
-const KELIME_CFG = { d: 'de', y: 15, o: 1, l: 0, a: 0 };
+const KELIME_CFG = { d: 'de', y: 15, o: 1, l: 0, a: 0, h: 20 };
 const KELIME_DURUM = { a1: [3, '2026-12-12', '2026-12-01', 2], a2: [1, '2026-12-09', ''], k1: [5, '2027-01-02', '2026-11-01'] };
 const KELIME_NOT = { a1: 'Hallo: telefon açar gibi', k1: 'geschwind = çabuk' };
 const FIT_CFG = {
