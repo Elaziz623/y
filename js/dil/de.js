@@ -1209,6 +1209,7 @@ dilYukle({
 'Bu ayda antrenman yok.':'Kein Training in diesem Monat.',
 'Bu hafta {0} kg{1}':'Diese Woche {0} kg{1}',
 'geçen hafta {0} kg':'letzte Woche {0} kg',
+'{0} B¦bin':'{0}k',
 'Son 8 hafta, kg × tekrar (işaretli setler).':'Letzte 8 Wochen, kg × Wiederholungen (abgehakte Sätze).',
 'Bu':'Jetzt',
 'Son rekor: {0} {1}, {2}{3}':'Letzter Rekord: {0} {1}, {2}{3}',

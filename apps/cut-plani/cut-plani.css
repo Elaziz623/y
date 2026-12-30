@@ -359,7 +359,11 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghhac{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:130px}.ghhac .fwc{cursor:default}
 /* Dar telefonda "23 Kas" iki satıra bölünüp o haftanın sütununu yukarı kaydırmasın */
 .ghhac .fwd{font-size:11px;white-space:nowrap}
-.kasr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+/* Hiç sığmayan yerde hepsi birden iki satır olur ("23." / "Nov."), sütunlar yine aynı hizada kalır */
+@media(max-width:345px){.ghhac{height:144px}.ghhac .fwd{white-space:normal;width:min-content;text-align:center;line-height:14px;height:28px}}
+@media(max-width:400px){.ghhac:is(:lang(de),:lang(bs)){height:144px}.ghhac .fwd:is(:lang(de),:lang(bs)){white-space:normal;width:min-content;text-align:center;line-height:14px;height:28px}}
+/* "Hedefte 82,5 kg −0,5" dar telefonda yazının yanına sığmazsa altına iner, satırdan taşmaz */
+.kasr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:6px 0;font-size:14px}.kasr .num{margin-left:auto}
 /* Kilo ara hedef işaretleri */
 .wpb{position:relative}
 #wProgK b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--card);opacity:.9}

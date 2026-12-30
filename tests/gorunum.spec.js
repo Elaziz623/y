@@ -1,5 +1,5 @@
 // Görünüm: bütün ekranlar ve dokununca açılan paneller iki aylık örnek veriyle, dört dilde ve üç telefon genişliğinde.
-// Yazı kutusundan taşmaz, düğmeler üst üste binmez, bozuk ya da çevrilmemiş yazı kalmaz; açık ve koyu temada yazılar okunur (axe-core).
+// Kapalı bölümler de açılır. Yazı kutusundan, satır da kendi yerinden taşmaz, düğmeler üst üste binmez, bozuk ya da çevrilmemiş yazı kalmaz; açık ve koyu temada yazılar okunur (axe-core).
 // Yazı tipi gerçektir (boş yazı tipiyle ölçülünce sığmayan kelime görünmüyor). Ekran ve panel listesi: scripts/ekran-tara.js.
 const fs = require('fs');
 const path = require('path');
@@ -31,6 +31,7 @@ async function gez(page, dil, is) {
     await expect(page.locator(ekran === 'ana' ? '#home' : ekran === 'hesap' ? '#s-hesap' : '#v-' + ekran), ad).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     if (dokun) await page.locator(dokun).first().click();
+    await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; }); // kapalı bölümlerin içi de ölçülür
     await page.waitForTimeout(150);
     await is(ad);
   }

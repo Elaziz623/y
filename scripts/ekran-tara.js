@@ -123,11 +123,11 @@ const olc = () => {
       const a = e.getBoundingClientRect(), b = k.getBoundingClientRect();
       return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2;
     }).map(ad)),
-    // Yazısı kendi kutusundan taşan öğe (ör. düğmeye sığmayan uzun kelime). Takvimdeki kısa etiketler bilerek kesilir
+    // Yazısı kendi kutusundan taşan öğe (ör. düğmeye sığmayan uzun kelime) ya da içindekiler taşan satır (ör. "84,2 kg −0,5"). Takvimdeki kısa etiketler bilerek kesilir
     sigmayan: tekil(hepsi.filter(e => {
       const c = getComputedStyle(e);
       return e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 8 && !/auto|scroll/.test(c.overflowX) && c.display !== 'inline' && c.textOverflow !== 'ellipsis' && !e.matches('.ch,.hgb b')
-        && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim());
+        && (/flex|grid/.test(c.display) || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()));
     }).map(e => (e.id ? '#' + e.id + ' ' : '') + '"' + e.textContent.trim().slice(0, 40) + '"').concat(
       // Sayı kutusu: içindeki sayı ya da boşken yazan ipucu kesilmesin
       hepsi.filter(e => e.matches('input[inputmode=decimal],input[inputmode=numeric]')).filter(e => {
