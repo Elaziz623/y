@@ -1,5 +1,5 @@
 // Y Notlar: ilk not, kendiliğinden kaydetme, arama, renk ve sabitleme, silme/geri alma, boş not, başka cihaz, bölümlere yerleştirme.
-const { test, expect } = require('./fixtures');
+const { test, expect, clickReload } = require('./fixtures');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
 const DOC = 'users/u-recep/apps/notlar', BOL = DOC + '/bolum/';
@@ -211,6 +211,141 @@ test.describe('kaydedilemeyen not', () => {
       ynPut(id, YN[id]); ynPut(id, null); db.batch = eski; red({ code: 'x' });
     });
     await expect(page.locator('.ynk')).toHaveCount(0);
+  });
+
+  test('hesaptan çıkınca haber verilmeden silinmez: önce uyarır, ekrandan ayrılınca uyarı baştan başlar', async ({ page }) => {
+    const elde = () => page.evaluate(() => localStorage.getItem('y-tk-not-u-recep') || '');
+    await page.goto('/#hesap');
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toHaveText('1 not kaydedilemedi, çıkarsan silinir. Y Notlar\'da açıp yeniden dene ya da yine de çıkmak için tekrar dokun.');
+    await expect(page.locator('#s-hesap')).toBeVisible();
+    // Uyarı okunduktan sonra nota gidilir: dönünce ilk dokunuş yine sadece uyarır
+    await page.evaluate(() => { location.hash = 'notlar'; });
+    await expect(kart(page, 'Telefondaki')).toContainText('yeniden dene');
+    await page.evaluate(() => { location.hash = 'hesap'; });
+    await expect(page.locator('#accMsg')).toHaveText('');
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi');
+    expect(await elde()).toContain('Telefondaki');
+    // Bilerek çıkılınca telefonda kopyası kalmaz
+    await clickReload(page, '#accOut');
+    await expect(page.locator('#auth')).toBeVisible();
+    expect(await elde()).toBe('');
+  });
+
+  test('çıkışa dokunup vazgeçince not durur, başka cihazda değişen notun üstüne yazılmaz', async ({ page }) => {
+    await page.goto('/#hesap');
+    await page.evaluate(() => { window.__TEST__.failWrites = false; });
+    await page.context().setOffline(true);
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi');
+    await page.evaluate(([p, s]) => window.__fb.put(p, { t: 2, n: { [Object.keys(ynTas)[0]]: JSON.stringify({ m: 'Bilgisayardaki', t: 1, s }) } }, true), [BOL + '1', MS + GUN]);
+    await page.evaluate(() => { location.hash = 'notlar'; });
+    await page.context().setOffline(false);
+    await expect(kart(page, 'Bilgisayardaki')).toBeVisible();
+    await expect(kart(page, 'Telefondaki')).toContainText('yeniden dene');
+    expect(Object.values(await bolum(page))).toMatchObject([{ m: 'Bilgisayardaki' }]);
+  });
+
+  test('çıkışa dokunurken gönderilen not reddedilirse de uyarır', async ({ page }) => {
+    await page.goto('/#hesap');
+    await page.evaluate(() => { for (const id of Object.keys(ynTas)) ynTasYaz(id, null); ynPut('son', { m: 'Son anda', t: 1 }); $('accOut').click(); });
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi');
+    await expect(page.locator('#s-hesap')).toBeVisible();
+  });
+
+  test('ikinci dokunuşta sadece ekranda duran uyarı geçerliyse çıkılır', async ({ page }) => {
+    const mesaj = page.locator('#accMsg');
+    await page.goto('/#hesap');
+    // İnternet yokken verilen uyarıdan sonra not reddedilirse yeni uyarı gösterilir
+    await page.evaluate(() => { window.tut = localStorage.getItem(ynTasKey); localStorage.removeItem(ynTasKey); window.__TEST__.pendingForever = true; });
+    await page.click('#accOut');
+    await expect(mesaj).toContainText('henüz gönderilmedi', { timeout: 8000 });
+    await page.evaluate(() => { localStorage.setItem(ynTasKey, window.tut); window.__TEST__.pendingForever = false; });
+    await page.click('#accOut');
+    await expect(mesaj).toContainText('1 not kaydedilemedi');
+    await expect(mesaj).not.toContainText('henüz gönderilmedi');
+    // Uyarının yerine başka yazı geldiyse yeniden sorulur
+    await page.click('#accReset');
+    await expect(mesaj).toContainText('bir bağlantı gönderdik');
+    await page.click('#accOut');
+    await expect(mesaj).toContainText('1 not kaydedilemedi');
+    await expect(page.locator('#s-hesap')).toBeVisible();
+  });
+
+  test('çift dokunuş uyarıyı okumadan geçmez', async ({ page }) => {
+    await page.goto('/#hesap');
+    await page.evaluate(() => { $('accOut').click(); setTimeout(() => $('accOut').click(), 250); setTimeout(() => $('accOut').click(), 500); });
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi');
+    await expect(page.locator('#accOut')).toBeEnabled();
+    expect(await page.evaluate(() => [!!window.__fb.calls.terminated, Object.keys(JSON.parse(localStorage.getItem(ynTasKey))).length])).toEqual([false, 1]);
+  });
+
+  test('telefonda yer yokken saklanamayan not, yer açılınca sonraki notla birlikte saklanır', async ({ page }) => {
+    const n = await page.evaluate(() => {
+      const asil = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('dolu'); };
+      ynTasYaz('a1', { m: 'Yer yokken', t: 1 }); Storage.prototype.setItem = asil;
+      ynTasYaz('a2', { m: 'Yer açılınca', t: 2 });
+      return Object.values(JSON.parse(localStorage.getItem(ynTasKey))).map(x => x.m);
+    });
+    expect(n).toEqual(expect.arrayContaining(['Yer yokken', 'Yer açılınca']));
+    // Yer yokken çıkarılan not geri gelmez
+    expect(await page.evaluate(() => {
+      const asil = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('dolu'); };
+      ynTasYaz('a1', null); ynAyir(); Storage.prototype.setItem = asil; return !!ynTas.a1;
+    })).toBe(false);
+  });
+
+  test('aynı not başka sekmede daha yeni yazıldıysa çıkışa dokununca ve açılınca yeni hâli gelir', async ({ page }) => {
+    await page.evaluate(() => {
+      const l = JSON.parse(localStorage.getItem(ynTasKey)), id = Object.keys(l)[0];
+      l[id] = { m: 'Öbür sekmedeki yeni hâli', t: l[id].t, s: Date.now() + 1000 }; localStorage.setItem(ynTasKey, JSON.stringify(l));
+    });
+    await kart(page, 'Telefondaki').click();
+    await expect(page.locator('#ynM')).toHaveValue('Öbür sekmedeki yeni hâli');
+    await page.evaluate(() => { location.hash = 'hesap'; });
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi');
+    await page.evaluate(() => { location.hash = 'notlar'; });
+    await expect(kart(page, 'Öbür sekmedeki yeni hâli')).toContainText('yeniden dene');
+  });
+
+  test('başka sekmede kaydedilemeyen not: burada kaydetmek onu silmez, çıkışta sayılır ve listede görünür', async ({ page }) => {
+    await page.evaluate(() => {
+      const l = JSON.parse(localStorage.getItem(ynTasKey)); l.z = { m: 'Öbür sekme', t: 1 };
+      localStorage.setItem(ynTasKey, JSON.stringify(l)); window.__TEST__.failWrites = false;
+    });
+    await kart(page, 'Telefondaki').click();
+    await page.click('#ynBack');
+    await expect(kart(page, 'Telefondaki')).not.toContainText('yeniden dene');
+    await page.evaluate(() => { location.hash = 'hesap'; });
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi');
+    await page.evaluate(() => { location.hash = 'notlar'; });
+    await kart(page, 'Öbür sekme').click();
+    await page.click('#ynBack');
+    await expect(kart(page, 'Öbür sekme')).not.toContainText('yeniden dene');
+    expect(await page.evaluate(() => localStorage.getItem(ynTasKey))).toBe(null);
+  });
+
+  test('başka sekmede kaydedilen not burada kaydedilmemiş sayılmaz, kopyası çıkmaz', async ({ page }) => {
+    await page.evaluate(() => {
+      const id = Object.keys(ynTas)[0]; localStorage.removeItem(ynTasKey);
+      window.__TEST__.failWrites = false;
+      return ynRef.collection('bolum').doc('1').set({ t: 1, n: { [id]: JSON.stringify({ m: 'Öbür sekmede kaydedildi', t: Date.now() + 1000 }) } }, { merge: true });
+    });
+    await expect(kart(page, 'Öbür sekmede kaydedildi')).not.toContainText('yeniden dene');
+    expect(await page.evaluate(() => Object.keys(ynTas))).toEqual([]);
+    await expect(page.locator('.ynk')).toHaveCount(1);
+  });
+
+  test('kaydedilemeyen notla birlikte gönderilmemiş değişiklik de varsa ikisi de söylenir', async ({ page }) => {
+    await page.goto('/#hesap');
+    await page.evaluate(() => { window.__TEST__.pendingForever = true; });
+    await page.click('#accOut');
+    await expect(page.locator('#accMsg')).toContainText('1 not kaydedilemedi', { timeout: 8000 });
+    await expect(page.locator('#accMsg')).toContainText('henüz gönderilmedi');
+    await expect(page.locator('#s-hesap')).toBeVisible();
   });
 
   test('aynı not başka cihazda sonradan değiştiyse ikisi de kalır', async ({ page }) => {

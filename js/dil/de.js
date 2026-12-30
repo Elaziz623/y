@@ -534,6 +534,7 @@ dilYukle({
 'Misafir oturumunu kapatırsan tüm verilerin kalıcı olarak silinir. Korumak için yukarıdan hesap oluştur. Yine de kapatmak için tekrar dokun.':'Wenn du die Gastsitzung beendest, werden alle Daten endgültig gelöscht. Um sie zu behalten, erstelle oben ein Konto. Tippe erneut, um trotzdem zu beenden.',
 'Kapatılıyor…':'Wird beendet…',
 'Çıkış yapılıyor…':'Abmeldung läuft…',
+'{0} not kaydedilemedi, çıkarsan silinir. Y Notlar\'da açıp yeniden dene ya da yine de çıkmak için tekrar dokun.':'{0} {0/Notiz konnte/Notizen konnten} nicht gespeichert werden und {0/geht/gehen} beim Abmelden verloren. Öffne Y Notizen, um es erneut zu versuchen, oder tippe nochmals, um dich trotzdem abzumelden.',
 'Bazı değişiklikler henüz gönderilmedi (internet yok). İnternete bağlanınca tekrar dene ya da yine de çıkmak için tekrar dokun; gönderilmeyenler kaybolur.':'Einige Änderungen sind noch nicht gesendet (kein Internet). Versuche es online erneut oder tippe nochmals, um dich trotzdem abzumelden; Ungesendetes geht verloren.',
 'Y kullanım ({0} tarihinden beri, sürüm {1})\nEkranlar:\n{2}\nDüğmeler:\n{3}':'Y-Nutzung (seit {0}, Version {1})\nBildschirme:\n{2}\nKnöpfe:\n{3}',
 '{0} tarihinden beri':'Seit {0}',
