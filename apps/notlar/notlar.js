@@ -247,8 +247,12 @@ function ynFormUI(){
   const x=YN[ynId];
   $('ynFT').textContent=x?T`Son değişiklik: ${ynZamanYaz(ynSon(x))}`:T('Yazdıkça kaydedilir.');
   $('ynPin').setAttribute('aria-pressed',ynSabit?'true':'false');
-  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" style="background:${i?TK_COL[i-1]:'var(--card)'}" aria-label="${i?TK_COLN[i-1]:T('Renksiz')}" aria-pressed="${i===ynRenk}"></button>`).join('');
+  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" ${i?`style="--c:${TK_COL[i-1]}" `:''}aria-label="${i?TK_COLN[i-1]:T('Renksiz')}" aria-pressed="${i===ynRenk}"></button>`).join('');
+  const r=$('ynRe');r.setAttribute('aria-label',T('Renk')+': '+(ynRenk?TK_COLN[ynRenk-1]:T('Renksiz')));
+  if(ynRenk)r.style.setProperty('--c',TK_COL[ynRenk-1]);else r.style.removeProperty('--c');
 }
+/* Renk satırı araç satırının altında açılır, renk seçilince kapanır */
+function ynRenkAc(ac){$('ynC').hidden=!ac;$('ynRe').setAttribute('aria-expanded',String(ac))}
 /* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
 function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
 const ynOturumda=()=>{try{return sessionStorage.getItem('y-yn')}catch(e){return null}};
@@ -264,7 +268,7 @@ const YN_GKEY='y-gelen';
   if(ynGelen)try{sessionStorage.setItem(YN_GKEY,JSON.stringify(ynGelen))}catch(e){/* kapalı */}
 }
 function ynAc(){
-  $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
+  $('ynF').hidden=!ynHazir();ynE('');ynRenkAc(false);if(!ynHazir())return;
   const g=!ynId&&ynGelen; /* listeden başka nota dokunulduysa o açılır, gelen bir sonraki yeni notta */
   if(g){ynId=tkNewId();ynGelen=null;try{sessionStorage.removeItem(YN_GKEY)}catch(e){/* kapalı */}}
   if(!ynId)ynId=ynOturumda();
@@ -331,16 +335,18 @@ window.addEventListener('pagehide',ynKaydet);
 $('ynF').addEventListener('submit',e=>{e.preventDefault();if(ynOku)ynYaz();else $('ynM').focus()});
 $('ynB').addEventListener('input',ynDegisti);
 $('ynM').addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'||e.data==='\n')ynSatir();ynBoy();ynArac();ynDegisti()});
-$('ynLi').addEventListener('mousedown',e=>e.preventDefault()); /* yazı kutusu odağını, klavye de yerini korusun */
+for(const id of ['ynLi','ynRe','ynC'])$(id).addEventListener('mousedown',e=>e.preventDefault()); /* yazı kutusu odağını, klavye de yerini korusun */
 $('ynLi').addEventListener('click',ynListe);
 $('ynMod').addEventListener('click',()=>{if(ynOku)ynYaz();else{ynKaydet();ynGoster(true)}});
 $('ynO').addEventListener('click',e=>{
   const s=e.target.closest('[data-yns]');if(e.target.closest('a')||!getSelection().isCollapsed)return;
   if(s&&s.classList.contains('ynmd'))ynIsaretle(+s.dataset.yns);else ynYaz(s?+s.dataset.yns:undefined);
 });
+$('ynRe').addEventListener('click',()=>ynRenkAc($('ynC').hidden));
 $('ynC').addEventListener('click',e=>{
   const b=e.target.closest('[data-ync]');if(!b)return;
-  ynRenk=+b.dataset.ync;ynKirli=true;ynKaydet();ynFormUI();$('ynC').querySelector('.on').focus();
+  const odak=b===document.activeElement; /* klavyeyle seçildiyse odak kaybolmasın */
+  ynRenk=+b.dataset.ync;ynKirli=true;ynKaydet();ynFormUI();ynRenkAc(false);if(odak)$('ynRe').focus();
 });
 $('ynPin').addEventListener('click',()=>{if(!ynHazir()||!ynId)return;ynSabit=ynSabit?0:1;ynKirli=true;ynKaydet();ynFormUI()});
 $('ynSil').addEventListener('click',()=>{
