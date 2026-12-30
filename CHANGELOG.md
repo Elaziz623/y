@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.165.0 — 2026-12-31
+- Y Kelime: çalışmanın sonunda pekiştirme var: karışık kelimelerden cümleyi kurarsın, kelimeleri anlamlarıyla eşleştirirsin. Atlayabilir ya da ayarlardan kapatabilirsin.
+- Y Kelime: her kelimeye kendi hatırlatma notunu yazabilirsin. Not, kelime sorulduktan sonra görünür.
+- Y Kelime: konu listesinde kelimeye dokununca örnek cümlesi, sıradaki tekrarı ve notu açılır.
+
 ## 1.164.2 — 2026-12-31
 - Kurulu uygulamada ekran iki parmakla büyüyüp küçülmüyor. Tarayıcıda açınca büyütme eskisi gibi çalışır.
 - Android'de sayfayı aşağı çekince Y Fit'in alt menüsü esneyip ekranın dışına kaymıyor.
