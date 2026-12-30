@@ -209,6 +209,11 @@ async function main() {
     await p.bringToFront();
     p.setDefaultTimeout(30000);
     izle(p);
+    // Bir yazı kutusu en son ne zaman seçildi (yer) ve son dokunma nereye gitti (hata günlüğü)
+    await p.addInitScript(() => {
+      window.addEventListener('focusin', () => { window.__odak = performance.now(); }, true);
+      window.addEventListener('pointerdown', e => { window.__son = `${Math.round(e.clientX)},${Math.round(e.clientY)} ${e.target.outerHTML.slice(0, 80)}`; }, true);
+    });
     await p.goto(url);
     return p;
   };
@@ -261,23 +266,36 @@ async function main() {
 
   // Öğenin ortası: görünür, durmuş ve üstü örtülü değilse. Playwright'ın kendi denetimi klavye açıkken şaşırıyor (görünen kısım
   // kayınca yerleri yanlış hesaplıyor), bu yüzden sayfanın içinden bakılır.
+  // Klavye açılırken Chrome sayfayı yazı kutusuna geri kaydırır: tam o sırada ölçülen yere dokunulursa dokunma boşa gider. Bu yüzden
+  // telefonun klavyesi ile sayfanın görünen boyu birbirini tutana kadar beklenir; kutu yeni seçildiyse klavyenin açılması da beklenir.
+  const YAZI = 'textarea,input:not([type]),' + ['text', 'search', 'email', 'password', 'number', 'tel', 'url'].map(x => `input[type=${x}]`).join();
   const yer = async sel => {
     const l = t.page.locator(sel);
     await l.waitFor();
-    let son = '', neden = '';
+    let son = '', neden = '', uyum = Date.now() + 6000, kapatti = false;
     for (const bit = Date.now() + 30000; Date.now() < bit; await bekle(250)) {
-      const k = await l.evaluate(e => {
+      const acik = klavye();
+      const k = await l.evaluate((e, yazi) => {
         const orta = () => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.bottom]; };
         if (orta()[1] < 0 || orta()[2] > innerHeight) e.scrollIntoView({ block: 'center' });
         const [x, y, alt] = orta(), u = document.elementFromPoint(x, y), v = visualViewport;
         const ust = u && !e.contains(u) && !u.contains(e) ? u.outerHTML.slice(0, 80) : u ? '' : 'ekran dışında';
         if (ust) e.scrollIntoView({ block: 'center' }); // alttaki sabit çubuğun altında kalmış olabilir: kullanıcı kaydırır
-        return { x, y, ust, disarida: y < v.offsetTop || alt > v.offsetTop + v.height, kapali: e.disabled };
-      });
-      if (k.disarida && klavye()) { kabuk('input keyevent KEYCODE_BACK'); await bekle(800); continue; } // klavye örtüyor: önce onu kapatır
+        return {
+          x, y, ust, disarida: y < v.offsetTop || alt > v.offsetTop + v.height, kapali: e.disabled, kay: v.offsetTop, dar: v.height < innerHeight - 100,
+          yeni: !!document.activeElement && document.activeElement.matches(yazi) && performance.now() - window.__odak < 5000
+        };
+      }, YAZI);
+      if (acik !== k.dar || k.yeni && !acik && !kapatti) {
+        if (Date.now() < uyum) { son = ''; continue; }
+        if (uyum) gunluk(`${sel}: klavye ${acik ? 'açık' : 'kapalı'}, sayfa ${k.dar ? 'dar' : 'tam boy'}; daha fazla beklenmedi`);
+        uyum = 0;
+      }
+      if (k.disarida && acik) { kabuk('input keyevent KEYCODE_BACK'); kapatti = true; uyum = Date.now() + 6000; await bekle(800); continue; } // klavye örtüyor: önce onu kapatır
       neden = k.ust || (k.kapali ? 'basılamaz durumda' : 'yerinde durmuyor');
-      if (!k.ust && !k.kapali && son === k.x + ',' + k.y) return [k.x, k.y];
-      son = k.x + ',' + k.y;
+      const simdi = [k.x, k.y, k.kay].join();
+      if (!k.ust && !k.kapali && son === simdi) return [k.x, k.y];
+      son = simdi;
     }
     throw new Error(`${sel} öğesine dokunulamıyor: ${neden}`);
   };
@@ -325,7 +343,7 @@ async function main() {
     adim: async (ad, is) => {
       const bas = Date.now();
       adimAdi = ad;
-      try { await is(); } catch (e) { foto('HATA ' + ad); hataFoto(); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); console.log(`✘ ${ad}: ${e.message}`); throw e; }
+      try { await is(); } catch (e) { foto('HATA ' + ad); hataFoto(); console.log('  adres: ' + await t.page.evaluate(() => location.href + ' ' + innerWidth + 'x' + innerHeight + ' ' + new Date()).catch(String)); gunluk('son dokunma: ' + await t.page.evaluate(() => window.__son).catch(String)); console.log(`✘ ${ad}: ${e.message}`); throw e; }
       const on = kabuk('dumpsys window | grep -m1 mCurrentFocus');
       if (!on.includes(CHROME)) throw new Error(`${ad}: Chrome önde değil (${on})`);
       foto(ad);
