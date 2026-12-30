@@ -313,11 +313,14 @@ function nextW(d){
   return null;
 }
 const nextLine=n=>n.lbl+' · '+adG(n.w.n)+(n.tm?' · '+n.tm:'');
-/* Biten hareketin kartı tek satıra iner (yapılan kg ve tekrar). exKis: kapalı kartlar. Yeni biten kart açık kalır ki tekrar düzeltilebilsin;
+/* Ekran kısa kalsın: sadece sıradaki hareketin (ilk bitmeyen) ve başlanmış olanların setleri açık gelir, gerisi tek satırdır; dokununca açılır.
+   Hareket bitince sıradaki kendiliğinden açılır (exIlk: en son açılan sıradaki); kutudan çıkınca bittiyse biraz sonra (exZam). Kullanıcının açtığı
+   kart kendiliğinden kapanmaz. Biten hareketin satırında yapılan kg ve tekrar yazar. exKis: kapalı hareketlerin adları (exBil: en son çizilenler). Yeni biten kart açık kalır ki tekrar düzeltilebilsin;
    başka harekette sete basınca kapanır (exKapat). Kutudan çıkınca kapanmaz: kart o an kayarsa basılan düğme parmağın altından kaçar.
-   exDok: kullanıcı listeye dokundu mu; dokunana kadar (ör. veri sonradan gelince) bitenlerin hepsi kapalı gelir. */
-let exKis=new Set(),exDok=false,exGun='',exTut=-1;
-const exKapat=i=>{exKis=new Set([...$('exList').querySelectorAll('.card.ex')].map((c,j)=>j).filter(j=>j!==i));exTut=i};
+   exDok: kullanıcı listeye dokundu mu; dokunana kadar (ör. veri sonradan gelince) açık/kapalı baştan hesaplanır. */
+let exKis=new Set(),exBil=new Set(),exDok=false,exGun='',exTut=-1,exIlk='',exZam=null;
+const exAd=i=>WK()[PLAN_OF(sel)].x[i][0];
+const exKapat=i=>{$('exList').querySelectorAll('.card.ex').forEach((c,j)=>{if(c.classList.contains('exok'))exKis.add(exAd(j))});exKis.delete(exAd(i));exTut=i};
 function exOzet(date,n,c){
   const kg=(((S.body||{})[date]||{}).ag||{})[n],rp=rpOf(date,n).filter(Boolean).join(', ');
   return `<span class="num">${esc([typeof kg==='number'?agKg(kg):'',rp?rp+' '+c.querySelector('.rpl').textContent:''].filter(Boolean).join(' × ')||T('Bitti'))}</span>${c.querySelector('.agl .pr')?`<span class="pr">${T('Yeni rekor!')}</span>`:''}`;
@@ -382,11 +385,23 @@ function renderWorkout(){
   }).join('');
   }
   /* Bütün setleri biten hareketin kartı işaretlenir (kenarlık ve ✓): kalanlar bir bakışta görünür. Sadece gösterim. */
+  const yap=w.x.map(x=>{const a=done[x[0]]||[];let k=0;for(let j=0;j<x[1];j++)if(a[j])k++;return k}),bit=i=>w.x[i][1]>0&&yap[i]>=w.x[i][1],ilk=w.x.findIndex((x,i)=>!bit(i)),ilkAd=ilk<0?'':w.x[ilk][0];
+  /* Program değişti (birden çok yeni hareket): baştan hesaplanır; tek yeni hareket (Değiştir, ad düzeltme) açık kalır */
+  if(w.x.filter(x=>!exBil.has(x[0])).length>1)exDok=false;
+  exBil=new Set(w.x.map(x=>x[0]));
+  if(!exDok){exKis=new Set(w.x.filter((x,i)=>bit(i)||!yap[i]&&i!==ilk).map(x=>x[0]));exIlk=ilkAd}
+  else if(ilkAd!==exIlk){
+    clearTimeout(exZam);
+    if(exTut>=0||ilk<0){exKis.delete(ilkAd);exIlk=ilkAd}
+    else exZam=setTimeout(()=>{ /* odaktaki kart yerinden oynamasın */
+      const o=document.activeElement&&document.activeElement.closest('.card.ex');exTut=Math.max(0,[...$('exList').querySelectorAll('.card.ex')].indexOf(o));renderWorkout();
+    },400);
+  }
   L.querySelectorAll('.card.ex').forEach((c,i)=>{
-    const x=w.x[i];if(!x)return;const a=done[x[0]]||[];let k=0;for(let j=0;j<x[1];j++)if(a[j])k++;
-    const on=x[1]>0&&k>=x[1];if(c.classList.contains('exok')!==on)c.classList.toggle('exok',on);
-    if(!on)exKis.delete(i);else if(!exDok)exKis.add(i);
-    const kis=exKis.has(i),t=c.querySelector('[data-exk]');c.classList.toggle('exkis',kis);
+    const x=w.x[i];if(!x)return;
+    const on=bit(i),vardi=c.classList.contains('exok');if(vardi!==on)c.classList.toggle('exok',on);
+    if(exDok&&vardi&&!on)exKis.delete(x[0]); /* set geri alındı */
+    const kis=exKis.has(x[0]),t=c.querySelector('[data-exk]');c.classList.toggle('exkis',kis);
     t.setAttribute('aria-expanded',String(!kis));t.setAttribute('aria-label',adG(x[0])+': '+(kis?T('setleri göster'):T('setleri gizle')));
     if(on)c.querySelector('[data-exs]').innerHTML=exOzet(date,x[0],c);
   });
@@ -415,11 +430,13 @@ $('exList').addEventListener('click',e=>{
   agSync(date,n);save();
   if(a[j]&&sel===new Date().getDay())restStart(n);
 });
-/* Biten kartı aç / kapat */
+/* Kartı aç / kapat: kapalı ya da biten kartta başlığın her yeri, setleri açık bitmemiş kartta sadece ok (yanlışlıkla kapanmasın) */
 $('exList').addEventListener('click',e=>{
-  const b=e.target.closest('.exok .exh');if(!b||e.target.closest('[data-op]'))return;
-  const i=+b.querySelector('[data-exk]').dataset.exk;exDok=true;if(!exKis.delete(i))exKis.add(i);renderWorkout();
+  const b=e.target.closest('.card.ex .exh');if(!b||e.target.closest('[data-op]'))return;
+  if(!b.closest('.exok,.exkis')&&!e.target.closest('[data-exk]'))return;
+  const i=+b.querySelector('[data-exk]').dataset.exk,n=exAd(i);exTut=i;if(!exKis.delete(n))exKis.add(n);renderWorkout();
 });
+$('exList').addEventListener('click',e=>{if(e.target.closest('.card.ex'))exDok=true},true);
 $('exList').addEventListener('focusin',e=>{if(e.target.closest('input'))exDok=true});
 window.addEventListener('hashchange',()=>{if(location.hash==='#bugun'&&exDok&&navYon>=0){exDok=false;renderWorkout()}});
 /* Kartın "⋯" düğmesi: Değiştir / Not / Dinlenme satırını açar; kapanınca açık kalan paneller de kapanır. */

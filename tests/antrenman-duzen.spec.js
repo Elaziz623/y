@@ -18,6 +18,7 @@ test('360 px: 4 set kg ile aynı satırda; her tekrar kutusu kendi setinin altı
     const y = e => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), b: Math.round(r.bottom), r: r.right }; };
     return { kg: y(c.querySelector('[data-kg]')), et: y(c.querySelector('.rpl')), s: [...c.querySelectorAll('button[data-ex]')].map(y), t: [...c.querySelectorAll('input.rp')].map(y), sag: c.getBoundingClientRect().right };
   });
+  for (const i of [1, 2]) await card(page, i).locator('[data-exk]').click(); // sırası gelmeyen hareket kapalı gelir
   const dort = await olc(0), uc = await olc(1), alti = await olc(2);
   expect(new Set(dort.s.map(x => x.y)).size).toBe(1);
   expect(dort.s[0].y).toBe(dort.kg.y);

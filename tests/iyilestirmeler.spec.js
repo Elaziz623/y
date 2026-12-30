@@ -79,6 +79,7 @@ test.describe('İyileştirmeler', () => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
     // Leg curl hem Lower A'da hem Lower B'de var
+    await page.locator('#exList [data-exk="3"]').click();
     await page.locator('[data-kg="3"]').fill('40'); await page.locator('[data-kg="3"]').blur();
     await page.evaluate(() => { location.hash = 'ayarlar'; });
     const la = page.locator('.wk', { has: page.locator('input[data-wf="n"][value="Lower A"]') });
