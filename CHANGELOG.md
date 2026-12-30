@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.162.2 — 2026-12-30
+- Y Fit: antrenmanda kg ya da tekrar yazıp telefonu hemen kilitlersen yazdığın artık kaybolmuyor
+- Y Notlar: silip geri aldığın not eski tarihini ve listedeki yerini koruyor
+- Y Bütçe: açılır açılmaz son kaydını silince para birimi kendiliğinden değişmiyor
+
 ## 1.162.1 — 2026-12-30
 - Y Anımsatıcı: liste ekleyince, listenin adını ya da rengini değiştirince veya boş bir listeyi silince bütün anımsatıcılar siliniyordu; düzeltildi.
 
