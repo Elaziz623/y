@@ -10,7 +10,7 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'kwnot', 'hesap'];
+  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'kwnot', 'kwilerle', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe, sonra sayfada çalışacak kod?]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 // Üçüncüsü, dokunarak varması uzun olan durum içindir (ör. çalışmanın sonundaki pekiştirme).
 const ACILAN = {
@@ -75,7 +75,7 @@ function ornekVeri(simdi) {
   docs[kok + 'notlar/bolum/1'] = { t: 1, n: J({ n1: { b: 'Alışveriş', m: '☑ Süt\n☐ Yumurta\n☐ Ekmek\n☑ Peynir\n☐ Zeytin\n\nPazar: https://www.ornek.com/pazar\nMarket 033 123-456', t: ms - 90 * dk, c: 3, p: 1 }, n2: { b: 'Wi-Fi ve kapı kodu', m: 'Ev: misafir ağı\nApartman: 1903#', t: ms - 40 * 1440 * dk, c: 2, p: 1 },
     n3: { m: 'Uzun bir not: ' + 'tezin giriş bölümünde önce sorunu, sonra yöntemi anlat; kaynakları unutma. '.repeat(12), t: ms - 1440 * dk }, n4: { b: 'Film listesi', m: 'Kış Uykusu\nBir Zamanlar Anadolu’da', t: ms - 3 * 1440 * dk, c: 4 },
     n5: { m: 'https://www.ornek.com/cok/uzun/bir/adres/' + 'abcdef'.repeat(12), t: simdi - 5 * 1440 * dk, c: 5 }, n6: { b: 'Doğum günü fikirleri', m: 'Kitap, kulaklık ya da birlikte bir gezi', t: simdi - 400 * 1440 * dk, c: 1 }, n7: { m: 'Kısa not', t: simdi - 8 * 1440 * dk, c: 6 } }) };
-  docs[kok + 'kelime'] = { v: 1, t: 1, cfg: '{"d":"de"}', s: { [gun(-2)]: 14, [gun(-1)]: 22, [gun(0)]: 5 } };
+  docs[kok + 'kelime'] = { v: 1, t: 1, cfg: '{"d":"de"}', s: Object.fromEntries([...Array(40)].map((_, i) => [gun(-i), i ? (i * 7) % 26 : 5]).filter(([, n]) => n)) };
   docs[kok + 'kelime/dil/de'] = { t: 1, n: J({ kw1: 'Geschwind: çabuk; Begrenzung: sınır. Uzun kelimeyi ikiye böl, önce sonunu söyle.', e1: 'Kapıyı “tür” diye çalan komşu' }), k: J({ kw1: { w: 'die Geschwindigkeitsbegrenzung', m: 'hız sınırı', o: 'Hier gibt es eine Geschwindigkeitsbegrenzung.', t: 1 }, kw2: { w: 'der Feierabend', m: 'iş çıkışı, paydos', t: 2 } }),
     i: J(Object.fromEntries([...Array(20)].flatMap((_, i) => [['a' + (i + 1), [5, gun(9), gun(-40)]], ['e' + (i + 1), [1 + i % 5, gun(i % 6 - 1), gun(-9)]]]).slice(0, 34))) };
   docs[kok + 'aliskanlik'] = { v: 1, t: 1, h: J({ a1: { n: 'Su iç', c: 1, k: 8, b: gun(-60), t: 1 }, a2: { n: 'Kitap oku', b: gun(-60), t: 2 }, a3: { n: 'Uzun adlı bir alışkanlık: yatmadan önce ertesi günün çantasını hazırla', c: 4, w: [1, 2, 3, 4, 5], b: gun(-60), t: 3 },

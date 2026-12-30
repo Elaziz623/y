@@ -57,6 +57,17 @@
 .kwnt{border-left:3px solid var(--acc);padding-left:8px;overflow-wrap:anywhere}.kwc p.kwnt{display:inline-block;margin:4px 0;text-align:left}
 #kw .kwrb .kwnt{margin-top:2px;color:var(--ink)}
 .kwnk form{text-align:left}.kwnk .tkbtns{margin-top:0}.kwc .kwnd{margin:12px 0 0;font-size:14px}
+/* Günlük hedef ve ilerleme */
+.kwc .kwhs{font-weight:600}.kwc .kwhs.dog{color:var(--dog)}
+.kwin{font-size:14px;margin:0 0 14px}.card>.kwin{margin:4px 0 0}
+#kwIK>.card{margin-bottom:12px}#kwIK h3{margin:0 0 10px}
+#kwIG .ok,.kwil .ok{background:var(--acc);color:var(--on)}#kwIG .ok{font-weight:600}
+#kwIG .yari,.kwil .yari{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+#kwIG .gel{color:var(--mute)}
+.kwil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:14px}.kwil span{width:14px;height:14px;border-radius:4px}.kwil .yari{margin-left:12px}
+.kwcb{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 2.6em;align-items:center;gap:8px;min-height:30px;font-size:15px}
+.kwcb span{overflow-wrap:anywhere}.kwcb b{text-align:right;font-weight:600}
+.kwcb>i{height:10px}.kwcb>i>i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--acc)}
 /* Topluca ekleme */
 #kwTM{min-height:200px}.kwts:empty{display:none}.kwts{margin:14px 0 0}
 #kw .kwr .kwth{color:var(--bad);margin-right:8px}

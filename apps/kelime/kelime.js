@@ -3,15 +3,16 @@
    Ortak araçlar: $, esc, db, SUBS, undoBar, navDone, homeToday (core.js); today, trCmp (cut.js); tkOk, tkAdd, tkNewId (takvim.js).
    Firestore: ana belge users/{uid}/apps/kelime : {v:1, t, cfg:"<JSON>", s:{"YYYY-AA-GG": o gün cevaplanan kart}}
      cfg {d: seçili dil, y?: günde yeni kelime (yoksa 10), o?: 1 = kelime çalışırken kendiliğinden okunur, l?: 0 = dinleme sorusu sorulmaz,
-       a?: 0 = çalışmanın sonunda pekiştirme (cümle kurma, eşleştirme) yok}
+       a?: 0 = çalışmanın sonunda pekiştirme (cümle kurma, eşleştirme) yok, h?: günlük hedef, kart (yoksa KW_HED[0]),
+       u?: eskidiği için silinen günlerdeki en uzun seri}
    Dil belgeleri users/{uid}/apps/kelime/dil/{de|en|…} : {t, k:{id:"<JSON>"}, i:{id:"<JSON>"}, n:{id:"<JSON metin>"}}
      k: kullanıcının kelimeleri {w: kelime, m: Türkçesi, o?: örnek cümle, t: ekleme (ms)}
      i: çalışılan kelimeler [kutu 1–7, sıradaki tekrar günü, ilk çalışıldığı gün ("" = zaten biliyordu), yanlış sayısı? (yoksa 0)]
      n: kelimeye yazılan hatırlatma notları (hazır ya da kendi kelimesi)
    Doğru bilinen kelime bir üst kutuya çıkar ve daha geç sorulur (KW_ARA gün), yanlışta 1. kutuya döner.
    Cevaplar biriktirilip birkaçı birlikte yazılır (kwYaz): kart başına yazma ücretsiz kotayı boşa harcardı. */
-const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot'];
-const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=400,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4;
+const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot','kwilerle'];
+const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4;
 /* KWC: ayar, KWS: gün sayıları, KWD: {dil:{k,i,n}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
 let KWC={},KWS={},KWD={},kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
 /* kwK: açık konu ("ben" = kendi kelimelerin, "zor" = zorlandıkların); kwF: düzenlenen kelime; kwN: ayrıntısı açık hazır kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık */
@@ -28,6 +29,8 @@ function kwCfgTmz(j){
   if(x.o===1)o.o=1;
   if(x.l===0)o.l=0;
   if(x.a===0)o.a=0;
+  if(KW_HED.includes(x.h))o.h=x.h;
+  if(Number.isInteger(x.u)&&x.u>0&&x.u<1e5)o.u=x.u;
   return o;
 }
 function kwKelTmz(x){
@@ -87,8 +90,10 @@ function kwYaz(){
   const e=kwBek,s={},DEL=firebase.firestore.FieldValue.delete(),sinir=tkAdd(today(),-KW_GUN);
   kwBek={i:{},s:{},n:0};
   for(const [g,n] of Object.entries(e.s))s[g]=KWS[g]=(KWS[g]||0)+n;
-  for(const g of Object.keys(KWS))if(g<sinir){s[g]=DEL;delete KWS[g]}
-  const dl=Object.entries(e.i).filter(([,i])=>Object.keys(i).length),ref=kwRef,ana=Object.keys(s).length?{s}:null;
+  const eski=Object.keys(KWS).filter(g=>g<sinir),u=eski.length?kwSeri().uzun:0,ana=Object.keys(s).length||eski.length?{s}:null;
+  for(const g of eski){s[g]=DEL;delete KWS[g]}
+  if(eski.length&&kwSeri().uzun<u){KWC=Object.assign({},KWC,{u});ana.cfg=JSON.stringify(KWC)}
+  const dl=Object.entries(e.i).filter(([,i])=>Object.keys(i).length),ref=kwRef;
   if(!dl.length)dl.push([KWC.d,{}]);
   dl.forEach(([d,i],n)=>kwPut(n?null:ana,{i},d).then(ok=>{
     if(ok||kwRef!==ref)return;
@@ -149,17 +154,24 @@ function kwZor(l){const dr=kwDurumlar();return (l||kwHepsi()).filter(x=>kwZorMu(
 const kwKonu=k=>k==='zor'?kwZor():k==='ben'?kwBen():kwHaz(KWC.d).filter(x=>x.k===k);
 const kwKonuAd=k=>k==='zor'?T('Zorlandıkların'):k==='ben'?T('Kelimelerim'):T((KW_KONU.find(x=>x[0]===k)||[])[1]||'');
 const kwDilAd=()=>T((KW_DIL.find(x=>x[0]===KWC.d)||[])[1]||'');
-const kwYeniHak=()=>KWC.y||10;
+const kwYeniHak=()=>KWC.y||10,kwHedef=()=>KWC.h||KW_HED[0];
 /* Bugün: tekrar zamanı gelenler (en eskisi önce) ve günlük paydan kalan yeni kelimeler */
 function kwBugun(l){
   const t=today(),dr=kwDurumlar();let bas=0;for(const x of Object.values(dr))if(x[2]===t)bas++;
   const tek=l.filter(x=>dr[x.id]&&dr[x.id][1]<=t).sort((a,b)=>dr[a.id][1]<dr[b.id][1]?-1:dr[a.id][1]>dr[b.id][1]?1:dr[a.id][0]-dr[b.id][0]);
   return {tek,yeni:l.filter(x=>!dr[x.id]),hak:Math.max(0,kwYeniHak()-bas)};
 }
+/* Üst üste çalışılan günler: şimdiki ve en uzun. Takvim haftası başına (Y Takvim'in ilk günüyle) bir boş gün seriyi bozmaz ama güne de sayılmaz;
+   aynı haftada ikinci boş gün gelince seri birinci boş günden sonrasına iner. Bugün henüz çalışılmadıysa boş sayılmaz.
+   n: seri, m: son boş günden (bos) beri çalışılan gün. Silinen eski günlerin rekoru KWC.u'da kalır. */
 function kwSeri(){
-  let n=0,g=today();if(!kwSayi(g))g=tkAdd(g,-1);
-  while(kwSayi(g)){n++;g=tkAdd(g,-1)}
-  return n;
+  const t=today(),g=[...new Set([...Object.keys(KWS),...Object.keys(kwBek.s)])].filter(g=>g<=t&&kwSayi(g)>0).sort(),haf=g=>Math.floor((tkN(g)+4-tkFirst())/7);
+  let n=0,m=0,uzun=KWC.u||0,bos='';
+  if(g.length)for(let d=g[0];d<=t;d=tkAdd(d,1)){
+    if(kwSayi(d)>0){n++;m++;uzun=Math.max(uzun,n)}
+    else if(d<t){if(bos&&haf(bos)===haf(d))n=m;m=0;bos=d}
+  }
+  return {n,uzun};
 }
 
 /* ---------- Seslendirme: tarayıcının konuşma özelliği. Cihazda yüklü ses önce gelir; yoksa tarayıcının internetteki sesi kullanılabilir ---------- */
@@ -202,7 +214,9 @@ $('kw').addEventListener('click',e=>{const b=e.target.closest('[data-kws]');if(b
 function kwHtml(id,h){const e=$(id);if(e.kwH!==h){e.kwH=h;e.innerHTML=h}}
 $('kwDilB').innerHTML=KW_DIL.map(([d,ad])=>`<button type="button" class="ghost" data-kwd="${d}">${T(ad)}</button>`).join('');
 $('kwDil').innerHTML=KW_DIL.map(([d,ad])=>`<option value="${d}">${T(ad)}</option>`).join('');
+$('kwHed').innerHTML=KW_HED.map(n=>`<option value="${n}">${T`${n} kart`}</option>`).join('');
 $('kwYeni').innerHTML=KW_YENI.map(n=>`<option value="${n}">${T`${n} kelime`}</option>`).join('');
+const kwKutu=l=>l.map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join('');
 function kwRenderAna(){
   const y=kwLoaded(),d=KWC.d;
   $('kwBos').hidden=!!d&&y;$('kwDolu').hidden=!d||!y;$('kwAdd').hidden=!d||!y||location.hash!=='#kelime';
@@ -210,12 +224,14 @@ function kwRenderAna(){
   /* Hazır kelimelerin anlamı uygulamanın dilinde: o dilin kendisi seçilmez (önceden seçilmişse kalır, anlamı Türkçe) */
   for(const e of [...$('kwDilB').children,...$('kwDil').options]){const k=e.dataset.kwd||e.value;e.hidden=e.disabled=DIL!=='tr'&&k===DIL&&k!==d}
   if(!d||!y)return;
-  $('kwDil').value=d;$('kwYeni').value=kwYeniHak();$('kwOto').checked=!!KWC.o;$('kwDin').checked=KWC.l!==0;$('kwPek').checked=KWC.a!==0;$('kwOtoW').hidden=$('kwDinW').hidden=!kwSesVar;
+  $('kwDil').value=d;$('kwYeni').value=kwYeniHak();$('kwHed').value=kwHedef();$('kwOto').checked=!!KWC.o;$('kwDin').checked=KWC.l!==0;$('kwPek').checked=KWC.a!==0;$('kwOtoW').hidden=$('kwDinW').hidden=!kwSesVar;
   const l=kwHepsi(),b=kwBugun(l),n=Math.min(b.yeni.length,b.hak),dr=kwDurumlar();
   $('kwBT').textContent=[b.tek.length&&T`${b.tek.length} tekrar`,n&&T`${n} yeni kelime`].filter(Boolean).join(', ')||T('Bugünlük tamam. İstersen biraz daha çalış.');
   $('kwGo').textContent=b.tek.length||n?T('Çalışmaya başla'):T('Biraz daha çalış');
   const ogr=l.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length;
-  kwHtml('kwSay',[[kwSayi(today()),T('Bugün (kart)')],[kwSeri(),T('Üst üste gün')],[ogr,T('Öğrenilen')]].map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join(''));
+  const s0=kwSayi(today()),h=kwHedef(),se=kwSeri();
+  $('kwHP').max=h;$('kwHP').value=Math.min(h,s0);$('kwHT').textContent=T`${s0} / ${h} kart`+(s0>=h?' ✓':'');
+  kwHtml('kwSay',kwKutu([[ogr,T('Öğrenilen')],[se.n,T('Üst üste gün')],[se.uzun,T('En uzun seri')]]));
   /* Sıra: zorlandıkların (varsa), kendi kelimelerin, başlanan konular, yeni konular, biten konular; ilk KW_ILK satır, gerisi "Tümünü göster" ile */
   const s=['ben',...KW_KSIRA.map(x=>x[0])].map(k=>{
     const c=l.filter(x=>x.k===k),o=c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs=c.filter(x=>dr[x.id]).length;
@@ -230,6 +246,7 @@ function kwDilSec(d){if(!kwLoaded()||!kwDilOkMu(d)||d===KWC.d)return;kwYaz();KWC
 $('kwDilB').addEventListener('click',e=>{const b=e.target.closest('[data-kwd]');if(b)kwDilSec(b.dataset.kwd)});
 $('kwDil').addEventListener('change',()=>kwDilSec($('kwDil').value));
 $('kwYeni').addEventListener('change',()=>{KWC=Object.assign({},KWC,{y:+$('kwYeni').value});kwCfgYaz()});
+$('kwHed').addEventListener('change',()=>{KWC=Object.assign({},KWC,{h:+$('kwHed').value});kwCfgYaz()});
 $('kwOto').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwOto').checked)KWC.o=1;else delete KWC.o;kwCfgYaz()});
 $('kwDin').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwDin').checked)delete KWC.l;else KWC.l=0;kwCfgYaz()});
 $('kwPek').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwPek').checked)delete KWC.a;else KWC.a=0;kwCfgYaz()});
@@ -240,6 +257,31 @@ $('kwL').addEventListener('click',e=>{
   kwK=b.dataset.kwk;$('kwQ').value='';kwSakla();location.hash='kwkonu';
 });
 $('kwAdd').addEventListener('click',()=>{kwF=null;location.hash='kwform'});
+
+/* ---------- İlerleme ---------- */
+/* Yatay çubuklar: [ad, sayı]; en büyük sayı tam boy */
+const kwCubuk=l=>{const b=Math.max(1,...l.map(x=>x[1]));return l.map(([ad,n])=>`<div class="kwcb"><span>${ad}</span><i aria-hidden="true"><i style="width:${n?Math.max(2,Math.round(n/b*100)):0}%"></i></i><b class="num">${n}</b></div>`).join('')};
+function kwRenderIlerle(){
+  const y=kwLoaded()&&!!KWC.d;$('kwIK').hidden=!y;$('kwIY').hidden=y;if(!y){$('kwIY').textContent=kwLoaded()?T('Önce bir dil seç.'):yukYazi();return}
+  const t=today(),h=kwHedef(),se=kwSeri();let ay=0;for(let i=0;i<30;i++)ay+=kwSayi(tkAdd(t,-i));
+  kwHtml('kwIS',kwKutu([[se.n,T('Üst üste gün')],[se.uzun,T('En uzun seri')],[ay,T('Kart (30 gün)')]]));
+  /* Son beş hafta: hafta, Y Takvim'deki ilk günle başlar */
+  const ilk=tkAdd(t,-28-(tkDate(t).getDay()-tkFirst()+7)%7),g=Array.from({length:35},(_,i)=>tkAdd(ilk,i));
+  kwHtml('kwIG',g.slice(0,7).map(d=>`<i aria-hidden="true">${TK_DS[tkDate(d).getDay()]}</i>`).join('')+g.map(d=>{
+    const n=kwSayi(d),b=d===t?' bu':'';
+    return d>t?`<span class="gel">${+d.slice(8)}</span>`:`<span class="${n>=h?'ok':n?'yari':''}${b}" role="img" aria-label="${T`${tkLong(d)}: ${n} kart`}">${+d.slice(8)}</span>`;
+  }).join(''));
+  $('kwIH').textContent=T`Hedefin: günde ${h} kart`;
+  const l=kwHepsi(),dr=kwDurumlar(),k=[0,0,0,0];for(const x of l){const s=dr[x.id];k[!s?3:s[0]<KW_OGR?0:s[0]<6?1:2]++}
+  $('kwID').textContent=T`${kwDilAd()} kelimeler¦durum`;
+  kwHtml('kwIDL',kwCubuk([[T('Öğreniliyor'),k[0]],[T('Öğrenildi'),k[1]],[T('İyice yerleşti'),k[2]]]));$('kwIDY').textContent=T`Henüz çalışılmadı: ${k[3]}`;
+  /* Gecikmiş tekrarlar bugüne sayılır; listeden silinmiş kelimenin durumu sayılmaz */
+  const s7=[0,0,0,0,0,0,0];for(const x of l){const s=dr[x.id];if(!s)continue;const f=Math.max(0,tkN(s[1])-tkN(t));if(f<7)s7[f]++}
+  kwHtml('kwITL',kwCubuk(s7.map((n,i)=>[!i?T('Bugün'):i===1?T('Yarın'):tkDate(tkAdd(t,i)).toLocaleDateString(YEREL,{weekday:'long'}),n])));
+  /* Birden çok dil çalışılıyorsa her dilde öğrenilen */
+  const dl=KW_DIL.map(([d,ad])=>{const v=kwVeriD(d).i,i=Object.values(Object.assign({},v,kwBek.i[d]));return [T(ad),i.filter(s=>s[0]>=KW_OGR).length,i.length]}).filter(x=>x[2]);
+  $('kwILW').hidden=dl.length<2;kwHtml('kwIL',kwCubuk(dl));
+}
 
 /* ---------- Konu: kelime listesi ---------- */
 /* Telefon sayfayı yeniden yüklerse açık konu ve kelime oturumdan gelir */
@@ -287,7 +329,7 @@ function kwSira(){
   return s.slice(0,KW_OTURUM);
 }
 function kwBasla(){
-  const q=kwSira(),sus=!!kwO&&kwO.sus;kwO={q,n:q.length,bit:0,dog:0,bil:0,yan:new Set(),gor:new Map(),pek:null,dil:KWC.d,sus};kwSor();
+  const q=kwSira(),sus=!!kwO&&kwO.sus;kwO={q,n:q.length,bit:0,dog:0,bil:0,yan:new Set(),gor:new Map(),pek:null,gun:today(),once:kwSayi(today()),dil:KWC.d,sus};kwSor();
 }
 const KW_ART={de:['der','die','das'],fr:['le','la','les',"l'"],es:['el','la','los','las'],it:['il','lo','la','i','gli','le',"l'"]};
 const KW_ONEK={de:'ein|eine',en:'to|the|a|an',fr:'un|une|des',es:'un|una|unos|unas',it:'un|uno|una',bs:'-'};
@@ -466,7 +508,10 @@ function kwDevam(){
 }
 function kwSonuc(){
   const o=kwO,l=kwK?kwKonu(kwK):kwHepsi(),b=kwBugun(l),kal=b.tek.length+(kwK?0:Math.min(b.yeni.length,b.hak));
-  kwKart(!o.n&&!o.bil?`<h2>${T('Çalışılacak kelime yok')}</h2>`:`<h2>${T('Bitti')}</h2><p class="kwm">${o.n?T`${o.dog} / ${o.n} kelimeyi ilk seferde bildin.`:T`${o.bil} kelime biliniyor sayıldı.`}</p>${o.yan.size?`<p class="mute">${T('Tekrar edilecekler')}</p><ul class="kwy">${l.filter(x=>o.yan.has(x.id)).map(x=>`<li>${kwYab(x.w)} ${esc(x.m)}</li>`).join('')}</ul>`:''}`,
+  const s=kwSayi(today()),h=kwHedef(),se=kwSeri().n,once=o.gun===today()?o.once:0; // çalışma gece yarısını geçtiyse yeni gün sıfırdan başlar
+  /* Hedefe bu çalışmada ulaşıldıysa kutlanır, ulaşılmadıysa kalan yazılır; seri günün ilk çalışmasında */
+  const hs=[s>=h?once<h&&T('Günlük hedefine ulaştın!'):T`Günlük hedefe ${h-s} kart kaldı.`,!once&&s&&se>1&&T`${se} gündür üst üste çalışıyorsun.`].filter(Boolean).join(' ');
+  kwKart(!o.n&&!o.bil?`<h2>${T('Çalışılacak kelime yok')}</h2>`:`<h2>${T('Bitti')}</h2>${hs?`<p class="kwhs${s>=h?' dog':''}">${hs}</p>`:''}<p class="kwm">${o.n?T`${o.dog} / ${o.n} kelimeyi ilk seferde bildin.`:T`${o.bil} kelime biliniyor sayıldı.`}</p>${o.yan.size?`<p class="mute">${T('Tekrar edilecekler')}</p><ul class="kwy">${l.filter(x=>o.yan.has(x.id)).map(x=>`<li>${kwYab(x.w)} ${esc(x.m)}</li>`).join('')}</ul>`:''}`,
     `<button type="button" class="btn" data-kwt="kapat">${T('Tamam')}</button><button type="button" class="ghost" data-kwt="yine">${kal?T`Devam et (${kal} kaldı)`:T('Biraz daha çalış')}</button>`);
 }
 $('kwC').addEventListener('click',e=>{
@@ -746,6 +791,7 @@ function kwRender(){
   const h=location.hash.slice(1);
   if(h==='kelime')kwRenderAna();
   else if(h==='kwkonu')kwRenderKonu();
+  else if(h==='kwilerle')kwRenderIlerle();
   else if(h==='kwform'){if($('kwFF').hidden)kwFormAc()}
   else if(h==='kwtoplu'){if($('kwTF').hidden)kwTAc();else kwTCiz()}
   else if(h==='kwnot'){const g=$('kwNN');if($('kwNK').hidden||g.value===g.dataset.e&&g.value!==kwNot(kwN))kwNotAc()} // yazmaya başlanmadıysa yeni gelen not görünür
@@ -780,5 +826,6 @@ SUBS.push({screen:'kw',views:KW_VIEWS,
   },
   start(uid){kwStart(uid)},
   stop(){kwStop()},
-  day(){kwRender()}
+  day(){kwRender()},
+  hafta(){kwRender()}
 });

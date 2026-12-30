@@ -130,7 +130,7 @@ test.describe('ilk açılış', () => {
 
 test.describe('tekrar', () => {
   test.use({ state: { user: RECEP, docs: {
-    [DOC]: { v: 1, t: 1, cfg: '{"d":"de","y":5}', s: { '2026-12-23': 4, '2026-12-24': 9, '2025-01-01': 3 } },
+    [DOC]: { v: 1, t: 1, cfg: '{"d":"de","y":5}', s: { '2026-12-23': 4, '2026-12-24': 9, '2024-11-01': 3 } },
     [DE]: { t: 1, i: J({ k13: [4, '2026-12-20', '2026-12-01'], k14: [3, '2026-12-21', '2026-12-01'], d1: [2, '2026-12-22', '2026-12-01'], a1: [1, '2026-12-23', '2026-12-01'], a2: [5, '2027-01-20', '2026-12-01'], bozuk: 'x' }), k: J({ w1: { w: 'der <b>Zug</b>', m: 'katar', t: 1 } }) }
   } } });
 
@@ -587,7 +587,7 @@ test.describe('kayıt reddedilirse', () => {
     await page.locator('[data-kwc]').getByText('merhaba', { exact: true }).click();
     await page.click('#kwBack');
     await expect(page.locator('#kwSt')).toHaveText('Kaydedilemedi');
-    await expect(page.locator('#kwSay b').first()).toHaveText('1');
+    await expect(page.locator('#kwHT')).toHaveText('1 / 10 kart');
     await page.evaluate(() => { window.__TEST__.failWrites = false; kwYaz(); });
     await expect.poll(async () => (await oku(page, DE, 'i')).a1).toEqual([2, '2026-12-28', '2026-12-01']);
     expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 1 });
