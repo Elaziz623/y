@@ -3,6 +3,13 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.162.5 — 2026-12-30
+- Uygulamalardaki formlarda hata artık nerede olduğunu gösteriyor: eksik ya da yanlış kutu kırmızı çerçeveyle işaretlenir, ne yapman gerektiği hemen altında yazar ve imleç oraya gider. Düzeltmeye başlayınca uyarı kendiliğinden kalkar.
+- Kapalı bölümde kalan hatalı kutu (Y Fit hedefleri, Y Bütçe kategori sınırları) kendiliğinden açılıp gösterilir.
+- Yeni etkinlik, ders ve ödev formlarında da imleç ilk kutuda; hemen yazmaya başlayabilirsin.
+- Y Fit: tarif oluştururken toplam satırı İngilizce, Almanca ve Boşnakçada Türkçe kalıyordu; düzeltildi.
+- Y Anımsatıcı: "Hafta içi her gün" tekrarında da son günü seçebilirsin.
+
 ## 1.162.4 — 2026-12-30
 - Küçük telefonlarda Almanca, İngilizce ve Boşnakça yazılar düğmelerine ve kutularına sığıyor (ilk ekrandaki uygulama adları, ana menü, Hafta sonu düğmesi, antrenman geçmişi, uyku, aylık özet)
 - Dar ekranda kilo kutusuna yazdığın sayının tamamı görünüyor
