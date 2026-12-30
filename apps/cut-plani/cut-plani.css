@@ -63,6 +63,8 @@
 .tg{width:100%;border-collapse:collapse;font-size:15px}
 .tg td{padding:10px 0;border-bottom:1px solid var(--line)}.tg td:last-child{text-align:right;font-weight:600}.tg tr:last-child td{border-bottom:0}.card>.tg{margin:-8px 0}
 #cut nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);box-shadow:0 -4px 18px rgb(30 15 60/.1);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+/* Kuruluyken koyu temada menü, altındaki telefon şeridiyle (manifest theme_color = --bg) aynı renkte: ikisi tek parça görünür */
+@media (display-mode:standalone){#cut nav{background:light-dark(var(--card),var(--bg));box-shadow:0 -4px 18px rgb(30 15 60/.1),0 -1px 0 light-dark(transparent,var(--line))}}
 #cut nav a{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
 #cut nav a svg{width:52px;height:28px;padding:3px 0;border-radius:999px;transition:background-color .18s;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #cut nav a.on{color:var(--acc)}

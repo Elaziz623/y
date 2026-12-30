@@ -65,7 +65,7 @@ function show(id){
    değişmez, rengi manifest theme_color'dır. */
 function temaCubuk(){
   const b=bant();
-  document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:$('splash').classList.contains('on')?'#7c3aed':'#6d28d9';
+  document.querySelector('meta[name=theme-color]').content=b?getComputedStyle(b).backgroundColor:$('splash').classList.contains('on')?'#121015':'#6d28d9';
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',temaCubuk);
 let lastView='ana';
