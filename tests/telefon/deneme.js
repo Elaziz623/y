@@ -28,7 +28,7 @@ function ekranDokumu() {
 // Chrome bazen sayfanın içini döküme hiç vermiyor (form ekrandayken de). O zaman aynı bilgi sayfanın kendisinden, Chrome'un hata
 // ayıklama kapısından okunur; sadece okur, sayfayı değiştirmez. Sayfa ekranda değilse ya da kapı açık değilse null döner.
 // Sayfadan ya da Chrome'dan gelen yazı günlükte tek satırda kalsın (satır başı GitHub'a komut sayılabilir)
-const gunluk = m => console.log('  ' + String(m).replace(/\n|\r/g, ' '));
+const gunluk = m => console.log('  ' + String(m).replace(/\n|\r/g, ''));
 async function sayfadan(adres, ifade) {
   let kapi = 0;
   const sor = async s => {
