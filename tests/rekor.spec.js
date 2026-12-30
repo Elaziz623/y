@@ -47,6 +47,7 @@ test.describe('Geçen sefer ve rekor', () => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
     const plank = page.locator('#exList .card.ex').filter({ hasText: 'Plank' });
+    await plank.locator('[data-exk]').click();
     await plank.locator('button[data-ex]').first().click();
     await expect(plank.locator('button[data-ex]').first()).toHaveClass(/done/);
     await expect.poll(async () => JSON.stringify((await mon(page, '2026-12')).sets || {})).toContain('Plank');

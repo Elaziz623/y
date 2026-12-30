@@ -41,6 +41,7 @@ test.describe('Düzeltmeler', () => {
   test('kg yazarken başka cihazdan veri gelince yazılan silinmez', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
+    await page.locator('#exList [data-exk="1"]').click();
     await page.locator('#exList button[data-ex="1"][data-s="0"]').click();
     await page.locator('[data-kg="0"]').fill('105');
     await page.evaluate(p => window.__fb.put(p, { kg: JSON.stringify({ 'Leg press': 140 }), v: 2, t: 9 }, true), DOC);
