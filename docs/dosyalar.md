@@ -11,7 +11,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil;
 | `css/app.css` | Çekirdek stiller; renkler `:root`'ta. Açık ve koyu tema birlikte çalışmalı. |
 | `js/core.js` | `APP_VERSION`, Firebase ayarı, `$`/`esc`, `APPS` rafı, `SUBS` kaydı, `route`, giriş/kayıt, hesap silme, ana menü "Bugün" kartı. |
 | `js/hata.js` | Uygulama içi hata kaydı → `errors/`. Core'dan önce yüklenir. |
-| `js/tema.js` | Görünüm (Sistem/Açık/Koyu), `<head>`'de yüklenir. |
+| `js/tema.js` | Görünüm (Sistem/Açık/Koyu), `<head>`'de yüklenir; `gizlilik.html`'de telefonun durum çubuğunu başlığın renginde tutar (uygulamada bunu core.js `temaCubuk` yapar). |
 | `js/dil.js`, `js/dil/<dil>.js` | Diller (Türkçe, İngilizce, Almanca, Boşnakça). Kullanıcının gördüğü her yeni metin kodda `T('…')` ya da ``T`… ${x} …` `` ile yazılır (anahtar Türkçe metindir), `index.html`'dekiler kendiliğinden çevrilir (cümlenin içinde `<b>` gibi etiket varsa `data-t` koy); çevirisi üç sözlüğe de eklenir (`node scripts/dil-tara.js` eksikleri yazar, test de yakalar). Kullanıcının yazdığı şey `T`'den geçmez. Tarih ve sayı biçimi `YEREL`. Saklanan hazır adlar (hareket, öğün, varsayılan liste) veride Türkçe kalır, ekranda çevrilir (`adG`/`adK`). İlk açılışta telefonun dili seçilir (`y-dil`). |
 | `js/ai.js` | Firebase AI Logic (modüler SDK, ilk kullanımda yüklenir), `AI_MODELS` sırayla denenir, App Check. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker, yeni sürüme kendiliğinden geçiş (`guncelle`; durumu sadece bellekte olan yeni ekranı `GUNCEL_BEKLE`'ye ekle). |
