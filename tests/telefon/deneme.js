@@ -268,6 +268,8 @@ async function main() {
   // kayınca yerleri yanlış hesaplıyor), bu yüzden sayfanın içinden bakılır.
   // Klavye açılırken Chrome sayfayı yazı kutusuna geri kaydırır: tam o sırada ölçülen yere dokunulursa dokunma boşa gider. Bu yüzden
   // telefonun klavyesi ile sayfanın görünen boyu birbirini tutana kadar beklenir; kutu yeni seçildiyse klavyenin açılması da beklenir.
+  // Ekran açılınca core.js route() sonraki karede bir kez daha en üste kaydırır; telefon yavaşken o kare 250 ms'den geç gelebiliyor ve
+  // iki ölçüm de ondan önceye denk geliyordu (dokunma 58 px yukarıdaki kutuya gitti). Bu yüzden ölçmeden önce bir kare beklenir.
   const YAZI = 'textarea,input:not([type]),' + ['text', 'search', 'email', 'password', 'number', 'tel', 'url'].map(x => `input[type=${x}]`).join();
   const yer = async sel => {
     const l = t.page.locator(sel);
@@ -275,7 +277,8 @@ async function main() {
     let son = '', neden = '', uyum = Date.now() + 6000, kapatti = false;
     for (const bit = Date.now() + 30000; Date.now() < bit; await bekle(250)) {
       const acik = klavye();
-      const k = await l.evaluate((e, yazi) => {
+      const k = await l.evaluate(async (e, yazi) => {
+        await Promise.race([new Promise(r => requestAnimationFrame(r)), new Promise(r => setTimeout(r, 5000))]);
         const orta = () => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.bottom]; };
         if (orta()[1] < 0 || orta()[2] > innerHeight) e.scrollIntoView({ block: 'center' });
         const [x, y, alt] = orta(), u = document.elementFromPoint(x, y), v = visualViewport;
