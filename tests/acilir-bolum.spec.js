@@ -23,16 +23,18 @@ const dokun = (page, i) => page.evaluate(async i => {
   const d = [...document.querySelectorAll('.screen.on .view.on details,#s-hesap.on details')].filter(e => e.parentElement.closest('details:not([open])') === null && e.checkVisibility())[i];
   if (!d) return null;
   const kare = () => new Promise(r => requestAnimationFrame(r)), boy = () => d.getBoundingClientRect().height, ic = [...d.children].find(x => x.tagName !== 'SUMMARY');
-  const once = d.open, k = [boy()];
+  // Altındaki parçanın yeri: bölümün boyu doğru olsa da içindekinin dış boşluğu sonradan eklenirse alttakiler sıçrar
+  const alt = () => { let s = d.nextElementSibling; while (s && !s.checkVisibility()) s = s.nextElementSibling; const p = d.parentElement.getBoundingClientRect(); return (s ? s.getBoundingClientRect().top : p.bottom) - d.getBoundingClientRect().top; };
+  const once = d.open, k = [boy()], m = [alt()];
   d.querySelector('summary').click();
   await kare();
   const a = d.getAnimations({ subtree: true }).filter(a => a.effect.target === d), n = a.length;
   let icerik = true;
   for (const x of a) x.pause();
-  for (const t of [0, 40, 80, 130, 180, 219]) { for (const x of a) x.currentTime = t; k.push(boy()); icerik = icerik && ic.checkVisibility({ contentVisibilityAuto: true }); }
+  for (const t of [0, 40, 80, 130, 180, 219]) { for (const x of a) x.currentTime = t; k.push(boy()); m.push(alt()); icerik = icerik && ic.checkVisibility({ contentVisibilityAuto: true }); }
   if (d.hrBit) d.hrBit();
   await kare();
-  return { ad: (d.id || d.className) + ' ' + d.querySelector('summary').textContent.trim().slice(0, 30), n, once, sonra: d.open, k, icerik, son: boy(), iz: d.classList.contains('hrk') || !!d.getAttribute('style') };
+  return { ad: (d.id || d.className) + ' ' + d.querySelector('summary').textContent.trim().slice(0, 30), n, once, sonra: d.open, k, m, icerik, son: boy(), altSon: alt(), iz: d.classList.contains('hrk') || !!d.getAttribute('style') };
 }, i);
 // Boy eski boydan başlar, geri gitmeden, ara boylardan geçerek yenisine varır; içi hareket boyunca görünür
 function yumusak(x, ad) {
@@ -43,11 +45,12 @@ function yumusak(x, ad) {
   expect(x.k.slice(2, 5).every(h => (h - a) * y > 1 && (b - h) * y > 0), l + ', ara boylar').toBe(true);
   for (let j = 1; j < x.k.length; j++) expect((x.k[j] - x.k[j - 1]) * y, l + ', geri gitmez').toBeGreaterThan(-0.1);
   expect(Math.abs(x.k[x.k.length - 1] - b), l + ', sonda sıçramaz').toBeLessThan(1);
+  expect([Math.abs(x.m[1] - x.m[0]), Math.abs(x.m[x.m.length - 1] - x.altSon)].every(f => f < 1.5), `${ad}: alttaki sıçramaz ${x.m.map(Math.round)} → ${Math.round(x.altSon)}`).toBe(true);
   expect([x.icerik, x.iz], ad + ': içi görünür, iz kalmaz').toEqual([true, false]);
 }
 
 for (const [ad, yok] of Object.entries(TARAYICI)) test(`her ekranda her bölüm yumuşak açılır ve kapanır (${ad})`, async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   await kur(page, yok);
   await page.goto('/#ana');
   await expect(page.locator('#hToday')).toBeVisible();
@@ -60,7 +63,8 @@ for (const [ad, yok] of Object.entries(TARAYICI)) test(`her ekranda her bölüm 
       if (!x) break;
       const y = await dokun(page, i), t = `${h} › ${x.ad}`;
       expect([x.sonra, y.once, y.sonra], t).toEqual([!x.once, !x.once, x.once]);
-      yumusak(x, t); yumusak(y, t + ' (ikinci)');
+      // Eski tarayıcıda kapanış bir anda (içi kapalıyken gösterilemiyor)
+      for (const [z, e] of [[x, ''], [y, ' (ikinci)']]) if (yok && z.once) expect(z.n, t + e).toBe(0); else yumusak(z, t + e);
       expect(y.son, t + ': eski boyuna döner').toBeCloseTo(x.k[0], 0);
       n++;
       if (x.once) continue;
@@ -93,6 +97,20 @@ for (const [ad, yok] of Object.entries(TARAYICI)) test(`hızlı çift dokunuş, 
   expect(r.son[0]).toBe(true);
   expect(r.son[1]).toBeCloseTo(r.tam, 0);
   expect(r.cizim).toBe(true);
+  // Kapanırken başka bir düğme aynı bölümü açarsa bölüm hemen tam boyuyla açılır (o an oraya kaydırılır)
+  await page.goto('/#kilo');
+  await expect(page.locator('#uyCard')).toBeVisible();
+  await page.waitForTimeout(400);
+  const u = await page.evaluate(async () => {
+    const kare = () => new Promise(r => requestAnimationFrame(r)), d = $('uyCard'), boy = () => d.getBoundingClientRect().height;
+    d.open = true; const tam = boy();
+    d.querySelector('summary').click(); for (let i = 0; i < 4; i++) await kare();
+    const yari = boy(); $('vgUyku').click();
+    const hemen = boy(); await new Promise(r => setTimeout(r, 400));
+    return { tam, yari, hemen, son: boy(), open: d.open };
+  });
+  expect(u.yari).toBeLessThan(u.tam - 5);
+  expect([u.hemen, u.son, u.open]).toEqual([u.tam, u.tam, true]);
   await page.goto('/#hesap');
   await expect(page.locator('#shareCard')).toBeVisible();
   const boy = () => page.evaluate(() => document.querySelector('#shareCard').getBoundingClientRect().height);

@@ -53,6 +53,8 @@ function hrBak(e){
   hrBirak();
   /* Uygulama dokunuşu işlerken listede sadece kendi satırları olsun */
   for(const g of document.querySelectorAll('.hrg'))g.remove();
+  /* Uygulama dokunuşla bir bölümü açıp ona kaydırabilir: süren açılma, kapanma biter, boylar kesinleşir */
+  if(!(e.target.closest&&e.target.closest('summary')))for(const d of document.querySelectorAll('.hrk'))if(d.hrBit)d.hrBit();
   const v=document.querySelector('.screen.on .view.on'),t=e.target;
   if(!v||!t.closest||!hareketVar()||t.closest(HR_BASKA)||/^v-(notyaz|kwcalis)$/.test(v.id))return;
   const once=hrOlc(v);if(!once)return;
@@ -141,15 +143,16 @@ window.addEventListener('scroll',()=>{if(hr&&!hr.bas)hrBirak()},{passive:true});
    kaydırılırsa sayfanın boyu hazır olmalı. Bölümün kendi boyu canlandırılır: css interpolate-size iPhone'da yok, Chrome'da da içindeki
    listenin dış boşluğu ilk karede birden ekleniyordu. */
 const HR_IC=!!window.CSS&&CSS.supports('selector(::details-content)');
-function hrBolum(d,o,e){
+function hrBolum(d,o){
   const h0=d.getBoundingClientRect().height;if(d.hrBit)d.hrBit(); /* yarıda dokunulduysa bulunduğu boydan geri döner */
-  const kapa=d.open,tut=kapa&&!HR_IC;let a,z;
-  /* Kapanırken içi görünür kalsın: .hrk kapalı bölümün içini gösterir (css/app.css); onu bilmeyen eski tarayıcıda bölüm hareket bitince kapanır */
-  if(tut)e.preventDefault();else if(kapa)d.classList.add('hrk');
-  const bit=()=>{cancelAnimationFrame(k);clearTimeout(z);if(a)a.cancel();d.classList.remove('hrk');d.hrBit=null;if(tut)d.open=false};
+  /* Kapanırken içi görünür kalsın: .hrk kapalı bölümün içini gösterir (css/app.css). Bunu bilmeyen eski tarayıcıda (iOS 18.4, Chrome 131 öncesi)
+     sadece açılış yumuşaktır: kapanışı bekletmek, bölümün açık olup olmadığına bakan ekranları yanıltır */
+  const kapa=d.open;if(kapa&&!HR_IC)return;
+  if(kapa)d.classList.add('hrk');
+  let a,z;const bit=()=>{cancelAnimationFrame(k);clearTimeout(z);if(a)a.cancel();d.classList.remove('hrk');d.hrBit=null};
   /* Bölümü tarayıcı dokunuştan sonra açar, kapatır; bu işlev ondan sonra, ekrana çizilmeden önce çalışır */
   const k=requestAnimationFrame(()=>{
-    if(!tut&&d.open===kapa){bit();return}
+    if(d.open===kapa){bit();return}
     const r=d.getBoundingClientRect(),n=(x,...l)=>l.reduce((t,y)=>t+(parseFloat(getComputedStyle(x)[y])||0),0);
     const h1=kapa?o.getBoundingClientRect().bottom-r.top+n(o,'marginBottom')+n(d,'paddingBottom','borderBottomWidth'):r.height;
     d.classList.add('hrk');
@@ -160,5 +163,5 @@ function hrBolum(d,o,e){
 }
 document.addEventListener('click',e=>{
   const o=e.target.closest&&e.target.closest('summary'),d=o&&o.parentElement;
-  if(d&&d.tagName==='DETAILS'&&hareketVar())hrBolum(d,o,e);
+  if(d&&d.tagName==='DETAILS'&&hareketVar())hrBolum(d,o);
 },true);
