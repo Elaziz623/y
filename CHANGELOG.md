@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.163.3 — 2026-12-30
+- Uygulama açılıp kapanırken ekranın üstünde iki ayrı renk görünmüyor: saatin olduğu çubuk ve başlık aynı anda aynı renge geçiyor.
+- Kurulu uygulamada ekranın en altındaki parlak mor şerit artık koyu (telefona birkaç gün geç gelebilir).
+
 ## 1.163.2 — 2026-12-30
 - Y Notlar'da "Kaydedilemedi" yazan bir not varken hesaptan çıkınca not artık habersiz silinmiyor: Y önce uyarıyor
 
