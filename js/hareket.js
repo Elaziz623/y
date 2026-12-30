@@ -53,6 +53,8 @@ function hrBak(e){
   hrBirak();
   /* Uygulama dokunuşu işlerken listede sadece kendi satırları olsun */
   for(const g of document.querySelectorAll('.hrg'))g.remove();
+  /* Uygulama dokunuşla bir bölümü açıp ona kaydırabilir: süren açılma, kapanma biter, boylar kesinleşir */
+  if(!(e.target.closest&&e.target.closest('summary')))for(const d of document.querySelectorAll('.hrk'))if(d.hrBit)d.hrBit();
   const v=document.querySelector('.screen.on .view.on'),t=e.target;
   if(!v||!t.closest||!hareketVar()||t.closest(HR_BASKA)||/^v-(notyaz|kwcalis)$/.test(v.id))return;
   const once=hrOlc(v);if(!once)return;
@@ -137,10 +139,29 @@ window.addEventListener('hashchange',hrBirak);
 /* Ekran değişmeden önce kaydırıldıysa eski yerler artık geçmez (sonrasına hrCiz bakar) */
 window.addEventListener('scroll',()=>{if(hr&&!hr.bas)hrBirak()},{passive:true});
 
-/* Açılır bölüm (details) dokununca yüksekliği değişerek açılır ve kapanır (css/app.css .hra; bilmeyen tarayıcıda eskisi gibi bir anda).
-   Kodun açtığı bölüm bir anda açılır: ardından o bölüme kaydırılırsa sayfanın boyu hazır olmalı. */
+/* Açılır bölüm (details) dokununca yüksekliği değişerek açılır ve kapanır. Kodun açtığı bölüm bir anda açılır: ardından o bölüme
+   kaydırılırsa sayfanın boyu hazır olmalı. Bölümün kendi boyu canlandırılır: css interpolate-size iPhone'da yok, Chrome'da da içindeki
+   listenin dış boşluğu ilk karede birden ekleniyordu. */
+const HR_IC=!!window.CSS&&CSS.supports('selector(::details-content)');
+function hrBolum(d,o){
+  const h0=d.getBoundingClientRect().height;if(d.hrBit)d.hrBit(); /* yarıda dokunulduysa bulunduğu boydan geri döner */
+  /* Kapanırken içi görünür kalsın: .hrk kapalı bölümün içini gösterir (css/app.css). Bunu bilmeyen eski tarayıcıda (iOS 18.4, Chrome 131 öncesi)
+     sadece açılış yumuşaktır: kapanışı bekletmek, bölümün açık olup olmadığına bakan ekranları yanıltır */
+  const kapa=d.open;if(kapa&&!HR_IC)return;
+  if(kapa)d.classList.add('hrk');
+  let a,z;const bit=()=>{cancelAnimationFrame(k);clearTimeout(z);if(a)a.cancel();d.classList.remove('hrk');d.hrBit=null};
+  /* Bölümü tarayıcı dokunuştan sonra açar, kapatır; bu işlev ondan sonra, ekrana çizilmeden önce çalışır */
+  const k=requestAnimationFrame(()=>{
+    if(d.open===kapa){bit();return}
+    const r=d.getBoundingClientRect(),n=(x,...l)=>l.reduce((t,y)=>t+(parseFloat(getComputedStyle(x)[y])||0),0);
+    const h1=kapa?o.getBoundingClientRect().bottom-r.top+n(o,'marginBottom')+n(d,'paddingBottom','borderBottomWidth'):r.height;
+    d.classList.add('hrk');
+    a=d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:HR_MS,easing:HR_EGRI,fill:'both',id:'gecis'});
+    z=setTimeout(bit,HR_MS+20);
+  });
+  d.hrBit=bit;
+}
 document.addEventListener('click',e=>{
   const o=e.target.closest&&e.target.closest('summary'),d=o&&o.parentElement;
-  if(!d||d.tagName!=='DETAILS'||!hareketVar())return;
-  d.classList.add('hra');clearTimeout(d.hra);d.hra=setTimeout(()=>d.classList.remove('hra'),HR_MS+80);
+  if(d&&d.tagName==='DETAILS'&&hareketVar())hrBolum(d,o);
 },true);

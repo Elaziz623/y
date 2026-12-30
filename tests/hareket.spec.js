@@ -265,29 +265,6 @@ test('hareket sürerken ekran yeniden çizilirse kaldığı yerden sürer; ikinc
   await expect(page.locator('#anBug .anr')).toHaveCount(1);
 });
 
-test('açılır bölüm dokununca yüksekliği değişerek açılır ve kapanır; kodun açtığı bölüm bir anda açılır', async ({ page }) => {
-  await page.goto('/#hesap');
-  await expect(page.locator('#shareCard')).toBeVisible();
-  const boy = '() => Math.round(document.querySelector("#shareCard").getBoundingClientRect().height)';
-  const izle = () => page.evaluate(async boy => {
-    const f = (0, eval)(boy), k = [f()];
-    document.querySelector('#shareCard summary').click();
-    for (let i = 0; i < 30; i++) { await new Promise(r => requestAnimationFrame(r)); k.push(f()); }
-    return k;
-  }, boy);
-  const ac = await izle(), tam = ac[ac.length - 1];
-  expect(tam).toBeGreaterThan(ac[0] + 100);
-  expect(ac.some(y => y > ac[0] + 5 && y < tam - 5)).toBe(true);
-  await page.waitForTimeout(350);
-  const kapa = await izle();
-  expect(kapa[kapa.length - 1]).toBe(ac[0]);
-  expect(kapa.some(y => y > ac[0] + 5 && y < tam - 5)).toBe(true);
-  await page.waitForTimeout(350);
-  await expect(page.locator('.hra')).toHaveCount(0);
-  const kod = await page.evaluate(boy => { document.querySelector('#shareCard').open = true; return (0, eval)(boy)(); }, boy);
-  expect(kod).toBe(tam);
-});
-
 test('her ekranda iki satır aynı adı almaz (yanlış satır kaymasın)', async ({ page }) => {
   await page.goto('/#ana');
   await expect(page.locator('#hToday')).toBeVisible();

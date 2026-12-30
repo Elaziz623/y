@@ -27,7 +27,7 @@ module.exports = defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.25, animations: 'disabled', caret: 'hide' } },
   projects: [
     { name: 'telefon', use: { ...devices['Pixel 7'] }, testIgnore: /eski-telefon\.spec/ },
-    ...(webkitVar ? [{ name: 'iphone', testMatch: /(kullanici|smoke)\.spec/, timeout: 90000, use: { ...devices['iPhone 14'] } }] : []),
+    ...(webkitVar ? [{ name: 'iphone', testMatch: /(kullanici|smoke|acilir-bolum)\.spec/, timeout: 90000, use: { ...devices['iPhone 14'] } }] : []),
     // Eski ve zayıf Android telefon: küçük ekran, Android 10 Chrome, yavaş işlemci ve ağ (tests/eski-telefon.spec.js içinde).
     // Gerçek telefonun yerini tutmaz ama küçük ekranda taşma, yavaşlıkta zamanlama hatası ve eski tarayıcıya özel dalları yakalar.
     {

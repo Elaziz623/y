@@ -330,7 +330,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .gh[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
 .gh>summary>span{font-size:14px}
 .gh>summary .pr{font-weight:700;color:var(--on);background:var(--acc);border-radius:999px;padding:0 8px;font-size:12px;margin-left:4px;white-space:nowrap}
-.gh .ghl{margin:0 0 8px;padding-left:12px;border-left:3px solid var(--soft)}
+.gh[open]{padding-bottom:8px}.gh .ghl{margin:0;padding-left:12px;border-left:3px solid var(--soft)}
 .ghh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .ghl{list-style:none;margin:8px 0 0;padding:0}
 .ghl li{border-top:1px solid var(--line)}
