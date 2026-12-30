@@ -4,7 +4,6 @@
    Renk değişkenleri: --hd başlık bandı (üstünde beyaz yazı), --acc vurgu, --on vurgunun üstündeki yazı, --soft açık vurgu zemini; alt uygulama kendi #ekran'ında ezer (js/core.js APPS color = açık temadaki --hd).
    TYPE: Barlow Condensed başlık + Barlow metin. LAYOUT: tek sütun telefon uygulaması, uygulama içinde alt sekme çubuğu. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f2f6,#121015);--card:light-dark(#ffffff,#1f1c24);--ink:light-dark(#17141c,#f3f0f7);--mute:light-dark(#5f5968,#aaa3b5);--line:light-dark(#e1dde8,#37323f);--acc:light-dark(#6d28d9,#b79cff);--on:light-dark(#ffffff,#1c0b3d);--soft:light-dark(#ece4fc,#30244f);--bad:light-dark(#c2273b,#ff7a88);--hd:light-dark(#6d28d9,#4c1d95);--sh:0 1px 2px rgb(30 15 60/.07),0 4px 14px rgb(30 15 60/.06),inset 0 0 0 1px light-dark(transparent,rgb(255 255 255/.06));
- /* Gölge yukarıdan aşağı: bandın üst kenarı baştan sona --hd, telefonun durum çubuğuyla arada çizgi olmaz */
  --golge:linear-gradient(transparent,rgb(0 0 0/.2))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -44,8 +43,9 @@ select{-webkit-appearance:none;appearance:none;background:url("data:image/svg+xm
 :is(.tkev,.alr,.drr,.ynk,.kwg)::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c,transparent)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card{background:var(--card);border:1px solid transparent;border-radius:20px;padding:16px;box-shadow:var(--sh)}
-/* Renkli başlık bandı (alt uygulamalar ve Hesap): geniş ekranda da kenardan kenara, içerik 640 px sütunda */
-.hd,.screen>header{max-width:none;background:var(--golge) var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
+/* Renkli başlık bandı (alt uygulamalar ve Hesap): geniş ekranda da kenardan kenara, içerik 640 px sütunda. Gölgesiz düz renk: telefonun
+   durum çubuğu da --hd, gölge olsa ekran kayınca aralarında çizgi görünür (.htop da öyle) */
+.hd,.screen>header{max-width:none;background:var(--hd);color:#fff;border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) max(16px,calc(50% - 304px)) 18px;margin-bottom:14px}
 .hd :is(.mute,.round),.screen>header :is(.mute,.round){color:#fff}
 /* Ok, ekranın sol kenarıyla; altındaki satır uygulamanın adıyla hizalı */
 .screen>header .top{display:flex;align-items:center;gap:2px;margin:0 -10px}
@@ -123,7 +123,7 @@ a.ghost{color:inherit}
 .link{background:none;border:0;color:var(--acc);font-weight:600;padding:12px 0;min-height:44px}
 
 #home{padding:0 0 40px}
-.htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 calc(50% - 50vw) -54px;padding:calc(22px + env(safe-area-inset-top)) max(16px,calc(50vw - 304px)) 78px;background:var(--golge) var(--hd);color:#fff;border-radius:0 0 30px 30px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 calc(50% - 50vw) -54px;padding:calc(22px + env(safe-area-inset-top)) max(16px,calc(50vw - 304px)) 78px;background:var(--hd);color:#fff;border-radius:0 0 30px 30px}
 .htop .mute,.htop .round{color:#fff}
 .htop .who{display:flex;align-items:center;gap:12px}
 .htop h1{font-size:40px}

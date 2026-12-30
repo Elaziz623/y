@@ -5,3 +5,10 @@ function temaUygula(t){
   if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
 }
 try{temaUygula(localStorage.getItem('y-tema'))}catch(x){/* localStorage kapalı: sistem ayarı */}
+/* gizlilik.html'de core.js yok (temaCubuk): telefonun durum çubuğu orada da başlık bandının renginde olsun */
+function gizCubuk(){
+  const b=document.querySelector('.giz>.hd');
+  if(b)document.querySelector('meta[name=theme-color]').content=getComputedStyle(b).backgroundColor;
+}
+addEventListener('load',gizCubuk);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',gizCubuk);

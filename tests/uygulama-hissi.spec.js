@@ -210,21 +210,39 @@ test('ekran değişirken durum çubuğu ile başlık bandı her karede aynı ren
   }
 });
 
-for (const tema of ['light', 'dark']) test(`başlık bandının üst kenarı baştan sona durum çubuğuyla aynı renkte (${tema})`, async ({ page }) => {
+// Ekranın verilen noktalarındaki renkler ile durum çubuğunun rengi arasındaki en büyük fark (0-255)
+async function cubukFarki(page, noktalar) {
+  const g = (await page.screenshot({ scale: 'css' })).toString('base64');
+  return page.evaluate(async ([g, noktalar]) => {
+    const i = new Image(); i.src = 'data:image/png;base64,' + g; await i.decode();
+    const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+    const r = document.querySelector('meta[name=theme-color]').content.match(/\d+/g).map(Number);
+    return Math.max(...noktalar.map(n => Math.max(...[...x.getImageData(n[0], n[1], 1, 1).data].slice(0, 3).map((v, k) => Math.abs(v - r[k])))));
+  }, [g, noktalar]);
+}
+for (const tema of ['light', 'dark']) test(`başlık bandı baştan aşağı durum çubuğuyla aynı renkte, kaydırırken de (${tema})`, async ({ page }) => {
   await page.emulateMedia({ colorScheme: tema });
+  const bantAlt = () => page.evaluate(() => Math.floor(bant().getBoundingClientRect().bottom));
   for (const h of ['ana', 'hesap', 'bugun', 'takvim', 'animsatici', 'butce', 'ders', 'aliskanlik', 'notlar', 'kelime']) {
     await page.goto('/#' + h);
     await expect.poll(() => page.evaluate(() => !!bant() && !document.getAnimations().some(a => a.id === 'gecis'))).toBe(true);
-    const g = (await page.screenshot({ clip: { x: 0, y: 0, width: 360, height: 1 } })).toString('base64');
-    const fark = await page.evaluate(async g => {
-      const i = new Image(); i.src = 'data:image/png;base64,' + g; await i.decode();
-      const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = 1;
-      const x = c.getContext('2d'); x.drawImage(i, 0, 0);
-      const p = x.getImageData(0, 0, c.width, 1).data, r = document.querySelector('meta[name=theme-color]').content.match(/\d+/g).map(Number);
-      let en = 0; for (let n = 0; n < p.length; n++) if (n % 4 < 3) en = Math.max(en, Math.abs(p[n] - r[n % 4]));
-      return en;
-    }, g);
-    expect(fark, h).toBeLessThanOrEqual(2);
+    // Üst kenar boydan boya; iki yanda yuvarlak köşeye kadar aşağı: ekran ne kadar kayarsa kaysın çubuğun altına bu renklerden biri gelir
+    const n = [], alt = await bantAlt() - 32;
+    for (let x = 0; x < 360; x += 6) n.push([x, 0]);
+    for (let y = 0; y < alt; y += 4) n.push([3, y], [356, y]);
+    expect(alt, h).toBeGreaterThan(20);
+    expect(await cubukFarki(page, n), h).toBeLessThanOrEqual(2);
+  }
+  for (const h of ['ana', 'takvim']) {
+    await page.goto('/#' + h);
+    await expect.poll(() => page.evaluate(() => !!bant() && document.documentElement.scrollHeight - innerHeight > 60)).toBe(true);
+    const kay = await bantAlt() - 36;
+    for (const y of [20, 40, kay]) {
+      await page.evaluate(async y => { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); window.scrollTo(0, y); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }, y);
+      expect(await page.evaluate(() => window.scrollY), h).toBeGreaterThan(0);
+      expect(await cubukFarki(page, [[3, 0], [356, 0]]), h + ' ' + y + ' px kaydırınca').toBeLessThanOrEqual(2);
+    }
   }
 });
 
