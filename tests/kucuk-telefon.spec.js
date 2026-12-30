@@ -1,5 +1,6 @@
 // 320 px telefonlar (iPhone SE 1, küçük Android): ana menü iki sütun, 4 set yan yana, form renkleri tek satır.
 const { test, expect } = require('./fixtures');
+const { olc, gercekYazi } = require('../scripts/ekran-tara');
 
 test.use({ viewport: { width: 320, height: 568 }, state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' }, docs: {
   'users/u-recep/apps/animsatici': { v: 1, t: 1, r: { a: JSON.stringify({ n: 'İş' }) } }
@@ -31,4 +32,16 @@ test('form renkleri tek satır', async ({ page }) => {
   expect(await satirSay(page, '#drFC button')).toBe(1);
   await page.goto('/#alform');
   expect(await satirSay(page, '#alFC button')).toBe(1);
+});
+
+test('sayı kutularında yazılan sayı görünür: kilo 102,5, tutar ve sınır 1250,50', async ({ page }) => {
+  await gercekYazi(page);
+  await page.addInitScript(() => localStorage.setItem('y-dil', 'de')); // en uzun düğme yazısı: "Speichern"
+  for (const [ekran, ac, kutu, yazi] of [['kilo', '', '#wIn', '102,5'], ['butce', '', '#btA', '1250,50'], ['btayar', '#btSKD summary', '[data-btl]', '1250,50']]) {
+    await page.goto('/#' + ekran);
+    await page.evaluate(() => document.fonts.ready);
+    if (ac) await page.click(ac);
+    await page.locator(kutu).first().fill(yazi);
+    expect((await page.evaluate(olc)).sigmayan, ekran).toEqual([]);
+  }
 });

@@ -10,7 +10,7 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'hesap'];
+  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 const ACILAN = {
   'kilo+ay': ['kilo', '#aoCard summary'], 'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],
@@ -96,6 +96,15 @@ function sunucu() {
 const FONT = path.join(KOK, 'node_modules', '@fontsource');
 const fontCss = () => [['barlow', [400, 500, 600]], ['barlow-condensed', [600, 700]]].flatMap(([p, ws]) => ws.map(w =>
   fs.readFileSync(path.join(FONT, p, w + '.css'), 'utf8').replace(/url\(\.\/files\/([^)]+)\)/g, `url(https://fonts.gstatic.com/${p}/$1)`))).join('\n');
+// Sonra eklenen yönlendirme önce çalışır: testlerdeki "boş yazı tipi" yönlendirmesinin yerine de geçer
+async function gercekYazi(page) {
+  const css = fontCss();
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => {
+    const u = new URL(r.request().url()), [, p, f] = u.pathname.split('/');
+    if (u.hostname === 'fonts.googleapis.com') return r.fulfill({ contentType: 'text/css', body: css });
+    return r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT, p, 'files', path.basename(f))) });
+  });
+}
 
 const olc = () => {
   const W = document.documentElement.clientWidth, ad = e => e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent || e.className || e.tagName).trim().slice(0, 24);
@@ -114,6 +123,19 @@ const olc = () => {
       const a = e.getBoundingClientRect(), b = k.getBoundingClientRect();
       return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2;
     }).map(ad)),
+    // Yazısı kendi kutusundan taşan öğe (ör. düğmeye sığmayan uzun kelime) ya da içindekiler taşan satır (ör. "84,2 kg −0,5"). Takvimdeki kısa etiketler bilerek kesilir
+    sigmayan: tekil(hepsi.filter(e => {
+      const c = getComputedStyle(e);
+      return e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 8 && !/auto|scroll/.test(c.overflowX) && c.display !== 'inline' && c.textOverflow !== 'ellipsis' && !e.matches('.ch,.hgb b')
+        && (/flex|grid/.test(c.display) || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()));
+    }).map(e => (e.id ? '#' + e.id + ' ' : '') + '"' + e.textContent.trim().slice(0, 40) + '"').concat(
+      // Sayı kutusu: içindeki sayı ya da boşken yazan ipucu kesilmesin
+      hepsi.filter(e => e.matches('input[inputmode=decimal],input[inputmode=numeric]')).filter(e => {
+        const c = getComputedStyle(e), t = document.createElement('canvas').getContext('2d');
+        t.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+        const ic = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((g, k) => g - parseFloat(c[k]), e.offsetWidth);
+        return t.measureText(e.value || e.placeholder).width > ic + 1;
+      }).map(e => `${e.id ? '#' + e.id : e.getAttribute('aria-label')} kutusunda "${e.value || e.placeholder}"`))),
     tasan: tekil(hepsi.filter(e => { const r = e.getBoundingClientRect(); return (r.right > W + 1 || r.left < -1) && !kayar(e); }).map(ad))
   };
 };
@@ -123,7 +145,7 @@ async function main() {
   const genislik = Number(arg('genislik')) || 360, koyu = process.argv.includes('--koyu'), bos = process.argv.includes('--bos');
   const ekranlar = arg('ekran') ? arg('ekran').split(',') : bos ? EKRANLAR : [...EKRANLAR, ...Object.keys(ACILAN)];
   const { chromium } = require('@playwright/test');
-  const stub = fs.readFileSync(path.join(KOK, 'tests', 'firebase-stub.js'), 'utf8'), css = fontCss();
+  const stub = fs.readFileSync(path.join(KOK, 'tests', 'firebase-stub.js'), 'utf8');
   const simdi = new Date(); simdi.setHours(19, 0, 0, 0);
   const hazir = '/opt/pw-browsers/chromium';
   const browser = await chromium.launch(fs.existsSync(hazir) ? { executablePath: hazir } : {});
@@ -138,16 +160,15 @@ async function main() {
       await page.route(u => u.origin + '/' !== site, r => {
         const u = new URL(r.request().url());
         if (u.pathname.includes('/firebasejs/')) return r.fulfill({ contentType: 'text/javascript', body: u.pathname.includes('app-compat') ? stub : '' });
-        if (u.hostname === 'fonts.googleapis.com') return r.fulfill({ contentType: 'text/css', body: css });
-        if (u.hostname === 'fonts.gstatic.com') { const [, p, f] = u.pathname.split('/'); return r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT, p, 'files', path.basename(f))) }); }
         return r.abort();
       });
+      await gercekYazi(page);
       await page.clock.install({ time: simdi });
       const [ekran, dokun] = ACILAN[ad] || [ad];
       await page.goto(site + '#' + ekran);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
-      if (dokun && !await page.locator(dokun).count()) return { ad: ad + ' (atlandı: ' + dokun + ' yok)', boy: 0, hatalar, kucuk: [], binen: [], tasan: [] }; // ör. hafta sonu bugünün dersi yok
+      if (dokun && !await page.locator(dokun).count()) return { ad: ad + ' (atlandı: ' + dokun + ' yok)', boy: 0, hatalar, kucuk: [], binen: [], sigmayan: [], tasan: [] }; // ör. hafta sonu bugünün dersi yok
       if (dokun) { await page.locator(dokun).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
       const dosya = path.join(CIKTI, `${ad}-${genislik}${bos ? '-bos' : ''}${koyu ? '-koyu' : ''}.png`);
       await page.screenshot({ path: dosya, fullPage: !dokun });
@@ -158,10 +179,10 @@ async function main() {
     const sonuc = [], sira = [...ekranlar];
     await Promise.all([1, 2, 3].map(async () => { while (sira.length) sonuc.push(await tek(sira.shift())); }));
     sonuc.sort((a, b) => b.boy - a.boy);
-    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.binen.length && 'ÜST ÜSTE: ' + s.binen.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
+    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.binen.length && 'ÜST ÜSTE: ' + s.binen.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.sigmayan.length && 'KUTUYA SIĞMAYAN: ' + s.sigmayan.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
     console.log('Görüntüler: ' + path.relative(process.cwd(), CIKTI) + '/');
   } finally { await browser.close(); srv.close(); }
 }
 
-module.exports = { ornekVeri };
+module.exports = { ornekVeri, EKRANLAR, ACILAN, olc, gercekYazi };
 if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode = 1; });

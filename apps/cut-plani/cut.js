@@ -766,7 +766,7 @@ $('ghAyG').addEventListener('click',e=>{
 function ghRenderHac(days,t){
   const box=$('ghHac'),ws=ghEx?[]:ghHacim(days,t),max=Math.max(0,...ws.map(w=>w.v));
   if(!max){box.hidden=true;$('ghHacB').innerHTML='';return}
-  const kv=v=>v>=10000?new Intl.NumberFormat(YEREL,{notation:'compact',maximumFractionDigits:1}).format(v):nk(v),cur=ws[7].v,prev=ws[6].v;
+  const kv=v=>v>=10000?T`${nk(Math.round(v/100)/10)} B¦bin`:nk(v),cur=ws[7].v,prev=ws[6].v;
   box.hidden=false;
   $('ghHacS').textContent=`${T`Bu hafta ${nk(cur)} kg${prev?`, ${T`geçen hafta ${nk(prev)} kg`}`:''}`}`;
   $('ghHacB').innerHTML=`<p class="mute fsm" style="margin:0">${T('Son 8 hafta, kg × tekrar (işaretli setler).')}</p><div class="fweek ghhac">${ws.map((w,i)=>{
