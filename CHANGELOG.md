@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.166.0 — 2026-12-31
+- Y Kelime: günlük hedef var (başta 10 kart, ayarlardan 100'e kadar). Ana ekranda ve çalışmanın sonunda ne kadar kaldığı görünür.
+- Y Kelime: yeni İlerleme ekranı: son beş haftada çalıştığın günler, en uzun serin, öğrendiğin kelimeler ve gelecek günlerin tekrarları.
+- Y Kelime: haftada bir gün ara vermek artık seriyi bozmuyor.
+
 ## 1.165.0 — 2026-12-31
 - Y Kelime: çalışmanın sonunda pekiştirme var: karışık kelimelerden cümleyi kurarsın, kelimeleri anlamlarıyla eşleştirirsin. Atlayabilir ya da ayarlardan kapatabilirsin.
 - Y Kelime: her kelimeye kendi hatırlatma notunu yazabilirsin. Not, kelime sorulduktan sonra görünür.
