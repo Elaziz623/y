@@ -159,15 +159,14 @@ test('geçiş: başlık ve alt menü sayfayla birlikte değişir, sekmede yerind
   await page.goto('/#ana');
   await expect(page.locator('#home')).toBeVisible();
   expect(await al()).toEqual([]);
-  // Başka uygulama: bandın rengi eskisinden başlar, içi ve sayfa birlikte kayar, alt menü aşağıdan gelir
+  // Başka uygulama: bant yeni renginde açılır (rengi oynamaz), içi ve sayfa birlikte kayar, alt menü aşağıdan gelir
   await page.click('#apps a[href="#butce"]');
   await expect(page.locator('#v-butce')).toBeVisible();
-  expect(await al()).toEqual([['wrap', 'rgb(109, 40, 217)'], ['top', 'translateX(28px)'], ['sub mute', 'translateX(28px)'], ['v-butce', 'translateX(28px)']]);
+  expect(await al()).toEqual([['top', 'translateX(28px)'], ['sub mute', 'translateX(28px)'], ['v-butce', 'translateX(28px)']]);
   await page.goBack();
   await expect(page.locator('#home')).toBeVisible();
   const geri = await al();
-  expect(geri[0]).toEqual(['htop', 'rgb(29, 78, 216)']);
-  expect(geri.slice(1).every(x => x[1] === 'translateX(-28px)')).toBe(true);
+  expect(geri.every(x => x[1] === 'translateX(-28px)')).toBe(true);
   expect(geri.map(x => x[0])).toContain('apps');
   await page.click('#apps a[href="#bugun"]');
   await expect(page.locator('#v-bugun')).toBeVisible();
@@ -183,6 +182,47 @@ test('geçiş: başlık ve alt menü sayfayla birlikte değişir, sekmede yerind
   await page.click('#apps a[href="#takvim"]');
   await expect(page.locator('#v-takvim')).toBeVisible();
   expect(await al()).toEqual([]);
+});
+
+test('ekran değişirken durum çubuğu ile başlık bandı her karede aynı renkte', async ({ page }) => {
+  await page.goto('/#ana');
+  await expect(page.locator('#home')).toBeVisible();
+  // Dokunuştan geçiş bitene kadar her karede: çubuğun rengi, bandın rengi
+  const kareler = git => page.evaluate(async git => {
+    const k = [], al = () => k.push(document.querySelector('meta[name=theme-color]').content + ' / ' + getComputedStyle(bant()).backgroundColor);
+    const kare = () => new Promise(r => requestAnimationFrame(r)), ilk = bant();
+    if (git) document.querySelector(`#apps a[href="${git}"]`).click(); else history.back();
+    while (bant() === ilk) { al(); await kare(); }
+    do { al(); await kare(); } while (document.getAnimations().some(a => a.id === 'gecis'));
+    al();
+    return k;
+  }, git);
+  for (const uyg of await page.evaluate(() => APPS.map(a => a.open))) {
+    for (const git of [uyg, null]) {
+      const k = await kareler(git);
+      expect(k.length, uyg).toBeGreaterThan(4);
+      expect(k.filter(x => { const [a, b] = x.split(' / '); return a !== b; }), uyg + (git ? ' açılırken' : ' kapanırken')).toEqual([]);
+      expect(new Set(k).size, uyg + ': ana menünün ve uygulamanın rengi (Y Fit ikisinde de mor)').toBe(uyg === '#bugun' ? 1 : 2);
+    }
+  }
+});
+
+for (const tema of ['light', 'dark']) test(`başlık bandının üst kenarı baştan sona durum çubuğuyla aynı renkte (${tema})`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: tema });
+  for (const h of ['ana', 'hesap', 'bugun', 'takvim', 'animsatici', 'butce', 'ders', 'aliskanlik', 'notlar', 'kelime']) {
+    await page.goto('/#' + h);
+    await expect.poll(() => page.evaluate(() => !!bant() && !document.getAnimations().some(a => a.id === 'gecis'))).toBe(true);
+    const g = (await page.screenshot({ clip: { x: 0, y: 0, width: 360, height: 1 } })).toString('base64');
+    const fark = await page.evaluate(async g => {
+      const i = new Image(); i.src = 'data:image/png;base64,' + g; await i.decode();
+      const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = 1;
+      const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+      const p = x.getImageData(0, 0, c.width, 1).data, r = document.querySelector('meta[name=theme-color]').content.match(/\d+/g).map(Number);
+      let en = 0; for (let n = 0; n < p.length; n++) if (n % 4 < 3) en = Math.max(en, Math.abs(p[n] - r[n % 4]));
+      return en;
+    }, g);
+    expect(fark, h).toBeLessThanOrEqual(2);
+  }
 });
 
 test('uzun basma menüsü sadece kuruluyken ve sadece uygulama düğmelerinde kapalı', async ({ page }) => {
@@ -205,6 +245,8 @@ test('manifest: kısayollar bilinen ekranlara gider, görüntü ve simge dosyala
   // Açılış ekranı telefonunkiyle aynı renk
   const css = fs.readFileSync(path.join(kok, 'css/app.css'), 'utf8');
   expect(css).toMatch(new RegExp(`#splash\\{[^}]*background:${m.background_color}`));
+  // Kuruluyken telefonun alt şeridi (hareket çubuğunun yeri) theme_color'dadır ve sayfadan değiştirilemez: koyu temanın zemini
+  expect(m.theme_color).toBe(css.match(/--bg:light-dark\([^,]+,(#\w+)\)/)[1]);
 });
 
 // Chrome'un "dokunarak ara" özelliği Playwright'ta yok; onu tetikleyen şey (seçilebilir yazı) ölçülür
