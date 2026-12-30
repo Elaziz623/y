@@ -42,6 +42,9 @@
 .wform{display:flex;gap:8px;margin:4px 0 14px}
 .wform #wDate{flex:0 0 auto;width:auto;font-size:16px;padding:0 8px;color:var(--ink)}
 .wform input{flex:1;min-width:0;min-height:48px;font-size:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+/* Dar telefonda uzun "Speichern" yanında da kilo (102,5) kutuya sığar */
+@media(max-width:380px){.wform{gap:6px}.wform input{padding:0 8px}.wform #wDate{padding:0 4px}.wform .btn{padding:0 10px}}
+@media(max-width:345px){.wform #wIn{padding:0 5px}.wform .btn{padding:0 6px}}
 .tot div{background:var(--card);border-radius:14px;padding:11px;box-shadow:var(--sh)}
 .tot span{font-size:13px;color:var(--mute)}
 /* Antrenman geçmişi ay takvimi (.ayt, css/app.css): antrenman günü dolu */
@@ -140,6 +143,7 @@
 .fin{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
 .fsel{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 8px}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#barF{grid-template-columns:minmax(0,1fr) auto}
 .f2 .fld{margin-bottom:8px}
 #fPanel{scroll-margin-top:12px}
 /* Bir etiket iki satıra taşsa da kutular aynı hizada */
@@ -212,7 +216,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .hpl .ck2{align-items:flex-start;padding:8px 0;font-size:15px}
 .hpl .ck2 input{flex:none;margin-top:1px}
 .hpl .ck2 span{overflow-wrap:anywhere}
-.hpl .got>span{text-decoration:line-through;opacity:.6}
+.hpl .got>span{text-decoration:line-through;opacity:.6}.hpl .got .mute{color:inherit}
 #v-hafta .pday{background:var(--card);font:inherit;font-size:11px;cursor:pointer;min-height:48px}
 #hpTot,#hpGoal{white-space:normal;overflow-wrap:anywhere}
 /* Dinlenme sayacı: alt menünün hemen üstünde, tek elle ulaşılır */
@@ -235,6 +239,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .vu{margin-top:14px;scroll-margin-top:12px}.acl.vu{margin-top:0}
 .vugit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .vugit .ghost{min-height:44px;padding:0 4px;font-size:15px}
+@media(max-width:345px){.vugit .ghost{font-size:13px;padding:0 2px}}
 .vu h3{margin:0 0 8px}
 .vuh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .vuh h3{margin:0}.vuh p{margin:0;flex:1;min-width:0}
@@ -247,6 +252,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:14px;font-weight:600;padding:0 2px;line-height:1.1}
 .seg button.on{background:var(--acc);color:var(--on)}
 .seg.ayri{gap:4px;padding:0;background:none}.seg.ayri button:not(.on){background:var(--soft)}.seg.ayri button{font-size:13px}
+@media(max-width:345px){.seg button,.seg.ayri button{font-size:12px;padding:0 1px}}
 .seg.sm{grid-template-columns:repeat(2,auto)}
 .seg.sm button{min-height:36px;padding:0 12px}
 .olf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -329,6 +335,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .ghl{list-style:none;margin:8px 0 0;padding:0}
 .ghl li{border-top:1px solid var(--line)}
 .ghx{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.ghx .num{white-space:normal;text-align:right}
 .ghl li.on .ghx>span:first-child{color:var(--acc);font-weight:600}
 .ghex{margin-bottom:12px;border-color:var(--acc)}
 .ghchart{display:block;width:100%;height:auto;margin-top:8px}
@@ -362,7 +369,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .tarl .tq{width:72px;flex:none;text-align:center}
 .tarl li[hidden]{display:none}
 /* Vücut › Aylık özet */
-.aor{display:flex;flex-direction:column;gap:2px;padding:6px 0;font-size:14px}
+.aor{display:flex;flex-direction:column;gap:2px;padding:6px 0;font-size:14px}.aor .num{white-space:normal}
 .fedit{flex-wrap:wrap}.fedit [data-fsv],.fedit [data-ftd]{order:2;flex:1 1 100%;min-height:44px}
 .ghgit{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .fdate .fpick{position:relative;flex:1;display:grid;align-items:center;min-height:44px;cursor:pointer}

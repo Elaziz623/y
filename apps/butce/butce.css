@@ -64,5 +64,6 @@
 #btSY{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .btsy{display:flex;align-items:flex-end;gap:8px}.btsy .fld{flex:1;margin:0}.btsy .ghost{min-height:48px;flex:none}#btSC{margin-top:10px}#btSG{margin-top:10px}
 #v-btayar h3{margin:8px 0}
+@media(max-width:345px){.btsl input{width:92px;padding:0 8px}}
 .btskd{border-bottom:1px solid var(--line);margin-bottom:14px}
 #btSC[hidden]{display:none}

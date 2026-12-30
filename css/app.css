@@ -70,6 +70,9 @@ a.ghost{color:inherit}
 .ahero select{align-self:flex-start;width:auto;min-height:44px;padding:0 34px 0 12px;border:1px solid rgba(255,255,255,.45);border-radius:12px;color:#fff;font-size:15px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}.ahero select option{color:var(--ink);background:var(--card)}
 .aTan{margin-bottom:22px}.aTan .btn{width:100%}.aTan>p{margin:10px 0 0;font-size:14px}
 #aApps{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px;text-align:center;font-size:13px;font-weight:600}
+/* Almanca adlar uzun ("Gewohnheiten"); 320 px telefonda logo küçülür, tanıtım yazısı sığar */
+@media(max-width:400px){#aApps:lang(de){margin:0 -6px 16px;font-size:11.5px}}
+@media(max-width:345px){#aApps:lang(de){grid-template-columns:repeat(3,1fr);margin:0 0 16px;font-size:13px}.hd.ahero{gap:10px}.ahero .ylogo{width:56px;height:56px}}
 #aApps .ic{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 5px;border-radius:13px;background:var(--c)}#aApps svg{width:26px;height:26px}
 .aBas{font-size:24px;margin:0 0 10px}.aGiz{margin:18px 0 0;font-size:14px;text-align:center}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
@@ -131,6 +134,9 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 .kisa .tile,.kisa .tile:first-child:nth-last-child(odd){gap:6px;padding:8px}
 .kisa .tile .ic{width:32px;height:32px}.kisa .tile b{font-size:18px}
 }
+/* Almanca adlar uzun ("Y Gewohnheiten"): kelime kutudan taşmasın */
+@media(max-width:400px){.kisa .tile b:lang(de){font-size:18px}}
+@media(max-width:345px){.kisa .tile b:lang(de){font-size:16px}}
 
   .danger{border-color:var(--bad)}
   .dbtn{min-height:48px;border:0;border-radius:12px;background:var(--bad);color:#fff;font-weight:600;padding:0 18px}
@@ -156,6 +162,9 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 .card+.stats{margin-top:14px}.stats[hidden],.stats div[hidden]{display:none}
 .stats div{background:var(--card);border-radius:14px;padding:11px;box-shadow:var(--sh)}
 .stats b{display:block;font:700 clamp(24px,7vw,32px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+/* Diğer dillerde birim uzun ("10 Wochen") */
+.stats b:not(:lang(tr)){font-size:clamp(18px,5.6vw,32px)}
+@media(max-width:345px){.stats div{padding:11px 7px}}
 .stats span{font-size:13px;color:var(--mute)}
 .ayt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .ayt>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;border:0;border-radius:10px;padding:0;background:none;color:var(--ink);font:inherit;font-size:15px}

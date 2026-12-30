@@ -25,6 +25,31 @@ function ekranDokumu() {
   }
   throw new Error('Ekran dökümü alınamadı: ' + son);
 }
+// Chrome bazen sayfanın içini döküme hiç vermiyor (form ekrandayken de). O zaman aynı bilgi sayfanın kendisinden, Chrome'un hata
+// ayıklama kapısından okunur; sadece okur, sayfayı değiştirmez. Sayfa ekranda değilse ya da kapı açık değilse null döner.
+async function sayfadan(adres, ifade) {
+  let kapi = 0;
+  const sor = async s => {
+    const ws = new WebSocket(s.webSocketDebuggerUrl);
+    let sure = 0;
+    try {
+      return await new Promise((ok, no) => {
+        sure = setTimeout(() => no(new Error('cevap yok')), 5000);
+        ws.onerror = () => no(new Error('bağlanamadı'));
+        ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { returnByValue: true, expression: `document.visibilityState === 'visible' ? (${ifade}) : null` } }));
+        ws.onmessage = m => { const c = JSON.parse(m.data); if (c.id === 1) ok(c.result && c.result.result ? c.result.result.value : null); };
+      });
+    } catch (e) { console.log(`  sekme cevap vermedi (${e.message}): ${s.url}`); return null; } // arkadaki eski sekme donmuş olabilir: sıradakine bak
+    finally { clearTimeout(sure); ws.close(); }
+  };
+  try {
+    kapi = Number(String(adb('forward', 'tcp:0', 'localabstract:chrome_devtools_remote')));
+    const l = await (await fetch(`http://127.0.0.1:${kapi}/json`, { signal: AbortSignal.timeout(5000) })).json();
+    for (const s of l.filter(x => x.type === 'page' && x.url.startsWith(adres) && x.webSocketDebuggerUrl)) { const v = await sor(s); if (v) return v; }
+  } catch (e) { console.log('  sayfadan okunamadı: ' + e.message); }
+  finally { if (kapi) try { adb('forward', '--remove', 'tcp:' + kapi); } catch (e) { /* kapı zaten kapalı */ } }
+  return null;
+}
 const kimlikler = x => [...new Set([...x.matchAll(/resource-id="([^"]+)"/g)].map(m => m[1]).filter(k => k.startsWith(CHROME)))];
 
 // "Dokunarak ara" paneli ekran dökümünde görünmez (Chrome onu kendisi çizer). Bu yüzden ekranın sol altına, panelin Google
@@ -79,14 +104,31 @@ async function yarimForm(url, foto) {
   const alan = x => [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes('class="android.widget.EditText"') && !n.includes(`resource-id="${CHROME}`));
   const surec = () => kabuk(`pidof ${CHROME} || true`);
   const one = () => kabuk(`am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${CHROME}/com.google.android.apps.chrome.Main`);
-  // Chrome bazen sayfadaki yazıları döküme vermiyor: alan yoksa Chrome arkaya alınıp yeniden öne getirilir (kapatılmaz, taslak kaybı gizlenmesin)
+  const adres = new URL(url).origin;
+  // Chrome bazen sayfadaki yazıları döküme vermiyor: alan yoksa sayfaya sorulur; o da olmazsa Chrome arkaya alınıp yeniden öne getirilir
+  // (kapatılmaz, taslak kaybı gizlenmesin)
+  const yaziSayfadan = () => sayfadan(adres, '(e => e && e.checkVisibility() && `sayfadan: text="${e.value}"`)(document.getElementById("tkN"))');
+  // Alanın yeri: sayfa Chrome'un üst çubuğunun altında başlar
+  const yerSayfadan = async x => {
+    const cubuk = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).filter(n => new RegExp(`resource-id="${CHROME}:id/(toolbar|control_container)"`).test(n)).map(n => Number(n.match(/\]\[\d+,(\d+)\]/)[1]));
+    const k = cubuk.length && await sayfadan(adres, '(e => e && e.checkVisibility() && (r => [r.left, r.top, r.right, r.bottom].map(v => Math.round(v * devicePixelRatio)))(e.getBoundingClientRect()))(document.getElementById("tkN"))');
+    if (!k) return null;
+    const ust = Math.max(...cubuk);
+    return `bounds="[${k[0]},${k[1] + ust}][${k[2]},${k[3] + ust}]"`;
+  };
   const bul = async uygun => {
     let n;
     for (let i = 0; i < 20; i++) {
       const x = ekranDokumu();
       n = alan(x);
       if (n && uygun(n)) return n;
-      if (!n && !chromePenceresi(x) && i % 5 === 4) { kabuk('input keyevent KEYCODE_HOME'); await bekle(1000); one(); }
+      const pencere = !n && chromePenceresi(x);
+      if (!n && !pencere && i > 1) {
+        n = await yaziSayfadan();
+        if (n) console.log('  form dökümde yok, ' + n);
+        if (n && uygun(n)) return n;
+      }
+      if (!n && !pencere && i % 5 === 4) { kabuk('input keyevent KEYCODE_HOME'); await bekle(1000); one(); }
       await bekle(2000);
     }
     throw new Error('Yarım kalan form: ' + (n ? 'başlık alanında yazılan yok: ' + n : 'etkinlik formu ekranda değil'));
@@ -96,7 +138,15 @@ async function yarimForm(url, foto) {
   for (let tur = 0; tur < 4 && !form; tur++) {
     if (tur) kabuk('am force-stop ' + CHROME); // henüz bir şey yazılmadı
     kabuk(`am start -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
-    for (let i = 0; i < 6 && !form; i++) { await bekle(2000); const x = ekranDokumu(); form = alan(x); if (!form) chromePenceresi(x); }
+    for (let i = 0; i < 6 && !form; i++) {
+      await bekle(2000);
+      const x = ekranDokumu();
+      form = alan(x);
+      if (form) { console.log(`  başlık alanı ${form.match(/bounds="[^"]*"/)[0]}, sayfadan ${await yerSayfadan(x)}`); break; } // yedek yol her denemede sınanır
+      if (chromePenceresi(x) || i < 5) continue;
+      form = await yerSayfadan(x);
+      if (form) console.log('  form dökümde yok, yeri sayfadan: ' + form);
+    }
   }
   if (!form) throw new Error('Yarım kalan form: başlık alanı dökümde yok: ' + [...new Set([...ekranDokumu().matchAll(/class="([^"]+)"/g)].map(m => m[1]))].join(', '));
   const [a, b, c, d] = form.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
@@ -105,6 +155,7 @@ async function yarimForm(url, foto) {
   await bekle(2000);
   kabuk(`input text ${YAZI}`);
   await bul(yazili);
+  console.log('  sayfadan okununca: ' + await yaziSayfadan());
   const ilk = surec();
   for (const kapat of [false, true]) {
     kabuk('input keyevent KEYCODE_HOME; am start -a android.settings.SETTINGS');
