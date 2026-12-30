@@ -3,6 +3,12 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.162.4 — 2026-12-30
+- Küçük telefonlarda Almanca, İngilizce ve Boşnakça yazılar düğmelerine ve kutularına sığıyor (ilk ekrandaki uygulama adları, ana menü, Hafta sonu düğmesi, antrenman geçmişi, uyku, aylık özet)
+- Dar ekranda kilo kutusuna yazdığın sayının tamamı görünüyor
+- Market listesinde işaretlenen ürünün yanındaki bilgi okunuyor
+- Haftalık hacim grafiğinde sayılar ve tarihler hiçbir dilde birbirine binmiyor; haftalık kilo listesinde fark dar ekranda satırdan taşmıyor
+
 ## 1.162.3 — 2026-12-30
 - Ders, alışkanlık ya da anımsatıcı listesi sildikten sonra telefonun geri tuşu artık silinen kaydın boş ekranına götürmüyor, bir önceki ekrana dönüyor
 
