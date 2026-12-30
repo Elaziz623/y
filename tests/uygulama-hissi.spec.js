@@ -268,6 +268,49 @@ test('manifest: kısayollar bilinen ekranlara gider, görüntü ve simge dosyala
   expect(css).toMatch(new RegExp(`#splash\\{[^}]*background:${m.background_color}`));
   // Kuruluyken telefonun alt şeridi (hareket çubuğunun yeri) theme_color'dadır ve sayfadan değiştirilemez: koyu temanın zemini
   expect(m.theme_color).toBe(css.match(/--bg:light-dark\([^,]+,(#\w+)\)/)[1]);
+  // Şerit tek renk alabilir: açılış ekranı başka renkte olsa açılırken altta çizgi görünür
+  expect(m.background_color).toBe(m.theme_color);
+  expect(fs.readFileSync(path.join(kok, 'index.html'), 'utf8')).toContain(`<meta name="theme-color" content="${m.theme_color}">`);
+});
+
+// Playwright kurulu görünümü (display-mode) taklit edemiyor: CSS'teki koşul sayfada açılır
+const kuruluGor = page => page.evaluate(() => {
+  let n = 0;
+  for (const s of document.styleSheets) if ((s.href || '').startsWith(location.origin)) for (const r of s.cssRules) if (r instanceof CSSMediaRule && /display-mode/.test(r.conditionText)) { r.media.mediaText = 'all'; n++; }
+  return n;
+});
+test('kuruluyken iki parmakla büyümez ve çekince esnemez, tarayıcıda büyütme açık', async ({ page }) => {
+  await page.goto('/#bugun');
+  await expect(page.locator('#v-bugun')).toBeVisible();
+  const cdp = await page.context().newCDPSession(page);
+  // İki parmağı 40 px'ten 200 px'e açar (ya da tersi), sonra sayfanın kaç kat büyüdüğünü verir
+  const cimdik = async (d0, d1) => {
+    const n = d => [{ x: 180, y: 350 - d, id: 0 }, { x: 180, y: 350 + d, id: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: n(d0) });
+    for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: n(d0 + (d1 - d0) * i / 10) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    return page.evaluate(async () => { for (let i = 0; i < 5; i++) await new Promise(r => requestAnimationFrame(r)); return visualViewport.scale; });
+  };
+  expect(await cimdik(40, 200), 'tarayıcıda').toBeGreaterThan(1.5);
+  await expect.poll(() => cimdik(200, 20)).toBe(1);
+  expect(await kuruluGor(page)).toBeGreaterThan(0);
+  expect(await cimdik(40, 200), 'kuruluyken').toBe(1);
+  // Android sayfayı çekince esnetip alttaki sabit menüyü ekranın dışına itiyor; "contain" esnemeyi kapatmaz
+  await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
+  // Tek parmakla kaydırma sürüyor
+  await cdp.send('Input.synthesizeScrollGesture', { x: 180, y: 500, yDistance: -200, gestureSourceType: 'touch' });
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+});
+
+test('kuruluyken koyu temada alt menü telefonun alt şeridiyle aynı renkte', async ({ page }) => {
+  const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
+  const serit = 'rgb(' + m.theme_color.match(/\w\w/g).map(x => parseInt(x, 16)).join(', ') + ')';
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/#bugun');
+  await expect(page.locator('#cut nav')).toBeVisible();
+  await expect(page.locator('#cut nav')).not.toHaveCSS('background-color', serit);
+  await kuruluGor(page);
+  await expect(page.locator('#cut nav')).toHaveCSS('background-color', serit);
 });
 
 // Chrome'un "dokunarak ara" özelliği Playwright'ta yok; onu tetikleyen şey (seçilebilir yazı) ölçülür

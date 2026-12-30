@@ -32,8 +32,9 @@ input,textarea,.yno,#shareMsg{-webkit-user-select:text;user-select:text;-webkit-
 .anr:has(.anb:active),.alr:has(.alb:active),.dro:has(.drob:active),.drr:has(.drrb:active){background:var(--soft)}
 :is(.btr,.drk,.alar,.fl,.kwk,.acl>summary):active{border-radius:10px;box-shadow:0 0 0 4px var(--soft)}
 .anck:active::before,.drok:active::before,.alc:active span{transform:scale(.85)}
-/* Kuruluyken aşağı çekince sayfa yenilenmez */
-@media (display-mode:standalone){html{overscroll-behavior-y:contain}}
+/* Kuruluyken telefon uygulaması gibi: aşağı çekince sayfa ne yenilenir ne esner (Android esnetirken alttaki sabit menüyü de ekranın
+   dışına itiyordu), iki parmakla büyümez. Tarayıcıda büyütme açık kalır */
+@media (display-mode:standalone){html{overscroll-behavior-y:none;touch-action:pan-x pan-y}}
 /* Yazı içindeki bağlantı uygulamanın renginde (kart/düğme görünümlü bağlantılar kendi sınıfında ezer) */
 a{color:var(--acc)}
 /* Seçim kutusunun oku her telefonda aynı; kutular zemini background-color ile verir ki ok silinmesin */
@@ -70,8 +71,9 @@ a.ghost{color:inherit}
 .hrk::details-content{content-visibility:visible}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Telefonun kendi açılış ekranıyla (manifest background_color + simge) aynı, arada renk değişmez */
-#splash{min-height:100vh;place-items:center;background:#7c3aed}#splash.on{display:grid}
+/* Telefonun kendi açılış ekranıyla (manifest background_color + simge) aynı, arada renk ve boy değişmez. Zemin, telefonun alt şeridiyle
+   (manifest theme_color) de aynı: başka renk olsa açılırken altta çizgi görünür */
+#splash{min-height:100vh;place-items:center;background:#121015}#splash.on{display:grid}
 .ylogo{display:block}
 #auth{min-height:100vh;padding:0 0 32px}
 .hd.ahero{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:28px}
