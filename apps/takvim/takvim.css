@@ -144,16 +144,18 @@ body.tknoscroll{overflow:hidden}
 .hgust{padding-bottom:6px}.hgust[hidden]{display:none}.hgust>div{padding:0 1px;display:grid;gap:2px;align-content:start}
 .hgu{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;width:100%;min-height:36px;border:0;border-radius:4px;padding:2px;font-size:11px;line-height:16px;text-align:left;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}
 .hgu.hol{line-height:13px;background:none;color:var(--bad);padding:0;min-height:0;-webkit-line-clamp:3}
-.hgu.cok,.hgb.cok{background:var(--soft);color:var(--acc);text-align:center;font-weight:600}
+.hgu.cok,.hgb.cok>span{background:var(--soft);color:var(--acc);text-align:center;font-weight:600}
 .hgg{position:relative;margin-top:6px}
 .hgs{position:relative}.hgs span{position:absolute;left:0;right:3px;font-size:11px;line-height:12px;margin-top:-6px;color:var(--mute);text-align:right}
 .hgk{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 46px)}
 .hgk.bu{background-color:var(--soft)}
-.hgb{position:absolute;border:1px solid var(--card);border-radius:5px;padding:1px 2px;overflow:hidden;text-align:left;display:flex;flex-direction:column;font-size:11px;line-height:13px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}
-.hgb b{font-weight:600;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.hgb small{flex:none;font-size:10px;line-height:12px;margin-top:2px;white-space:nowrap;overflow:hidden}
-.hgb.hgd{background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink);border-left:3px solid var(--c)}
-.hgb.an{background:var(--card);color:var(--ink);border:1.5px solid var(--c)}
-.hgb.cok{align-items:center;justify-content:center;padding:0}
+/* Düğme dokunma alanıdır (kısa kayıtta çevresindeki boşluğa uzar, haftagor.js hgOlc); görünen kutu içindeki span */
+.hgb{position:absolute;display:flex;border:0;padding:0;background:none;text-align:left}
+.hgb>span{flex:1;min-width:0;border:1px solid var(--card);border-radius:5px;padding:1px 2px;overflow:hidden;display:flex;flex-direction:column;font-size:11px;line-height:13px;background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}
+.hgb b{font-weight:600;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.hgb small{flex:none;font-size:10px;line-height:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgb.hgd>span{background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink);border-left:3px solid var(--c)}
+.hgb.an>span{background:var(--card);color:var(--ink);border:1.5px solid var(--c)}
+.hgb.cok>span{align-items:center;justify-content:center;padding:0}
 .hgn[hidden]{display:none}.hgn{position:absolute;left:0;right:0;height:2px;background:var(--bad);pointer-events:none}
 .hgnot{font-size:13px;margin:8px 0 0}
 /* 320 px telefonlar: bugünün işaretleri hücreye, 6 renk tek satıra sığar */

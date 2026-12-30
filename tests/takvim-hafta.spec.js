@@ -150,3 +150,62 @@ test('Ay görünümünde günün dersleri de listelenir', async ({ page }) => {
   await expect(page).toHaveURL(/#ders$/);
   await expect(page.locator('#drL .drr')).toContainText('Statik');
 });
+
+test('kısa kaydın görünen boyu aynı, dokunma alanı 40 px; hemen altına dokununca kayıt açılır, uzağına dokununca yeni etkinlik', async ({ page }) => {
+  await page.goto('/#tkhafta');
+  const ilac = gun(page, '2026-12-12').locator('.hgb'), d = await ilac.boundingBox(), g = await ilac.locator('span').boundingBox();
+  expect(d.height).toBeGreaterThanOrEqual(40);
+  expect(g.height).toBeLessThan(30);
+  const s = await gun(page, '2026-12-12').boundingBox();
+  await gun(page, '2026-12-12').click({ position: { x: 20, y: g.y + g.height - s.y + 5 } });
+  await expect(page.locator('#anN')).toHaveValue('İlaç');
+  await page.goBack();
+  await gun(page, '2026-12-12').click({ position: { x: 20, y: g.y - s.y - 60 } }); // 18:xx
+  await expect(page.locator('#tkS')).toHaveValue('18:00');
+});
+
+test.describe('saatleri kesişen kayıtlar', () => {
+  test.use({ state: { user: RECEP, docs: { [K + 'takvim']: { v: 1, t: 1, e: J({
+    u1: { n: 'Matematik kursu', d: '2026-12-10', s: '09:00', b: '11:00', yer: 'Salon' }, u2: { n: 'Telefon', d: '2026-12-10', s: '10:00', b: '10:15' },
+    v1: { n: 'Bir', d: '2026-12-11', s: '09:00', b: '11:00' }, v2: { n: 'İki', d: '2026-12-11', s: '09:30', b: '10:30' }
+  }) } } } });
+
+  test('sonra başlayan, uzun kaydın üstüne biner: ikisi de okunur ve kendi yerinden açılır; yakın başlayanlar yan yana', async ({ page }) => {
+    await page.goto('/#tkhafta');
+    const p = gun(page, '2026-12-10'), kol = await p.boundingBox(), u1 = p.locator('[data-tke="u1"]'), u2 = p.locator('[data-tke="u2"]');
+    const [a, b, ad] = [await u1.boundingBox(), await u2.boundingBox(), await u1.locator('b').boundingBox()];
+    expect(a.width).toBeGreaterThan(kol.width * 0.9);
+    expect(b.width).toBeGreaterThan(kol.width * 0.55);
+    expect(b.height).toBeGreaterThanOrEqual(36);
+    expect(ad.y + ad.height, 'uzun kaydın adı, üstüne binen kutunun altında kalmaz').toBeLessThanOrEqual((await u2.locator('span').boundingBox()).y + 1);
+    await u2.click();
+    await expect(page.locator('#tkN')).toHaveValue('Telefon');
+    await page.click('#tkBack');
+    await p.click({ position: { x: kol.width - 6, y: a.y - kol.y + 15 } });
+    await expect(page.locator('#tkN')).toHaveValue('Matematik kursu');
+    await page.click('#tkBack');
+    const q = gun(page, '2026-12-11'), [c, d] = [await q.locator('[data-tke="v1"]').boundingBox(), await q.locator('[data-tke="v2"]').boundingBox()];
+    expect(c.x + c.width).toBeLessThanOrEqual(d.x + 1);
+  });
+
+  test('rastgele 400 gün: hiçbir düğme komşusunun üstüne binmez, tablodan taşmaz; yer varsa 40 px, görünen kutu hep düğmenin içinde', async ({ page }) => {
+    await page.goto('/#tkhafta');
+    const kotu = await page.evaluate(() => {
+      let t = 7; const r = n => (t = (t * 48271) % 2147483647) % n, l = [];
+      for (let i = 0; i < 400; i++) {
+        const ham = Array.from({ length: 1 + r(7) }, (_, j) => { const s = r(96) * 15; return { n: 'k' + j, t: 'ev', s, b: Math.min(1440, s + 15 * (1 + r(10))) }; });
+        const k = hgOlc(hgYerlestir(ham), 0, 24 * HG_PX).map(x => ({ ...x, u: x.y - x.du, a: x.y + x.boy + x.da }));
+        if (k.filter(x => x.t !== 'cok').length + k.filter(x => x.t === 'cok').reduce((n, x) => n + Number(x.n.slice(1)), 0) !== ham.length) l.push(i + ': kayıt eksik');
+        for (const x of k) {
+          if (x.du < 0 || x.da < 0 || x.u < -0.01 || x.a > 24 * HG_PX + 0.01) l.push(`${i} ${x.n}: taştı`);
+          const yan = k.filter(y => y !== x && y.sol < x.sol + x.en - 0.1 && x.sol < y.sol + y.en - 0.1);
+          for (const y of yan) if (x.u < y.a - 0.01 && y.u < x.a - 0.01 && !(x.yaz && y.s >= x.yaz) && !(y.yaz && x.s >= y.yaz)) l.push(`${i} ${x.n}/${y.n}: üst üste`);
+          for (const y of yan) if (y.yaz && x.s >= y.yaz && x.s < y.b && x.u < y.yaz / 60 * HG_PX - 0.01) l.push(`${i} ${x.n}/${y.n}: adın üstünde`);
+          if (x.a - x.u < 36 && !yan.length) l.push(`${i} ${x.n}: yer varken küçük`);
+        }
+      }
+      return l.slice(0, 10);
+    });
+    expect(kotu).toEqual([]);
+  });
+});
