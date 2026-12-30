@@ -153,7 +153,7 @@ test('Y Ders devamsızlığı ve notu, Y Notlar notu: silip geri alınca eksiksi
 test('uygulamanın tanıdığı her alan örnek kayıtlarda var ve temizlerken değişmiyor', async ({ page }) => {
   await page.goto('/#ana');
   await expect(page.locator('#home')).toBeVisible();
-  const D = K.DERS, eksik = await page.evaluate(([T_, A, B, D, AL, YN, KW, KC]) => {
+  const D = K.DERS, eksik = await page.evaluate(([T_, A, B, D, AL, YN, KW, KC, KN]) => {
     const out = [], esit = (a, b) => JSON.stringify(sirala(a)) === JSON.stringify(sirala(b));
     const sirala = v => Array.isArray(v) ? v.map(sirala) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sirala(v[k])])) : v;
     // İşlevin sonuç nesnesine (o) yazdığı alanlar: ilk nesne {…} ve "o.alan="
@@ -177,8 +177,9 @@ test('uygulamanın tanıdığı her alan örnek kayıtlarda var ve temizlerken d
     bak('ynClean', ynClean, Object.values(YN));
     bak('kwKelTmz', kwKelTmz, Object.values(KW));
     bak('kwCfgTmz', kwCfgTmz, [KC], x => kwCfgTmz(JSON.stringify(x)));
+    const kb = kwBelge({ n: Object.fromEntries(Object.entries(KN).map(([k, v]) => [k, JSON.stringify(v)])) }).n; if (!esit(kb, KN)) out.push('kwBelge notları değiştirdi: ' + JSON.stringify(kb));
     return out;
-  }, [K.TAKVIM, K.ANIMSATICI, K.BUTCE, D, K.ALISKANLIK, K.NOTLAR, K.KELIME, K.KELIME_CFG]);
+  }, [K.TAKVIM, K.ANIMSATICI, K.BUTCE, D, K.ALISKANLIK, K.NOTLAR, K.KELIME, K.KELIME_CFG, K.KELIME_NOT]);
   expect(eksik).toEqual([]);
 });
 

@@ -52,8 +52,9 @@ const ALISKANLIK = {
 };
 const NOTLAR = { n1: { m: '☑ Süt\n☐ Yumurta\n\nPazar: https://www.ornek.com', t: MS - 9e6, b: 'Alışveriş', s: MS - 8e6, c: 3, p: 1 }, n2: { m: 'Başlıksız not', t: MS - 7e6 } };
 const KELIME = { k1: { w: 'die Geschwindigkeit', m: 'hız', t: MS - 3000, o: 'Die Geschwindigkeit ist hoch.' }, k2: { w: 'gehen', m: 'gitmek', t: MS - 2000 } };
-const KELIME_CFG = { d: 'de', y: 15, o: 1, l: 0 };
+const KELIME_CFG = { d: 'de', y: 15, o: 1, l: 0, a: 0 };
 const KELIME_DURUM = { a1: [3, '2026-12-12', '2026-12-01', 2], a2: [1, '2026-12-09', ''], k1: [5, '2027-01-02', '2026-11-01'] };
+const KELIME_NOT = { a1: 'Hallo: telefon açar gibi', k1: 'geschwind = çabuk' };
 const FIT_CFG = {
   mode: 'cut', goalLo: 72, goalHi: 74, kcalLo: 2200, kcalHi: 2400, protLo: 150, protHi: 170, fatLo: 60, fatHi: 75, carbLo: 200, carbHi: 260, lossLo: 0.5, lossHi: 0.7, rest: 120, su: 2500, saved: 1,
   days: { 0: '', 1: 'UA', 2: '', 3: 'LA', 4: '', 5: '', 6: '' }, times: { 0: '', 1: '16:00–17:15', 2: '', 3: '11:00', 4: '', 5: '', 6: '' }, meals: [['Kahvaltı', '3 yumurta', 460, 31]],
@@ -79,7 +80,7 @@ const belgeler = () => ({
   [KOK + 'notlar']: { v: 1, t: 1 },
   [KOK + 'notlar/bolum/1']: { t: 1, n: J(NOTLAR) },
   [KOK + 'kelime']: { v: 1, t: 1, cfg: JSON.stringify(KELIME_CFG), s: { '2026-12-07': 14, '2026-12-08': 22 } },
-  [KOK + 'kelime/dil/de']: { t: 1, k: J(KELIME), i: J(KELIME_DURUM) }
+  [KOK + 'kelime/dil/de']: { t: 1, k: J(KELIME), i: J(KELIME_DURUM), n: J(KELIME_NOT) }
 });
 
-module.exports = { BUGUN, KOK, TAKVIM, TAKVIM_CFG, ANIMSATICI, ANIMSATICI_LISTE, BUTCE, BUTCE_CFG, DERS, DERS_CFG, ALISKANLIK, NOTLAR, KELIME, KELIME_CFG, KELIME_DURUM, FIT_CFG, FIT_AY, belgeler };
+module.exports = { BUGUN, KOK, TAKVIM, TAKVIM_CFG, ANIMSATICI, ANIMSATICI_LISTE, BUTCE, BUTCE_CFG, DERS, DERS_CFG, ALISKANLIK, NOTLAR, KELIME, KELIME_CFG, KELIME_DURUM, KELIME_NOT, FIT_CFG, FIT_AY, belgeler };

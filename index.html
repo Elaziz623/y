@@ -809,7 +809,7 @@
    <div class="stats" id="kwSay"></div>
    <div class="bh"><h3 class="sh">Konular</h3><button class="lk" type="button" id="kwLT" aria-controls="kwL" hidden></button></div>
    <div class="card kwkl" id="kwL"></div>
-   <div class="card aclk"><details class="acl"><summary><b>Ayarlar</b><span class="mute">Günlük yeni kelime sayısı, sesli okuma</span></summary><div class="aclb"><label class="fld">Günde yeni kelime<select id="kwYeni"></select></label><label class="tkchk" id="kwOtoW"><input id="kwOto" type="checkbox"> Çalışırken kelimeyi kendiliğinden oku</label><label class="tkchk" id="kwDinW"><input id="kwDin" type="checkbox"> Dinleme soruları da sor</label><p class="mute tknote">Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.</p></div></details></div>
+   <div class="card aclk"><details class="acl"><summary><b>Ayarlar</b><span class="mute">Günlük yeni kelime sayısı, sesli okuma</span></summary><div class="aclb"><label class="fld">Günde yeni kelime<select id="kwYeni"></select></label><label class="tkchk" id="kwOtoW"><input id="kwOto" type="checkbox"> Çalışırken kelimeyi kendiliğinden oku</label><label class="tkchk" id="kwDinW"><input id="kwDin" type="checkbox"> Dinleme soruları da sor</label><label class="tkchk"><input id="kwPek" type="checkbox"> Çalışmanın sonunda pekiştir (cümle kur, eşleştir)</label><p class="mute tknote">Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.</p></div></details></div>
   </div>
 </section>
 <section id="v-kwcalis" class="view" aria-label="Çalışma">
@@ -837,11 +837,24 @@
    <div class="kwfa" id="kwFA" role="group" aria-label="Tanımlık" hidden></div>
    <label class="fld">Türkçesi<input id="kwFM" type="text" maxlength="120" autocomplete="off"></label>
    <label class="fld">Örnek cümle (isteğe bağlı)<input id="kwFO" type="text" maxlength="160" autocomplete="off"></label>
+   <label class="fld">Hatırlatma notu (isteğe bağlı)<input id="kwFN" type="text" maxlength="120" autocomplete="off" placeholder="Örn. sesi neye benziyor?"></label>
    <p id="kwFE" class="anerr" role="alert"></p>
    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="kwFVaz" href="#kelime">Vazgeç</a></div>
    <div class="tkbtns" id="kwFYn"><button class="ghost" type="button">Kaydet ve yenisini ekle</button><button class="ghost" type="button" id="kwFTop">Topluca ekle</button></div>
    <div class="tkbtns" id="kwFX" hidden><button class="ghost tkdel" type="button" id="kwFDel">Sil</button></div>
   </form>
+</section>
+<section id="v-kwnot" class="view" aria-label="Kelime ayrıntısı">
+  <p class="mute" id="kwNY" hidden></p>
+  <div id="kwNK" hidden>
+   <div id="kwNC"></div>
+   <form id="kwNF2" class="card" novalidate>
+    <label class="fld">Hatırlatma notu<input id="kwNN" type="text" maxlength="120" autocomplete="off" placeholder="Örn. sesi neye benziyor?"></label>
+    <p id="kwNE" class="anerr" role="alert"></p>
+    <p class="mute tknote">Kelimeyi sesinin benzediği bir sözle ya da aklına gelen bir görüntüyle bağla. Not, kelime sorulduktan sonra görünür.</p>
+    <div class="tkbtns"><button class="btn" type="submit">Kaydet</button><a class="ghost" id="kwNVaz" href="#kelime">Vazgeç</a></div>
+   </form>
+  </div>
 </section>
 <section id="v-kwtoplu" class="view" aria-label="Topluca kelime ekleme">
   <p class="mute" id="kwTY" hidden></p>

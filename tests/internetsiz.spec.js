@@ -56,8 +56,11 @@ const UYG = {
     form('drform', x => { drId = x && (x === 1 ? 'mat' : 'eski'); }, p => p.fill('#drFN', 'İnternetsiz'), p => p.fill('#drFN', 'Değişti'), '#drForm button[type=submit]', '#drFDel')],
   'Y Alışkanlık': ['aliskanlik', ['aliskanlik', 'h', K.ALISKANLIK.a1], ['+ aliskanlik h Uzaktan', '+ aliskanlik h İnternetsiz', '- aliskanlik h.a4', '~ aliskanlik h.a1: n'],
     form('alform', x => { alGeri = x ? 'aldetay' : 'aliskanlik'; alId = x && (x === 1 ? 'a1' : 'a4'); }, p => p.fill('#alFN', 'İnternetsiz'), p => p.fill('#alFN', 'Değişti'), '#alF button[type=submit]', '#alFDel')],
-  'Y Kelime': ['kelime', ['kelime/dil/de', 'k', K.KELIME.k1], ['+ kelime/dil/de k Uzaktan', '+ kelime/dil/de k İnternetsiz', '- kelime/dil/de k.k2', '~ kelime/dil/de k.k1: m'],
-    form('kwform', x => { kwK = 'ben'; kwF = x && (x === 1 ? 'k1' : 'k2'); }, async p => { await p.fill('#kwFW', 'İnternetsiz'); await p.fill('#kwFM', 'anlam'); }, p => p.fill('#kwFM', 'Değişti'), '#kwFF button[type=submit]', '#kwFDel')],
+  'Y Kelime': ['kelime', ['kelime/dil/de', 'k', K.KELIME.k1], ['+ kelime/dil/de k Uzaktan', '+ kelime/dil/de k İnternetsiz', '+ kelime/dil/de n "Morgen: mor gen"', '- kelime/dil/de k.k2', '~ kelime/dil/de k.k1: m', '~ kelime/dil/de n.a1: "değişen not"'],
+    form('kwform', x => { kwK = 'ben'; kwF = x && (x === 1 ? 'k1' : 'k2'); }, async p => { await p.fill('#kwFW', 'İnternetsiz'); await p.fill('#kwFM', 'anlam'); }, p => p.fill('#kwFM', 'Değişti'), '#kwFF button[type=submit]', '#kwFDel').concat([
+      async p => { await git(p, 'kwnot', () => { kwN = 'a2'; }); await p.fill('#kwNN', 'Morgen: mor gen'); await p.click('#kwNF2 button[type=submit]'); },
+      async p => { await git(p, 'kwnot', () => { kwN = 'a1'; }); await p.fill('#kwNN', 'değişen not'); await p.click('#kwNF2 button[type=submit]'); }
+    ])],
   // Kaydet düğmesi yok: yazıp hemen kapatıyor
   'Y Notlar': ['notlar', ['notlar/bolum/1', 'n', K.NOTLAR.n2], ['+ notlar/bolum/1 n Uzaktan', '+ notlar/bolum/1 n İnternetsiz', '- notlar/bolum/1 n.n2', '~ notlar/bolum/1 n.n1: b,s'], [
     async p => { await p.click('#ynAdd'); await p.fill('#ynB', 'İnternetsiz'); },

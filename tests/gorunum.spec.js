@@ -26,11 +26,12 @@ async function gez(page, dil, is) {
   await page.clock.install({ time: GUN });
   await page.goto('/');
   for (const ad of [...EKRANLAR, ...Object.keys(ACILAN)]) {
-    const [ekran, dokun] = ACILAN[ad] || [ad];
+    const [ekran, dokun, kod] = ACILAN[ad] || [ad];
     await page.goto('/?' + encodeURIComponent(ad) + '#' + ekran); // soru işareti: her ekran baştan yüklenir, önceki panel açık kalmaz
     await expect(page.locator(ekran === 'ana' ? '#home' : ekran === 'hesap' ? '#s-hesap' : '#v-' + ekran), ad).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     if (dokun) await page.locator(dokun).first().click();
+    if (kod) { await page.waitForTimeout(100); await page.evaluate(kod); }
     await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; }); // kapalı bölümlerin içi de ölçülür
     await page.waitForTimeout(150);
     await is(ad);
