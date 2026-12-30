@@ -10,14 +10,19 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'hesap'];
-// Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
+  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'kwnot', 'hesap'];
+// Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe, sonra sayfada çalışacak kod?]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
+// Üçüncüsü, dokunarak varması uzun olan durum içindir (ör. çalışmanın sonundaki pekiştirme).
 const ACILAN = {
   'kilo+ay': ['kilo', '#aoCard summary'], 'kilo+uyku': ['kilo', '#vgUyku'], 'kilo+olcu': ['kilo', '#vgOlcu'], 'kilo+foto': ['kilo', '#vgFoto'],
   'menu+yemeklerim': ['menu', '[data-add="fav"]'], 'menu+yapayzeka': ['menu', '[data-add="ai"]'], 'menu+barkod': ['menu', '[data-add="bar"]'],
   'menu+elle': ['menu', '[data-add="man"]'], 'menu+oneri': ['menu', '#fOner'], 'menu+kayit': ['menu', '#fList [data-fedit]'],
   'ayarlar+antrenman': ['ayarlar', '#cWk summary'], 'etkinlik+ayrinti': ['etkinlik', '#tkDet summary'], 'takvim+etkinlik': ['takvim', '#tkList [data-tke]'], 'animsatici+tumu': ['animsatici', '[data-anl="tum"]'],
-  'ders+ders': ['ders', '#drK .drk:nth-child(2)'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'hafta+market': ['hafta', '#hpLD summary'], 'hafta+form': ['hafta', '#hpRedo'], 'btform+tekrar': ['butce', '[data-btta]'], 'btayar+kategori': ['btayar', '#btSKD summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+izin': ['aliskanlik', '#alIz'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA'], 'notlar+not': ['notlar', '#ynL [data-yn="n1"]'], 'notlar+uzun': ['notlar', '#ynL [data-yn="n3"]'], 'notyaz+renk': ['notyaz', '#ynRe'], 'kelime+konu': ['kelime', '#kwL [data-kwk="e"]'], 'kelime+benim': ['kelime', '#kwL [data-kwk="ben"]'], 'kelime+calis': ['kelime', '#kwGo']
+  'ders+ders': ['ders', '#drK .drk:nth-child(2)'], 'ders+secenek': ['ders', '#drL [data-drmn]'], 'ders+odev': ['ders', '#drOAdd'], 'ders+gecmis': ['ders', '#drGec summary'], 'hafta+market': ['hafta', '#hpLD summary'], 'hafta+form': ['hafta', '#hpRedo'], 'btform+tekrar': ['butce', '[data-btta]'], 'btayar+kategori': ['btayar', '#btSKD summary'], 'aliskanlik+ayrinti': ['aliskanlik', '#alL .alb'], 'aliskanlik+izin': ['aliskanlik', '#alIz'], 'aliskanlik+gecmis': ['aliskanlik', '#alArW summary'], 'drform+saat': ['drform', '#drFSA'], 'notlar+not': ['notlar', '#ynL [data-yn="n1"]'], 'notlar+uzun': ['notlar', '#ynL [data-yn="n3"]'], 'notyaz+renk': ['notyaz', '#ynRe'], 'kelime+konu': ['kelime', '#kwL [data-kwk="e"]'], 'kelime+benim': ['kelime', '#kwL [data-kwk="ben"]'], 'kelime+calis': ['kelime', '#kwGo'],
+  'kelime+cevap': ['kelime', '#kwGo', "kwO.q=[{x:kwBen()[0]}];kwSor();kwCevap(false,0)"], 'kelime+notyaz': ['kelime', '#kwGo', "kwO.q=[{x:kwHaz('de')[22]}];kwSor();kwCevap(false,0);document.querySelector('[data-kwt=not]').click()"],
+  'kelime+cumle': ['kelime', '#kwGo', "kwO.q=[];kwCumSor(kwHaz('de').filter(x=>x.o.split(' ').length>6).sort((a,b)=>b.o.length-a.o.length)[0]);document.querySelectorAll('[data-kwcp]').forEach((b,i)=>{if(i<4)b.click()})"],
+  'kelime+esles': ['kelime', '#kwGo', "kwO.q=[];kwEsSor([...kwBen(),...kwHaz('de').slice().sort((a,b)=>b.w.length-a.w.length).slice(0,3)]);document.querySelector('[data-kwes]').click()"],
+  'kwkonu+kelime': ['kwkonu', '#kwKL .kwrb', "kwN='e1';location.hash='kwnot'"]
 };
 const YUKSEKLIK = 760;
 
@@ -71,7 +76,7 @@ function ornekVeri(simdi) {
     n3: { m: 'Uzun bir not: ' + 'tezin giriş bölümünde önce sorunu, sonra yöntemi anlat; kaynakları unutma. '.repeat(12), t: ms - 1440 * dk }, n4: { b: 'Film listesi', m: 'Kış Uykusu\nBir Zamanlar Anadolu’da', t: ms - 3 * 1440 * dk, c: 4 },
     n5: { m: 'https://www.ornek.com/cok/uzun/bir/adres/' + 'abcdef'.repeat(12), t: simdi - 5 * 1440 * dk, c: 5 }, n6: { b: 'Doğum günü fikirleri', m: 'Kitap, kulaklık ya da birlikte bir gezi', t: simdi - 400 * 1440 * dk, c: 1 }, n7: { m: 'Kısa not', t: simdi - 8 * 1440 * dk, c: 6 } }) };
   docs[kok + 'kelime'] = { v: 1, t: 1, cfg: '{"d":"de"}', s: { [gun(-2)]: 14, [gun(-1)]: 22, [gun(0)]: 5 } };
-  docs[kok + 'kelime/dil/de'] = { t: 1, k: J({ kw1: { w: 'die Geschwindigkeitsbegrenzung', m: 'hız sınırı', o: 'Hier gibt es eine Geschwindigkeitsbegrenzung.', t: 1 }, kw2: { w: 'der Feierabend', m: 'iş çıkışı, paydos', t: 2 } }),
+  docs[kok + 'kelime/dil/de'] = { t: 1, n: J({ kw1: 'Geschwind: çabuk; Begrenzung: sınır. Uzun kelimeyi ikiye böl, önce sonunu söyle.', e1: 'Kapıyı “tür” diye çalan komşu' }), k: J({ kw1: { w: 'die Geschwindigkeitsbegrenzung', m: 'hız sınırı', o: 'Hier gibt es eine Geschwindigkeitsbegrenzung.', t: 1 }, kw2: { w: 'der Feierabend', m: 'iş çıkışı, paydos', t: 2 } }),
     i: J(Object.fromEntries([...Array(20)].flatMap((_, i) => [['a' + (i + 1), [5, gun(9), gun(-40)]], ['e' + (i + 1), [1 + i % 5, gun(i % 6 - 1), gun(-9)]]]).slice(0, 34))) };
   docs[kok + 'aliskanlik'] = { v: 1, t: 1, h: J({ a1: { n: 'Su iç', c: 1, k: 8, b: gun(-60), t: 1 }, a2: { n: 'Kitap oku', b: gun(-60), t: 2 }, a3: { n: 'Uzun adlı bir alışkanlık: yatmadan önce ertesi günün çantasını hazırla', c: 4, w: [1, 2, 3, 4, 5], b: gun(-60), t: 3 },
     a4: { n: 'Koşu', c: 2, hf: 3, b: gun(-60), t: 4 }, a5: { n: 'Haftalık temizlik', c: 3, w: [6], b: gun(-60), t: 5 }, a6: { n: 'Şekersiz ay', c: 5, b: gun(-90), t: 6, ar: 1 } }) };
@@ -164,12 +169,13 @@ async function main() {
       });
       await gercekYazi(page);
       await page.clock.install({ time: simdi });
-      const [ekran, dokun] = ACILAN[ad] || [ad];
+      const [ekran, dokun, kod] = ACILAN[ad] || [ad];
       await page.goto(site + '#' + ekran);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
       if (dokun && !await page.locator(dokun).count()) return { ad: ad + ' (atlandı: ' + dokun + ' yok)', boy: 0, hatalar, kucuk: [], binen: [], sigmayan: [], tasan: [] }; // ör. hafta sonu bugünün dersi yok
       if (dokun) { await page.locator(dokun).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
+      if (kod) { await page.evaluate(kod); await page.waitForTimeout(300); }
       const dosya = path.join(CIKTI, `${ad}-${genislik}${bos ? '-bos' : ''}${koyu ? '-koyu' : ''}.png`);
       await page.screenshot({ path: dosya, fullPage: !dokun });
       return { ad, hatalar, ...await page.evaluate(olc) };

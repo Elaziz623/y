@@ -212,6 +212,16 @@ async function kelime(t) {
   if (await var_('#kwC [data-kwt=kapat]')) await dokun(t, '#kwC [data-kwt=kapat]');
   else await t.geri();
   await bekle(t, '#v-kelime');
+  // Kelimeye hatırlatma notu; geri tuşu konuya döner
+  await dokun(t, '#kwL [data-kwk=a]');
+  await dokun(t, '#kwKL [data-kwn=a1]');
+  await bekle(t, '#v-kwnot');
+  await yaz(t, '#kwNN', 'Hallo: alo gibi');
+  await dokun(t, '#kwNF2 button[type=submit]');
+  await bekle(t, '#v-kwkonu');
+  await icerir(t, '#kwKL', 'alo gibi');
+  await t.geri();
+  await bekle(t, '#v-kelime');
   await kayitli(t, '#kwSt');
   await anaMenu(t);
 }

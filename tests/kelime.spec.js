@@ -66,7 +66,7 @@ test.describe('ilk açılış', () => {
     await page.click('#kwGo');
     await expect(page.locator('.kwc')).toBeVisible();
     let tanit = 0;
-    for (let i = 0; i < 40 && !await page.locator('[data-kwt=kapat]').count(); i++) {
+    for (let i = 0; i < 40 && !await page.locator('[data-kwt=kapat],[data-kwt=atla]').count(); i++) {
       if (await page.locator('[data-kwt=ogren]').count()) { tanit++; await page.click('[data-kwt=ogren]'); continue; }
       await expect(page.locator('[data-kwc]')).toHaveCount(4);
       const w = await page.locator('.kwc h2').textContent();
@@ -74,6 +74,9 @@ test.describe('ilk açılış', () => {
       await expect(page.locator('.kwg b').first()).toHaveText('Doğru');
       await devam(page);
     }
+    // Sonda pekiştirme gelir (tests/kelime-pekistirme.spec.js); burada atlanır
+    await expect(page.locator('#kwPrT')).toHaveText('Pekiştirme');
+    await page.click('[data-kwt=atla]');
     expect(tanit).toBe(10);
     await expect(page.locator('.kwm')).toHaveText('10 / 10 kelimeyi ilk seferde bildin.');
     const i = await oku(page, DE, 'i');
