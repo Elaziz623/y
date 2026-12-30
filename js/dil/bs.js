@@ -1485,6 +1485,7 @@ dilYukle({
 'Eklendi':'Dodano',
 'Sil?':'Obrisati?',
 'Tarifin adını yaz.':'Upiši naziv recepta.',
+'{0} malzeme. 1 porsiyon: {1} kcal · {2} g protein':'{0} {0/sastojak/sastojka/sastojaka}. 1 porcija: {1} kcal · {2} g proteina',
 'En az bir malzemeye porsiyon yaz.':'Upiši porcije za barem jedan sastojak.',
 'Porsiyon sayısı 0,25–50 arasında olmalı.':'Broj porcija mora biti između 0,25 i 50.',
 'Tarif: {0}':'Recept: {0}',

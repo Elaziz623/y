@@ -44,6 +44,7 @@ test.describe('Hareketi değiştir', () => {
   test('tekrar basınca kapanır; set işaretleyince açık kalır', async ({ page }) => {
     await page.clock.install({ time: WED });
     await page.goto('/#bugun');
+    await card(page, 2).locator('[data-exk]').click();
     await card(page, 2).locator('button[data-op]').click();
     const sw = card(page, 2).locator('button[data-sw]');
     await sw.click();

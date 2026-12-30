@@ -82,6 +82,7 @@ test.describe('dolu veri', () => {
     await page.goto('/#notlar');
     await kart(page, 'Alışveriş').click();
     await page.fill('#ynM', 'Süt, ekmek');
+    await page.click('#ynRe');
     await page.click('[data-ync="3"]');
     await expect(page.locator('[data-ync="3"]')).toHaveAttribute('aria-pressed', 'true');
     await page.click('#ynPin');

@@ -110,19 +110,20 @@ function hedefResult(){
     <p id="hErr" class="ferr" role="alert"></p>
     <div class="sbar"><button class="ghost" type="button" data-hback>${T('Geri')}</button><button class="btn" type="button" id="hUse" style="flex:1">${T('Bu hedefleri kullan')}</button></div>`;
 }
-/* Kutulardaki değerleri okur; ayarlar formuyla aynı kurallar (cfgCheck). Hata metni ya da değer nesnesi döner. */
+/* Kutulardaki değerleri okur; ayarlar formuyla aynı kurallar (cfgCheck). Değer nesnesi ya da [hata metni, hatalı alanın adı, onunla ilgili alan] döner. */
 function hedefRead(){
   const num=id=>{const el=$(id);return el&&String(el.value).trim()!==''?parseFloat(String(el.value).replace(',','.')):NaN};
   const F=HF(hAns.goal),v={};for(const [id,k] of F){v[k+'Lo']=num('h'+id+'Lo');v[k+'Hi']=num('h'+id+'Hi')}
   const err=cfgCheck(v,F.map(([,k,l])=>[k+'Lo',k+'Hi',l.replace(/ \(.*/,'')]),['fatLo','carbLo']);if(err)return err;
-  if(v.kcalLo<800||v.kcalHi>6000)return T('Kalori 800–6000 kcal arasında olmalı.');
+  if(v.kcalLo<800||v.kcalHi>6000)return [T('Kalori 800–6000 kcal arasında olmalı.'),...(v.kcalLo<800?['kcalLo','kcalHi']:['kcalHi','kcalLo'])];
   if(hAns.goal!=='cut'){v.lossLo=0;v.lossHi=0}
   v.mode=hAns.goal;
   return v;
 }
 function hedefApply(){
-  const v=hedefRead();if(typeof v==='string'){$('hErr').textContent=v;return}
-  if(!hedefVar()&&!cpHedefSor()){$('hErr').textContent=navigator.onLine?T('Verilerin yükleniyor. Biraz sonra tekrar dene.'):T('İnternet yok. Bağlanınca tekrar dene.');return}
+  const v=hedefRead();
+  if(Array.isArray(v))return formHata('hErr',v[0],...v.slice(1).map(k=>$('h'+HF(hAns.goal).find(x=>x[1]===k.slice(0,-2))[0]+k.slice(-2))));
+  if(!hedefVar()&&!cpHedefSor())return formHata('hErr',navigator.onLine?T('Verilerin yükleniyor. Biraz sonra tekrar dene.'):T('İnternet yok. Bağlanınca tekrar dene.'));
   const old=S.cfg?JSON.parse(JSON.stringify(S.cfg)):null,nc=Object.assign({},old||{});
   for(const k of ['fatLo','fatHi','carbLo','carbHi','gainLo','gainHi'])delete nc[k];
   S.cfg=Object.assign(nc,v);save();
@@ -135,8 +136,8 @@ $('hBody').addEventListener('click',e=>{
   if(t.hasAttribute('data-hback')){if(hStep<=1){navDone(hNer);return}hStep=hStep>hSteps()?hSteps():hStep-1;hedefRender();return}
   if(t.hasAttribute('data-hnext')){
     const age=parseInt($('hAge').value,10),cm=parseFloat(String($('hCm').value).replace(',','.')),kg=parseFloat(String($('hKg').value).replace(',','.'));
-    const err=!hAns.sex?T('Cinsiyetini seç (formül için gerekli).'):!(age>=18&&age<=90)?T('Bu hesap 18–90 yaş için. Yaşını yaz.'):!(cm>=130&&cm<=230)?T('Boyunu cm olarak yaz (130–230).'):!(kg>=35&&kg<=250)?T('Kilonu yaz (35–250 kg).'):'';
-    if(err){$('hErr').textContent=err;return}
+    const err=!hAns.sex?[T('Cinsiyetini seç (formül için gerekli).'),$('hBody').querySelector('.hsex')]:!(age>=18&&age<=90)?[T('Bu hesap 18–90 yaş için. Yaşını yaz.'),$('hAge')]:!(cm>=130&&cm<=230)?[T('Boyunu cm olarak yaz (130–230).'),$('hCm')]:!(kg>=35&&kg<=250)?[T('Kilonu yaz (35–250 kg).'),$('hKg')]:null;
+    if(err)return formHata('hErr',...err);
     Object.assign(hAns,{age,cm,kg});hStep++;hedefRender();window.scrollTo(0,0);return;
   }
   if(t.dataset.hv!=null){

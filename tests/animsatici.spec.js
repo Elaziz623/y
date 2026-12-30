@@ -121,7 +121,9 @@ test.describe('Y Anımsatıcı', () => {
     await expect(page.locator('#anD')).toHaveValue('2026-12-10');
     await expect(page.locator('#anRemNote')).toBeVisible();
     await page.selectOption('#anR', 'hi');
-    await expect(page.locator('#anRepW')).toBeHidden();
+    // Aralık sorulmaz, son gün seçilebilir
+    await expect(page.locator('#anI')).toBeHidden();
+    await expect(page.locator('#anU')).toBeVisible();
     await page.check('#anF');
     await page.selectOption('#anP', '3');
     await page.fill('#anSubN', 'D vitamini');

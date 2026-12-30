@@ -348,7 +348,7 @@ function tarifCalc(){
 function tarifSum(){
   if(!$('tSum'))return;
   const {items,tot,por}=tarifCalc();
-  $('tSum').textContent=items.length&&por>0?items.length+' malzeme. 1 porsiyon: '+nk(r0(tot.kcal/por))+' kcal · '+nk(r0(tot.p/por))+' g protein':'';
+  $('tSum').textContent=items.length&&por>0?T`${items.length} malzeme. 1 porsiyon: ${nk(r0(tot.kcal/por))} kcal · ${nk(r0(tot.p/por))} g protein`:'';
 }
 $('fPanel').addEventListener('input',e=>{
   if(fPanel!=='tarif')return;
@@ -358,9 +358,9 @@ $('fPanel').addEventListener('input',e=>{
 $('fPanel').addEventListener('click',e=>{
   if(e.target.id!=='tGo')return;
   const n=$('tN').value.trim(),{items,tot,por}=tarifCalc();
-  if(!n){$('tErr').textContent=T('Tarifin adını yaz.');return}
-  if(!items.length){$('tErr').textContent=T('En az bir malzemeye porsiyon yaz.');return}
-  if(!(por>=0.25&&por<=50)){$('tErr').textContent=T('Porsiyon sayısı 0,25–50 arasında olmalı.');return}
+  if(!n)return formHata('tErr',T('Tarifin adını yaz.'),$('tN'));
+  if(!items.length)return formHata('tErr',T('En az bir malzemeye porsiyon yaz.'));
+  if(!(por>=0.25&&por<=50))return formHata('tErr',T('Porsiyon sayısı 0,25–50 arasında olmalı.'),$('tP'));
   const d=T`Tarif: ${items.map(([f,q])=>f.n+' ×'+nk(q)).join(', ')}`;
   saveFood({n,d:d.length>120?d.slice(0,119)+'…':d,kcal:tot.kcal/por,p:tot.p/por,c:tot.c==null?null:tot.c/por,f:tot.f==null?null:tot.f/por});
   save();openPanel('fav');
@@ -369,9 +369,9 @@ $('fPanel').addEventListener('click',e=>{
 $('fPanel').addEventListener('submit',e=>{
   if(e.target.id!=='manF')return;e.preventDefault();
   const n=$('mN').value.trim(),k=pnum($('mK').value),p=pnum($('mP').value),c=pnum($('mC').value),f=pnum($('mF').value);
-  if(!n){$('mErr').textContent=T('Yemeğin adını yaz.');return}
-  if(isNaN(k)||k<0||k>5000){$('mErr').textContent=T('Kaloriyi 0–5000 arasında bir sayı olarak yaz.');return}
-  if(isNaN(p)||p<0||p>500){$('mErr').textContent=T('Proteini 0–500 g arasında bir sayı olarak yaz.');return}
+  if(!n)return formHata('mErr',T('Yemeğin adını yaz.'),$('mN'));
+  if(isNaN(k)||k<0||k>5000)return formHata('mErr',T('Kaloriyi 0–5000 arasında bir sayı olarak yaz.'),$('mK'));
+  if(isNaN(p)||p<0||p>500)return formHata('mErr',T('Proteini 0–500 g arasında bir sayı olarak yaz.'),$('mP'));
   const base={n,kcal:k,p,c:isNaN(c)?null:c,f:isNaN(f)?null:f,b:e.target.dataset.b||''};
   if(e.target.dataset.saveOnly){saveFood(base);save();openPanel('fav');return}
   const q=+$('mQ').value||1;
@@ -480,12 +480,15 @@ $('fPanel').addEventListener('click',async e=>{
     addEntries([{n:f.n,q,kcal:f.kcal*q,p:f.p*q,c:f.c==null?null:f.c*q,f:f.f==null?null:f.f*q}],'bar');openPanel('');return;
   }
   if(id==='barAdd'||id==='barFav'){
-    const v=barVals();if(!v){$('barErr').className='ferr';$('barErr').textContent=barProd&&(isNaN(barProd.kcal)||isNaN(barProd.p))?T('Kalori ve proteini sayı olarak yaz.'):T('Miktarı 1–5000 arasında yaz.');return}
+    const v=barVals();if(!v){
+      const b=barProd&&(isNaN(barProd.kcal)||isNaN(barProd.p));$('barErr').className='ferr';
+      return formHata('barErr',b?T('Kalori ve proteini sayı olarak yaz.'):T('Miktarı 1–5000 arasında yaz.'),b?$(isNaN(barProd.kcal)?'b1k':'b1p'):$('barAmt'));
+    }
     if($('barN'))barProd.name=$('barN').value.trim()||T('Ürün');
     const n=(baseName(barProd.name).slice(0,48)+' ('+nk(Math.round(v.a))+' '+(barProd.unit==='ml'?'ml':'g')+')');
     const fav=()=>saveFood({n,kcal:v.kcal,p:v.p,c:v.c,f:v.f,b:barCodeCur,a:v.a});
     /* Sadece Yemeklerime kaydet: günlüğe eklemez, panel açık kalır; istenirse ardından Ekle'ye basılır */
-    if(id==='barFav'){fav();save();$('barErr').className='mute fsm';$('barErr').textContent=T`Yemeklerime kaydedildi: ${n}`;if($('barSave'))$('barSave').checked=false;return}
+    if(id==='barFav'){fav();save();formHata('barErr','');$('barErr').className='mute fsm';$('barErr').textContent=T`Yemeklerime kaydedildi: ${n}`;if($('barSave'))$('barSave').checked=false;return}
     if($('barSave')&&$('barSave').checked)fav();
     addEntries([{n,q:1,kcal:v.kcal,p:v.p,c:v.c,f:v.f}],'bar');openPanel('');return;
   }

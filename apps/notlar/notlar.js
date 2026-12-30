@@ -209,7 +209,7 @@ function ynArac(){
   $('ynMod').hidden=!ynOku&&!ynZengin($('ynM').value);$('ynMod').textContent=ynOku?T('Düzenle'):T('Bitti');
 }
 function ynGoster(oku){
-  ynOku=oku;ynArac();
+  ynOku=oku;if(oku)$('ynM').blur();ynArac();ynSecim(); /* gizlenen kutu her tarayıcıda odağını kendiliğinden bırakmaz */
   if(!oku){$('ynO').textContent='';ynBoy();return}
   $('ynO').innerHTML=$('ynM').value.split('\n').map((s,i)=>{
     const e=YN_MAD.exec(s),m=ynParca(e?e[3]:s).map(([y,h])=>h?`<a href="${esc(h)}"${h.startsWith('tel:')?'':' target="_blank" rel="noopener noreferrer"'}>${esc(y)}</a>`:esc(y)).join('');
@@ -248,6 +248,21 @@ function ynSatir(){
   if(!e[3].trim()&&(p===v.length||v[p]==='\n'))ynKoy('',bas,p);
   else ynKoy(e[1]+(/[☐☑]/.test(e[2])?'☐ ':e[2][0]+' [ ] '),p,p);
 }
+/* Seçimin ilk satırı kutunun kaç px altında? Kutunun eşi çizilip ölçülür (yazı kutusu bunu söylemiyor) */
+function ynSecY(t){
+  const e=document.createElement('div'),s=document.createElement('span'),c=getComputedStyle(t);
+  e.style.cssText=`position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;width:${t.clientWidth}px;font:${c.font};line-height:${c.lineHeight}`;
+  e.textContent=t.value.slice(0,t.selectionStart);s.textContent=t.value.slice(t.selectionStart).split(/\s/)[0]||'.';e.append(s);
+  t.parentNode.append(e);const y=s.offsetTop;e.remove();return y;
+}
+/* Telefonun Kes/Kopyala çubuğu seçimin üstünde 60 px kadar yer kaplar; seçim araç satırına bundan yakınsa satır aşağı iner (.ynsec, notlar.css) */
+function ynSecim(){
+  const t=$('ynM'),f=$('ynF'),a=f.querySelector('.ynar'),v=window.visualViewport,ust=t.getBoundingClientRect().top,boy=f.classList.contains('ynsec')?parseFloat(f.style.getPropertyValue('--ynar')):a.offsetHeight;
+  const sec=!ynOku&&document.activeElement===t&&t.selectionStart!==t.selectionEnd&&ust+ynSecY(t)-Math.max(ust,boy)<64;
+  if(sec!==f.classList.contains('ynsec')){if(sec)f.style.setProperty('--ynar',a.offsetHeight+'px');f.classList.toggle('ynsec',sec)}
+  if(!sec||!v)return;
+  a.style.bottom='0';f.style.setProperty('--klv',Math.max(0,Math.round(a.getBoundingClientRect().bottom-v.offsetTop-v.height))+'px');a.style.bottom='';
+}
 function ynBoy(){const t=$('ynM');if(t.scrollHeight>t.clientHeight)t.style.height=t.scrollHeight+2+'px'}
 function ynDoldur(ac){
   const x=ynTas[ynId]||YN[ynId];
@@ -259,8 +274,12 @@ function ynFormUI(){
   const x=YN[ynId];
   $('ynFT').textContent=x?T`Son değişiklik: ${ynZamanYaz(ynSon(x))}`:T('Yazdıkça kaydedilir.');
   $('ynPin').setAttribute('aria-pressed',ynSabit?'true':'false');
-  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" style="background:${i?TK_COL[i-1]:'var(--card)'}" aria-label="${i?TK_COLN[i-1]:T('Renksiz')}" aria-pressed="${i===ynRenk}"></button>`).join('');
+  $('ynC').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" data-ync="${i}" class="${i===ynRenk?'on':''}" ${i?`style="--c:${TK_COL[i-1]}" `:''}aria-label="${i?TK_COLN[i-1]:T('Renksiz')}" aria-pressed="${i===ynRenk}"></button>`).join('');
+  const r=$('ynRe');r.setAttribute('aria-label',T('Renk')+': '+(ynRenk?TK_COLN[ynRenk-1]:T('Renksiz')));
+  if(ynRenk)r.style.setProperty('--c',TK_COL[ynRenk-1]);else r.style.removeProperty('--c');
 }
+/* Renk satırı araç satırının altında açılır, renk seçilince kapanır */
+function ynRenkAc(ac){$('ynC').hidden=!ac;$('ynRe').setAttribute('aria-expanded',String(ac))}
 /* Başka uygulamaya geçince telefon Y'yi kapatıp dönüşte sayfayı yeniden yükleyebilir: açık not boş sayfaya dönmesin */
 function ynOturum(id){try{if(id)sessionStorage.setItem('y-yn',id);else sessionStorage.removeItem('y-yn')}catch(e){/* kapalı */}}
 const ynOturumda=()=>{try{return sessionStorage.getItem('y-yn')}catch(e){return null}};
@@ -276,7 +295,7 @@ const YN_GKEY='y-gelen';
   if(ynGelen)try{sessionStorage.setItem(YN_GKEY,JSON.stringify(ynGelen))}catch(e){/* kapalı */}
 }
 function ynAc(){
-  $('ynF').hidden=!ynHazir();ynE('');if(!ynHazir())return;
+  $('ynF').hidden=!ynHazir();ynE('');ynRenkAc(false);if(!ynHazir())return;
   ynTasEs();
   const g=!ynId&&ynGelen; /* listeden başka nota dokunulduysa o açılır, gelen bir sonraki yeni notta */
   if(g){ynId=tkNewId();ynGelen=null;try{sessionStorage.removeItem(YN_GKEY)}catch(e){/* kapalı */}}
@@ -344,16 +363,21 @@ window.addEventListener('pagehide',ynKaydet);
 $('ynF').addEventListener('submit',e=>{e.preventDefault();if(ynOku)ynYaz();else $('ynM').focus()});
 $('ynB').addEventListener('input',ynDegisti);
 $('ynM').addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'||e.data==='\n')ynSatir();ynBoy();ynArac();ynDegisti()});
-$('ynLi').addEventListener('mousedown',e=>e.preventDefault()); /* yazı kutusu odağını, klavye de yerini korusun */
+$('ynLi').parentNode.addEventListener('mousedown',e=>e.preventDefault()); /* araç satırı: yazı kutusu odağını, klavye de yerini korusun */
 $('ynLi').addEventListener('click',ynListe);
 $('ynMod').addEventListener('click',()=>{if(ynOku)ynYaz();else{ynKaydet();ynGoster(true)}});
 $('ynO').addEventListener('click',e=>{
   const s=e.target.closest('[data-yns]');if(e.target.closest('a')||!getSelection().isCollapsed)return;
   if(s&&s.classList.contains('ynmd'))ynIsaretle(+s.dataset.yns);else ynYaz(s?+s.dataset.yns:undefined);
 });
+$('ynRe').addEventListener('click',()=>ynRenkAc($('ynC').hidden));
+document.addEventListener('selectionchange',ynSecim);
+for(const e of ['select','focus','blur'])$('ynM').addEventListener(e,ynSecim);
+if(window.visualViewport)for(const e of ['resize','scroll'])visualViewport.addEventListener(e,()=>{if($('ynF').classList.contains('ynsec'))ynSecim()});
 $('ynC').addEventListener('click',e=>{
   const b=e.target.closest('[data-ync]');if(!b)return;
-  ynRenk=+b.dataset.ync;ynKirli=true;ynKaydet();ynFormUI();$('ynC').querySelector('.on').focus();
+  const odak=b===document.activeElement; /* klavyeyle seçildiyse odak kaybolmasın */
+  ynRenk=+b.dataset.ync;ynKirli=true;ynKaydet();ynFormUI();ynRenkAc(false);if(odak)$('ynRe').focus();
 });
 $('ynPin').addEventListener('click',()=>{if(!ynHazir()||!ynId)return;ynSabit=ynSabit?0:1;ynKirli=true;ynKaydet();ynFormUI()});
 $('ynSil').addEventListener('click',()=>{

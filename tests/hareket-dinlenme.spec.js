@@ -31,6 +31,7 @@ test.describe('Hareket başına dinlenme', () => {
     await expect(page.locator('#restN')).toHaveText('3:00');
     await page.click('#restAdd');
     await expect(page.locator('#restN')).toHaveText('3:30');
+    await card(page, 1).locator('[data-exk]').click();
     await card(page, 1).locator('button[data-ex]').first().click();
     await expect(page.locator('#restN')).toHaveText('1:30');
     await page.click('#restSkip');
@@ -48,6 +49,7 @@ test.describe('Hareket başına dinlenme', () => {
     await page.evaluate(() => { S.cfg = Object.assign({}, S.cfg, { restEx: { Plank: 0, Squat: 'x' } }); save(); });
     const plank = page.locator('#exList .card.ex').filter({ hasText: 'Plank' });
     await expect(plank.locator('.exrx')).toHaveText('Dinlenme kapalı');
+    await plank.locator('[data-exk]').click();
     await plank.locator('button[data-ex]').first().click();
     await expect(page.locator('#restT')).toBeHidden();
     // Bozuk değer yok sayılır: genel süre

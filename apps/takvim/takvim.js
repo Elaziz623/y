@@ -569,26 +569,27 @@ function tkOpenForm(){
   for(const b of document.querySelectorAll('#tkWdays [data-tkw]'))b.setAttribute('aria-pressed',!!(e&&e.r==='h'&&(e.w||[tkDate(e.d).getDay()]).includes(+b.dataset.tkw)));
   $('tkUE').value=e&&e.k?'k':e&&e.u?'u':'';$('tkU').value=e&&e.u||'';$('tkK').value=e&&e.k||10;
   $('tkYer').value=e&&e.yer||'';tkLL=e&&e.ll||null;tkYerUI();$('tkNot').value=e&&e.not||'';tkCol=e&&e.c||0;
-  $('tkErr').textContent='';$('tkScope').hidden=true;tkPend=null;
+  formHata('tkErr','');$('tkScope').hidden=true;tkPend=null;
   $('tkDet').open=!!($('tkYer').value||$('tkNot').value);tkDetUI();
   tkFormUI();$('tkM').value=e&&e.m||'';tkRemUI(e&&e.h!=null?e.h:'');tkColUI();tkRemNote();
   $('tkEditW').hidden=!edit;tkSaat=null;
+  if(!e)formOdak('etkinlik','tkN');
 }
-/* Formdan etkinlik nesnesi; hata varsa metin döner */
+/* Formdan etkinlik nesnesi; hata varsa [metin, hatalı alan, onunla ilgili alanlar…] döner */
 function tkFromForm(){
   const n=$('tkN').value.trim(),d=$('tkD').value,de=$('tkDE').value,all=tkAllDay(),s=$('tkS').value,b=$('tkB').value,r=$('tkR').value;
-  if(!n)return T('Bir başlık yaz.');
-  if(!TK_ISO.test(d))return T('Başlangıç tarihini seç.');
-  if(!TK_ISO.test(de)||de<d)return T('Bitiş tarihi başlangıçtan önce olamaz.');
-  if(tkN(de)-tkN(d)>366)return T('Etkinlik en fazla 1 yıl sürebilir.');
-  if(!all&&!TK_HM.test(s))return T('Başlangıç saatini seç ya da Tüm gün\'ü aç.');
-  if(!all&&b&&de===d&&b<=s)return T('Bitiş saati başlangıçtan sonra olmalı.');
+  if(!n)return [T('Bir başlık yaz.'),$('tkN')];
+  if(!TK_ISO.test(d))return [T('Başlangıç tarihini seç.'),$('tkD')];
+  if(!TK_ISO.test(de)||de<d)return [T('Bitiş tarihi başlangıçtan önce olamaz.'),$('tkDE'),$('tkD')];
+  if(tkN(de)-tkN(d)>366)return [T('Etkinlik en fazla 1 yıl sürebilir.'),$('tkDE'),$('tkD')];
+  if(!all&&!TK_HM.test(s))return [T('Başlangıç saatini seç ya da Tüm gün\'ü aç.'),$('tkS')];
+  if(!all&&b&&de===d&&b<=s)return [T('Bitiş saati başlangıçtan sonra olmalı.'),$('tkB'),$('tkS'),$('tkDE'),$('tkD')];
   const e={n:n.slice(0,80),d};
   if(de>d)e.de=de;
   if(!all){e.s=s;if(TK_HM.test(b))e.b=b}
   if(r){
     e.r=r;const i=+$('tkI').value;
-    if(!Number.isInteger(i)||i<1||i>99)return T('Tekrar aralığı 1 ile 99 arasında olmalı.');
+    if(!Number.isInteger(i)||i<1||i>99)return [T('Tekrar aralığı 1 ile 99 arasında olmalı.'),$('tkI')];
     if(i>1)e.i=i;
     if(r==='h'){
       const dow=tkDate(d).getDay(),w=[...document.querySelectorAll('#tkWdays [aria-pressed=true]')].map(x=>+x.dataset.tkw);
@@ -597,10 +598,10 @@ function tkFromForm(){
     }
     if(r==='a'&&$('tkM').value)e.m=$('tkM').value;
     const gap={g:1,h:7,a:28,y:365}[r]*(e.i||1);
-    if(tkLen(e)>0&&tkLen(e)>=(e.w?1:gap))return T('Çok günlü etkinlik, bir sonraki tekrarından önce bitmeli.');
+    if(tkLen(e)>0&&tkLen(e)>=(e.w?1:gap))return [T('Çok günlü etkinlik, bir sonraki tekrarından önce bitmeli.'),$('tkDE'),$('tkD'),$('tkR'),$('tkI')];
     const end=$('tkUE').value;
-    if(end==='u'){const u=$('tkU').value;if(!TK_ISO.test(u))return T('Tekrarın son gününü seç.');if(u<d)return T('Tekrarın son günü başlangıçtan önce olamaz.');e.u=u}
-    if(end==='k'){const k=+$('tkK').value;if(!Number.isInteger(k)||k<1||k>999)return T('Tekrar sayısı 1 ile 999 arasında olmalı.');e.k=k;const u=tkCountEnd(e,k);if(u)e.u=u}
+    if(end==='u'){const u=$('tkU').value;if(!TK_ISO.test(u))return [T('Tekrarın son gününü seç.'),$('tkU')];if(u<d)return [T('Tekrarın son günü başlangıçtan önce olamaz.'),$('tkU'),$('tkD')];e.u=u}
+    if(end==='k'){const k=+$('tkK').value;if(!Number.isInteger(k)||k<1||k>999)return [T('Tekrar sayısı 1 ile 999 arasında olmalı.'),$('tkK')];e.k=k;const u=tkCountEnd(e,k);if(u)e.u=u}
   }
   if(tkCol)e.c=tkCol;
   if($('tkH').value!=='')e.h=+$('tkH').value;
@@ -618,12 +619,12 @@ function tkDone(sel,msg,undo){
 $('tkForm').addEventListener('submit',ev=>{
   ev.preventDefault();
   const e=tkFromForm();
-  if(typeof e==='string'){$('tkErr').textContent=e;return}
-  $('tkErr').textContent='';
+  if(Array.isArray(e))return formHata('tkErr',...e);
+  formHata('tkErr','');
   if(e.h!=null)tkAskNotify();
   const id=tkEdit&&tkEdit.id,old=id&&TK[id];
-  if(!old&&Object.keys(TK).length>=TK_MAX){$('tkErr').textContent=T`En fazla ${TK_MAX} etkinlik kaydedebilirsin. Eskileri sil.`;return}
-  if(tkBytes({[id||'yeni']:e})>TK_BYTES){$('tkErr').textContent=T('Takvim dolu: notları uzun eski etkinlikleri silip tekrar dene.');return}
+  if(!old&&Object.keys(TK).length>=TK_MAX)return formHata('tkErr',T`En fazla ${TK_MAX} etkinlik kaydedebilirsin. Eskileri sil.`);
+  if(tkBytes({[id||'yeni']:e})>TK_BYTES)return formHata('tkErr',T('Takvim dolu: notları uzun eski etkinlikleri silip tekrar dene.'));
   if(old&&old.r){tkPend={k:'kaydet',e};tkScopeUI(T('Değişiklik hangi tekrarlara uygulansın?'));return}
   const nid=old?id:tkNewId();
   tkPut(nid,e);

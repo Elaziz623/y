@@ -82,6 +82,9 @@ a.ghost{color:inherit}
 .fld[hidden]{display:none}
 .fld textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;resize:vertical}
 .fld input{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px}
+/* Hatalı alan (core.js formHata): kırmızı çerçeve; yazısı alanın hemen altında */
+[aria-invalid=true]{border-color:var(--bad)!important;box-shadow:inset 0 0 0 1px var(--bad)}[aria-invalid=true]:focus-visible{outline-color:var(--bad)}
+.fhata{color:var(--bad);font-size:14px;margin:-6px 0 12px!important}.drsl .fhata,.olf .fhata{grid-column:1/-1;margin:0!important}.btsl+.fhata,.btsy+.fhata{margin:2px 0 8px!important}
 #aErr{color:var(--bad);font-size:14px;min-height:20px;margin:4px 0 10px}
 #aMsg{font-size:14px;margin:12px 0 0}
 /* Küçük yazı düğmesi (bütün uygulamalarda aynı): kart içindeki ikincil işler */
@@ -187,7 +190,7 @@ button.round{border:0;background:none}.round:disabled{opacity:.4}
 .giz .card{margin:14px 0}.giz h2{font-size:22px;margin:0 0 8px}.giz h1{font-size:30px}.giz ul{margin:0;padding-left:20px}.giz li{margin:6px 0}.giz p{margin:8px 0 0}
 .kul li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kul li:last-child{border-bottom:0}
-.kul li span{overflow-wrap:anywhere}
+.kul li span{overflow-wrap:anywhere}.kul li b{flex:none}
 /* Ana menü › Bugün kartı */
 .htoday{position:relative;margin-bottom:14px;padding:12px 16px}
 .htoday h3{margin:0 0 4px}#hToday h3{margin-bottom:10px}.htoday p{margin:0;font-size:15px}

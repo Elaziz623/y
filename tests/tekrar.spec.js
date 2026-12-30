@@ -233,6 +233,7 @@ test.describe('Geçen seferin tekrarları hazır gelir', () => {
     await expect(rp.nth(0)).toHaveValue('4');
     // kg'sı olmayan hareket de çalışır
     const lp = page.locator('#exList .card.ex', { has: page.locator('h3', { hasText: /^Leg press$/ }) });
+    await lp.locator('[data-exk]').click();
     await lp.locator('button[data-ex]').first().click();
     await expect(lp.locator('input.rp').first()).toHaveValue('12');
   });
