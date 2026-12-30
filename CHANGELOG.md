@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.163.2 — 2026-12-30
+- Y Notlar'da "Kaydedilemedi" yazan bir not varken hesaptan çıkınca not artık habersiz silinmiyor: Y önce uyarıyor
+
 ## 1.163.1 — 2026-12-30
 - Y Takvim › Hafta: Kısa etkinlik ve anımsatıcılara dokunmak kolaylaştı.
 - Y Takvim › Hafta: Saatleri kesişen kayıtlarda uzun olan tam genişlikte kalıyor, sonra başlayan onun üstünde duruyor; ikisinin adı da okunuyor.
