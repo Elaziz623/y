@@ -146,13 +146,16 @@ window.addEventListener('pagehide',kwYaz);
 /* Dilin kelime dosyasını indirir (söz: indi mi). Service worker saklar: bir kez inen dil internetsiz de açılır. Sayfa service worker'dan önce
    açıldıysa (ilk ziyaret) dosya saklanmamıştır: o devreye girince bir kez daha istenir. */
 function kwDilYukle(d){
-  const u='apps/kelime/diller/'+d+'.js';
+  const u='apps/kelime/diller/'+d+'.js',sw=navigator.serviceWorker,swsiz=!!sw&&!sw.controller;
   return kwDY[d]||(kwDY[d]=new Promise(ok=>{
     const s=document.createElement('script');s.src=u;
     s.onload=()=>ok(!!KW_EK[d]);s.onerror=()=>ok(false);document.head.append(s);
   }).then(ok=>{
     delete kwDY[d];
-    if(ok&&navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{fetch(u).catch(()=>{})},{once:true});
+    if(ok&&swsiz){
+      const sakla=()=>{fetch(u).catch(()=>{})};
+      if(sw.controller)sakla();else sw.addEventListener('controllerchange',sakla,{once:true}); // dosya inerken de devreye girmiş olabilir
+    }
     return ok;
   }));
 }
