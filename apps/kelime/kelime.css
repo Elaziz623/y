@@ -2,7 +2,7 @@
 #kw{padding-bottom:40px;--acc:light-dark(#0369a1,#7dd3fc);--on:light-dark(#ffffff,#082f49);--soft:light-dark(#e6f4fb,#12394f);--hd:light-dark(#0369a1,#0c4a6e);--dog:light-dark(#15803d,#6ee7a0)}
 #kw [hidden]{display:none}
 #kw select{display:block;width:100%;margin-top:4px;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--ink);padding:0 26px 0 10px}
-.kwd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kwd{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kwd .ghost{line-height:1.2;padding:4px 8px}
 .kwgun{margin-bottom:14px}.kwgun p{margin:2px 0 12px}.kwgun .btn{width:100%}
 .kwust{display:flex;align-items:center;justify-content:space-between;gap:12px}.kwust h3{margin:0}
 #kw .kwust select{width:auto;max-width:65%;margin:0;min-height:44px}
