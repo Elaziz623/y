@@ -3,6 +3,11 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.171.0 — 2027-01-01
+- İnternet yokken her ekranda sağ üstte aynı "Çevrimdışı" işareti görünür: ana menü, bütün uygulamalar, Hesap, giriş ekranı, gizlilik sayfası, harita ve fotoğraf paneli. Sayfayı kaydırınca da köşede kalır, bağlantı gelince kalkar.
+- Y Fit'teki "Çevrimdışı" yazısı mor üstünde okunmuyordu, düzeldi.
+- Ana menüde uzun e-posta adresi artık Hesap simgesinin üstüne taşmıyor.
+
 ## 1.170.2 — 2027-01-01
 - Açılışta logo artık değişmiyor: telefonun gösterdiği ilk logo ile Y'nin gösterdiği ikincisi Samsung telefonlarda aynı boyda, şekilde ve yerde.
 
