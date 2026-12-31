@@ -15,12 +15,7 @@ echo "::group::Sanal telefon kuruluyor (Android API $API)"
 (yes || true) | sdkmanager --licenses > /dev/null || true
 sdkmanager --install platform-tools emulator "$RESIM" | grep -v '%' || true
 echo no | avdmanager create avd --force -n y -k "$RESIM" -d pixel_7
-# Telefonun saati hep 10 dolayı: deneme gece yarısını geçerse "bugün"ün kayıtları ertesi güne kayar ve boşuna kırmızı olur (PR 525).
-# Etc/GMT adlarında işaret terstir: Etc/GMT-3 = UTC+3
-FARK=$((10 - 10#$(date -u +%H))); if [ "$FARK" -lt -11 ]; then FARK=$((FARK + 24)); fi
-if [ "$FARK" -gt 0 ]; then BOLGE="Etc/GMT-$FARK"; elif [ "$FARK" -lt 0 ]; then BOLGE="Etc/GMT+$((-FARK))"; else BOLGE="Etc/GMT"; fi
-echo "Saat dilimi: $BOLGE"
-emulator -avd y -timezone "$BOLGE" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$CIKTI/emulator.log" 2>&1 &
+emulator -avd y -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$CIKTI/emulator.log" 2>&1 &
 EMU=$!
 trap 'kill $EMU 2>/dev/null || true' EXIT
 for i in $(seq 1 150); do
@@ -29,7 +24,19 @@ for i in $(seq 1 150); do
   [ "$i" = 150 ] && { echo "Sanal telefon 5 dakikada açılmadı"; tail -30 "$CIKTI/emulator.log"; exit 1; }
   sleep 2
 done
+
+# Telefonun saati hep 10 dolayı: deneme gece yarısını geçerse "bugün"ün kayıtları ertesi güne kayar ve boşuna kırmızı olur (PR 525).
+# Etc/GMT adlarında işaret terstir: Etc/GMT-3 = UTC+3. emulator'ün -timezone seçeneği bu telefonda işe yaramıyor (PR 526).
+FARK=$((10 - 10#$(date -u +%H))); if [ "$FARK" -lt -11 ]; then FARK=$((FARK + 24)); fi
+if [ "$FARK" -gt 0 ]; then BOLGE="Etc/GMT-$FARK"; elif [ "$FARK" -lt 0 ]; then BOLGE="Etc/GMT+$((-FARK))"; else BOLGE="Etc/GMT"; fi
+bolge() { adb shell getprop persist.sys.timezone | tr -d '\r'; }
+adb shell settings put global auto_time_zone 0 || true
+adb shell cmd alarm set-timezone "$BOLGE" || true
+if [ "$(bolge)" != "$BOLGE" ]; then
+  adb root || true; adb wait-for-device; adb shell setprop persist.sys.timezone "$BOLGE" || true
+fi
 echo "::endgroup::"
+if [ "$(bolge)" = "$BOLGE" ]; then echo "Saat dilimi: $BOLGE"; else echo "::warning::Telefonun saat dilimi ayarlanamadı ($(bolge)); gece yarısına denk gelen deneme boşuna kırmızı olabilir."; fi
 
 if BEKLE=20000 node tests/telefon/deneme.js; then exit 0; fi
 # Arama denetiminin ve hatanın ekranları günlükte: "PNG " satırlarını birleştirip base64 çözünce resim çıkar
