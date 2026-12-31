@@ -224,7 +224,7 @@ At çok hızlı koşuyor.|Das Pferd läuft sehr schnell.|The horse runs very fas
 Yazın denize gidiyoruz.|Im Sommer fahren wir ans Meer.|In summer we go to the seaside.|Ljeti idemo na more.|L'été, nous allons à la mer.|En verano vamos a la playa.|D'estate andiamo al mare.
 Burada kış çok uzun.|Der Winter ist hier sehr lang.|Winter is very long here.|Zima je ovdje veoma duga.|L'hiver est très long ici.|El invierno es muy largo aquí.|L'inverno è molto lungo qui.
 İlkbaharda her şey çiçek açar.|Im Frühling blüht alles.|In spring everything blooms.|U proljeće sve cvjeta.|Au printemps, tout fleurit.|En primavera todo florece.|In primavera fiorisce tutto.`,
-l:`Yalnız olmak istemiyorum.|Ich möchte nicht allein sein.|I don't want to be alone.|Ne želim biti sam.|Je ne veux pas être seul.|No quiero estar solo.|Non voglio essere solo.
+l:`İyi bir arkadaş olmak istiyorum.|Ich möchte ein guter Freund sein.|I want to be a good friend.|Želim biti dobar prijatelj.|Je veux être un bon ami.|Quiero ser un buen amigo.|Voglio essere un buon amico.
 Bir köpek sahibi olmak istiyorum.|Ich möchte einen Hund haben.|I would like to have a dog.|Želim imati psa.|Je voudrais avoir un chien.|Me gustaría tener un perro.|Vorrei avere un cane.
 Bugün ne yapmak istiyorsun?|Was möchtest du heute machen?|What do you want to do today?|Šta želiš danas uraditi?|Que veux-tu faire aujourd'hui ?|¿Qué quieres hacer hoy?|Cosa vuoi fare oggi?
 Artık eve gitmek istiyorum.|Ich möchte jetzt nach Hause gehen.|I want to go home now.|Želim sada ići kući.|Je veux aller à la maison maintenant.|Quiero ir a casa ahora.|Voglio andare a casa adesso.

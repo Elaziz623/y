@@ -223,7 +223,7 @@ a vaca|A vaca come capim.
 o verão|No verão vamos à praia.
 o inverno|O inverno aqui é muito longo.
 a primavera|Na primavera tudo floresce.`,
-l:`ser|Não quero ficar sozinho.
+l:`ser|Quero ser um bom amigo.
 ter|Eu gostaria de ter um cachorro.
 fazer|O que você quer fazer hoje?
 ir|Quero ir para casa agora.

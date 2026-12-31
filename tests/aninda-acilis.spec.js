@@ -11,10 +11,10 @@ const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
 // GitHub Pages taklidi: bir yayının bütün dosyaları aynı saatte; surum/karisik/kapali testten değiştirilir
 const test = base.test.extend({
   site: async ({}, use) => { // eslint-disable-line no-empty-pattern
-    const d = { surum: '9.0.0', saat: Date.UTC(2026, 11, 1), karisik: false, ek: '', kapali: false, istek: 0, sw: '' };
+    const d = { surum: '9.0.0', saat: Date.UTC(2026, 11, 1), karisik: false, ek: '', kapali: false, istek: 0, sw: '', swYok: false };
     const s = http.createServer((q, r) => {
       d.istek++;
-      if (d.kapali) { r.writeHead(503); r.end(); return; }
+      if (d.kapali || d.swYok && q.url.startsWith('/sw.js')) { r.writeHead(503); r.end(); return; }
       const yol = new URL(q.url, 'http://x').pathname.replace(/\/$/, '/index.html'), f = path.join(KOK, yol);
       if (!f.startsWith(KOK + path.sep) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
       let b = fs.readFileSync(f);
@@ -31,14 +31,14 @@ const test = base.test.extend({
     s.closeAllConnections(); s.close();
   }
 });
-const ac = async (browser, site) => {
+const ac = async (browser, site, swsiz) => {
   const ctx = await browser.newContext({ serviceWorkers: 'allow' });
   await ctx.route('**/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', body: r.request().url().includes('app-compat') ? stub : '' }));
   await ctx.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ body: '' }));
   await ctx.addInitScript(() => { window.__TEST__ = { user: { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' } }; });
   const page = await ctx.newPage();
   await page.goto(site.url + '#hesap');
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  if (!swsiz) await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   return { ctx, page };
 };
 const surum = page => page.evaluate(() => APP_VERSION);
@@ -106,6 +106,21 @@ test('Y Kelime dil dosyası seçilmeden inmez; bir kez inince internetsiz açıl
   await page.reload();
   expect(await yukle()).toBe(true);
   await expect.poll(saklanan).not.toBe(ilk);
+  await ctx.close();
+});
+
+test('ilk ziyarette dil service worker hazır olmadan seçilirse de internetsiz açılır', async ({ browser, site }) => {
+  site.swYok = true;
+  const { ctx, page } = await ac(browser, site, true);
+  const saklanan = () => page.evaluate(async () => !!await caches.match('apps/kelime/diller/pt.js'));
+  expect(await page.evaluate(() => kwDilYukle('pt'))).toBe(true);
+  expect(await saklanan()).toBe(false);
+  site.swYok = false;
+  await page.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => 0));
+  await expect.poll(saklanan).toBe(true);
+  site.kapali = true;
+  await page.reload();
+  expect(await page.evaluate(() => kwDilYukle('pt'))).toBe(true);
   await ctx.close();
 });
 

@@ -143,12 +143,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)kwYaz()});
 window.addEventListener('pagehide',kwYaz);
 
 /* ---------- Kelimeler ---------- */
-/* Dilin kelime dosyasını indirir (söz: indi mi). Service worker saklar: bir kez inen dil internetsiz de açılır. */
+/* Dilin kelime dosyasını indirir (söz: indi mi). Service worker saklar: bir kez inen dil internetsiz de açılır. Sayfa service worker'dan önce
+   açıldıysa (ilk ziyaret) dosya saklanmamıştır: o devreye girince bir kez daha istenir. */
 function kwDilYukle(d){
+  const u='apps/kelime/diller/'+d+'.js';
   return kwDY[d]||(kwDY[d]=new Promise(ok=>{
-    const s=document.createElement('script');s.src='apps/kelime/diller/'+d+'.js';
+    const s=document.createElement('script');s.src=u;
     s.onload=()=>ok(!!KW_EK[d]);s.onerror=()=>ok(false);document.head.append(s);
-  }).then(ok=>{delete kwDY[d];return ok}));
+  }).then(ok=>{
+    delete kwDY[d];
+    if(ok&&navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{fetch(u).catch(()=>{})},{once:true});
+    return ok;
+  }));
 }
 /* Seçili dilin kelimeleri henüz yoksa indirir (uygulama yeni açıldı ya da dil başka cihazda seçildi) */
 function kwDilBak(){
@@ -286,6 +292,8 @@ function kwDilSec(d){
 }
 $('kwDilB').addEventListener('click',e=>{const b=e.target.closest('[data-kwd]');if(b)kwDilSec(b.dataset.kwd)});
 $('kwDil').addEventListener('change',()=>kwDilSec($('kwDil').value));
+/* İnmekte olan dil, Y Kelime'nin ana ekranından çıkılınca kendiliğinden seçilmez */
+window.addEventListener('hashchange',()=>{if(kwIste&&location.hash!=='#kelime'){kwIste='';kwSt()}});
 $('kwYeni').addEventListener('change',()=>{KWC=Object.assign({},KWC,{y:+$('kwYeni').value});kwCfgYaz()});
 $('kwHed').addEventListener('change',()=>{KWC=Object.assign({},KWC,{h:+$('kwHed').value});kwCfgYaz()});
 $('kwOto').addEventListener('change',()=>{KWC=Object.assign({},KWC);if($('kwOto').checked)KWC.o=1;else delete KWC.o;kwCfgYaz()});
@@ -852,7 +860,7 @@ SUBS.push({screen:'kw',views:KW_VIEWS,
   open(h){
     const ana=h==='kelime';kwBitti=false;if(ana)kwK=null;if(h==='kwnot')kwHatirla();
     $('kwBack').href=ana?'#ana':h!=='kwkonu'&&kwK?'#kwkonu':'#kelime';$('kwBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
-    $('kwAdd').hidden=true;if(!ana)kwIste=''; // inen dil, ana ekrandan çıkınca kendiliğinden seçilmez
+    $('kwAdd').hidden=true;
     if(kwSesVar)speechSynthesis.getVoices(); // ses listesi ilk istekten sonra dolar: çalışma başlayınca hazır olsun
     if(h==='kwform')kwFormAc();
     else if(h==='kwtoplu')kwTAc();

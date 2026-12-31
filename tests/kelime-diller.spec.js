@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date(
 
 /* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ilk (kimlikler kaymasın) */
 const OZEL = {
-  pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['ser', 'poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] }
+  pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] }
 };
 test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, tekrarsız ve cümleli', () => {
   expect(fs.readdirSync(path.join(KLASOR, 'diller')).sort()).toEqual(Object.keys(EK).map(d => d + '.js').sort());
@@ -116,12 +116,28 @@ test.describe('Almanca çalışırken', () => {
     await expect(page.locator('#kwSt')).toHaveText('Yükleniyor…');
     await page.click('#kwGo');
     await expect(page.locator('.kwc h2')).toHaveText('hallo');
+    await expect(page.locator('#kwSt')).toHaveText('Kaydedildi');
     birak();
     await page.waitForFunction(() => !!KW_EK.pt);
     await expect(page.locator('.kwc h2')).toHaveText('hallo');
     expect(await cfg(page)).toEqual({ d: 'de' });
     await page.click('#kwBack');
     await expect(page.locator('#kwDil')).toHaveValue('de');
+  });
+
+  for (const [ad, iner] of [['inerse dil değişmez', true], ['inemezse uyarı çıkmaz', false]]) test('inerken ana menüye dönülür: ' + ad, async ({ page }) => {
+    let birak;
+    await page.route(PTJS, async r => { await new Promise(ok => { birak = ok; }); return iner ? r.continue() : r.abort(); });
+    await page.goto('/#kelime');
+    await page.selectOption('#kwDil', 'pt');
+    await expect(page.locator('#kwSt')).toHaveText('Yükleniyor…');
+    await page.click('#kwBack');
+    await expect(page.locator('#home')).toBeVisible();
+    birak();
+    await page.waitForFunction(() => !kwDY.pt);
+    expect(await cfg(page)).toEqual({ d: 'de' });
+    await expect(page.locator('#tkToast')).toBeHidden();
+    await expect(page.locator('#hTodayL')).toContainText('Almanca');
   });
 });
 
