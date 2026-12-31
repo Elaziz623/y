@@ -15,14 +15,15 @@ test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date(
 
 /* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ilk (kimlikler kaymasın) */
 const OZEL = {
-  pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] }
+  pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] },
+  nl: { tan: /^(de|het) /, isimsiz: ['het eens zijn', 'de moeite waard zijn'], cekim: ['kunnen', 'opmerken', 'missen (iemand)'], ilk: ['hallo', 'één', 'de maandag', 'de moeder', 'het brood'], son: ['veel succes', 'eerste', 'nooit', 'de bruiloft', 'de groente'] }
 };
 test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, tekrarsız ve cümleli', () => {
   expect(fs.readdirSync(path.join(KLASOR, 'diller')).sort()).toEqual(Object.keys(EK).map(d => d + '.js').sort());
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   expect(html).not.toContain('kelime/diller/'); // herkese inmesin
   for (const d of Object.keys(EK)) {
-    expect(DIL.some(x => x[0] === d && x[3]), d).toBe(true);
+    expect(DIL.some(x => x[0] === d && x[2].startsWith(d + '-')), d).toBe(true);
     const e = oku(d), z = OZEL[d], gor = new Set(), sorun = [], sade = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     expect(Object.keys(e)).toEqual(KONU.map(x => x[0]));
     for (const [k, , t] of KONU) {
@@ -181,10 +182,6 @@ test.describe('Portekizce seçiliyken', () => {
       kwDogruMu('porque', 'por que'), kwDogruMu('café da manha', 'o café da manhã'), kwDogruMu('boa noite', 'boa noite (ao chegar)'), kwDogruMu('uma maça', 'a maçã'),
       kwYakinMi('caro', 'o carro'), kwYakinMi('cachroro', 'o cachorro'), kwYakinMi('cachoro', 'o cachorro')]);
     expect(s).toEqual([true, true, false, false, true, true, true, true, false, true, true, true, false, true, false]);
-    // Her hazır kelimenin listedeki yazımı doğru sayılır
-    expect(await page.evaluate(() => kwHaz('pt').filter(x => !kwDogruMu(kwYalin(x.w), x.w)).map(x => x.w))).toEqual([]);
-    // Cümlede boşluk sorusu yeterince kelimede sorulabilir
-    expect(await page.evaluate(() => kwHaz('pt').filter(x => kwBosluk(x)).length)).toBeGreaterThan(600);
   });
 
   test('özel harfler dar ekrana sığar; Brezilya sesi varsa o okur', async ({ page }) => {
@@ -210,5 +207,63 @@ test.describe('Portekizce seçiliyken', () => {
       ['a1', 'olá', 'merhaba', 'Olá, eu sou a Emma.', 'Merhaba, ben Emma.'], ['a2', 'bom dia', 'günaydın', undefined, undefined], ['d1', 'a mãe', 'anne', 'Minha mãe cozinha muito bem.', 'Annem çok iyi yemek yapar.']]);
     await page.click('#kwLT');
     await expect(page.locator('#kwL')).toContainText('Selamlaşma ve günlük sözler2 kelime');
+  });
+});
+
+for (const d of Object.keys(EK)) test.describe('her dil: ' + d, () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: `{"d":"${d}"}`, s: { '2026-12-24': 9 } } } } });
+
+  test('listedeki yazım doğru sayılır, boşluk sorusu yeterince çıkar, özel harflerin düğmesi var', async ({ page }) => {
+    await page.goto('/#kwcalis');
+    await expect(page.locator('.kwc h2')).toHaveText(OZEL[d].ilk[0]);
+    expect(await page.evaluate(x => kwHaz(x).filter(k => ![k.w, ...kwParca(k.w)].every(w => kwDogruMu(kwYalin(w), k.w))).map(k => k.w), d)).toEqual([]);
+    expect(await page.evaluate(x => kwHaz(x).filter(k => kwBosluk(k)).length, d)).toBeGreaterThan(600);
+    expect(await page.evaluate(x => [...new Set(kwHaz(x).map(k => k.w.toLowerCase()).join(''))].filter(h => /\p{L}/u.test(h) && h.normalize('NFD') !== h && !KW_HARF[x].includes(h)), d)).toEqual([]);
+  });
+});
+
+test.describe('Felemenkçe seçiliyken', () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: '{"d":"nl"}' } } } });
+
+  test('cevap: tanımlık, zamirin kısa hali ve aksan esnek; yanlış tanımlık, çift harf ve ie/ei esnek değil', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const s = await page.evaluate(() => [
+      kwDogruMu('huis', 'het huis'), kwDogruMu('een huis', 'het huis'), kwDogruMu('de huis', 'het huis'), kwDogruMu('patient', 'de patiënt'), kwDogruMu('een', 'één'),
+      kwDogruMu('je', 'jij / je'), kwDogruMu('ze', 'zij / ze (enkelvoud)'), kwDogruMu('voor', 'voor (eerder)'), kwDogruMu('beetje', 'een beetje'), kwDogruMu('eens zijn', 'het eens zijn'),
+      kwYakinMi('spellen', 'spelen'), kwYakinMi('vreis', 'vries'), kwYakinMi('kuehnn', 'de keuken'), kwYakinMi('sleutle', 'de sleutel'), kwYakinMi('kekuen', 'de keuken')]);
+    expect(s).toEqual([true, true, false, true, true, true, true, true, true, true, false, false, false, false, true]);
+  });
+
+  test('iki karşılıklı kelime okunurken çizgi okunmaz; boşluk sorusunda ilki sorulur', async ({ page }) => {
+    await page.addInitScript(() => { window.__ses = []; speechSynthesis.getVoices = () => [{ lang: 'nl-BE', localService: true }, { lang: 'nl-NL', localService: true }]; speechSynthesis.speak = u => window.__ses.push([u.lang, u.text]); Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {}, configurable: true }); });
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    expect(await page.evaluate(() => { kwSoyle('zij / ze (enkelvoud)'); return window.__ses; })).toEqual([['nl-NL', 'zij, ze']]);
+    expect(await page.evaluate(() => kwBosluk(kwHaz('nl').find(x => x.id === 'aa4')))).toEqual(['', 'Zij', ' werkt in een ziekenhuis.']);
+  });
+});
+
+test.describe('uzun kelimeler', () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: '{"d":"de"}' } } } });
+
+  test('gerçek yazı tipiyle 320 px\'te hiçbir dilde ortadan bölünmez', async ({ page }) => {
+    const font = path.join(__dirname, '..', 'node_modules', '@fontsource', 'barlow-condensed', 'files', 'barlow-condensed-latin-700-normal.woff2');
+    await page.route(/^https:\/\/fonts\.googleapis\.com\//, r => r.fulfill({ contentType: 'text/css', body: '@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(https://fonts.gstatic.com/bc.woff2) format("woff2")}' }));
+    await page.route(/^https:\/\/fonts\.gstatic\.com\//, r => r.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(font) }));
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/#kwcalis');
+    await expect(page.locator('.kwc h2')).toHaveText('hallo');
+    await page.evaluate(() => Promise.all([document.fonts.load('700 34px "Barlow Condensed"'), ...Object.keys(KW_EK).map(kwDilYukle)]));
+    const s = await page.evaluate(() => {
+      const k = document.querySelector('.kww'), bol = [];let n = 0;
+      for (const [d] of KW_DIL) for (const x of kwHaz(d)) for (const p of x.w.split(/[\s-]+/)) {
+        if (p.length < 8) continue;
+        k.firstChild.outerHTML = kwYab(p, 'h2');n++;
+        if (k.firstChild.offsetHeight > 45) bol.push(d + ' ' + p);
+      }
+      return [document.fonts.check('700 34px "Barlow Condensed"'), n > 1000, bol];
+    });
+    expect(s).toEqual([true, true, []]);
   });
 });

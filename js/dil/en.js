@@ -1108,6 +1108,7 @@ dilYukle({
 'Boşnakça':'Bosnian',
 'Portekizce':'Portuguese',
 'Portekizce (Brezilya)':'Portuguese (Brazil)',
+'Felemenkçe':'Dutch',
 '{0} kelimeler indiriliyor…':'Downloading {0} words…',
 '{0} kelimeler indirilemedi. İnternetini kontrol edip dili yeniden seç.':'Couldn\'t download the {0} words. Check your internet connection and choose the language again.',
 'Selamlaşma ve günlük sözler':'Greetings and everyday phrases',

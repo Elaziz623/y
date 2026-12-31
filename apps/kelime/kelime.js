@@ -234,12 +234,12 @@ function kwSoyle(w,oto,yavas){
   if(!kwSesVar||oto&&(!KWC.o||kwO&&kwO.sus))return;
   const v=kwSesBul(KWC.d);
   if(v===null){if(!oto)kwSesUyar();return}
-  const u=new SpeechSynthesisUtterance(kwYalin(w)||w);
+  const u=new SpeechSynthesisUtterance((kwYalin(w)||w).replace(/ \/ /g,', ')); // "jij / je": çizgi okunmasın
   u.lang=v?v.lang:KW_DIL.find(x=>x[0]===KWC.d)[2];if(v)u.voice=v;u.rate=yavas?.55:.9;
   speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 const kwSesDug=w=>kwSesVar?`<button type="button" class="round kwses" data-kws="${esc(w)}" aria-label="${T`Dinle: ${esc(w)}`}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>`:'';
-const kwYab=(w,et)=>`<${et||'b'} lang="${KWC.d}">${esc(w)}</${et||'b'}>`;
+const kwYab=(w,et)=>`<${et||'b'}${et&&/[^\s-]{15}/.test(w)?' class="kwuz"':''} lang="${KWC.d}">${esc(w)}</${et||'b'}>`;
 /* Örnek cümle: dinlenebilir; hazır cümlenin altında çevirisi */
 const kwOrn=x=>x.o?`<div class="kwor"><div class="kww"><p class="kwo" lang="${KWC.d}">${esc(x.o)}</p>${kwSesDug(x.o)}</div>${x.c?`<p class="mute">${esc(x.c)}</p>`:''}</div>`:'';
 $('kw').addEventListener('click',e=>{const b=e.target.closest('[data-kws]');if(b)kwSoyle(b.dataset.kws,false,!!b.dataset.kwy)});
@@ -384,8 +384,8 @@ function kwSira(){
 function kwBasla(){
   const q=kwSira(),sus=!!kwO&&kwO.sus;kwO={q,n:q.length,bit:0,dog:0,bil:0,yan:new Set(),gor:new Map(),pek:null,gun:today(),once:kwSayi(today()),dil:KWC.d,sus};kwSor();
 }
-const KW_ART={de:['der','die','das'],fr:['le','la','les',"l'"],es:['el','la','los','las'],it:['il','lo','la','i','gli','le',"l'"],pt:['o','a','os','as']};
-const KW_ONEK={de:'ein|eine',en:'to|the|a|an',fr:'un|une|des',es:'un|una|unos|unas',it:'un|uno|una',bs:'-',pt:'um|uma|uns|umas|à|às'};
+const KW_ART={de:['der','die','das'],fr:['le','la','les',"l'"],es:['el','la','los','las'],it:['il','lo','la','i','gli','le',"l'"],pt:['o','a','os','as'],nl:['de','het']};
+const KW_ONEK={de:'ein|eine',en:'to|the|a|an',fr:'un|une|des',es:'un|una|unos|unas',it:'un|uno|una',bs:'-',pt:'um|uma|uns|umas|à|às',nl:'een'};
 const kwArt=(s,d)=>{const m=/^(\p{L}+)( |['’])/u.exec(s.trim().toLowerCase());return m&&(KW_ART[d]||[]).find(a=>a===(m[2]===' '?m[1]:m[1]+"'"))||''};
 /* Karşılaştırma için sade yazım: büyük harf, aksan, noktalama ve tanımlık fark etmez; ä yerine ae, đ yerine dj de olur. ara: tanımlık kalsın */
 function kwSade(s,ara){
@@ -414,13 +414,14 @@ function kwDogruMu(c,w){
 }
 /* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
    harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir.
-   Anlamı değiştirenler de sayılmaz: İtalyanca, Fransızca, İngilizce, Portekizcede çift harf (capello, poison, desert, carro), Almancada ie/ei (schrieben). */
+   Anlamı değiştirenler de sayılmaz: İtalyanca, Fransızca, İngilizce, Portekizce, Felemenkçede çift harf (capello, poison, desert, carro, spellen),
+   Almancada ve Felemenkçede ie/ei (schrieben, bieden). */
 function kwTekFark(a,b){
   if(a===b||Math.min(a.length,b.length)<5||a[a.length-1]!==b[b.length-1])return false;
   const cift=s=>s.replace(/(.)\1+/gu,'$1');
-  if(Math.abs(a.length-b.length)===1)return !['it','fr','en','pt'].includes(KWC.d)&&cift(a)===cift(b);
+  if(Math.abs(a.length-b.length)===1)return !['it','fr','en','pt','nl'].includes(KWC.d)&&cift(a)===cift(b);
   let i=0;while(a[i]===b[i])i++;
-  if(KWC.d==='de'&&/^(ie|ei)$/.test(a.slice(i,i+2)))return false;
+  if((KWC.d==='de'||KWC.d==='nl')&&/^(ie|ei)$/.test(a.slice(i,i+2)))return false;
   return a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
 }
 const kwParca=w=>w.split(/[/,;](?![^(]*\))/);
@@ -430,7 +431,7 @@ function kwYakinMi(c,w){
   return kwParca(w).some(k=>{const b=kwArt(k,KWC.d);return kwTekFark(x,kwSade(k))&&(!a||!b||a===b)})&&!kwHepsi().some(z=>kwParca(z.w).some(k=>kwSade(k)===x));
 }
 /* Telefon klavyesinde bulunmayabilen harfler: yazı kutusunun altında düğme olarak durur */
-const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ',pt:'áâãàçéêíóôõú'};
+const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ',pt:'áâãàçéêíóôõú',nl:'éëïöü'};
 const kwHarfler=()=>[...(KW_HARF[KWC.d]||'')].map(h=>`<button type="button" class="ghost" data-kwh="${h}" lang="${KWC.d}">${h}</button>`).join('');
 function kwHarfYaz(g,h){
   if(g.readOnly||g.value.length>=g.maxLength)return;
