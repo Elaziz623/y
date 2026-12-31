@@ -12,11 +12,13 @@
    Doğru bilinen kelime bir üst kutuya çıkar ve daha geç sorulur (KW_ARA gün), yanlışta 1. kutuya döner.
    Cevaplar biriktirilip birkaçı birlikte yazılır (kwYaz): kart başına yazma ücretsiz kotayı boşa harcardı. */
 const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot','kwilerle'];
-const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4;
+const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4,KW_IZOR=5;
 /* KWC: ayar, KWS: gün sayıları, KWD: {dil:{k,i,n}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
 let KWC={},KWS={},KWD={},kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
-/* kwK: açık konu ("ben" = kendi kelimelerin, "zor" = zorlandıkların); kwF: düzenlenen kelime; kwN: ayrıntısı açık hazır kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık */
-let kwK=null,kwF=null,kwN=null,kwO=null,kwBitti=false,kwTum=false;
+/* kwK: açık konu ("ben" = kendi kelimelerin, "zor" = zorlandıkların); kwF: düzenlenen kelime; kwN: ayrıntısı açık hazır kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık;
+   kwIl: konu ya da kelime İlerleme ekranından açıldı, Geri oraya döner */
+let kwK=null,kwF=null,kwN=null,kwO=null,kwBitti=false,kwTum=false,kwIl=false;
+const kwUstEk=()=>kwIl?'kwilerle':'kelime',kwGeri=()=>kwK?'kwkonu':kwUstEk();
 /* Kendi dosyasındaki diller (KW_EK). kwDY: süren indirmeler {dil: söz}; kwIste: seçilip kelimeleri inmekte olan dil; kwDHata: kelimeleri inemeyen dil */
 let kwDY={},kwIste='',kwDHata='';
 
@@ -251,6 +253,12 @@ $('kwDilB').innerHTML=KW_DIL.map(([d,ad,,u])=>`<button type="button" class="ghos
 $('kwDil').innerHTML=KW_DIL.map(([d,ad,,u])=>`<option value="${d}">${T(u||ad)}</option>`).join('');
 $('kwHed').innerHTML=KW_HED.map(n=>`<option value="${n}">${T`${n} kart`}</option>`).join('');
 $('kwYeni').innerHTML=KW_YENI.map(n=>`<option value="${n}">${T`${n} kelime`}</option>`).join('');
+/* Kelime grubunun satırı: adı, öğrenilen sayısı, çubuğu (koyu: öğrenilen, açık: öğreniliyor; bir kelime bile görünür). n: kelime, o: öğrenilen, bs: başlanan */
+const kwGrupSay=(c,dr)=>({n:c.length,o:c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs:c.filter(x=>dr[x.id]).length});
+function kwGrup(ad,{n,o,bs}){
+  const y=x=>x?Math.max(1,Math.round(x/n*100)):0;
+  return `<b>${esc(ad)}</b><small class="mute">${!n?T('Kendi kelimelerini ekle'):bs?T`${o} / ${n} öğrenildi`:T`${n} kelime`}</small>${bs?`<i aria-hidden="true"><span style="width:${y(o)}%"></span><span style="width:${y(bs-o)}%"></span></i>`:''}`;
+}
 const kwKutu=l=>l.map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join('');
 function kwRenderAna(){
   const y=kwLoaded(),d=KWC.d,v=kwVar();
@@ -270,13 +278,12 @@ function kwRenderAna(){
   /* Sıra: zorlandıkların (varsa), kendi kelimelerin, başlanan konular, yeni konular, biten konular; ilk KW_ILK satır, gerisi "Tümünü göster" ile */
   for(const b of $('kwSev').children){const on=(b.dataset.kwv==='2')===(KWC.v===2);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   const s=['ben',...KW_KSIRA.map(x=>x[0]).filter(kwSevi)].map(k=>{
-    const c=l.filter(x=>x.k===k),o=c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs=c.filter(x=>dr[x.id]).length;
-    return {k,n:c.length,o,bs,r:k==='ben'?0:!bs?2:o<c.length?1:3};
+    const g=kwGrupSay(l.filter(x=>x.k===k),dr);
+    return Object.assign({k,r:k==='ben'?0:!g.bs?2:g.o<g.n?1:3},g);
   }).sort((a,b)=>a.r-b.r),zor=kwZor(l).length;
   if(zor)s.unshift({k:'zor',n:zor,o:0,bs:0});
   $('kwLT').hidden=s.length<=KW_ILK;$('kwLT').textContent=kwTum?T('Daha az göster'):T`Tümünü göster (${s.length})`;$('kwLT').setAttribute('aria-expanded',kwTum);
-  kwHtml('kwL',(kwTum?s:s.slice(0,KW_ILK)).map(({k,n,o,bs})=>
-    `<button type="button" class="kwk" data-kwk="${k}"><b>${esc(kwKonuAd(k))}</b><small class="mute">${!n?T('Kendi kelimelerini ekle'):bs?T`${o} / ${n} öğrenildi`:T`${n} kelime`}</small>${bs?`<i aria-hidden="true"><span style="width:${Math.round(o/n*100)}%"></span><span style="width:${Math.round((bs-o)/n*100)}%"></span></i>`:''}</button>`).join(''));
+  kwHtml('kwL',(kwTum?s:s.slice(0,KW_ILK)).map(g=>`<button type="button" class="kwk" data-kwk="${g.k}">${kwGrup(kwKonuAd(g.k),g)}</button>`).join(''));
 }
 /* Kelimeleri telefonda olmayan dil önce iner, sonra seçilir; inemezse önceki dilde kalınır */
 function kwDilSec(d){
@@ -327,19 +334,30 @@ function kwRenderIlerle(){
   $('kwIH').textContent=T`Hedefin: günde ${h} kart`;
   const l=kwHepsi(),dr=kwDurumlar(),k=[0,0,0,0];for(const x of l){const s=dr[x.id];k[!s?3:s[0]<KW_OGR?0:s[0]<6?1:2]++}
   $('kwID').textContent=T`${kwDilAd()} kelimeler¦durum`;
-  kwHtml('kwIDL',kwCubuk([[T('Öğreniliyor'),k[0]],[T('Öğrenildi'),k[1]],[T('İyice yerleşti'),k[2]]]));$('kwIDY').textContent=T`Henüz çalışılmadı: ${k[3]}`;
+  /* Seviyeler ve kendi kelimeleri: ne kadarı öğrenildi */
+  const sv=x=>x.k==='ben'?2:KW_UST.has(x.k)?1:0;
+  kwHtml('kwISV',[T('Temel seviye'),T('Bir üst seviye'),T('Kelimelerim')].map((ad,i)=>[ad,kwGrupSay(l.filter(x=>sv(x)===i),dr)]).filter(x=>x[1].n).map(([ad,g])=>`<div class="kwk">${kwGrup(ad,g)}</div>`).join(''));
+  /* Ana ekrandaki "Öğrenilen", son iki satırın toplamıdır */
+  kwHtml('kwIDL',kwCubuk([[T('Öğreniliyor'),k[0]],[T('Yeni öğrenildi'),k[1]],[T('İyice yerleşti'),k[2]]]));$('kwIDY').textContent=T`Henüz çalışılmadı: ${k[3]}`;
+  /* En çok yanılınanlar: "Zorlandıkların"dan farklı olarak öğrenilmiş olanlar da görünür */
+  const yn=x=>dr[x.id]&&dr[x.id][3]||0,z=l.filter(x=>yn(x)>=KW_ZOR).sort((a,b)=>yn(b)-yn(a)||dr[a.id][0]-dr[b.id][0]).slice(0,KW_IZOR),zor=kwZor(l).length;
+  $('kwIZW').hidden=!z.length;$('kwIZT').hidden=!zor;$('kwIZT').textContent=`${T('Zorlandıkların')} (${zor})`;
+  kwHtml('kwIZ',z.map(x=>`<div class="kwr"><button type="button" ${x.k==='ben'?'data-kwe':'data-kwn'}="${x.id}" class="kwrb">${kwYab(x.w)}<span>${esc(x.m)}</span></button><small class="mute">${T`${yn(x)} yanlış`}${dr[x.id][0]>=KW_OGR?`<span>✓ ${T('Öğrenildi')}</span>`:''}</small></div>`).join(''));
   /* Gecikmiş tekrarlar bugüne sayılır; listeden silinmiş kelimenin durumu sayılmaz */
   const s7=[0,0,0,0,0,0,0];for(const x of l){const s=dr[x.id];if(!s)continue;const f=Math.max(0,tkN(s[1])-tkN(t));if(f<7)s7[f]++}
-  kwHtml('kwITL',kwCubuk(s7.map((n,i)=>[!i?T('Bugün'):i===1?T('Yarın'):tkDate(tkAdd(t,i)).toLocaleDateString(YEREL,{weekday:'long'}),n])));
+  const b7=Math.max(1,...s7),gun=i=>tkDate(tkAdd(t,i));
+  kwHtml('kwITL',s7.map((n,i)=>`<div${i?'':' class="bu"'} role="img" aria-label="${T`${!i?T('Bugün'):i===1?T('Yarın'):gun(i).toLocaleDateString(YEREL,{weekday:'long'})}: ${n} kart`}"><b class="num">${n}</b><i style="height:${n?Math.max(4,Math.round(n/b7*64)):0}px"></i><span>${TK_DS[gun(i).getDay()]}</span></div>`).join(''));
   /* Birden çok dil çalışılıyorsa her dilde öğrenilen */
   const dl=KW_DIL.map(([d,ad])=>{const v=kwVeriD(d).i,i=Object.values(Object.assign({},v,kwBek.i[d]));return [T(ad),i.filter(s=>s[0]>=KW_OGR).length,i.length]}).filter(x=>x[2]);
   $('kwILW').hidden=dl.length<2;kwHtml('kwIL',kwCubuk(dl));
 }
+$('kwIZT').addEventListener('click',()=>{kwK='zor';kwSakla();location.hash='kwkonu'});
+$('kwIZ').addEventListener('click',kwKelAc);
 
 /* ---------- Konu: kelime listesi ---------- */
 /* Telefon sayfayı yeniden yüklerse açık konu ve kelime oturumdan gelir */
-function kwSakla(){try{sessionStorage.setItem('y-kw',kwK||'');sessionStorage.setItem('y-kwn',kwN||'')}catch(e){/* kapalı */}}
-function kwHatirla(){try{if(!kwK)kwK=sessionStorage.getItem('y-kw')||null;if(!kwN)kwN=sessionStorage.getItem('y-kwn')||null}catch(e){/* kapalı */}}
+function kwSakla(){try{sessionStorage.setItem('y-kw',kwK||'');sessionStorage.setItem('y-kwn',kwN||'');sessionStorage.setItem('y-kwi',kwIl?'1':'')}catch(e){/* kapalı */}}
+function kwHatirla(){try{if(!kwK)kwK=sessionStorage.getItem('y-kw')||null;if(!kwN)kwN=sessionStorage.getItem('y-kwn')||null;if(!kwIl)kwIl=!!sessionStorage.getItem('y-kwi')}catch(e){/* kapalı */}}
 function kwRenderKonu(){
   kwHatirla();
   if(!kwKonuAd(kwK))kwK='ben';
@@ -356,11 +374,16 @@ function kwRenderKonu(){
 }
 $('kwQ').addEventListener('input',kwRenderKonu);
 const kwBildi=()=>[KW_ARA.length-1,tkAdd(today(),KW_ARA[KW_ARA.length-1]),''];
-$('kwKL').addEventListener('click',e=>{
-  const b=e.target.closest('[data-kwb]'),d=e.target.closest('[data-kwe]'),n=e.target.closest('[data-kwn]');
-  if(b){const id=b.dataset.kwb;kwPut(null,{i:{[id]:kwDur(id)?null:kwBildi()}});const y=$('kwKL').querySelector(`[data-kwb="${id}"]`);if(y)y.focus({preventScroll:true})}
-  else if(d){kwF=d.dataset.kwe;location.hash='kwform'}
+/* Listede kelimeye dokununca: kendi kelimesiyse form, hazır kelimeyse ayrıntısı */
+function kwKelAc(e){
+  const d=e.target.closest('[data-kwe]'),n=e.target.closest('[data-kwn]');
+  if(d){kwF=d.dataset.kwe;location.hash='kwform'}
   else if(n){kwN=n.dataset.kwn;kwSakla();location.hash='kwnot'}
+}
+$('kwKL').addEventListener('click',e=>{
+  const b=e.target.closest('[data-kwb]');
+  if(b){const id=b.dataset.kwb;kwPut(null,{i:{[id]:kwDur(id)?null:kwBildi()}});const y=$('kwKL').querySelector(`[data-kwb="${id}"]`);if(y)y.focus({preventScroll:true})}
+  else kwKelAc(e);
 });
 $('kwKHep').addEventListener('click',()=>{
   const l=kwKonu(kwK).filter(x=>!kwDur(x.id)),yaz=f=>Object.fromEntries(l.map(x=>[x.id,f()])),dil=KWC.d;if(!l.length)return;
@@ -586,7 +609,7 @@ $('kwC').addEventListener('click',e=>{
   else if(is==='kontrol')kwCumBak();
   else if(is==='atla'){o.pek=[];kwSor()}
   else if(is==='yine')kwBasla();
-  else if(is==='kapat')navDone(kwK?'kwkonu':'kelime');
+  else if(is==='kapat')navDone(kwGeri());
 });
 $('kwC').addEventListener('submit',e=>{
   e.preventDefault();if(!kwO)return;
@@ -702,13 +725,13 @@ function kwNotAc(){
   $('kwNK').hidden=!x;$('kwNY').hidden=!!x;
   if(!x){$('kwNY').textContent=y?T('Kelime bulunamadı.'):kwYok();return}
   $('kwNC').innerHTML=`<div class="card kwc"><div class="kww">${kwYab(x.w,'h2')}${kwSesDug(x.w)}</div><p class="kwm">${esc(x.m)}</p>${kwOrn(x)}<p class="mute kwnd">${!s?T('Yeni'):`${s[0]>=KW_OGR?T('Öğrenildi'):T('Öğreniliyor')} · ${s[1]<=today()?T('Tekrar zamanı geldi'):T`Sıradaki tekrar: ${tkShort(s[1])}`}`}</p></div>`;
-  kwNotDoldur($('kwNN'),x.id);formHata('kwNE','');$('kwNVaz').href='#'+(kwK?'kwkonu':'kelime');
+  kwNotDoldur($('kwNN'),x.id);formHata('kwNE','');$('kwNVaz').href='#'+kwGeri();
 }
 $('kwNF2').addEventListener('submit',e=>{
   e.preventDefault();if(kwBitti||!kwRef||!kwLoaded()||!kwN)return;
   const g=$('kwNN'),n=kwNotOku(g),d=n!==g.dataset.e,h=d&&kwNotEngel(kwN,n);if(h)return formHata('kwNE',h,g);
   if(d)kwPut(null,{n:{[kwN]:n||null}});
-  kwBitti=true;navDone(kwK?'kwkonu':'kelime');
+  kwBitti=true;navDone(kwGeri());
 });
 
 /* ---------- Kendi kelimen ---------- */
@@ -718,7 +741,7 @@ function kwFormAc(){
   const x=kwF&&kwVeri().k[kwF]||null;if(!x)kwF=null;
   $('kwFT').textContent=x?T('Kelimeyi düzenle'):T('Yeni kelime');formHata('kwFE','');
   $('kwFWL').textContent=T`${kwDilAd()} kelime¦dil`;$('kwFW').lang=KWC.d;$('kwFW').value=x?x.w:'';$('kwFM').value=x?x.m:'';$('kwFO').value=x&&x.o||'';kwNotDoldur($('kwFN'),kwF);
-  $('kwFA').hidden=KWC.d!=='de';$('kwFH').innerHTML=kwHarfler();$('kwFH').hidden=!KW_HARF[KWC.d];$('kwFX').hidden=!x;$('kwFYn').hidden=!!x;$('kwFVaz').href='#'+(kwK?'kwkonu':'kelime');kwFArt();
+  $('kwFA').hidden=KWC.d!=='de';$('kwFH').innerHTML=kwHarfler();$('kwFH').hidden=!KW_HARF[KWC.d];$('kwFX').hidden=!x;$('kwFYn').hidden=!!x;$('kwFVaz').href='#'+kwGeri();kwFArt();
   if(!x)formOdak('kwform','kwFW');
 }
 /* Kutuda sadece tanımlık varken de ("der ") tanınsın */
@@ -745,7 +768,7 @@ function kwFKaydet(yine){
   if(ne)return er(ne,$('kwFN'));
   kwPut(null,Object.assign({k:{[id]:x}},nd&&{n:{[id]:n||null}}));
   if(yine){for(const id of ['kwFW','kwFM','kwFO','kwFN'])$(id).value='';$('kwFN').dataset.e='';kwFArt();formHata('kwFE','');undoBar(T`Eklendi: ${x.w}`,()=>kwPut(null,Object.assign({k:{[id]:null}},n&&{n:{[id]:null}}),d));$('kwFW').focus();return}
-  kwBitti=true;navDone(kwK?'kwkonu':'kelime');
+  kwBitti=true;navDone(kwGeri());
 }
 $('kwFF').addEventListener('submit',e=>{e.preventDefault();kwFKaydet(false)});
 $('kwFYn').firstElementChild.addEventListener('click',()=>kwFKaydet(true));
@@ -760,7 +783,7 @@ $('kwFDel').addEventListener('click',()=>{
   const id=kwF,x=id&&kwVeri().k[id],s=x&&kwDur(id),n=x&&kwNot(id),d=KWC.d;if(!x||kwBitti)return;
   kwBitti=true;kwPut(null,Object.assign({k:{[id]:null},i:{[id]:null}},n&&{n:{[id]:null}}));
   window.addEventListener('hashchange',()=>undoBar(T`Silindi: ${x.w}`,()=>kwPut(null,Object.assign({k:{[id]:x}},s&&{i:{[id]:s}},n&&{n:{[id]:n}}),d)),{once:true});
-  navDone(kwK?'kwkonu':'kelime');
+  navDone(kwGeri());
 });
 
 /* ---------- Topluca ekleme ---------- */
@@ -814,7 +837,7 @@ function kwTAc(){
   const y=kwVar();$('kwTF').hidden=!y;$('kwTY').hidden=y;$('kwTM').value=kwTIlk&&kwTIlk+'\n';kwTIlk='';$('kwTTers').checked=false;formHata('kwTE','');
   if(!y){$('kwTY').textContent=kwYok();$('kwTS').textContent='';kwHtml('kwTO','');return}
   $('kwTL').textContent=T`${kwDilAd()} kelimeler ve anlamları`;$('kwTM').placeholder=kwHaz(KWC.d).filter(x=>x.k==='d').slice(0,3).map(x=>x.w+' - '+x.m).join('\n');
-  $('kwTVaz').href='#'+(kwK?'kwkonu':'kelime');kwTCiz();
+  $('kwTVaz').href='#'+kwGeri();kwTCiz();
 }
 /* Önizleme: atlanacak satırlar nedeniyle üstte, sonra eklenecekler */
 function kwTCiz(){
@@ -856,14 +879,14 @@ function kwRender(){
   }
 }
 window.addEventListener('hashchange',()=>{if(location.hash!=='#kwcalis'&&kwO){const g=$('kwNI');if(!kwNotKap())kwUyar(T`Not kaydedilemedi, yer kalmadı: ${kwNotOku(g)}`);kwO=null;kwYaz();if(kwSesVar)speechSynthesis.cancel()}});
-TASLAK.kwform={hazir:kwVar,al:()=>({f:kwF,k:kwK,d:KWC.d}),
-  koy(x){if(x.d!==KWC.d||x.f&&!kwVeri().k[x.f])return false;kwF=x.f;kwK=x.k},ui:kwFArt};
-TASLAK.kwtoplu={hazir:kwVar,al:()=>({k:kwK,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwK=x.k},ui:()=>kwTCiz()};
-TASLAK.kwnot={hazir:kwVar,al:()=>({n:kwN,k:kwK,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwN=x.n;kwK=x.k}};
+TASLAK.kwform={hazir:kwVar,al:()=>({f:kwF,k:kwK,i:kwIl,d:KWC.d}),
+  koy(x){if(x.d!==KWC.d||x.f&&!kwVeri().k[x.f])return false;kwF=x.f;kwK=x.k;kwIl=!!x.i},ui:kwFArt};
+TASLAK.kwtoplu={hazir:kwVar,al:()=>({k:kwK,i:kwIl,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwK=x.k;kwIl=!!x.i},ui:()=>kwTCiz()};
+TASLAK.kwnot={hazir:kwVar,al:()=>({n:kwN,k:kwK,i:kwIl,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwN=x.n;kwK=x.k;kwIl=!!x.i}};
 SUBS.push({screen:'kw',views:KW_VIEWS,
   open(h){
-    const ana=h==='kelime';kwBitti=false;if(ana)kwK=null;if(h==='kwnot')kwHatirla();
-    $('kwBack').href=ana?'#ana':h!=='kwkonu'&&kwK?'#kwkonu':'#kelime';$('kwBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
+    const ana=h==='kelime';kwBitti=false;if(ana||h==='kwilerle'){kwK=null;kwIl=!ana}if(h==='kwnot'||h==='kwkonu')kwHatirla();
+    $('kwBack').href=ana?'#ana':h==='kwilerle'?'#kelime':'#'+(h==='kwkonu'?kwUstEk():kwGeri());$('kwBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
     $('kwAdd').hidden=true;
     if(kwSesVar)speechSynthesis.getVoices(); // ses listesi ilk istekten sonra dolar: çalışma başlayınca hazır olsun
     if(h==='kwform')kwFormAc();

@@ -62,6 +62,7 @@
 .kwc .kwhs{font-weight:600}.kwc .kwhs.dog{color:var(--dog)}
 .kwin{font-size:14px;margin:0 0 14px}.card>.kwin{margin:4px 0 0}
 #kwIK>.card{margin-bottom:12px}#kwIK h3{margin:0 0 10px}
+.kwih{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin-bottom:10px;font-size:14px}#kwIK .kwih h3{margin:0}
 #kwIG .ok,.kwil .ok{background:var(--acc);color:var(--on)}#kwIG .ok{font-weight:600}
 #kwIG .yari,.kwil .yari{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 #kwIG .gel{color:var(--mute)}
@@ -69,6 +70,12 @@
 .kwcb{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 2.6em;align-items:center;gap:8px;min-height:30px;font-size:15px}
 .kwcb span{overflow-wrap:anywhere}.kwcb b{text-align:right;font-weight:600}
 .kwcb>i{height:10px}.kwcb>i>i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--acc)}
+/* Seviyeler (dokunulmaz satır), en çok yanılınanlar, gelecek yedi günün sütunları */
+#kwISV{margin:-6px 0 12px}#kwISV .kwk{pointer-events:none;min-height:42px}
+#kwIZ .kwr:first-child{min-height:52px}#kwIZ small{text-align:right}#kwIZ small span{display:block;color:var(--dog)}#kwIZT{min-height:44px;margin-top:8px}
+#kwITL{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;text-align:center;font-size:14px}
+#kwITL b{display:block;font-weight:600}#kwITL i{display:block;margin:2px auto 0;max-width:28px;border-radius:4px 4px 0 0;background:var(--acc)}
+#kwITL span{display:block;padding-top:4px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}#kwITL .bu span{color:var(--ink);font-weight:600}
 /* Topluca ekleme */
 #kwTM{min-height:200px}.kwts:empty{display:none}.kwts{margin:14px 0 0}
 #kw .kwr .kwth{color:var(--bad);margin-right:8px}
