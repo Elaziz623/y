@@ -24,7 +24,7 @@
 .kwp progress{flex:1;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--line);-webkit-appearance:none;appearance:none}
 .kwp progress::-webkit-progress-bar{background:var(--line)}.kwp progress::-webkit-progress-value{background:var(--acc)}.kwp progress::-moz-progress-bar{background:var(--acc)}
 .kwc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;text-align:center}.kwc:focus{outline:0}
-.kwc p{margin:0 0 8px}.kwc h2{font-size:34px;overflow-wrap:anywhere}.kwc .kwm{font-size:18px;margin:8px 0 0}
+.kwc p{margin:0 0 8px}.kwc h2{font-size:34px;overflow-wrap:anywhere}.kwc h2.kwuz{font-size:26px}.kwc .kwm{font-size:18px;margin:8px 0 0}
 .kww{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%}
 .kwdn{display:flex;flex-direction:column;gap:8px;width:100%;max-width:240px}.kwq+.kwdn{margin-top:14px}
 .kwo{font-style:italic;overflow-wrap:anywhere}.kwor p.kwo,.kwor p.mute{margin:0}.kwc .kwor{margin-top:12px}.kwg .kwor{margin:0 0 12px}
