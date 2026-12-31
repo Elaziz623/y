@@ -38,6 +38,11 @@ test('eksik dosyayı ve açılış hatasını yakalar', async ({ browser }) => {
   expect(s.sorunlar.join('\n')).toContain('icon-192.png (HTTP 404)');
 });
 
+test('seçilince inen kelime dosyası eksikse söyler', async ({ browser }) => {
+  const s = await sun({ 'apps/kelime/diller/pt.js': null }, u => kontrol(browser, u, surum, oku));
+  expect(s.sorunlar).toEqual(['Eksik dosya: apps/kelime/diller/pt.js (HTTP 404)']);
+});
+
 test('sürüm aynı ama dosya eskiyse söyler', async ({ browser }) => {
   const s = await sun({ 'css/app.css': 'body{}' }, u => kontrol(browser, u, surum, oku));
   expect(s.sorunlar).toEqual(["Dosya main'dekiyle aynı değil (yayın sürüyor olabilir): css/app.css"]);

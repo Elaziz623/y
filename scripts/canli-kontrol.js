@@ -34,6 +34,9 @@ async function kontrol(browser, url, beklenen, oku, acilisMs = 15000) {
       const sw = await al('sw.js').then(r => r.ok ? r.text() : '', () => '');
       const m = sw.match(/const SHELL=\[([^\]]*)\]/);
       const yollar = ['sw.js', ...(m ? [...m[1].matchAll(/'\.\/([^']*)'/g)].map(x => x[1] || 'index.html') : [])];
+      // Y Kelime'nin sadece seçilince inen dilleri
+      const kw = await al('apps/kelime/kelimeler.js').then(r => r.ok ? r.text() : '', () => ''), ek = kw.match(/const KW_EK=\{([^}]*)\}/);
+      if (ek) yollar.push(...[...ek[1].matchAll(/(\w+):/g)].map(x => `apps/kelime/diller/${x[1]}.js`));
       return Object.fromEntries(await Promise.all([...new Set(yollar)].map(async y => [y, await ozet(y)])));
     });
     if (Object.keys(canli).length < 2) sorunlar.push('sw.js içinde SHELL listesi okunamadı');

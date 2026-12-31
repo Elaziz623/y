@@ -1,7 +1,7 @@
 'use strict';
 /* Y Kelime — hazır kelimelerin örnek cümleleri. Her satır: KW_CUM_DIL sırasıyla aynı cümle. Konu harfi ve satır sırası kelimeler.js ile birebir aynıdır:
    kelimeler.js'e satır eklenirse buraya da aynı yere eklenir (tests/kelime.spec.js denetler). Kelimenin çekimli hali geçebilir.
-   Yeni dil: KW_CUM_DIL'in ve her satırın SONUNA eklenir. Listede olmayan dilde cümle gösterilmez. */
+   Kendi dosyasındaki dillerin (KW_EK) cümleleri burada değil, kelimenin yanındadır (diller/<kod>.js). */
 const KW_CUM_DIL=['tr','de','en','bs','fr','es','it'];
 const KW_CUM={
 a:`Merhaba, ben Emma.|Hallo, ich bin Emma.|Hello, I'm Emma.|Zdravo, ja sam Emma.|Salut, je suis Emma.|Hola, soy Emma.|Ciao, sono Emma.
@@ -161,7 +161,7 @@ Köprü çok eski.|Die Brücke ist sehr alt.|The bridge is very old.|Most je veo
 Sonra sola dönün.|Biegen Sie dann links ab.|Then turn left.|Zatim skrenite lijevo.|Ensuite, tournez à gauche.|Luego gire a la izquierda.|Poi giri a sinistra.
 Banka sağda.|Die Bank ist rechts.|The bank is on the right.|Banka je desno.|La banque est à droite.|El banco está a la derecha.|La banca è a destra.
 Trafik ışığına kadar düz gidin.|Gehen Sie geradeaus bis zur Ampel.|Go straight ahead to the traffic lights.|Idite pravo do semafora.|Allez tout droit jusqu'au feu.|Siga todo recto hasta el semáforo.|Vada sempre dritto fino al semaforo.
-Okul buraya çok yakın.|Die Schule ist ganz nah.|The school is very near.|Škola je veoma blizu.|La gare est loin ?|¿Está lejos la estación?|La stazione è lontana?
+Okul buraya çok yakın.|Die Schule ist ganz nah.|The school is very near.|Škola je veoma blizu.|L'école est tout près.|La escuela está muy cerca.|La scuola è molto vicina.
 İstasyon uzak mı?|Ist es weit bis zum Bahnhof?|Is it far to the station?|Je li daleko do stanice?|La gare est loin ?|¿Está lejos la estación?|È lontano fino alla stazione?
 Yolculuk üç gün sürüyor.|Die Reise dauert drei Tage.|The journey takes three days.|Putovanje traje tri dana.|Le voyage dure trois jours.|El viaje dura tres días.|Il viaggio dura tre giorni.`,
 i:`Dükkân akşam altıda kapanıyor.|Das Geschäft schließt um sechs Uhr.|The shop closes at six o'clock.|Prodavnica se zatvara u šest sati.|Le magasin ferme à six heures.|La tienda cierra a las seis.|Il negozio chiude alle sei.
@@ -224,7 +224,7 @@ At çok hızlı koşuyor.|Das Pferd läuft sehr schnell.|The horse runs very fas
 Yazın denize gidiyoruz.|Im Sommer fahren wir ans Meer.|In summer we go to the seaside.|Ljeti idemo na more.|L'été, nous allons à la mer.|En verano vamos a la playa.|D'estate andiamo al mare.
 Burada kış çok uzun.|Der Winter ist hier sehr lang.|Winter is very long here.|Zima je ovdje veoma duga.|L'hiver est très long ici.|El invierno es muy largo aquí.|L'inverno è molto lungo qui.
 İlkbaharda her şey çiçek açar.|Im Frühling blüht alles.|In spring everything blooms.|U proljeće sve cvjeta.|Au printemps, tout fleurit.|En primavera todo florece.|In primavera fiorisce tutto.`,
-l:`Yalnız olmak istemiyorum.|Ich möchte nicht allein sein.|I don't want to be alone.|Ne želim biti sam.|Je ne veux pas être seul.|No quiero estar solo.|Non voglio essere solo.
+l:`İyi bir arkadaş olmak istiyorum.|Ich möchte ein guter Freund sein.|I want to be a good friend.|Želim biti dobar prijatelj.|Je veux être un bon ami.|Quiero ser un buen amigo.|Voglio essere un buon amico.
 Bir köpek sahibi olmak istiyorum.|Ich möchte einen Hund haben.|I would like to have a dog.|Želim imati psa.|Je voudrais avoir un chien.|Me gustaría tener un perro.|Vorrei avere un cane.
 Bugün ne yapmak istiyorsun?|Was möchtest du heute machen?|What do you want to do today?|Šta želiš danas uraditi?|Que veux-tu faire aujourd'hui ?|¿Qué quieres hacer hoy?|Cosa vuoi fare oggi?
 Artık eve gitmek istiyorum.|Ich möchte jetzt nach Hause gehen.|I want to go home now.|Želim sada ići kući.|Je veux aller à la maison maintenant.|Quiero ir a casa ahora.|Voglio andare a casa adesso.

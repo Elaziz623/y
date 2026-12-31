@@ -17,7 +17,7 @@ Bu dosya, bu depoda çalışan Claude (ve insanlar) için. Değişiklik yapmadan
 Klasik `<script>`'ler `index.html` sırasıyla yüklenir; üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil); hepsi `apps/takvim/takvim.js` yardımcılarını kullanabilir. Bütün ekranların HTML'i `index.html`'de. Ayrıntı: `docs/dosyalar.md`. Her işte geçerli olanlar:
 - Kullanıcının gördüğü her yeni metin kodda `T('…')` ya da ``T`… ${x} …` `` ile yazılır, çevirisi üç sözlüğe de (`js/dil/`) eklenir (`node scripts/dil-tara.js`). `index.html` metinleri kendiliğinden çevrilir; cümlenin içinde etiket varsa `data-t` koy. Kullanıcının yazdığı şey `T`'den geçmez. Saklanan hazır adlar veride Türkçe kalır.
 - Renkler `css/app.css` `:root`'ta; açık ve koyu tema birlikte çalışmalı.
-- Dosya ekler/çıkarırsan `sw.js` `SHELL` listesini güncelle.
+- Dosya ekler/çıkarırsan `sw.js` `SHELL` listesini güncelle (`apps/kelime/diller/` hariç: seçilince iner).
 - Saklanan veri, dış adres ya da yedek süresi değişirse `gizlilik.html`'i de güncelle.
 - Yeni kayıt formu `TASLAK[görünüm]` ile kaydolur; ekranın üstünde açılan panel `katAc`/`katBirak` kullanır.
 - `apps/kelime/kelimeler.js`: satır silinmez, araya eklenmez.

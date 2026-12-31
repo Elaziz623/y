@@ -37,12 +37,13 @@ async function esle(page) {
 
 test('her hazır dilde kelimelerin yarısından çoğunun cümlesi kurulabilir, parçalar birleşince cümlenin aynısı çıkar', async ({ page }) => {
   await page.goto('/#ana');
+  await page.evaluate(() => Promise.all(Object.keys(KW_EK).map(kwDilYukle)));
   const s = await page.evaluate(() => KW_DIL.map(([d]) => {
     KWC = { d };
     const l = kwHaz(d), u = l.filter(x => { const n = kwCumPar(x).length; return n > 3 && n < 9; });
     return [d, u.length / l.length > 0.5, l.every(x => kwCumPar(x).join(' ') === x.o && kwCumPar(x).every(p => /[\p{L}\p{N}]/u.test(p)))];
   }));
-  expect(s).toEqual(['de', 'en', 'fr', 'es', 'it', 'bs'].map(d => [d, true, true]));
+  expect(s).toEqual(['de', 'en', 'fr', 'es', 'it', 'bs', 'pt'].map(d => [d, true, true]));
 });
 
 test.describe('pekiştirme', () => {

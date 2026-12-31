@@ -5,8 +5,13 @@
    Konunun 4. öğesi 2 ise kelimeleri "Bir üst seviye"dir (A2–B1), yoksa "Temel seviye".
    Her satırın örnek cümlesi cumleler.js'te aynı yerdedir: yeni satıra orada da cümle ekle.
    İsimler tanımlıkla yazılır (der Hund, le chien); Boşnakçada tanımlık yoktur. Aynı dilde aynı kelime ya da aynı Türkçe karşılık iki kez geçmez
-   (tests/kelime.spec.js denetler); karışabilecek anlam parantezle ayrılır. */
-const KW_DIL=[['de','Almanca','de-DE'],['en','İngilizce','en-GB'],['fr','Fransızca','fr-FR'],['es','İspanyolca','es-ES'],['it','İtalyanca','it-IT'],['bs','Boşnakça','bs-BA']];
+   (tests/kelime.spec.js denetler); karışabilecek anlam parantezle ayrılır.
+   KW_DIL: [kod, ad, ses dili, dil seçerken görünen ad (yoksa ad)]. İlk altı dil bu dosyanın sütunlarıdır. KW_EK'teki diller kendi dosyasındadır
+   (diller/<kod>.js, sadece o dil seçilince iner); buraya satır eklenince o dosyalara da aynı yere eklenir. */
+const KW_DIL=[['de','Almanca','de-DE'],['en','İngilizce','en-GB'],['fr','Fransızca','fr-FR'],['es','İspanyolca','es-ES'],['it','İtalyanca','it-IT'],['bs','Boşnakça','bs-BA'],
+  ['pt','Portekizce','pt-BR','Portekizce (Brezilya)']];
+/* Kendi dosyasındaki diller: dosya inince {konu: satırlar} olur */
+const KW_EK={pt:null};
 const KW_KONU=[
 ['a','Selamlaşma ve günlük sözler',`merhaba|hallo|hello|salut|hola|ciao|zdravo
 günaydın|guten Morgen|good morning|bonjour|buenos días|buongiorno|dobro jutro

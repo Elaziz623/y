@@ -45,7 +45,7 @@ test('gizlilik sayfası seçilen dilde açılır, sığar', async ({ page }) => 
 test('Y Kelime: konu ve dil adları çevrili; anlam uygulamanın dilinde', async ({ page }) => {
   await dilAc(page, 'de');
   await page.goto('/');
-  const ad = await page.evaluate(() => [...KW_DIL.map(x => x[1]), ...KW_KONU.map(x => x[1])]);
+  const ad = await page.evaluate(() => [...KW_DIL.flatMap(x => x[3] ? [x[1], x[3]] : [x[1]]), ...KW_KONU.map(x => x[1])]);
   for (const d of DILLER) expect(ad.filter(k => !Object.prototype.hasOwnProperty.call(sozluk(d), k)), d).toEqual([]);
   expect(await page.evaluate(() => [kwHaz('en')[0], kwHaz('de')[0]].map(x => [x.w, x.m]))).toEqual([['hello', 'hallo'], ['hallo', 'merhaba']]);
 });
