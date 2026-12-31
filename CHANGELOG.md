@@ -3,6 +3,10 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.169.0 — 2026-12-31
+- Y Kelime'ye Felemenkçe eklendi: 50 konuda 1000 kelime, hepsi örnek cümleli
+- Uzun kelimeler küçük telefonda ortasından bölünmüyor
+
 ## 1.168.0 — 2026-12-31
 - Y Kelime'ye Portekizce (Brezilya) eklendi: 50 konuda 1000 kelime, hepsi örnek cümleli
 - Kelimeleri dili seçince iner, sonra internetsiz de çalışır
