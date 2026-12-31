@@ -22,7 +22,7 @@ const ACILAN = {
   'kelime+cevap': ['kelime', '#kwGo', "kwO.q=[{x:kwBen()[0]}];kwSor();kwCevap(false,0)"], 'kelime+notyaz': ['kelime', '#kwGo', "kwO.q=[{x:kwHaz('de')[22]}];kwSor();kwCevap(false,0);document.querySelector('[data-kwt=not]').click()"],
   'kelime+cumle': ['kelime', '#kwGo', "kwO.q=[];kwCumSor(kwHaz('de').filter(x=>x.o.split(' ').length>6).sort((a,b)=>b.o.length-a.o.length)[0]);document.querySelectorAll('[data-kwcp]').forEach((b,i)=>{if(i<4)b.click()})"],
   'kelime+esles': ['kelime', '#kwGo', "kwO.q=[];kwEsSor([...kwBen(),...kwHaz('de').slice().sort((a,b)=>b.w.length-a.w.length).slice(0,3)]);document.querySelector('[data-kwes]').click()"],
-  'kwkonu+kelime': ['kwkonu', '#kwKL .kwrb', "kwN='e1';location.hash='kwnot'"]
+  'kwilerle+yanlis': ['kwilerle', '#kwIZW summary'], 'kwkonu+kelime': ['kwkonu', '#kwKL .kwrb', "kwN='e1';location.hash='kwnot'"]
 };
 const YUKSEKLIK = 760;
 

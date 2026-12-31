@@ -12,7 +12,7 @@
    Doğru bilinen kelime bir üst kutuya çıkar ve daha geç sorulur (KW_ARA gün), yanlışta 1. kutuya döner.
    Cevaplar biriktirilip birkaçı birlikte yazılır (kwYaz): kart başına yazma ücretsiz kotayı boşa harcardı. */
 const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot','kwilerle'];
-const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4,KW_IZOR=5;
+const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_IYI=6,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4,KW_IZOR=5;
 /* KWC: ayar, KWS: gün sayıları, KWD: {dil:{k,i,n}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
 let KWC={},KWS={},KWD={},kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
 /* kwK: açık konu ("ben" = kendi kelimelerin, "zor" = zorlandıkların); kwF: düzenlenen kelime; kwN: ayrıntısı açık hazır kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık;
@@ -253,11 +253,12 @@ $('kwDilB').innerHTML=KW_DIL.map(([d,ad,,u])=>`<button type="button" class="ghos
 $('kwDil').innerHTML=KW_DIL.map(([d,ad,,u])=>`<option value="${d}">${T(u||ad)}</option>`).join('');
 $('kwHed').innerHTML=KW_HED.map(n=>`<option value="${n}">${T`${n} kart`}</option>`).join('');
 $('kwYeni').innerHTML=KW_YENI.map(n=>`<option value="${n}">${T`${n} kelime`}</option>`).join('');
-/* Kelime grubunun satırı: adı, öğrenilen sayısı, çubuğu (koyu: öğrenilen, açık: öğreniliyor; bir kelime bile görünür). n: kelime, o: öğrenilen, bs: başlanan */
-const kwGrupSay=(c,dr)=>({n:c.length,o:c.filter(x=>dr[x.id]&&dr[x.id][0]>=KW_OGR).length,bs:c.filter(x=>dr[x.id]).length});
-function kwGrup(ad,{n,o,bs}){
+/* Kelime grubunun satırı: adı, öğrenilen sayısı, çubuğu (koyu: öğrenilen, açık: öğreniliyor; bir kelime bile görünür). n: kelime, o: öğrenilen, iy: bunlardan
+   iyice yerleşen, bs: başlanan. uc: çubukta iyice yerleşenler ayrı (İlerleme ekranı) */
+function kwGrupSay(c,dr){const say=k=>c.filter(x=>dr[x.id]&&dr[x.id][0]>=k).length;return {n:c.length,o:say(KW_OGR),iy:say(KW_IYI),bs:say(1)}}
+function kwGrup(ad,{n,o,iy,bs},uc){
   const y=x=>x?Math.max(1,Math.round(x/n*100)):0;
-  return `<b>${esc(ad)}</b><small class="mute">${!n?T('Kendi kelimelerini ekle'):bs?T`${o} / ${n} öğrenildi`:T`${n} kelime`}</small>${bs?`<i aria-hidden="true"><span style="width:${y(o)}%"></span><span style="width:${y(bs-o)}%"></span></i>`:''}`;
+  return `<b>${esc(ad)}</b><small class="mute">${!n?T('Kendi kelimelerini ekle'):bs?T`${o} / ${n} öğrenildi`:T`${n} kelime`}</small>${bs?`<i aria-hidden="true">${(uc?[iy,o-iy,bs-o]:[o,bs-o]).map(x=>`<span style="width:${y(x)}%"></span>`).join('')}</i>`:''}`;
 }
 const kwKutu=l=>l.map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join('');
 function kwRenderAna(){
@@ -332,24 +333,26 @@ function kwRenderIlerle(){
     return d>t?`<span class="gel">${+d.slice(8)}</span>`:`<span class="${n>=h?'ok':n?'yari':''}${b}" role="img" aria-label="${T`${tkLong(d)}: ${n} kart`}">${+d.slice(8)}</span>`;
   }).join(''));
   $('kwIH').textContent=T`Hedefin: günde ${h} kart`;
-  const l=kwHepsi(),dr=kwDurumlar(),k=[0,0,0,0];for(const x of l){const s=dr[x.id];k[!s?3:s[0]<KW_OGR?0:s[0]<6?1:2]++}
+  const l=kwHepsi(),dr=kwDurumlar(),k=[0,0,0,0];for(const x of l){const s=dr[x.id];k[!s?3:s[0]<KW_OGR?2:s[0]<KW_IYI?1:0]++}
   $('kwID').textContent=T`${kwDilAd()} kelimeler¦durum`;
   /* Seviyeler ve kendi kelimeleri: ne kadarı öğrenildi */
   const sv=x=>x.k==='ben'?2:KW_UST.has(x.k)?1:0;
-  kwHtml('kwISV',[T('Temel seviye'),T('Bir üst seviye'),T('Kelimelerim')].map((ad,i)=>[ad,kwGrupSay(l.filter(x=>sv(x)===i),dr)]).filter(x=>x[1].n).map(([ad,g])=>`<div class="kwk">${kwGrup(ad,g)}</div>`).join(''));
-  /* Ana ekrandaki "Öğrenilen", son iki satırın toplamıdır */
-  kwHtml('kwIDL',kwCubuk([[T('Öğreniliyor'),k[0]],[T('Yeni öğrenildi'),k[1]],[T('İyice yerleşti'),k[2]]]));$('kwIDY').textContent=T`Henüz çalışılmadı: ${k[3]}`;
-  /* En çok yanılınanlar: "Zorlandıkların"dan farklı olarak öğrenilmiş olanlar da görünür */
+  kwHtml('kwISV',[T('Temel seviye'),T('Bir üst seviye'),T('Kelimelerim')].map((ad,i)=>[ad,kwGrupSay(l.filter(x=>sv(x)===i),dr)]).filter(x=>x[1].n).map(([ad,g])=>`<div class="kwk">${kwGrup(ad,g,true)}</div>`).join(''));
+  /* Çubuk renklerinin anlamı ve sayıları; ana ekrandaki "Öğrenilen", ilk ikisinin toplamıdır */
+  kwHtml('kwIDL',[T('İyice yerleşti'),T('Yeni öğrenildi'),T('Öğreniliyor')].map((ad,i)=>`<span><i class="kwr${i+1}" aria-hidden="true"></i>${ad}: <b class="num">${k[i]}</b></span>`).join('')+`<span>${T`Henüz çalışılmadı: ${k[3]}`}</span>`);
+  /* En çok yanılınanlar: "Zorlandıkların"dan farklı olarak öğrenilmiş olanlar da görünür. Kapalı başlıkta ilk üçü yazar */
   const yn=x=>dr[x.id]&&dr[x.id][3]||0,z=l.filter(x=>yn(x)>=KW_ZOR).sort((a,b)=>yn(b)-yn(a)||dr[a.id][0]-dr[b.id][0]).slice(0,KW_IZOR),zor=kwZor(l).length;
   $('kwIZW').hidden=!z.length;$('kwIZT').hidden=!zor;$('kwIZT').textContent=`${T('Zorlandıkların')} (${zor})`;
+  kwHtml('kwIZO',z.slice(0,3).map(x=>kwYab(x.w,'span')).join(', ')+(z.length>3?'…':''));
   kwHtml('kwIZ',z.map(x=>`<div class="kwr"><button type="button" ${x.k==='ben'?'data-kwe':'data-kwn'}="${x.id}" class="kwrb">${kwYab(x.w)}<span>${esc(x.m)}</span></button><small class="mute">${T`${yn(x)} yanlış`}${dr[x.id][0]>=KW_OGR?`<span>✓ ${T('Öğrenildi')}</span>`:''}</small></div>`).join(''));
   /* Gecikmiş tekrarlar bugüne sayılır; listeden silinmiş kelimenin durumu sayılmaz */
   const s7=[0,0,0,0,0,0,0];for(const x of l){const s=dr[x.id];if(!s)continue;const f=Math.max(0,tkN(s[1])-tkN(t));if(f<7)s7[f]++}
   const b7=Math.max(1,...s7),gun=i=>tkDate(tkAdd(t,i));
-  kwHtml('kwITL',s7.map((n,i)=>`<div${i?'':' class="bu"'} role="img" aria-label="${T`${!i?T('Bugün'):i===1?T('Yarın'):gun(i).toLocaleDateString(YEREL,{weekday:'long'})}: ${n} kart`}"><b class="num">${n}</b><i style="height:${n?Math.max(4,Math.round(n/b7*64)):0}px"></i><span>${TK_DS[gun(i).getDay()]}</span></div>`).join(''));
+  kwHtml('kwITL',s7.map((n,i)=>`<div${i?'':' class="bu"'} role="img" aria-label="${T`${!i?T('Bugün'):i===1?T('Yarın'):gun(i).toLocaleDateString(YEREL,{weekday:'long'})}: ${n} kart`}"><b class="num">${n}</b><i style="height:${n?Math.max(4,Math.round(n/b7*48)):0}px"></i><span>${TK_DS[gun(i).getDay()]}</span></div>`).join(''));
   /* Birden çok dil çalışılıyorsa her dilde öğrenilen */
   const dl=KW_DIL.map(([d,ad])=>{const v=kwVeriD(d).i,i=Object.values(Object.assign({},v,kwBek.i[d]));return [T(ad),i.filter(s=>s[0]>=KW_OGR).length,i.length]}).filter(x=>x[2]);
-  $('kwILW').hidden=dl.length<2;kwHtml('kwIL',kwCubuk(dl));
+  $('kwILW').hidden=dl.length<2;$('kwILO').textContent=dl.map(x=>x[0]+' '+x[1]).join(', ');kwHtml('kwIL',kwCubuk(dl));
+  $('kwIA').hidden=!z.length&&dl.length<2;
 }
 $('kwIZT').addEventListener('click',()=>{kwK='zor';kwSakla();location.hash='kwkonu'});
 $('kwIZ').addEventListener('click',kwKelAc);

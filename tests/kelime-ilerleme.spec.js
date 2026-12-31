@@ -8,7 +8,9 @@ const state = (de, ek = {}) => ({ user: RECEP, docs: Object.assign({ [DOC]: { v:
 const G = '2026-12-01', T = '2027-02-01';
 const seviye = page => page.locator('#kwISV .kwk').evaluateAll(l => l.map(x => [x.querySelector('b').textContent, x.querySelector('small').textContent, [...x.querySelectorAll('i span')].map(s => s.style.width).join(' ')]));
 const yanlis = page => page.locator('#kwIZ .kwr').evaluateAll(l => l.map(x => [x.querySelector('b').textContent, x.querySelector('small').textContent]));
-const say = (page, id) => page.locator(`#${id} .kwcb`).evaluateAll(l => l.map(x => +x.querySelector('b').textContent));
+const say = page => page.locator('#kwIDL b').evaluateAll(l => l.map(x => +x.textContent));
+/* En çok yanılınanlar kapalı başlığın altında */
+const ac = async page => { await page.click('#kwIZW summary'); await expect(page.locator('#kwIZ')).toBeVisible(); };
 const belge = (page, d) => page.evaluate(d => db.waitForPendingWrites().then(() => window.__fb.docs[d]), d);
 
 test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date('2026-12-25T10:00:00+01:00') }); });
@@ -26,11 +28,15 @@ test.describe('dolu hesap', () => {
     await page.getByRole('link', { name: 'Ayrıntılar' }).click();
     await expect(page.getByRole('heading', { name: 'İlerleme', exact: true })).toBeVisible();
     // 38 temel, 12 üst seviye konu, yirmişer kelime; tek kelime de çubukta görünür (%1)
-    expect(await seviye(page)).toEqual([['Temel seviye', '3 / 760 öğrenildi', '1% 1%'], ['Bir üst seviye', '1 / 240 öğrenildi', '1% 1%'], ['Kelimelerim', '0 / 2 öğrenildi', '0% 50%']]);
-    const [ogreniliyor, yeni, iyice] = await say(page, 'kwIDL');
+    expect(await seviye(page)).toEqual([['Temel seviye', '3 / 760 öğrenildi', '1% 1% 1%'], ['Bir üst seviye', '1 / 240 öğrenildi', '1% 0% 1%'], ['Kelimelerim', '0 / 2 öğrenildi', '0% 0% 50%']]);
+    const [iyice, yeni, ogreniliyor] = await say(page);
     expect([ogr, yeni + iyice]).toEqual([4, 4]);
     expect(ogreniliyor).toBe(6);
-    await expect(page.locator('#kwIDL .kwcb span')).toHaveText(['Öğreniliyor', 'Yeni öğrenildi', 'İyice yerleşti']);
+    // Çubuktaki rengin aynısı yazının yanında: koyudan açığa
+    const renk = l => l.evaluateAll(x => x.map(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).opacity].join(' ')));
+    const r = await renk(page.locator('#kwISV .kwk:first-child i span'));
+    expect(new Set(r).size).toBe(3);
+    expect(await renk(page.locator('#kwIDL i'))).toEqual(r);
     // Seçili seviye ayarı bu ekranın sayılarını değiştirmez
     await page.evaluate(d => window.__fb.put(d, { cfg: '{"d":"de","v":2}' }, true), DOC);
     await page.waitForFunction(() => KWC.v === 2);
@@ -40,8 +46,14 @@ test.describe('dolu hesap', () => {
   test('en çok yanılınan beş kelime: sıra, öğrenilmiş olanlar, silinmiş ve başka dildeki kelimeler', async ({ page }) => {
     await page.goto('/#kwilerle');
     await expect(page.locator('#kwIZ .kwr')).toHaveCount(5);
+    const w = await page.evaluate(() => ['e1', 'e2'].map(id => kwHaz('de').find(x => x.id === id).w));
+    // Kapalıyken ilk üçü başlıkta yazar
+    await expect(page.locator('#kwIZ')).toBeHidden();
+    await expect(page.locator('#kwIZO')).toHaveText(`der <b>Zug</b>, ${w.join(', ')}…`);
+    await expect(page.locator('#kwILO')).toHaveText('Almanca 4, Boşnakça 0');
+    await ac(page);
     // Eşitlikte henüz öğrenilmemiş olan önce; bir kez yanılınan listeye girmez; altıncı görünmez
-    expect(await yanlis(page)).toEqual([['der <b>Zug</b>', '9 yanlış'], [await page.evaluate(() => kwHaz('de').find(x => x.id === 'e1').w), '6 yanlış'], [await page.evaluate(() => kwHaz('de').find(x => x.id === 'e2').w), '4 yanlış'],
+    expect(await yanlis(page)).toEqual([['der <b>Zug</b>', '9 yanlış'], [w[0], '6 yanlış'], [w[1], '4 yanlış'],
       ['hallo', '4 yanlış✓ Öğrenildi'], [await page.evaluate(() => kwHaz('de').find(x => x.id === 'am1').w), '3 yanlış✓ Öğrenildi']]);
     await expect(page.locator('#kwIZ .kwr').first()).toContainText('tren & vagon');
     // "Zorlandıkların" öğrenilmemişleri sayar: kw1, e1, e2, e3
@@ -55,6 +67,7 @@ test.describe('dolu hesap', () => {
   test('zorlandıkların buradan açılır; Geri İlerleme\'ye, ana ekrandan açılınca ana ekrana döner', async ({ page }) => {
     await page.goto('/#kelime');
     await page.getByRole('link', { name: 'Ayrıntılar' }).click();
+    await ac(page);
     await page.click('#kwIZT');
     await expect(page.locator('#kwKT')).toHaveText('Zorlandıkların');
     await expect(page.locator('#kwKL .kwr')).toHaveCount(4);
@@ -82,6 +95,7 @@ test.describe('dolu hesap', () => {
 
   test('listeden çalışınca önce listeye, sonra İlerleme\'ye dönülür', async ({ page }) => {
     await page.goto('/#kwilerle');
+    await ac(page);
     await page.click('#kwIZT');
     await page.click('#kwKGo');
     await expect(page.locator('#kwC .kwc')).toBeVisible();
@@ -90,6 +104,7 @@ test.describe('dolu hesap', () => {
     await page.goBack();
     await expect(page.locator('#v-kwilerle')).toBeVisible();
     // Telefonun geri tuşuyla dönülünce açık konu unutulur: kelimeden de İlerleme'ye dönülür
+    await expect(page.locator('#kwIZ')).toBeVisible(); // bölüm açık bırakıldığı gibi
     await page.locator('#kwIZ [data-kwn="e1"]').click();
     await expect(page.locator('#kwNVaz')).toHaveAttribute('href', '#kwilerle');
     await page.click('#kwNVaz');
@@ -98,6 +113,7 @@ test.describe('dolu hesap', () => {
 
   test('hazır kelimeye not yazınca İlerleme\'ye dönülür, öbür kayıtlar durur', async ({ page }) => {
     await page.goto('/#kwilerle');
+    await ac(page);
     await page.locator('#kwIZ [data-kwn="e1"]').click();
     await expect(page.locator('#kwNN')).toHaveValue('eski not');
     // Y arkadayken telefon sayfayı kapatsa da kelime ve dönüş yeri kalır
@@ -118,6 +134,7 @@ test.describe('dolu hesap', () => {
 
   test('kendi kelimesi forma götürür; kaydedince ve silince İlerleme\'ye dönülür', async ({ page }) => {
     await page.goto('/#kwilerle');
+    await ac(page);
     await page.locator('#kwIZ [data-kwe="kw1"]').click();
     await expect(page.locator('#kwFT')).toHaveText('Kelimeyi düzenle');
     await expect(page.locator('#kwFW')).toHaveValue('der <b>Zug</b>');
@@ -141,6 +158,7 @@ test.describe('dolu hesap', () => {
 
   test('yarım kalan kelime formu geri gelince de İlerleme\'ye dönülür', async ({ page }) => {
     await page.goto('/#kwilerle');
+    await ac(page);
     await page.locator('#kwIZ [data-kwe="kw1"]').click();
     await page.fill('#kwFM', 'yarım anlam');
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -156,6 +174,9 @@ test.describe('hepsi öğrenilmiş', () => {
   test('liste durur, "Zorlandıkların" düğmesi gizlenir; kendi kelimesi yoksa satırı da yok', async ({ page }) => {
     await page.goto('/#kwilerle');
     await expect(page.locator('#kwIZ .kwr')).toHaveCount(1);
+    await expect(page.locator('#kwIZO')).not.toContainText('…');
+    await expect(page.locator('#kwILW')).toBeHidden();
+    await ac(page);
     await expect(page.locator('#kwIZT')).toBeHidden();
     expect((await seviye(page)).map(x => x.slice(0, 2))).toEqual([['Temel seviye', '1 / 760 öğrenildi'], ['Bir üst seviye', '240 kelime']]);
   });
@@ -166,7 +187,7 @@ test.describe('yeni başlayan', () => {
   test('yanılma kartı yok, seviyeler kelime sayısını yazar', async ({ page }) => {
     await page.goto('/#kwilerle');
     await expect(page.locator('#kwIK')).toBeVisible();
-    await expect(page.locator('#kwIZW')).toBeHidden();
+    await expect(page.locator('#kwIA')).toBeHidden();
     expect(await seviye(page)).toEqual([['Temel seviye', '760 kelime', ''], ['Bir üst seviye', '240 kelime', '']]);
     expect(await page.locator('#kwITL b').allTextContents()).toEqual(['0', '0', '0', '0', '0', '0', '0']);
   });
