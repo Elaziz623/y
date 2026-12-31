@@ -2002,5 +2002,8 @@ dilYukle({
 'Gelecek tekrarlar':'Nächste Wiederholungen',
 'Dillere göre öğrenilen kelimeler':'Gelernte Wörter nach Sprache',
 'Haftada bir gün ara vermek seriyi bozmaz.':'Ein freier Tag pro Woche unterbricht deine Serie nicht.',
-'Günlük hedef, yeni kelime sayısı, sesli okuma':'Tagesziel, Anzahl neuer Wörter, Vorlesen'
+'Günlük hedef, yeni kelime sayısı, sesli okuma':'Tagesziel, Anzahl neuer Wörter, Vorlesen',
+'En çok yanıldığın kelimeler':'Deine häufigsten Fehler',
+'{0} yanlış':'{0} Fehler',
+'Yeni öğrenildi':'Neu gelernt'
 });

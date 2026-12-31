@@ -168,12 +168,12 @@ test.describe('İlerleme ekranı', () => {
     expect(dolu).toEqual([['25', 'yari', '25 Kasım Çarşamba: 8 kart'], ['26', 'yari', '26 Kasım Perşembe: 5 kart'], ['23', 'ok', '23 Aralık Çarşamba: 12 kart'], ['24', 'ok', '24 Aralık Perşembe: 10 kart'], ['25', 'yari bu', '25 Aralık Cuma: 4 kart']]);
     await expect(page.locator('#kwIH')).toHaveText('Hedefin: günde 10 kart');
     await expect(page.locator('#kwID')).toHaveText('Almanca kelimeler');
-    expect(await cubuk(page, 'kwIDL')).toEqual([['Öğreniliyor', 2, '100%'], ['Öğrenildi', 2, '100%'], ['İyice yerleşti', 2, '100%']]);
+    expect(await cubuk(page, 'kwIDL')).toEqual([['Öğreniliyor', 2, '100%'], ['Yeni öğrenildi', 2, '100%'], ['İyice yerleşti', 2, '100%']]);
     const n = await page.evaluate(() => kwHepsi().length);
     await expect(page.locator('#kwIDY')).toHaveText(`Henüz çalışılmadı: ${n - 6}`);
     // Geciken tekrar bugüne, bir hafta sonrası hiçbir güne; listede olmayan kelime sayılmaz
-    expect((await cubuk(page, 'kwITL')).map(x => x.slice(0, 2))).toEqual([['Bugün', 2], ['Yarın', 1], ['Pazar', 0], ['Pazartesi', 0], ['Salı', 0], ['Çarşamba', 0], ['Perşembe', 1]]);
-    expect((await cubuk(page, 'kwITL')).map(x => x[2])).toEqual(['100%', '50%', '0%', '0%', '0%', '0%', '50%']);
+    const t = await page.locator('#kwITL > *').evaluateAll(l => l.map(x => [x.getAttribute('aria-label'), x.querySelector('b').textContent, x.querySelector('span').textContent, x.querySelector('i').offsetHeight, x.className]));
+    expect(t).toEqual([['Bugün: 2 kart', '2', 'Cum', 64, 'bu'], ['Yarın: 1 kart', '1', 'Cmt', 32, ''], ['Pazar: 0 kart', '0', 'Paz', 0, ''], ['Pazartesi: 0 kart', '0', 'Pzt', 0, ''], ['Salı: 0 kart', '0', 'Sal', 0, ''], ['Çarşamba: 0 kart', '0', 'Çar', 0, ''], ['Perşembe: 1 kart', '1', 'Per', 32, '']]);
     expect((await cubuk(page, 'kwIL')).map(x => x.slice(0, 2))).toEqual([['Almanca', 5], ['Boşnakça', 1]]);
     // Başka cihazda çalışılınca ekran kendiliğinden yenilenir; Geri ana ekrana döner
     await page.evaluate(d => window.__fb.put(d, { s: { '2026-12-25': 10 } }, true), DOC);

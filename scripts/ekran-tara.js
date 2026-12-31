@@ -77,7 +77,7 @@ function ornekVeri(simdi) {
     n5: { m: 'https://www.ornek.com/cok/uzun/bir/adres/' + 'abcdef'.repeat(12), t: simdi - 5 * 1440 * dk, c: 5 }, n6: { b: 'Doğum günü fikirleri', m: 'Kitap, kulaklık ya da birlikte bir gezi', t: simdi - 400 * 1440 * dk, c: 1 }, n7: { m: 'Kısa not', t: simdi - 8 * 1440 * dk, c: 6 } }) };
   docs[kok + 'kelime'] = { v: 1, t: 1, cfg: '{"d":"de"}', s: Object.fromEntries([...Array(40)].map((_, i) => [gun(-i), i ? (i * 7) % 26 : 5]).filter(([, n]) => n)) };
   docs[kok + 'kelime/dil/de'] = { t: 1, n: J({ kw1: 'Geschwind: çabuk; Begrenzung: sınır. Uzun kelimeyi ikiye böl, önce sonunu söyle.', e1: 'Kapıyı “tür” diye çalan komşu' }), k: J({ kw1: { w: 'die Geschwindigkeitsbegrenzung', m: 'hız sınırı', o: 'Hier gibt es eine Geschwindigkeitsbegrenzung.', t: 1 }, kw2: { w: 'der Feierabend', m: 'iş çıkışı, paydos', t: 2 } }),
-    i: J(Object.fromEntries([...Array(20)].flatMap((_, i) => [['a' + (i + 1), [5, gun(9), gun(-40)]], ['e' + (i + 1), [1 + i % 5, gun(i % 6 - 1), gun(-9)]]]).slice(0, 34))) };
+    i: J(Object.fromEntries([...Array(20)].flatMap((_, i) => [['a' + (i + 1), [5, gun(9), gun(-40)]], ['e' + (i + 1), [1 + i % 5, gun(i % 6 - 1), gun(-9), ...(i % 2 ? [1 + i % 7] : [])]]]).slice(0, 34))) };
   docs[kok + 'aliskanlik'] = { v: 1, t: 1, h: J({ a1: { n: 'Su iç', c: 1, k: 8, b: gun(-60), t: 1 }, a2: { n: 'Kitap oku', b: gun(-60), t: 2 }, a3: { n: 'Uzun adlı bir alışkanlık: yatmadan önce ertesi günün çantasını hazırla', c: 4, w: [1, 2, 3, 4, 5], b: gun(-60), t: 3 },
     a4: { n: 'Koşu', c: 2, hf: 3, b: gun(-60), t: 4 }, a5: { n: 'Haftalık temizlik', c: 3, w: [6], b: gun(-60), t: 5 }, a6: { n: 'Şekersiz ay', c: 5, b: gun(-90), t: 6, ar: 1 } }) };
   for (let i = -60; i <= 0; i++) {

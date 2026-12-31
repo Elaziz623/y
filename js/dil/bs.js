@@ -2002,5 +2002,8 @@ dilYukle({
 'Gelecek tekrarlar':'Naredna ponavljanja',
 'Dillere göre öğrenilen kelimeler':'Naučene riječi po jeziku',
 'Haftada bir gün ara vermek seriyi bozmaz.':'Jedan slobodan dan sedmično ne prekida niz.',
-'Günlük hedef, yeni kelime sayısı, sesli okuma':'Dnevni cilj, broj novih riječi, čitanje naglas'
+'Günlük hedef, yeni kelime sayısı, sesli okuma':'Dnevni cilj, broj novih riječi, čitanje naglas',
+'En çok yanıldığın kelimeler':'Riječi na kojima najviše griješiš',
+'{0} yanlış':'{0} {0/greška/greške/grešaka}',
+'Yeni öğrenildi':'Novo naučeno'
 });

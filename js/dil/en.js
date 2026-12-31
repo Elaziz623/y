@@ -2002,5 +2002,8 @@ dilYukle({
 'Gelecek tekrarlar':'Upcoming reviews',
 'Dillere göre öğrenilen kelimeler':'Words learned by language',
 'Haftada bir gün ara vermek seriyi bozmaz.':'Taking one day off a week doesn\'t break your streak.',
-'Günlük hedef, yeni kelime sayısı, sesli okuma':'Daily goal, number of new words, read aloud'
+'Günlük hedef, yeni kelime sayısı, sesli okuma':'Daily goal, number of new words, read aloud',
+'En çok yanıldığın kelimeler':'Words you miss most',
+'{0} yanlış':'{0} {0/mistake/mistakes}',
+'Yeni öğrenildi':'Newly learned'
 });

@@ -17,7 +17,7 @@ test.use({ state: { user: { uid: 'u-recep', email: 'recep@test.com', emailVerifi
   'users/u-recep/apps/takvim': { v: 1, t: 1, e: J(ev) },
   'users/u-recep/apps/notlar/bolum/1': { t: 1, n: J(Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(c => ['n' + c, { b: 'Not ' + c, m: 'Metin', t: 1, c, p: c % 2 }]))) },
   'users/u-recep/apps/kelime': { v: 1, t: 1, cfg: '{"d":"de"}', s: { '2026-12-10': 3 } },
-  'users/u-recep/apps/kelime/dil/de': { t: 1, i: J({ a1: [5, '2026-12-20', '2026-12-01'], a2: [1, '2026-12-10', '2026-12-09'], a3: [4, '2026-12-10', '2026-12-01'] }) }
+  'users/u-recep/apps/kelime/dil/de': { t: 1, i: J({ a1: [5, '2026-12-20', '2026-12-01'], a2: [1, '2026-12-10', '2026-12-09', 3], a3: [4, '2026-12-10', '2026-12-01', 2] }) }
 } } });
 
 for (const tema of ['light', 'dark']) {
