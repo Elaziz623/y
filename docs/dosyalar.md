@@ -2,7 +2,7 @@
 
 CLAUDE.md'den taşındı. Bir dosyayı değiştirmeden önce **o dosyanın satırını** oku; tamamı gerekmez: `grep -n "apps/butce" docs/dosyalar.md`. Dosya ya da ortak parça eklersen satırını buraya yaz.
 
-Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil; sonra hata → core → hareket → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → kelime → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
+Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil, açılış; sonra hata → core → hareket → ai → apps/cut-plani/* → takvim → animsatici → butce → ders → aliskanlik → notlar → kelime → main); üst düzey `const/let` adları dosyalar arasında ortaktır (ad çakışmasına dikkat). Modül ve derleme adımı yok. Çekirdek `js/`, `css/`; her alt uygulama `apps/<ad>/` (kod + stil).
 
 | Dosya | Ne yapar |
 | --- | --- |
@@ -14,6 +14,7 @@ Klasik `<script>`'ler `index.html` sırasıyla yüklenir (`<head>`'de tema, dil;
 | `js/hata.js` | Uygulama içi hata kaydı → `errors/`. Core'dan önce yüklenir. |
 | `js/tema.js` | Görünüm (Sistem/Açık/Koyu), `<head>`'de yüklenir; `gizlilik.html`'de telefonun durum çubuğunu başlığın renginde tutar (uygulamada bunu core.js `temaCubuk` yapar). |
 | `js/dil.js`, `js/dil/<dil>.js` | Diller (Türkçe, İngilizce, Almanca, Boşnakça). Kullanıcının gördüğü her yeni metin kodda `T('…')` ya da ``T`… ${x} …` `` ile yazılır (anahtar Türkçe metindir), `index.html`'dekiler kendiliğinden çevrilir (cümlenin içinde `<b>` gibi etiket varsa `data-t` koy); çevirisi üç sözlüğe de eklenir (`node scripts/dil-tara.js` eksikleri yazar, test de yakalar). Kullanıcının yazdığı şey `T`'den geçmez. Tarih ve sayı biçimi `YEREL`. Saklanan hazır adlar (hareket, öğün, varsayılan liste) veride Türkçe kalır, ekranda çevrilir (`adG`/`adK`). İlk açılışta telefonun dili seçilir (`y-dil`). |
+| `js/acilis.js` | Açılış logosu (`#splash`), `<head>`'de yüklenir: kurulu Y açılırken Android'in hemen önce gösterdiği simgeyle üst üste gelsin diye Samsung'u tanır (`html.samsung` → `index.html` `.sml`) ve üst çubuğun boyunu ilk dokunuştan öğrenir (`--orta`). **`icon-512.png` ya da manifest simgesi değişirse `.sml`'deki çizim de değişir** (`tests/acilis-logo.spec.js` yakalar). Ölçüler Samsung kaydından; başka markada logo eski boyunda, çünkü onların çizimi ölçülmedi. |
 | `js/ai.js` | Firebase AI Logic (modüler SDK, ilk kullanımda yüklenir), `AI_MODELS` sırayla denenir, App Check. |
 | `js/main.js` | Başlatma: oturum dinleyicisi, service worker, yeni sürüme kendiliğinden geçiş (`guncelle`; durumu sadece bellekte olan yeni ekranı `GUNCEL_BEKLE`'ye ekle). |
 | `apps/cut-plani/` | Y Fit: `cut.js` (veri `S`, antrenman, kilo, plan, geçmiş), `food.js` (Beslenme, barkod: Open Food Facts), `hafta.js` (yapay zekâ haftalık plan), `vucut.js` (su, uyku, ölçü; fotoğraflar sadece cihazda, IndexedDB), `program.js` (program oluşturma, `EXL`). |
