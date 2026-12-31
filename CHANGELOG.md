@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.170.2 — 2027-01-01
+- Açılışta logo artık değişmiyor: telefonun gösterdiği ilk logo ile Y'nin gösterdiği ikincisi Samsung telefonlarda aynı boyda, şekilde ve yerde.
+
 ## 1.170.1 — 2026-12-31
 - Y Kelime › İlerleme kısaldı: en çok yanıldığın kelimeler ve dillere göre öğrenilenler kapalı başlıkta. Özetleri başlığın altında yazıyor, dokununca hepsi açılıyor.
 - Y Kelime › İlerleme: seviye çubuklarında iyice yerleşen, yeni öğrenilen ve öğrenilmekte olan kelimeler ayrı renkte; sayıları altta tek yerde.
