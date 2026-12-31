@@ -85,6 +85,7 @@ async function animsatici(t) {
 
 async function butceInternetsiz(t) {
   await t.internet(false);
+  await expect(t.page.locator('#home .cevs'), 'ana menü de internetin gittiğini söylemeli').toBeVisible();
   await uygulama(t, 'Y Bütçe', 'butce');
   await dokun(t, '#btQK button >> nth=0'); // tutar yazmadan kategoriye dokundu
   await expect(t.page.locator('#btQM')).not.toBeEmpty();
@@ -102,6 +103,7 @@ async function butceInternetsiz(t) {
   await kayitli(t, '#btSt');
   await dokun(t, '#btBack');
   await bekle(t, '#home');
+  await expect(t.page.locator('#home .cevs'), 'bağlanınca işaret kalkmalı').toBeHidden();
 }
 
 async function ders(t) {

@@ -31,7 +31,7 @@
 <div id="splash" class="screen on"><svg class="ylogo" viewBox="-2 -2 52 52" width="192" height="192" aria-label="Y"><rect x="-2" y="-2" width="52" height="52" rx="14" fill="#7c3aed"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#000" stroke-width="6" fill="none" stroke-linecap="square"/></svg></div>
 
 <section id="auth" class="screen" aria-label="Giriş">
- <div class="hd ahero"><svg class="ylogo" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1>Y</h1><p class="mute">Günlük işlerin, tek uygulamada.</p></div><select id="aDil" aria-label="Dil"></select></div>
+ <div class="hd ahero"><svg class="ylogo" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1>Y</h1><p class="mute">Günlük işlerin, tek uygulamada.</p></div><div class="adil"><select id="aDil" aria-label="Dil"></select><span class="cevs">Çevrimdışı</span></div></div>
  <div class="wrap">
   <div class="card aTan">
    <ul id="aApps" aria-label="Y'deki uygulamalar"></ul>
@@ -64,7 +64,7 @@
 
 <section id="home" class="screen" aria-label="Ana menü">
  <div class="wrap">
-  <div class="htop"><div class="who"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1 id="hHi">Merhaba</h1><div class="mute" id="hMail" style="font-size:14px"></div></div></div><a class="round" href="#hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></div>
+  <div class="htop"><div class="who"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M13 11l11 14 11-14M24 25v13" stroke="#6d28d9" stroke-width="6" fill="none" stroke-linecap="square"/></svg><div><h1 id="hHi">Merhaba</h1><div class="mute" id="hMail" style="font-size:14px"></div></div></div><a class="round" href="#hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a><span class="cevs">Çevrimdışı</span></div>
   <div class="card htoday" id="hToday" hidden><h3>Bugün</h3><div id="hTodayL"></div></div>
   <div class="card htoday" id="hIlk" hidden><h3>Hoş geldin</h3><p>Başlamak için bir uygulama seç. Kayıt ekledikçe günün özeti burada görünür.</p></div>
   <div class="grid" id="apps"></div>
@@ -94,7 +94,7 @@
 </section>
 
 <section id="s-hesap" class="screen" aria-label="Hesap">
- <div class="hd hdt"><a class="round" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h2>Hesap</h2></div>
+ <div class="hd hdt"><a class="round" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h2>Hesap</h2><span class="cevs">Çevrimdışı</span></div>
  <div class="wrap">
   <div class="card" id="gCard" hidden style="margin-bottom:14px;border-color:var(--acc)">
    <h3>Misafir olarak kullanıyorsun</h3>
@@ -172,7 +172,7 @@
 <div id="cut" class="screen">
 <header class="wrap">
  <div class="top"><a class="round" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Fit</h1><a class="round" href="#ayarlar" aria-label="Plan ayarları"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a></div>
- <div class="sub mute"><span id="todayLbl"></span><span id="saveSt">Yükleniyor…</span></div>
+ <div class="sub mute"><span id="todayLbl"></span><span id="saveSt" class="cevc">Yükleniyor…</span></div>
 </header>
 <main class="wrap">
 <section id="v-bugun" class="view" aria-label="Antrenman">
@@ -258,6 +258,7 @@
   </div></details>
   </div>
   <div class="foview" id="foView" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf">
+    <span class="cevs">Çevrimdışı</span>
     <img id="foImg" alt="">
     <div class="foacts"><b id="foCap"></b><a class="ghost" id="foDl" download>İndir</a><button class="ghost" type="button" id="foDel" style="color:var(--bad)">Sil</button><button class="btn" type="button" id="foClose">Kapat</button></div>
   </div>
@@ -398,7 +399,7 @@
 <div id="tk" class="screen">
 <header class="wrap">
  <div class="top"><a class="round" id="tkBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Takvim</h1><a class="round" id="tkSet" href="#tkayar" aria-label="Takvim ayarları"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a><button class="round" id="tkAdd" type="button" aria-label="Etkinlik ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="tkSt"></span></div>
+ <div class="sub mute"><span id="tkSt" class="cevc"></span></div>
  <nav class="tktabs" id="tkTabs" aria-label="Görünüm"><a href="#takvim" data-v="takvim">Ay</a><a href="#tkhafta" data-v="tkhafta">Hafta</a><a href="#tkliste" data-v="tkliste">Liste</a></nav>
 </header>
 <main class="wrap">
@@ -496,7 +497,7 @@
 <div id="an" class="screen">
 <header class="wrap">
  <div class="top"><a class="round" id="anBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Anımsatıcı</h1><button class="round" id="anAra" type="button" aria-label="Ara" aria-expanded="false" aria-controls="anQL" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button><button class="round" id="anAdd" type="button" aria-label="Anımsatıcı ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="anSt"></span></div>
+ <div class="sub mute"><span id="anSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
 <section id="v-animsatici" class="view" aria-label="Anımsatıcı listeleri">
@@ -574,7 +575,7 @@
 <div id="bt" class="screen">
 <header class="wrap">
  <div class="top"><a class="round" id="btBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Bütçe</h1><a class="round" id="btGear" href="#btayar" aria-label="Bütçe ayarları"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a><button class="round" id="btAdd" type="button" aria-label="Kayıt ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="btSt"></span></div>
+ <div class="sub mute"><span id="btSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
 <section id="v-butce" class="view" aria-label="Bütçe">
@@ -629,7 +630,7 @@
 <div id="dr" class="screen">
 <header>
  <div class="top"><a class="round" id="drBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Ders</h1><a class="round" id="drGear" href="#drayar" aria-label="Ders ayarları"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a><button class="round" id="drAdd" type="button" aria-label="Ders ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="drSt"></span></div>
+ <div class="sub mute"><span id="drSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
 <section id="v-ders" class="view" aria-label="Ders programı">
@@ -720,7 +721,7 @@
 <div id="al" class="screen">
 <header>
  <div class="top"><a class="round" id="alBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Alışkanlık</h1><button class="round" id="alAdd" type="button" aria-label="Alışkanlık ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="alSt"></span></div>
+ <div class="sub mute"><span id="alSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
 <section id="v-aliskanlik" class="view" aria-label="Alışkanlıklar">
@@ -770,7 +771,7 @@
 <div id="yn" class="screen">
 <header>
  <div class="top"><a class="round" id="ynBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1 id="ynH">Y Notlar</h1><button class="round" id="ynPin" type="button" aria-label="Sabitle" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5"/></svg></button><button class="round" id="ynPay" type="button" aria-label="Paylaş" hidden><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg></button><button class="round" id="ynSil" type="button" aria-label="Notu sil" hidden><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/></svg></button><button class="round" id="ynAdd" type="button" aria-label="Not ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="ynSt"></span></div>
+ <div class="sub mute"><span id="ynSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
 <section id="v-notlar" class="view" aria-label="Notlar">
@@ -798,7 +799,7 @@
 <div id="kw" class="screen">
 <header>
  <div class="top"><a class="round" id="kwBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Kelime</h1><button class="round" id="kwAdd" type="button" aria-label="Kelime ekle" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
- <div class="sub mute"><span id="kwSt"></span></div>
+ <div class="sub mute"><span id="kwSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
 <section id="v-kelime" class="view" aria-label="Kelime çalışma">
@@ -890,7 +891,7 @@
 </main>
 </div>
 <div id="tkMapW" class="tkmapw" role="dialog" aria-modal="true" aria-labelledby="tkMapH" hidden>
- <div class="tkmaph"><button class="round" id="tkMapX" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="tkMapH">Konum seç</h2></div>
+ <div class="tkmaph"><button class="round" id="tkMapX" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="tkMapH">Konum seç</h2><span class="cevs">Çevrimdışı</span></div>
  <form id="tkMapF" class="tkmaps" role="search"><input id="tkMapQ" type="search" autocomplete="off" placeholder="Yer ya da adres ara" aria-label="Yer ya da adres ara"><button class="btn" id="tkMapGo" type="submit">Ara</button></form>
  <div id="tkMapR" class="tkmapr"></div>
  <div id="tkMapM" class="tkmapm" aria-label="Harita"></div>
@@ -902,7 +903,9 @@
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <div id="undo" class="undo" role="status" hidden><span id="undoT"></span><button type="button" id="undoB">Geri al</button></div>
+<div id="cev" role="status"></div>
 <script src="js/hata.js"></script>
+<script src="js/baglanti.js"></script>
 <script src="js/core.js"></script>
 <script src="js/hareket.js"></script>
 <script src="js/ai.js"></script>

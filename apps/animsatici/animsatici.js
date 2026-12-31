@@ -132,7 +132,7 @@ function anSt(){
   const el=$('anSt');if(!anRef){el.textContent='';return}
   if(!anLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
   const pend=anMeta&&anMeta.hasPendingWrites;
-  if(anFail){el.textContent=T('Kaydedilemedi');return}
+  if(anFail){el.textContent=cevEk(T('Kaydedilemedi'));return}
   el.textContent=!navigator.onLine?(pend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(pend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 function anWrite(o){

@@ -50,9 +50,9 @@ async function alRead(r){
 const alLoaded=()=>alMainOk&&alAyOk;
 function alSt(){
   const el=$('alSt');if(!alRef){el.textContent='';return}
-  if(alErr){el.textContent=T('Veriler okunamadı');return}
+  if(alErr){el.textContent=cevEk(T('Veriler okunamadı'));return}
   if(!alLoaded()){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
-  if(alFail){el.textContent=T('Kaydedilemedi');return}
+  if(alFail){el.textContent=cevEk(T('Kaydedilemedi'));return}
   const p=alPend.main||alPend.ay;
   el.textContent=!navigator.onLine?(p?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(p?T('Kaydediliyor…'):T('Kaydedildi'));
 }

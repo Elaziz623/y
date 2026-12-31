@@ -108,7 +108,7 @@ body.tknoscroll{overflow:hidden}
 .tkmapw{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .tkmapw[hidden]{display:none}
 .tkmaph{display:flex;align-items:center;gap:6px;padding:8px 12px 4px}
-.tkmaph h2{font-size:28px}
+.tkmaph h2{font-size:28px}@media(max-width:345px){.tkmaph h2{font-size:22px}}
 .tkmaps{display:flex;gap:8px;padding:4px 16px 8px}
 .tkmaps input{flex:1;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
 .tkmapr{padding:0 16px;max-height:40vh;overflow-y:auto}

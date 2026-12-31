@@ -180,7 +180,7 @@ function tkSt(){
   const el=$('tkSt');if(!tkRef){el.textContent='';return}
   if(!tkLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
   const pend=tkMeta&&tkMeta.hasPendingWrites;
-  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent=T('Kaydedilemedi');return}
+  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent=cevEk(T('Kaydedilemedi'));return}
   el.textContent=!navigator.onLine?(pend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(pend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 function tkWrite(o){

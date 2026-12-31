@@ -60,8 +60,8 @@ function ynBolumler(q){const b={};q.forEach(d=>{b[d.id]=Object.assign({},(d.data
 async function ynRead(r){const n=ynTopla(ynBolumler(await r.collection('bolum').get()));return Object.keys(n).length?{notlar:n}:null}
 function ynSt(){
   const el=$('ynSt');
-  el.textContent=!ynRef?'':ynErr?T('Notlar okunamadı'):!ynOk?(navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…')):ynFail?T('Kaydedilemedi')
-    :ynKirli?T('Yazılıyor…'):!navigator.onLine?(ynPend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):ynPend?T('Kaydediliyor…'):T('Kaydedildi');
+  el.textContent=!ynRef?'':ynErr?cevEk(T('Notlar okunamadı')):!ynOk?(navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…')):ynFail?cevEk(T('Kaydedilemedi'))
+    :ynKirli?cevEk(T('Yazılıyor…')):!navigator.onLine?(ynPend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):ynPend?T('Kaydediliyor…'):T('Kaydedildi');
 }
 const ynBayt=s=>new Blob([s]).size;
 /* Notun yazılacağı bölüm: bulunduğu yer yetiyorsa orası, yoksa yeri olan ilk bölüm; hiç yer yoksa 0 */

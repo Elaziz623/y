@@ -146,9 +146,9 @@ async function drRead(r){
 }
 function drSt(){
   const el=$('drSt');if(!drRef){el.textContent='';return}
-  if(drErr){el.textContent=T('Veriler okunamadı');return}
+  if(drErr){el.textContent=cevEk(T('Veriler okunamadı'));return}
   if(!drLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
-  if(drFail){el.textContent=T('Kaydedilemedi');return}
+  if(drFail){el.textContent=cevEk(T('Kaydedilemedi'));return}
   el.textContent=!navigator.onLine?(drPend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(drPend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 /* Yazmanın sonucu: true yazıldı, false reddedildi (internet yokken bağlantı gelene kadar bekler) */

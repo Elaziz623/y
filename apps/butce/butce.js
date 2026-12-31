@@ -131,9 +131,9 @@ async function btRead(r){
 }
 function btSt(){
   const el=$('btSt');if(!btRef){el.textContent='';return}
-  if(btErr){el.textContent=T('Veriler okunamadı');return}
+  if(btErr){el.textContent=cevEk(T('Veriler okunamadı'));return}
   if(!btLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
-  if(btFail){el.textContent=T('Kaydedilemedi');return}
+  if(btFail){el.textContent=cevEk(T('Kaydedilemedi'));return}
   const pend=btPend.main||btPend.mon;
   el.textContent=!navigator.onLine?(pend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(pend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
