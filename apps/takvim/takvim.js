@@ -27,7 +27,7 @@ const TK_BYTES=900000;
 /* Hatırlatma seçenekleri: [dakika, saatli etkinlik metni, tüm gün etkinlik metni (varsa tüm günde de gösterilir)] */
 const TK_REM=[[0,T('Başladığında'),T('O gün 09:00')],[5,T('5 dk önce')],[10,T('10 dk önce')],[15,T('15 dk önce')],[30,T('30 dk önce')],[60,T('1 saat önce')],[1440,T('1 gün önce'),T('1 gün önce 09:00')],[10080,T('1 hafta önce'),T('1 hafta önce 09:00')]];
 const TK_TZ={'Europe/Sarajevo':'BA','Europe/Istanbul':'TR'};
-let TK={},tkCfg={},tkRaw={e:{},cfg:null},tkRef=null,tkUnsub=null,tkMeta=null,tkLoaded=false,tkFail=false;
+let TK={},tkCfg={},tkRaw={e:{},cfg:null},tkRef=null,tkUnsub=null,tkMeta=null,tkLoaded=false,tkFail=false,tkErr=false;
 let tkMon=null,tkSel=null,tkEdit=null,tkCol=0,tkPend=null,tkLL=null;
 
 /* ---------- Tarih yardımcıları ---------- */
@@ -178,9 +178,10 @@ async function tkRead(r){const s=await r.get();if(!s.exists)return null;const d=
 /* ---------- Kayıt ---------- */
 function tkSt(){
   const el=$('tkSt');if(!tkRef){el.textContent='';return}
+  if(tkErr){el.textContent=cevEk(T('Veriler okunamadı'));return}
   if(!tkLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
   const pend=tkMeta&&tkMeta.hasPendingWrites;
-  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent=T('Kaydedilemedi');return}
+  if(tkFail||(typeof drSt==='function'&&drFail)){el.textContent=cevEk(T('Kaydedilemedi'));return}
   el.textContent=!navigator.onLine?(pend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):(pend?T('Kaydediliyor…'):T('Kaydedildi'));
 }
 function tkWrite(o){
@@ -219,7 +220,7 @@ function tkStart(uid){
     if(ilk!==tkFirst())for(const s of SUBS)if(s.hafta)s.hafta();
     tkMeta=snap.metadata;tkLoaded=true;tkSt();tkRender();tkRemTick();
     if(location.hash==='#tkayar')tkFillCfg();
-  },()=>{$('tkSt').textContent=T('Veriler okunamadı')});
+  },()=>{tkErr=true;tkSt()});
   tkSt();
 }
 function tkSameRaw(m){
@@ -228,7 +229,7 @@ function tkSameRaw(m){
   for(const id of k)if(e[id]!==a[id])return false;
   return true;
 }
-function tkStop(){tkAskReset();if(tkUnsub)tkUnsub();tkUnsub=null;tkRef=null;tkRaw={e:{},cfg:null};tkMeta=null;tkLoaded=false;tkFail=false;TK={};tkCfg={};tkSt();tkRender();if(location.hash==='#tkayar')tkFillCfg()}
+function tkStop(){tkAskReset();if(tkUnsub)tkUnsub();tkUnsub=null;tkRef=null;tkRaw={e:{},cfg:null};tkMeta=null;tkLoaded=false;tkFail=tkErr=false;TK={};tkCfg={};tkSt();tkRender();if(location.hash==='#tkayar')tkFillCfg()}
 window.addEventListener('online',tkSt);window.addEventListener('offline',tkSt);
 
 /* ---------- Y Fit özeti (sadece okunur) ---------- */

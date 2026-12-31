@@ -15,6 +15,8 @@
 /* Araç satırı uzun notta da elin altında kalsın; renkler ve kaydedilemedi uyarısı da onun içinde açılır */
 .ynar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:1;background:var(--card);border-top:1px solid var(--line);padding:8px 0}
 .ynar .lk{min-height:40px;gap:6px}#ynMod{margin-left:auto}#ynRe{width:44px;padding:0}#ynRe path:first-child{fill:var(--c,none)}.ynar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Üstte kalan araç satırının dibinde "Çevrimdışı" işareti (js/baglanti.js): köşede olsa satırın düğmelerini örter, altta olsa klavyenin arkasında kalır */
+.cevn{position:absolute;right:0;top:calc(100% + 6px)}
 /* Okuma görünümü: maddeler ve bağlantılar */
 .yno{min-height:42vh;font-size:16px;line-height:1.5;overflow-wrap:anywhere;cursor:text}
 .yno a{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;padding:6px 0;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
@@ -37,6 +39,7 @@
    --ynar: satırın akışta bıraktığı boşluk (yazı yerinden oynamasın), --klv: klavyenin kapladığı yer */
 @media(pointer:coarse){
 .ynsec .ynar{position:fixed;top:auto;left:0;right:0;bottom:max(var(--klv,0px),env(safe-area-inset-bottom));padding:8px 16px;box-shadow:0 -4px 14px rgb(0 0 0/.14)}
+.ynsec .cevn{right:16px;top:auto;bottom:calc(100% + 6px)}
 .ynsec .ynar+textarea{margin-top:var(--ynar,0px)}
 }
 /* 320 px: Boşnakça "Kontrolna lista" ile üç düğme tek satıra sığsın */

@@ -204,17 +204,17 @@ const cpBos=()=>cpSrv&&cpYok();
 const cpHedefSor=()=>cpHazir()&&(cpSrv||!!cpMain)&&!hedefVar();
 /* Program kullanıcının mı: kaydetti ya da set işaretledi. Değilse örnek plan ana menüde ve takvimde onun planı gibi görünmez. */
 const cpPlanVar=()=>!!(S.cfg&&S.cfg.saved)||cpSetVar();
-let cpMain,cpMon,cpBase={},cpMeta={main:{},mon:{}},cpFail=false;
-/* Kayıt durumu: bekleyen yazma ve internet durumuna göre. Çevrimdışıyken başlık yanında her zaman görünür. */
+let cpMain,cpMon,cpBase={},cpMeta={main:{},mon:{}},cpFail=false,cpErr=false;
+/* Kayıt durumu: bekleyen yazma ve internet durumuna göre. Çevrimdışı görünümü js/baglanti.js'te. */
 function stNow(){
   if(!ref)return;
+  if(cpErr){st(cevEk(T('Veriler okunamadı')));return}
   if(cpMain===undefined||cpMon===undefined){st(navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…'));return}
   const pend=cpMeta.main.hasPendingWrites||cpMeta.mon.hasPendingWrites;
   /* Sunucu yazmayı reddettiyse (değişiklik geri alınır) bir sonraki başarılı kayda kadar uyarı kalır */
-  if(cpFail)st(T('Kaydedilemedi'));
+  if(cpFail)st(cevEk(T('Kaydedilemedi')));
   else if(!navigator.onLine)st(pend?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı'));
   else st(pend?T('Kaydediliyor…'):T('Kaydedildi'));
-  $('saveSt').classList.toggle('off',!navigator.onLine);
 }
 function cpSend(w){
   const b=db.batch();
@@ -225,7 +225,7 @@ function cpSend(w){
 /* Veri yüklenene kadar ekran dokunuşa kapalı (cpwait); yüklenmeden yapılan değişiklik kaybolurdu. */
 const cpWait=on=>document.body.classList.toggle('cpwait',on);
 function save(){
-  if(ref&&(cpMain===undefined||cpMon===undefined)){st(T('Yükleniyor…'));return}
+  if(ref&&(cpMain===undefined||cpMon===undefined)){stNow();return}
   S.t=Date.now();renderAll();cpYaz();
 }
 /* Değişenleri gönder; ekranı çizmez */
@@ -241,7 +241,7 @@ function cpYaz(){
 function listen(uid){
   if(unsub)unsub();
   ref=db.collection('users').doc(uid).collection('apps').doc('cutplan');mref=ref.collection('ay');
-  cpMain=undefined;cpMon=undefined;cpBase={};cpFail=false;cpSrv=false;cpWait(true);
+  cpMain=undefined;cpMon=undefined;cpBase={};cpFail=cpErr=false;cpSrv=false;cpWait(true);
   let srvMain=false,srvMon=false,lsDone=false,migrating=false,drawn=false,cleaned=false;
   const upd=()=>{
     if(cpMain===undefined||cpMon===undefined)return;
@@ -274,7 +274,7 @@ function listen(uid){
     /* Ayarlar veri gelmeden açıldıysa (ekran o sırada dokunuşa kapalı) form şimdi kullanıcının verisiyle dolar */
     if(ilkCizim&&location.hash==='#ayarlar')fillCfg();
   };
-  const err=()=>st(T('Veriler okunamadı'));
+  const err=()=>{cpErr=true;stNow()};
   const u1=ref.onSnapshot({includeMetadataChanges:true},snap=>{
     cpMain=snap.exists?snap.data():null;cpMeta.main=snap.metadata;if(!snap.metadata.fromCache)srvMain=true;upd();
   },err);

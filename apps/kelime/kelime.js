@@ -69,7 +69,7 @@ const kwDurumlar=()=>Object.assign({},kwVeri().i,kwBek.i[KWC.d]);
 const kwSayi=g=>(KWS[g]||0)+(kwBek.s[g]||0);
 function kwSt(){
   const p=kwPend.main||kwPend.dil;
-  $('kwSt').textContent=!kwRef?'':kwErr?T('Veriler okunamadı'):!kwLoaded()?(navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…')):kwIste||KWC.d&&!kwDVar(KWC.d)&&!kwDHata?T('Yükleniyor…'):kwFail?T('Kaydedilemedi')
+  $('kwSt').textContent=!kwRef?'':kwErr?cevEk(T('Veriler okunamadı')):!kwLoaded()||kwIste||KWC.d&&!kwDVar(KWC.d)&&!kwDHata?(navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…')):kwFail?cevEk(T('Kaydedilemedi'))
     :!navigator.onLine?(p?T('Çevrimdışı · sonra gönderilecek'):T('Çevrimdışı')):p?T('Kaydediliyor…'):T('Kaydedildi');
 }
 /* ana: ana belgeye alanlar; dil: {k:{id:x|null}, i:{id:durum|null}, n:{id:not|null}} seçili (ya da verilen) dile; hepsi tek seferde yazılır */

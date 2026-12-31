@@ -16,10 +16,8 @@ test.describe('İyileştirmeler', () => {
     await expect(page.locator('#saveSt')).toHaveText('Kaydedildi');
     await context.setOffline(true);
     await expect(page.locator('#saveSt')).toHaveText('Çevrimdışı');
-    await expect(page.locator('#saveSt')).toHaveClass(/off/);
     await context.setOffline(false);
     await expect(page.locator('#saveSt')).toHaveText('Kaydedildi');
-    await expect(page.locator('#saveSt')).not.toHaveClass(/off/);
   });
 
   test('günlükteki kaydın porsiyonu değiştirilir, değerler ölçeklenir', async ({ page }) => {
