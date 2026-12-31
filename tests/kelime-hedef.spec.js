@@ -168,12 +168,16 @@ test.describe('İlerleme ekranı', () => {
     expect(dolu).toEqual([['25', 'yari', '25 Kasım Çarşamba: 8 kart'], ['26', 'yari', '26 Kasım Perşembe: 5 kart'], ['23', 'ok', '23 Aralık Çarşamba: 12 kart'], ['24', 'ok', '24 Aralık Perşembe: 10 kart'], ['25', 'yari bu', '25 Aralık Cuma: 4 kart']]);
     await expect(page.locator('#kwIH')).toHaveText('Hedefin: günde 10 kart');
     await expect(page.locator('#kwID')).toHaveText('Almanca kelimeler');
-    expect(await cubuk(page, 'kwIDL')).toEqual([['Öğreniliyor', 2, '100%'], ['Yeni öğrenildi', 2, '100%'], ['İyice yerleşti', 2, '100%']]);
     const n = await page.evaluate(() => kwHepsi().length);
-    await expect(page.locator('#kwIDY')).toHaveText(`Henüz çalışılmadı: ${n - 6}`);
+    await expect(page.locator('#kwIDL > span')).toHaveText(['İyice yerleşti: 2', 'Yeni öğrenildi: 2', 'Öğreniliyor: 2', `Henüz çalışılmadı: ${n - 6}`]);
     // Geciken tekrar bugüne, bir hafta sonrası hiçbir güne; listede olmayan kelime sayılmaz
     const t = await page.locator('#kwITL > *').evaluateAll(l => l.map(x => [x.getAttribute('aria-label'), x.querySelector('b').textContent, x.querySelector('span').textContent, x.querySelector('i').offsetHeight, x.className]));
-    expect(t).toEqual([['Bugün: 2 kart', '2', 'Cum', 64, 'bu'], ['Yarın: 1 kart', '1', 'Cmt', 32, ''], ['Pazar: 0 kart', '0', 'Paz', 0, ''], ['Pazartesi: 0 kart', '0', 'Pzt', 0, ''], ['Salı: 0 kart', '0', 'Sal', 0, ''], ['Çarşamba: 0 kart', '0', 'Çar', 0, ''], ['Perşembe: 1 kart', '1', 'Per', 32, '']]);
+    expect(t).toEqual([['Bugün: 2 kart', '2', 'Cum', 48, 'bu'], ['Yarın: 1 kart', '1', 'Cmt', 24, ''], ['Pazar: 0 kart', '0', 'Paz', 0, ''], ['Pazartesi: 0 kart', '0', 'Pzt', 0, ''], ['Salı: 0 kart', '0', 'Sal', 0, ''], ['Çarşamba: 0 kart', '0', 'Çar', 0, ''], ['Perşembe: 1 kart', '1', 'Per', 24, '']]);
+    // Kapalı başlık sayıları yazar, açılınca çubukları görünür
+    await expect(page.locator('#kwILO')).toHaveText('Almanca 5, Boşnakça 1');
+    await expect(page.locator('#kwIL')).toBeHidden();
+    await page.click('#kwILW summary');
+    await expect(page.locator('#kwIL')).toBeVisible();
     expect((await cubuk(page, 'kwIL')).map(x => x.slice(0, 2))).toEqual([['Almanca', 5], ['Boşnakça', 1]]);
     // Başka cihazda çalışılınca ekran kendiliğinden yenilenir; Geri ana ekrana döner
     await page.evaluate(d => window.__fb.put(d, { s: { '2026-12-25': 10 } }, true), DOC);
@@ -206,11 +210,11 @@ test.describe('dil seçilmemişken', () => {
 
 test.describe('hiç çalışılmamışken', () => {
   test.use({ state: state({}, {}) });
-  test('çubuklar boş, tek dilde dil kartı yok', async ({ page }) => {
+  test('sayılar sıfır, tek dilde dil bölümü yok', async ({ page }) => {
     await page.goto('/#kwilerle');
     await expect(page.locator('#kwIS > div')).toHaveCount(3);
     expect(await say(page, 'kwIS')).toEqual({ 'Üst üste gün': '0', 'En uzun seri': '0', 'Kart (30 gün)': '0' });
-    expect(await page.locator('.kwcb i>i').evaluateAll(l => [...new Set(l.map(x => x.style.width))])).toEqual(['0%']);
-    await expect(page.locator('#kwILW')).toBeHidden();
+    await expect(page.locator('#kwIDL > span')).toHaveText(['İyice yerleşti: 0', 'Yeni öğrenildi: 0', 'Öğreniliyor: 0', 'Henüz çalışılmadı: 1000']);
+    await expect(page.locator('#kwIA')).toBeHidden();
   });
 });
