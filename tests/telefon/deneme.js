@@ -221,7 +221,7 @@ async function main() {
   // alt kenar bir kez, bilinen bir noktaya dokunup sayfanın nereyi gördüğüne bakarak ölçülür.
   const olc = async p => {
     const [en, boy] = kabuk('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
-    await p.evaluate(() => { window.__nokta = null; window.addEventListener('pointerdown', e => { window.__nokta = [e.clientY, innerHeight, devicePixelRatio]; e.stopPropagation(); }, { capture: true, once: true }); });
+    await p.evaluate(() => { window.__nokta = null; window.addEventListener('pointerdown', e => { window.__nokta = [e.clientY, innerHeight, devicePixelRatio, e.screenY, screen.height]; e.stopPropagation(); }, { capture: true, once: true }); });
     const y = Math.round(boy * 0.6);
     // Sayfa yeni açıldığında ilk dokunma kaybolabiliyor: birkaç kez dene
     let nokta = null;
@@ -231,8 +231,11 @@ async function main() {
       nokta = await p.evaluate(() => window.__nokta);
     }
     if (!nokta) throw new Error('Dokunma sayfaya ulaşmıyor');
-    const [cy, ih, dpr] = nokta;
+    const [cy, ih, dpr, sy, sh] = nokta;
     taban = y + (ih - cy) * dpr;
+    // js/acilis.js açılış logosunu buna göre ortalar: screenY ve screen.height üst çubuktan başlayan bütün ekrana göredir
+    gunluk(`dokunulan yer ${y}, sayfaya göre ${Math.round(sy * dpr)}; ekranın boyu ${boy}, sayfaya göre ${Math.round(sh * dpr)}`);
+    if (Math.abs(sy * dpr - y) > 4 || Math.abs(sh * dpr - boy) > 4) throw new Error('screenY ya da screen.height bütün ekrana göre değil: açılış logosu ortalanamaz (js/acilis.js)');
   };
   const klavye = () => /mInputShown=true/.test(kabuk('dumpsys input_method | grep mInputShown || true'));
   const nokta = async (p, x, y) => {

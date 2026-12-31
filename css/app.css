@@ -75,6 +75,12 @@ a.ghost{color:inherit}
    (manifest theme_color) de aynı: başka renk olsa açılırken altta çizgi görünür */
 #splash{min-height:100vh;place-items:center;background:#121015}#splash.on{display:grid}
 .ylogo{display:block}
+/* Kuruluyken logo, Android'in hemen önce gösterdiğiyle üst üste gelir (js/acilis.js): Samsung'da onun çizdiği boy ve şekil (.sml: 240 dp'lik
+   simge, manifest simgesindeki Y; --dp telefonun ölçüsü), her Android'de bütün ekranın ortası (--orta: onun sayfadaki yeri, bilinmiyorsa
+   sayfanın ortası). --s: en çok kayma; sayfa --tam'dan kısaysa (bölünmüş ekran, küçük pencere) 0, logo pencerenin ortasında kalır */
+.sml{display:none}
+@media (display-mode:standalone){.samsung #splash .ylogo{display:none}.samsung #splash .sml{display:block;width:calc(270*var(--dp,1px));height:calc(270*var(--dp,1px))}
+#splash .ylogo{--s:clamp(0px,calc((100vh - var(--tam,100vh))*999),30px);transform:translateY(clamp(calc(-1*var(--s)),calc(var(--orta,50vh) - 50vh),var(--s)))}}
 #auth{min-height:100vh;padding:0 0 32px}
 .hd.ahero{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:28px}
 .hdt{display:flex;align-items:center;gap:2px}.hdt>.round{margin-left:-10px}.hdt h2{font-size:40px}
