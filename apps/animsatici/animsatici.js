@@ -24,7 +24,7 @@ const AN_IC={
   bitti:'<path d="M5 12l4 4 10-10"/>'
 };
 const AN_PRI=['','!','!!','!!!'];
-let AN={},anLists=[],anRaw={r:{},l:null},anRef=null,anUnsub=null,anMeta=null,anLoaded=false,anFail=false;
+let AN={},anLists=[],anRaw={r:{},l:null},anRef=null,anUnsub=null,anMeta=null,anLoaded=false,anFail=false,anErr=false;
 /* anLim: listede bir seferde çizilen en çok satır (çok anımsatıcıda hız için); Daha fazla göster artırır */
 let anLim=300,anCur='bugun',anEdit=null,anSubs=[],anShowDone=false,anLEdit=null,anLCol=0,anNewFor=null;
 
@@ -130,6 +130,7 @@ const anCount=key=>{let n=0;for(const x of Object.values(AN))if(anIn(key,x))n++;
 /* ---------- Kayıt ---------- */
 function anSt(){
   const el=$('anSt');if(!anRef){el.textContent='';return}
+  if(anErr){el.textContent=cevEk(T('Veriler okunamadı'));return}
   if(!anLoaded){el.textContent=navigator.onLine?T('Yükleniyor…'):T('Çevrimdışı · yükleniyor…');return}
   const pend=anMeta&&anMeta.hasPendingWrites;
   if(anFail){el.textContent=cevEk(T('Kaydedilemedi'));return}
@@ -169,7 +170,7 @@ function anStart(uid){
     AN=anParse(m);anLists=anParseLists(m&&m.l);
     anMeta=snap.metadata;anLoaded=true;anSt();anRender();anTick();
     if(['#takvim','#tkhafta','#tkliste'].includes(location.hash)&&typeof tkRender==='function')tkRender();
-  },()=>{$('anSt').textContent=T('Veriler okunamadı')});
+  },()=>{anErr=true;anSt()});
   anSt();
 }
 function anSameRaw(m){
@@ -178,7 +179,7 @@ function anSameRaw(m){
   for(const id of k)if(r[id]!==a[id])return false;
   return true;
 }
-function anStop(){if(anUnsub)anUnsub();anUnsub=null;anRef=null;anRaw={r:{},l:null};anMeta=null;anLoaded=false;anFail=false;AN={};anLists=anParseLists(null);anSt();anRender()}
+function anStop(){if(anUnsub)anUnsub();anUnsub=null;anRef=null;anRaw={r:{},l:null};anMeta=null;anLoaded=false;anFail=anErr=false;AN={};anLists=anParseLists(null);anSt();anRender()}
 window.addEventListener('online',anSt);window.addEventListener('offline',anSt);
 
 /* ---------- Çizim ---------- */

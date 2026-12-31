@@ -125,21 +125,19 @@ a.ghost{color:inherit}
 
 /* "Çevrimdışı" işareti (js/baglanti.js). Yeri hep ayrılı ya da başlığın boşluğunda: internet gidip gelince ekran kaymaz, parmağın altındaki
    düğme değişmez. Alt uygulamada kayıt satırı bu görünüme geçer. #cev: başlık ekrandan çıkınca köşede kalan; dokunmayı engellemez */
-.cevs,#cev,body.cev .cevc:not(:empty){display:inline-flex;align-items:center;gap:5px;flex:none;margin:0 2px 0 auto;padding:0 8px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #fff;color:#17141c;font:600 13px/21px Barlow,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
-.cevs::before,#cev::before,body.cev .cevc::before{content:"";flex:none;width:15px;height:15px;background:currentColor;-webkit-mask:var(--cevi) center/contain no-repeat;mask:var(--cevi) center/contain no-repeat;--cevi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 3l18 18M5 12.5a10 10 0 0 1 4.5-2.6M2 8.5a15 15 0 0 1 4.6-2.9M11 5a15 15 0 0 1 11 3.5M14.5 10a10 10 0 0 1 4.5 2.5M8.5 16a5 5 0 0 1 7 0M12 20h.01'/%3E%3C/svg%3E")}
-body:not(.cev) .cevs{visibility:hidden}
+.cevs,.cevn,#cev,body.cev .cevc:not(:empty){position:relative;flex:none;margin:0 2px 0 auto;padding:0 8px 0 28px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #fff;color:#17141c;font:600 13px/21px Barlow,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.cevs::before,.cevn::before,#cev::before,body.cev .cevc:not(:empty)::before{content:"";position:absolute;left:8px;top:3px;width:15px;height:15px;background:currentColor;-webkit-mask:var(--cevi) center/contain no-repeat;mask:var(--cevi) center/contain no-repeat;--cevi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 3l18 18M5 12.5a10 10 0 0 1 4.5-2.6M2 8.5a15 15 0 0 1 4.6-2.9M11 5a15 15 0 0 1 11 3.5M14.5 10a10 10 0 0 1 4.5 2.5M8.5 16a5 5 0 0 1 7 0M12 20h.01'/%3E%3C/svg%3E")}
+body:not(.cev) .cevs,body:not(.cevb) .cevn{visibility:hidden}
 .htop{position:relative}
 .htop .cevs{position:absolute;right:max(18px,calc(50vw - 302px));bottom:60px}
 .ahero .cevs{position:absolute;right:2px;top:54px}
 /* Biraz aşağıda: uygulama adındaki "g", "j" gibi harflerin kuyruğunu örtmesin */
-body.cev .screen>header .sub{display:flex;flex-wrap:nowrap;gap:8px}body.cev .screen>header .cevc{position:relative;top:3px}body.cev #tk>header .cevc{top:1px}
-.tkmaph .cevs,#cev{background:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--bg)}
+body.cev .screen>header .sub{display:flex;flex-wrap:nowrap;gap:8px}body.cev .screen>header .cevc:not(:empty){flex:0 1 auto;top:3px;white-space:normal}body.cev #tk>header .cevc:not(:empty){top:1px}
+.tkmaph .cevs,.cevn,#cev{background:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--bg)}
 .foview .cevs{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top))}
 #cev{position:fixed;z-index:12;top:calc(8px + env(safe-area-inset-top));right:max(10px,calc(50% - 310px));opacity:0;transition:opacity .16s}
 body.cev #cev.on{opacity:1}
-/* Açılış ekranında işaret yok; Y Notlar'da üstte araç satırı durur, işaret altta (seçim yapılırken alta inen satırın üstünde) */
 #splash.on~#cev{display:none}
-#yn.on~#cev{top:auto;bottom:calc(66px + env(safe-area-inset-bottom))}
 
 #home{padding:0 0 40px}
 .htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 calc(50% - 50vw) -54px;padding:calc(22px + env(safe-area-inset-top)) max(16px,calc(50vw - 304px)) 78px;background:var(--hd);color:#fff;border-radius:0 0 30px 30px}

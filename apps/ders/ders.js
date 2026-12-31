@@ -357,7 +357,7 @@ $('drL').addEventListener('click',e=>{
   const v=drGelmedi(id,drG,s);
   if(v){const [yid,y]=v;drPut({y:{[yid]:null}});undoBar(T`Devamsızlık silindi: ${x.n}`,()=>drPut({y:{[yid]:y}}))}
   else{
-    const d=drDolu('y');if(d){$('drSt').textContent=d;return}
+    const d=drDolu('y');if(d){$('drSt').textContent=cevEk(d);return}
     const yid=tkNewId(),k=drSaatSay(s);drPut({y:{[yid]:{d:id,g:drG,k,s:s[1]}}});undoBar(T`${x.n}: ${k} saat devamsızlık eklendi`,()=>drPut({y:{[yid]:null}}));
   }
 });
@@ -366,7 +366,7 @@ $('drL').addEventListener('click',e=>{
    (elle eklenen kayıt başka dersi de kapsıyorsa sadece iptal edilenin saati kadar azalır) */
 function drYokYap(mk){
   const g=drG,l=drGunDers(g).filter(p=>!mk||p.id+'|'+p.s[1]===mk);if(!l.length)return;
-  const d=Object.keys(drRaw.i).length+l.length>DR_MAX.i?drDoluMsg('i'):'';if(d){$('drSt').textContent=d;return}
+  const d=Object.keys(drRaw.i).length+l.length>DR_MAX.i?drDoluMsg('i'):'';if(d){$('drSt').textContent=cevEk(d);return}
   const i=Object.fromEntries(l.map(p=>[tkNewId(),{d:p.id,g,s:p.s[1]}]));
   const eski={},yeni={};
   for(const p of l){

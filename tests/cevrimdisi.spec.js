@@ -12,7 +12,7 @@ test.describe.configure({ mode: 'parallel' });
 test.use({ viewport: { width: 360, height: 700 }, state: { user: RECEP, docs: DOCS } });
 
 /* Ekranda şu an görünen işaretler: "sınıf ya da kimlik: yazı" */
-const isaretler = page => page.evaluate(() => [...document.querySelectorAll('.cevs,.cevc,#cev')].filter(e => {
+const isaretler = page => page.evaluate(() => [...document.querySelectorAll('.cevs,.cevc,.cevn,#cev')].filter(e => {
   const r = e.getBoundingClientRect(), c = getComputedStyle(e);
   // Kayıt satırı ("Kaydedildi") sadece işaret görünümündeyken (dolu zemin) sayılır
   return r.width && r.top >= -r.height / 2 && r.bottom <= innerHeight && r.right <= innerWidth && c.visibility !== 'hidden' && c.opacity === '1' && c.backgroundColor !== 'rgba(0, 0, 0, 0)' && e.textContent;
@@ -23,6 +23,11 @@ const yok = page => expect.poll(() => isaretler(page)).toEqual([]);
 const yerler = page => page.evaluate(() => [...document.querySelectorAll('a,button,input,select,textarea,summary')].filter(e => e.offsetParent).map(e => {
   const r = e.getBoundingClientRect(); return (e.id || e.textContent.trim().slice(0, 20)) + ' ' + [r.x, r.y, r.width, r.height].map(Math.round);
 }));
+/* Ekran açılınca route() bir sonraki karede bir kez daha başa kaydırır: o geçmeden kaydırılmaz */
+const kaydir = (page, y) => page.evaluate(async y => {
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  scrollTo(0, y);
+}, y);
 const ac = async (page, ekran) => {
   await page.goto('/?' + ekran + '#' + ekran);
   await expect(page.locator(ekran === 'ana' ? '#home' : ekran === 'hesap' ? '#s-hesap' : '#v-' + ekran), ekran).toBeVisible();
@@ -42,7 +47,7 @@ test('her ekranda görünür, kaydırınca da kalır, düğmeler oynamaz, bağla
     await biri(page).toBe(true);
     // Yazısı bağlantıya göre değişen kutu ("Yükleniyor…" gibi) hariç hiçbir şey kaymaz
     expect(await yerler(page), ekran + ' ekranında yerler').toEqual(once);
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await kaydir(page, 99999);
     await biri(page).toBe(true);
     await context.setOffline(false);
     await yok(page);
@@ -58,7 +63,8 @@ test('ekrandan ekrana geçince işaret kalır, başlık görünürken köşede i
     await page.evaluate(h => { location.hash = h; }, ekran);
     await expect(page.locator('#v-' + ekran)).toBeVisible();
     await biri(page, new RegExp(`^${id}: Çevrimdışı$`)).toBe(true);
-    await page.evaluate(() => { document.body.style.minHeight = '3000px'; scrollTo(0, 900); });
+    await page.evaluate(() => { document.body.style.minHeight = '3000px'; });
+    await kaydir(page, 900);
     await biri(page, /^cev: Çevrimdışı$/).toBe(true);
     await page.evaluate(() => { document.body.style.minHeight = ''; scrollTo(0, 0); });
     await biri(page, new RegExp(`^${id}: `)).toBe(true);
@@ -69,7 +75,7 @@ test('köşedeki işaret altındaki düğmeye dokunmayı engellemez', async ({ p
   await page.clock.install({ time: GUN });
   await ac(page, 'butce');
   await context.setOffline(true);
-  await page.evaluate(() => scrollTo(0, 500));
+  await kaydir(page, 500);
   await biri(page, /^cev: /).toBe(true);
   expect(await page.evaluate(() => { const r = $('cev').getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('#cev'); })).toBe(false);
 });
@@ -83,15 +89,48 @@ test('bekleyen kayıt, yarım yazı ve hata internetsizken bağlantıyı da söy
   await expect(page.locator('#btSt')).toHaveText('Çevrimdışı · sonra gönderilecek');
   await page.evaluate(() => { cpFail = tkFail = anFail = btFail = drFail = alFail = ynFail = kwFail = true; stNow(); tkSt(); anSt(); btSt(); drSt(); alSt(); ynSt(); kwSt(); });
   for (const id of Object.values(DURUM)) await expect(page.locator('#' + id)).toHaveText('Çevrimdışı · Kaydedilemedi');
-  await page.evaluate(() => { btErr = drErr = alErr = ynErr = kwErr = true; btSt(); drSt(); alSt(); ynSt(); kwSt(); });
-  for (const id of ['btSt', 'drSt', 'alSt', 'kwSt']) await expect(page.locator('#' + id)).toHaveText('Çevrimdışı · Veriler okunamadı');
+  await page.evaluate(() => { cpErr = tkErr = anErr = btErr = drErr = alErr = ynErr = kwErr = true; stNow(); tkSt(); anSt(); btSt(); drSt(); alSt(); ynSt(); kwSt(); });
+  for (const id of Object.values(DURUM).filter(x => x !== 'ynSt')) await expect(page.locator('#' + id)).toHaveText('Çevrimdışı · Veriler okunamadı');
   await expect(page.locator('#ynSt')).toHaveText('Çevrimdışı · Notlar okunamadı');
   await page.evaluate(() => { ynErr = ynFail = false; ynKirli = true; ynSt(); });
   await expect(page.locator('#ynSt')).toHaveText('Çevrimdışı · Yazılıyor…');
   await page.evaluate(() => { ynKirli = false; });
   await context.setOffline(false);
-  await expect(page.locator('#btSt')).toHaveText('Veriler okunamadı');
-  await expect(page.locator('#saveSt')).toHaveText('Kaydedilemedi');
+  // Bağlantı gelince hata yazısı durur, "Çevrimdışı" kalkar
+  for (const id of Object.values(DURUM).filter(x => x !== 'ynSt')) await expect(page.locator('#' + id)).toHaveText('Veriler okunamadı');
+});
+
+test('Y Ders kayıt sınırı internetsizken dolunca bağlantı da söylenir', async ({ page, context }) => {
+  await page.clock.install({ time: GUN });
+  await ac(page, 'ders');
+  await context.setOffline(true);
+  await biri(page).toBe(true);
+  await page.evaluate(() => { DR_MAX.i = 0; drYokYap(); });
+  await expect(page.locator('#drSt')).toHaveText('Çevrimdışı · En fazla 0 iptal kaydı olabilir.');
+});
+
+test('uzun not yazarken işaret araç satırının dibinde görünür, satırdaki düğmeleri örtmez', async ({ page, context }) => {
+  await page.clock.install({ time: GUN });
+  await ac(page, 'notlar');
+  await page.click('#ynL [data-yn="n3"]');
+  await expect(page.locator('#v-notyaz')).toBeVisible();
+  await page.evaluate(() => { $('ynM').value = 'satır\n'.repeat(200); $('ynM').dispatchEvent(new Event('input', { bubbles: true })); document.body.style.minHeight = '3000px'; });
+  await yok(page);
+  await context.setOffline(true);
+  await biri(page, /^cevc: |^ynSt: /).toBe(true);
+  await kaydir(page, 500);
+  await biri(page, /^cevn: Çevrimdışı$/).toBe(true);
+  const [isaret, satir] = await page.evaluate(() => ['.cevn', '.ynar'].map(x => document.querySelector(x).getBoundingClientRect().toJSON()));
+  expect(satir.top).toBe(0);
+  expect(isaret.top).toBeGreaterThanOrEqual(satir.bottom);
+  expect(isaret.bottom).toBeLessThan(satir.bottom + 40);
+  // Nottan listeye dönünce köşedeki işaret onun yerine geçer
+  await page.evaluate(() => { location.hash = 'notlar'; });
+  await expect(page.locator('#v-notlar')).toBeVisible();
+  await kaydir(page, 900);
+  await biri(page, /^cev: Çevrimdışı$/).toBe(true);
+  await context.setOffline(false);
+  await yok(page);
 });
 
 test('harita ve fotoğraf paneli açıkken de görünür', async ({ page, context }) => {
@@ -130,10 +169,13 @@ for (const [dil, yazi, tema] of [['tr', 'Çevrimdışı', 'light'], ['en', 'Offl
       if (ekran === 'harita') await page.evaluate(() => $('tkPick').click());
       await context.setOffline(true);
       await expect(page.locator('body')).toHaveClass(/\bcev\b/);
-      await page.evaluate(ids => { for (const id of ids) $(id).textContent = T('Çevrimdışı · sonra gönderilecek'); }, Object.values(DURUM));
       const l = [];
-      for (const g of [320, 360, 400]) {
+      // Sık görülen yazı tek satırda kalır (ekran kaymaz); uzun hata yazıları alta geçebilir ama kesilmez
+      const uzun = !ekran.match(/ana|hesap|harita/);
+      for (const [i, g] of uzun ? [[0, 320], [0, 360], [0, 400], [1, 320], [2, 320], [3, 320], [3, 400]] : [[0, 320], [0, 360], [0, 400]]) {
         await page.setViewportSize({ width: g, height: 700 });
+        await page.evaluate(([ids, i]) => { for (const id of ids) $(id).textContent = [T('Çevrimdışı · sonra gönderilecek'), cevEk(T('Veriler okunamadı')), cevEk(T('Notlar okunamadı')), cevEk(drDoluMsg('i'))][i]; }, [Object.values(DURUM), i]);
+        if (uzun && !i && await page.evaluate(ids => ids.some(id => $(id).offsetHeight > 21), Object.values(DURUM))) l.push(`${g} px: iki satır`);
         const s = await page.evaluate(olc);
         for (const k of ['tasan', 'binen', 'sigmayan']) if (s[k].length) l.push(`${g} px ${k}: ${s[k]}`);
         // İşaret görünen her yazıdan ve simgeden ayrı durur
@@ -157,7 +199,7 @@ for (const [dil, yazi, tema] of [['tr', 'Çevrimdışı', 'light'], ['en', 'Offl
       await page.setViewportSize({ width: 360, height: 700 });
       if (!(await isaretler(page)).some(x => x.includes(yazi))) l.push('yazı yok');
       await page.evaluate(AXE);
-      l.push(...await page.evaluate(async () => (await window.axe.run({ include: ['.cevs,.cevc,#cev'] }, { runOnly: ['wcag2a', 'wcag2aa'], preload: false })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')))));
+      l.push(...await page.evaluate(async () => (await window.axe.run({ include: ['.cevs,.cevc,.cevn,#cev'] }, { runOnly: ['wcag2a', 'wcag2aa'], preload: false })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')))));
       if (l.length) bulgu[ekran] = l;
       await context.setOffline(false);
     }
@@ -183,7 +225,7 @@ test.describe('girişten önce', () => {
         expect(await yerler(page)).toEqual(once);
         await page.setViewportSize({ width: 320, height: 700 });
         expect((await page.evaluate(olc)).tasan, `${dil} ${yol}`).toEqual([]);
-        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+        await kaydir(page, 99999);
         await biri(page, new RegExp(`^cev: ${yazi}$`)).toBe(true);
         await context.setOffline(false);
         await yok(page);
