@@ -1,7 +1,7 @@
 'use strict';
 /* Y Kelime — hazır kelimelerin örnek cümleleri. Her satır: KW_CUM_DIL sırasıyla aynı cümle. Konu harfi ve satır sırası kelimeler.js ile birebir aynıdır:
    kelimeler.js'e satır eklenirse buraya da aynı yere eklenir (tests/kelime.spec.js denetler). Kelimenin çekimli hali geçebilir.
-   Yeni dil: KW_CUM_DIL'in ve her satırın SONUNA eklenir. Listede olmayan dilde cümle gösterilmez. */
+   Kendi dosyasındaki dillerin (KW_EK) cümleleri burada değil, kelimenin yanındadır (diller/<kod>.js). */
 const KW_CUM_DIL=['tr','de','en','bs','fr','es','it'];
 const KW_CUM={
 a:`Merhaba, ben Emma.|Hallo, ich bin Emma.|Hello, I'm Emma.|Zdravo, ja sam Emma.|Salut, je suis Emma.|Hola, soy Emma.|Ciao, sono Emma.
@@ -161,7 +161,7 @@ Köprü çok eski.|Die Brücke ist sehr alt.|The bridge is very old.|Most je veo
 Sonra sola dönün.|Biegen Sie dann links ab.|Then turn left.|Zatim skrenite lijevo.|Ensuite, tournez à gauche.|Luego gire a la izquierda.|Poi giri a sinistra.
 Banka sağda.|Die Bank ist rechts.|The bank is on the right.|Banka je desno.|La banque est à droite.|El banco está a la derecha.|La banca è a destra.
 Trafik ışığına kadar düz gidin.|Gehen Sie geradeaus bis zur Ampel.|Go straight ahead to the traffic lights.|Idite pravo do semafora.|Allez tout droit jusqu'au feu.|Siga todo recto hasta el semáforo.|Vada sempre dritto fino al semaforo.
-Okul buraya çok yakın.|Die Schule ist ganz nah.|The school is very near.|Škola je veoma blizu.|La gare est loin ?|¿Está lejos la estación?|La stazione è lontana?
+Okul buraya çok yakın.|Die Schule ist ganz nah.|The school is very near.|Škola je veoma blizu.|L'école est tout près.|La escuela está muy cerca.|La scuola è molto vicina.
 İstasyon uzak mı?|Ist es weit bis zum Bahnhof?|Is it far to the station?|Je li daleko do stanice?|La gare est loin ?|¿Está lejos la estación?|È lontano fino alla stazione?
 Yolculuk üç gün sürüyor.|Die Reise dauert drei Tage.|The journey takes three days.|Putovanje traje tri dana.|Le voyage dure trois jours.|El viaje dura tres días.|Il viaggio dura tre giorni.`,
 i:`Dükkân akşam altıda kapanıyor.|Das Geschäft schließt um sechs Uhr.|The shop closes at six o'clock.|Prodavnica se zatvara u šest sati.|Le magasin ferme à six heures.|La tienda cierra a las seis.|Il negozio chiude alle sei.

@@ -222,6 +222,17 @@ async function kelime(t) {
   await icerir(t, '#kwKL', 'alo gibi');
   await t.geri();
   await bekle(t, '#v-kelime');
+  // Kelimeleri seçilince inen dil; bir kez inince internetsiz de çalışılır. Sonra Almancaya dönülür
+  await t.page.selectOption('#kwDil', 'pt');
+  await expect(t.page.locator('#kwBT')).toContainText('10 yeni kelime');
+  await t.internet(false);
+  await dokun(t, '#kwGo');
+  await icerir(t, '#kwC', 'olá');
+  await t.internet(true);
+  await t.geri();
+  await bekle(t, '#v-kelime');
+  await t.page.selectOption('#kwDil', 'de');
+  await icerir(t, '#kwL', 'Selamlaşma');
   await kayitli(t, '#kwSt');
   await anaMenu(t);
 }

@@ -7,7 +7,8 @@ const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, pa
 const DOC = 'users/u-recep/apps/kelime', DE = DOC + '/dil/de';
 const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
 const oku = (page, yol, a) => page.evaluate(([d, k]) => Object.fromEntries(Object.entries((window.__fb.docs[d] || {})[k] || {}).filter(([, v]) => v).map(([k, v]) => [k, typeof v === 'string' ? JSON.parse(v) : v])), [yol, a]);
-const { DIL, KONU, KSIRA } = new Function(fs.readFileSync(path.join(__dirname, '..', 'apps/kelime/kelimeler.js'), 'utf8') + ';return {DIL:KW_DIL,KONU:KW_KONU,KSIRA:KW_KSIRA}')();
+const { HEPSI, EK, KONU, KSIRA } = new Function(fs.readFileSync(path.join(__dirname, '..', 'apps/kelime/kelimeler.js'), 'utf8') + ';return {HEPSI:KW_DIL,EK:KW_EK,KONU:KW_KONU,KSIRA:KW_KSIRA}')();
+const DIL = HEPSI.filter(x => !(x[0] in EK)); // kendi dosyasındaki diller: tests/kelime-diller.spec.js
 const SOZ = Object.fromEntries(KONU.flatMap(([, , t]) => t.split('\n').map(s => s.split('|'))).flatMap(p => [[p[1], p[0]], [p[0], p[1]]]));
 const devam = page => page.click('[data-kwt=devam]');
 

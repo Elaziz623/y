@@ -85,6 +85,16 @@ async function sayfaSeti(e){
   if(!s&&e.clientId){const r=await caches.match(istU(e.clientId),{cacheName:IST});s=r&&await r.text()}
   return s===AG||s&&await caches.has(s)?s:(await setler())[0]||AG;
 }
+/* Y Kelime'nin kendi dosyasındaki dilleri (apps/kelime/diller/): herkese inmez, dil ilk seçilince iner ve saklanır. Sonraki açılışta telefondaki
+   gelir, yenisi arkadan iner; sürümden bağımsızdır (eski dosya yeni kodla da çalışmalı: kelime.js kwHaz). */
+const DILLER='y-diller';
+async function dilden(e){
+  const u=adres(e.request.url),c=await caches.open(DILLER).catch(()=>null),r=c&&await c.match(u).catch(()=>{});
+  const ag=fresh(new Request(u)).then(async y=>{if(c&&y.ok&&!y.redirected)await c.put(u,y.clone()).catch(()=>{});return y});
+  if(!r)return ag;
+  e.waitUntil(ag.catch(()=>{}));
+  return r;
+}
 /* Telefonun önbelleği hata verirse (bozuk ya da dolu depolama) uygulama ağdan açılır */
 async function kabuktan(e){
   let r;
@@ -121,6 +131,7 @@ self.addEventListener('fetch',e=>{
       }
       return;
     }
+    if(/\/apps\/kelime\/diller\/[a-z]+\.js$/.test(u.pathname)){e.respondWith(dilden(e));return}
     /* Kabukta olmayan dosyalar (ör. kurulum görüntüleri) ağdan gelir; internet yoksa bilinmeyen sayfa adresi uygulamayı açar */
     e.respondWith(fresh(e.request).catch(async()=>{
       const [s]=e.request.mode==='navigate'?await setler():[];

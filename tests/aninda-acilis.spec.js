@@ -85,6 +85,30 @@ test('dokunulan ekranda yenilenmez; ana menüye dönünce yenilenir', async ({ b
   await ctx.close();
 });
 
+test('Y Kelime dil dosyası seçilmeden inmez; bir kez inince internetsiz açılır, yenisi arkadan iner', async ({ browser, site }) => {
+  const { ctx, page } = await ac(browser, site);
+  const saklanan = () => page.evaluate(async () => { const r = await caches.match('apps/kelime/diller/pt.js'); return r ? r.headers.get('etag') : null; });
+  const yukle = () => page.evaluate(() => kwDilYukle('pt'));
+  expect(await saklanan()).toBe(null);
+  site.kapali = true;
+  expect(await yukle()).toBe(false); // hiç inmemiş ve sunucu yok
+  expect(await saklanan()).toBe(null); // hata cevabı saklanmaz
+  site.kapali = false;
+  expect(await yukle()).toBe(true);
+  await expect.poll(saklanan).not.toBe(null);
+  const ilk = await saklanan();
+  site.kapali = true;
+  await page.reload();
+  expect(await yukle()).toBe(true);
+  expect(await saklanan()).toBe(ilk);
+  site.kapali = false;
+  yeniYayin(site);
+  await page.reload();
+  expect(await yukle()).toBe(true);
+  await expect.poll(saklanan).not.toBe(ilk);
+  await ctx.close();
+});
+
 test('yarım kalmış iş varken yenilenmez, bitince yenilenir', async ({ browser, site }) => {
   const { ctx, page } = await ac(browser, site);
   const mesgul = () => page.evaluate(() => guncelMesgul());
