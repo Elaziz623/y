@@ -358,6 +358,10 @@ async function main() {
   await t.page.reload();
   await olc(t.page);
 
+  // Kayıtlar "bugün"e yazılıyor: deneme gece yarısını geçerse son adımlar onları bulamaz (saat dilimini calistir.sh ayarlar)
+  const [saat, kalan] = await t.page.evaluate(() => { const d = new Date(); return [String(d), 1440 - d.getHours() * 60 - d.getMinutes()]; });
+  console.log(`Telefonun saati: ${saat}`);
+  if (kalan < 20) console.log('  UYARI: gece yarısına 20 dakikadan az var, deneme günü geçebilir');
   await senaryo(t);
   if (hata.length) throw new Error('JavaScript hatası:\n' + hata.join('\n'));
   console.log('Sanal telefonda bütün adımlar geçti.');
