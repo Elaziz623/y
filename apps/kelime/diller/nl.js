@@ -543,7 +543,7 @@ andere|De andere leerlingen zijn op school.
 dezelfde|Wij nemen dezelfde bus.
 beide|Beide antwoorden zijn juist.
 welke|Welke bus gaat naar het centrum?`,
-ab:`blijven|Ik wil vandaag thuis blijven.
+ab:`blijven|Ik wil vandaag in huis blijven.
 wonen|We willen in een grote stad wonen.
 rijden|Je moet langzaam rijden.
 brengen|Kun je me een glas water brengen?
@@ -595,7 +595,7 @@ binnenkort|Binnenkort is het vakantie.
 samen|We koken samen.
 omdat|Ik blijf thuis omdat ik ziek ben.
 als|Als het regent, blijven we thuis.
-daarom|Ik ben ziek, daarom kom ik niet.
+daarom|Ik ben ziek, daarom kan ik niet komen.
 daarna|Eerst eten we, daarna gaan we.
 bijna|Ik ben bijna klaar.
 meer|Ik heb meer tijd nodig.
