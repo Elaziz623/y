@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.172.0 — 2027-01-01
+- Y Kelime'ye İsveççe eklendi: 50 konuda 1000 kelime, hepsi örnek cümleli
+
 ## 1.171.1 — 2027-01-01
 - Y Kelime ayarlarındaki üç onay kutusu aynı boyda ve aynı hizada; alttaki açıklama "Çalışmanın sonunda pekiştir" satırına yapışmıyor.
 - Y Fit'in yemek ve haftalık menü formlarında da yazısı uzun olan onay kutuları küçülmüyor.
