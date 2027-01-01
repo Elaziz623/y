@@ -9,9 +9,9 @@
    KW_DIL: [kod, ad, ses dili, dil seçerken görünen ad (yoksa ad)]. İlk altı dil bu dosyanın sütunlarıdır. KW_EK'teki diller kendi dosyasındadır
    (diller/<kod>.js, sadece o dil seçilince iner); buraya satır eklenince o dosyalara da aynı yere eklenir. */
 const KW_DIL=[['de','Almanca','de-DE'],['en','İngilizce','en-GB'],['fr','Fransızca','fr-FR'],['es','İspanyolca','es-ES'],['it','İtalyanca','it-IT'],['bs','Boşnakça','bs-BA'],
-  ['pt','Portekizce','pt-BR','Portekizce (Brezilya)'],['nl','Felemenkçe','nl-NL']];
+  ['pt','Portekizce','pt-BR','Portekizce (Brezilya)'],['nl','Felemenkçe','nl-NL'],['sv','İsveççe','sv-SE']];
 /* Kendi dosyasındaki diller: dosya inince {konu: satırlar} olur */
-const KW_EK={pt:null,nl:null};
+const KW_EK={pt:null,nl:null,sv:null};
 const KW_KONU=[
 ['a','Selamlaşma ve günlük sözler',`merhaba|hallo|hello|salut|hola|ciao|zdravo
 günaydın|guten Morgen|good morning|bonjour|buenos días|buongiorno|dobro jutro

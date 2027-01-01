@@ -16,7 +16,10 @@ test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date(
 /* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ilk (kimlikler kaymasın) */
 const OZEL = {
   pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] },
-  nl: { tan: /^(de|het) /, isimsiz: ['het eens zijn', 'de moeite waard zijn'], cekim: ['kunnen', 'opmerken', 'missen (iemand)'], ilk: ['hallo', 'één', 'de maandag', 'de moeder', 'het brood'], son: ['veel succes', 'eerste', 'nooit', 'de bruiloft', 'de groente'] }
+  nl: { tan: /^(de|het) /, isimsiz: ['het eens zijn', 'de moeite waard zijn'], cekim: ['kunnen', 'opmerken', 'missen (iemand)'], ilk: ['hallo', 'één', 'de maandag', 'de moeder', 'het brood'], son: ['veel succes', 'eerste', 'nooit', 'de bruiloft', 'de groente'] },
+  // Çoğul adlar, yönler, internet ve polisen tanımlıksız; bokad tid isimdir
+  sv: { tan: /^(en|ett) /, isimsiz: ['föräldrar', 'människor', 'sopor', 'pengar', 'byxor', 'glasögon', 'det förflutna', 'internet', 'nyheter', 'norr', 'söder', 'öster', 'väster', 'ett ögonblick', 'driftskostnader', 'möbler', 'kontanter', 'polisen'],
+    cekim: ['en himmel', 'kunna', 'röd', 'de / dom', 'en el / ström'], ilk: ['hej', 'ett', 'en måndag', 'en mamma / mor', 'ett bröd'], son: ['lycka till', 'första', 'aldrig', 'ett bröllop', 'en grönsak'] }
 };
 test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, tekrarsız ve cümleli', () => {
   expect(fs.readdirSync(path.join(KLASOR, 'diller')).sort()).toEqual(Object.keys(EK).map(d => d + '.js').sort());
@@ -241,6 +244,21 @@ test.describe('Felemenkçe seçiliyken', () => {
     await expect(page.locator('#kwDolu')).toBeVisible();
     expect(await page.evaluate(() => { kwSoyle('zij / ze (enkelvoud)'); return window.__ses; })).toEqual([['nl-NL', 'zij, ze']]);
     expect(await page.evaluate(() => kwBosluk(kwHaz('nl').find(x => x.id === 'aa4')))).toEqual(['', 'Zij', ' werkt in een ziekenhuis.']);
+  });
+});
+
+test.describe('İsveççe seçiliyken', () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: '{"d":"sv"}' } } } });
+
+  test('cevap: tanımlık, att, aksan ve bitişik yazım esnek; yanlış tanımlık, aksansız başka kelime ve çift harf esnek değil', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const s = await page.evaluate(() => [
+      kwDogruMu('hus', 'ett hus'), kwDogruMu('en hus', 'ett hus'), kwDogruMu('att äta', 'äta'), kwDogruMu('appelsin', 'en apelsin'), kwDogruMu('agg', 'ett ägg'),
+      kwDogruMu('idag', 'i dag'), kwDogruMu('istället för', 'i stället för'), kwDogruMu('mor', 'en mamma / mor'), kwDogruMu('dom', 'de / dom'), kwDogruMu('lag', 'ett lag'), kwDogruMu('en lag', 'ett lag'),
+      kwDogruMu('en ko', 'en kö'), kwDogruMu('har', 'här'), kwDogruMu('hår', 'här'),
+      kwYakinMi('villa', 'vila'), kwYakinMi('nyckle', 'en nyckel'), kwYakinMi('ett nykcel', 'en nyckel'), kwYakinMi('nykcel', 'en nyckel')]);
+    expect(s).toEqual([true, false, true, false, true, true, true, true, true, true, false, false, true, false, false, false, false, true]);
   });
 });
 

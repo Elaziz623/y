@@ -410,8 +410,8 @@ function kwSira(){
 function kwBasla(){
   const q=kwSira(),sus=!!kwO&&kwO.sus;kwO={q,n:q.length,bit:0,dog:0,bil:0,yan:new Set(),gor:new Map(),pek:null,gun:today(),once:kwSayi(today()),dil:KWC.d,sus};kwSor();
 }
-const KW_ART={de:['der','die','das'],fr:['le','la','les',"l'"],es:['el','la','los','las'],it:['il','lo','la','i','gli','le',"l'"],pt:['o','a','os','as'],nl:['de','het']};
-const KW_ONEK={de:'ein|eine',en:'to|the|a|an',fr:'un|une|des',es:'un|una|unos|unas',it:'un|uno|una',bs:'-',pt:'um|uma|uns|umas|à|às',nl:'een'};
+const KW_ART={de:['der','die','das'],fr:['le','la','les',"l'"],es:['el','la','los','las'],it:['il','lo','la','i','gli','le',"l'"],pt:['o','a','os','as'],nl:['de','het'],sv:['en','ett']};
+const KW_ONEK={de:'ein|eine',en:'to|the|a|an',fr:'un|une|des',es:'un|una|unos|unas',it:'un|uno|una',bs:'-',pt:'um|uma|uns|umas|à|às',nl:'een',sv:'att'};
 const kwArt=(s,d)=>{const m=/^(\p{L}+)( |['’])/u.exec(s.trim().toLowerCase());return m&&(KW_ART[d]||[]).find(a=>a===(m[2]===' '?m[1]:m[1]+"'"))||''};
 /* Karşılaştırma için sade yazım: büyük harf, aksan, noktalama ve tanımlık fark etmez; ä yerine ae, đ yerine dj de olur. ara: tanımlık kalsın */
 function kwSade(s,ara){
@@ -440,12 +440,12 @@ function kwDogruMu(c,w){
 }
 /* a, b'nin küçük yazım hatalısı mı: yan yana iki harf yer değiştirmiş ya da çift harf tek (tek harf çift) yazılmış. Farklı, eksik ya da fazla
    harf sayılmaz (Kirche ile Kirsche, madre ile padre başka kelimeler); son harf tutmalı: orası çekim ya da cinsiyet olabilir.
-   Anlamı değiştirenler de sayılmaz: İtalyanca, Fransızca, İngilizce, Portekizce, Felemenkçede çift harf (capello, poison, desert, carro, spellen),
+   Anlamı değiştirenler de sayılmaz: İtalyanca, Fransızca, İngilizce, Portekizce, Felemenkçe, İsveççede çift harf (capello, poison, desert, carro, spellen, villa),
    Almancada ve Felemenkçede ie/ei (schrieben, bieden). */
 function kwTekFark(a,b){
   if(a===b||Math.min(a.length,b.length)<5||a[a.length-1]!==b[b.length-1])return false;
   const cift=s=>s.replace(/(.)\1+/gu,'$1');
-  if(Math.abs(a.length-b.length)===1)return !['it','fr','en','pt','nl'].includes(KWC.d)&&cift(a)===cift(b);
+  if(Math.abs(a.length-b.length)===1)return !['it','fr','en','pt','nl','sv'].includes(KWC.d)&&cift(a)===cift(b);
   let i=0;while(a[i]===b[i])i++;
   if((KWC.d==='de'||KWC.d==='nl')&&/^(ie|ei)$/.test(a.slice(i,i+2)))return false;
   return a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
@@ -457,7 +457,7 @@ function kwYakinMi(c,w){
   return kwParca(w).some(k=>{const b=kwArt(k,KWC.d);return kwTekFark(x,kwSade(k))&&(!a||!b||a===b)})&&!kwHepsi().some(z=>kwParca(z.w).some(k=>kwSade(k)===x));
 }
 /* Telefon klavyesinde bulunmayabilen harfler: yazı kutusunun altında düğme olarak durur */
-const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ',pt:'áâãàçéêíóôõú',nl:'éëïöü'};
+const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ',pt:'áâãàçéêíóôõú',nl:'éëïöü',sv:'åäöé'};
 const kwHarfler=()=>[...(KW_HARF[KWC.d]||'')].map(h=>`<button type="button" class="ghost" data-kwh="${h}" lang="${KWC.d}">${h}</button>`).join('');
 function kwHarfYaz(g,h){
   if(g.readOnly||g.value.length>=g.maxLength)return;
