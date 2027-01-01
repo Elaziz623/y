@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.173.1 — 2027-01-02
+- Simgedeki Y düzeldi: kenarları artık tırtıklı değil, gövdesi tam ortada. Ana ekrandaki simge ve açılıştaki iki logo aynı çizim.
+
 ## 1.173.0 — 2027-01-01
 - Y Kelime'de bütün kelimelerde arama: ana ekrandaki büyüteçle hazır ve kendi kelimelerini, yabancı dilde ya da anlamından bul; aksan ve der/die/das yazman gerekmez. Bulunamayan kelimeyi oradan ekleyebilirsin.
 
