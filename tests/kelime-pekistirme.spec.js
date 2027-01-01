@@ -44,7 +44,7 @@ test('her hazır dilde kelimelerin yarısından çoğunun cümlesi kurulabilir, 
     const l = kwHaz(d), u = l.filter(x => { const n = kwCumPar(x).length; return n > 3 && n < 9; });
     return [d, u.length / l.length > 0.5, l.every(x => kwCumPar(x).join(' ') === x.o && kwCumPar(x).every(p => /[\p{L}\p{N}]/u.test(p)))];
   }));
-  expect(s).toEqual(['de', 'en', 'fr', 'es', 'it', 'bs', 'pt', 'nl'].map(d => [d, true, true]));
+  expect(s).toEqual(['de', 'en', 'fr', 'es', 'it', 'bs', 'pt', 'nl', 'sv'].map(d => [d, true, true]));
 });
 
 test.describe('pekiştirme', () => {

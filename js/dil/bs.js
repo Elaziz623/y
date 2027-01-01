@@ -1109,6 +1109,7 @@ dilYukle({
 'Portekizce':'Portugalski',
 'Portekizce (Brezilya)':'Portugalski (Brazil)',
 'Felemenkçe':'Nizozemski',
+'İsveççe':'Švedski',
 '{0} kelimeler indiriliyor…':'Preuzimanje riječi ({0})…',
 '{0} kelimeler indirilemedi. İnternetini kontrol edip dili yeniden seç.':'Riječi nisu preuzete ({0}). Provjeri internet i ponovo odaberi jezik.',
 'Selamlaşma ve günlük sözler':'Pozdravi i svakodnevni izrazi',

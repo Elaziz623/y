@@ -1109,6 +1109,7 @@ dilYukle({
 'Portekizce':'Portugiesisch',
 'Portekizce (Brezilya)':'Portugiesisch (Brasilien)',
 'Felemenkçe':'Niederländisch',
+'İsveççe':'Schwedisch',
 '{0} kelimeler indiriliyor…':'Wörter werden geladen ({0}) …',
 '{0} kelimeler indirilemedi. İnternetini kontrol edip dili yeniden seç.':'Die Wörter konnten nicht geladen werden ({0}). Prüfe deine Internetverbindung und wähle die Sprache noch einmal.',
 'Selamlaşma ve günlük sözler':'Begrüßung und Alltag',
