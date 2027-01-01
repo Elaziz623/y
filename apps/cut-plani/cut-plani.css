@@ -152,7 +152,7 @@ body.cev #todayLbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:now
 /* Bir etiket iki satıra taşsa da kutular aynı hizada */
 .fpan .f2{align-items:end}
 .ck2{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
-.ck2 input{width:22px;height:22px;accent-color:var(--acc)}
+.ck2 input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
 .ferr{color:var(--bad);font-size:14px;min-height:0;margin:6px 0}
 .fsm{font-size:13px}
 .favl,.flist{list-style:none;padding:0;margin:8px 0 0}
@@ -216,7 +216,7 @@ body.cpwait #cut main{pointer-events:none;opacity:.55}
 .hpl{list-style:none;padding:0;margin:4px 0 0}
 .hpl li{border-bottom:1px solid var(--line)}
 .hpl .ck2{align-items:flex-start;padding:8px 0;font-size:15px}
-.hpl .ck2 input{flex:none;margin-top:1px}
+.hpl .ck2 input{margin-top:1px}
 .hpl .ck2 span{overflow-wrap:anywhere}
 .hpl .got>span{text-decoration:line-through;opacity:.6}.hpl .got .mute{color:inherit}
 #v-hafta .pday{background:var(--card);font:inherit;font-size:11px;cursor:pointer;min-height:48px}

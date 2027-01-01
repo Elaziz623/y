@@ -1,5 +1,5 @@
 // Görünüm: bütün ekranlar ve dokununca açılan paneller iki aylık örnek veriyle, dört dilde ve üç telefon genişliğinde.
-// Kapalı bölümler de açılır. Yazı kutusundan, satır da kendi yerinden taşmaz, düğmeler üst üste binmez, bozuk ya da çevrilmemiş yazı kalmaz; açık ve koyu temada yazılar okunur (axe-core).
+// Kapalı bölümler de açılır. Yazı kutusundan, satır da kendi yerinden taşmaz, uzun yazı yanındaki onay kutusunu ezmez, düğmeler üst üste binmez, bozuk ya da çevrilmemiş yazı kalmaz; açık ve koyu temada yazılar okunur (axe-core).
 // Yazı tipi gerçektir (boş yazı tipiyle ölçülünce sığmayan kelime görünmüyor). Ekran ve panel listesi: scripts/ekran-tara.js.
 const fs = require('fs');
 const path = require('path');
@@ -49,7 +49,7 @@ async function sigar(page, ekran = true) {
   for (const g of [360, 320, 400]) {
     await page.setViewportSize({ width: g, height: 700 });
     const s = await page.evaluate(olc);
-    for (const [n, x] of [['taşan', s.tasan], ['üst üste', s.binen], ['kutusuna sığmayan', s.sigmayan], ['bozuk', ekran ? await page.evaluate(denetle) : []]]) if (x.length) l.push(`${g} px ${n}: ${x.join(', ')}`);
+    for (const [n, x] of [['taşan', s.tasan], ['üst üste', s.binen], ['kutusuna sığmayan', s.sigmayan], ['ezik onay kutusu', s.ezik], ['bozuk', ekran ? await page.evaluate(denetle) : []]]) if (x.length) l.push(`${g} px ${n}: ${x.join(', ')}`);
   }
   await page.setViewportSize({ width: 360, height: 700 });
   return l;

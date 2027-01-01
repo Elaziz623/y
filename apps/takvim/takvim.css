@@ -68,8 +68,9 @@
 #tk .tkin[hidden],.tkinl[hidden],.tkwdays[hidden],#tk .fld[hidden],#tk input[hidden]{display:none}
 .tk2{display:grid;align-items:end;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
 .tktime{color:transparent}
-.tkchk{display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0 6px;font-weight:600}
-.tkchk input{width:22px;height:22px;accent-color:var(--acc)}
+/* Dolgu: tek satırda yükseklik değişmez (44 px), iki satıra taşan yazı altındakine yapışmaz */
+.tkchk{display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0 6px;padding:8px 0;font-weight:600}
+.tkchk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .tkrep{border-left:3px solid var(--line);padding-left:12px;margin:-4px 0 12px}
 .tkinl{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:15px}
 .tkinl input{width:72px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px;text-align:center}
