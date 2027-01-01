@@ -1,6 +1,9 @@
 // Açılıştaki ilk ekranın logosu, kurulu Y açılırken Android'in hemen önce gösterdiği simgeyle üst üste gelmeli (js/acilis.js).
 // Beklenen ölçüler Recep'in telefonunun ekran kaydından (Samsung, 2026-12-31): 1080×2340, 384×832 px; simge ekranın tam ortasında.
 const { test, expect } = require('@playwright/test');
+const { createHash } = require('crypto');
+const fs = require('fs');
+const path = require('path');
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
 test.use({ viewport: { width: 384, height: 777 }, contextOptions: { reducedMotion: 'reduce', screen: { width: 384, height: 832 } }, userAgent: UA });
@@ -39,19 +42,37 @@ test('Samsung: açılış logosu telefonun gösterdiği boyda ve ekranın tam or
   expect(await page.evaluate(() => document.querySelector('.sml path').getBoundingClientRect().width)).toBeCloseTo(661 / 2.8125, 0);
 });
 
-test('Samsung logosundaki Y, kurulan simgedekiyle aynı', async ({ page }) => {
+// Ana ekrandaki simge ve Android'in açılışta çizdiği ilk logo bu dosyalardan gelir; eskileri tırtıklı ve gövdesi kaçıktı (Recep 2027-01-01)
+test('kurulan simge düzgün: iki yanı aynı, kenarları yumuşak ve Samsung logosundaki Y ile aynı', async ({ page }) => {
   await ac(page, { kayit: { 'y-samsung': '1' } });
-  // Simge 512×512, logonun çizim alanı da: ikisi aynı boyda çizilip nokta nokta karşılaştırılır (şeklin dışında kalan köşeler hariç)
-  const fark = await page.evaluate(async () => {
-    const ciz = async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 512, 512); return x.getImageData(0, 0, 512, 512).data; };
-    const s = document.querySelector('.sml').cloneNode(true); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); s.setAttribute('width', 512); s.setAttribute('height', 512);
-    const a = await ciz('icon-512.png'), b = await ciz('data:image/svg+xml,' + encodeURIComponent(s.outerHTML));
-    let n = 0, siyah = 0;
-    for (let i = 0; i < a.length; i += 4) { if (b[i + 3] < 255) continue; if (a[i + 2] < 60) siyah++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 120) n++; }
-    return { n, siyah };
-  });
-  expect(fark.siyah).toBeGreaterThan(15000);
-  expect(fark.n).toBeLessThan(fark.siyah * 0.05);
+  for (const boy of [512, 192]) {
+    const f = await page.evaluate(async boy => {
+      const ciz = async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = boy; const x = c.getContext('2d'); x.drawImage(i, 0, 0, boy, boy); return [i.naturalWidth, x.getImageData(0, 0, boy, boy).data]; };
+      const s = document.querySelector('.sml').cloneNode(true); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); s.setAttribute('width', boy); s.setAttribute('height', boy);
+      const [en, a] = await ciz(`icon-${boy}.png`), [, b] = await ciz('data:image/svg+xml,' + encodeURIComponent(s.outerHTML));
+      const uzak = (p, i, q, j) => Math.max(...[0, 1, 2].map(k => Math.abs(p[i + k] - q[j + k])));
+      const o = { en, siyah: 0, ara: 0, ayna: 0, logo: 0 };
+      for (let y = 0; y < boy; y++) for (let x = 0; x < boy; x++) {
+        const i = (y * boy + x) * 4;
+        if (a[i + 2] < 5) o.siyah++; else if (a[i + 2] < 230) o.ara++;
+        if (uzak(a, i, a, (y * boy + boy - 1 - x) * 4) > 40) o.ayna++;
+        if (b[i + 3] === 255 && uzak(a, i, b, i) > 40) o.logo++; // şeklin dışında kalan köşeler hariç
+      }
+      return o;
+    }, boy);
+    expect(f.en).toBe(boy);
+    expect(f.siyah / boy / boy, 'Y görünüyor').toBeGreaterThan(0.05);
+    expect(f.ara, 'kenarda ara tonlar').toBeGreaterThan(boy / 2);
+    expect({ ayna: f.ayna, logo: f.logo }, boy + ' px').toEqual({ ayna: 0, logo: 0 });
+  }
+});
+
+// Chrome kurulu uygulamanın simgesini, adresi değişmedikçe yeniden indirmez (Chrome 144'ten beri)
+test('simge değişince manifest\'teki adresi de değişir', async () => {
+  const kok = path.join(__dirname, '..'), m = JSON.parse(fs.readFileSync(path.join(kok, 'manifest.webmanifest'), 'utf8'));
+  const ozet = m.icons.map(i => i.src + ' ' + createHash('sha256').update(fs.readFileSync(path.join(kok, i.src.split('?')[0]))).digest('hex').slice(0, 12));
+  // Kırmızıysa: manifest.webmanifest'te ?v= sayısını artır, sonra buraya yeni adresi ve özeti yaz
+  expect(ozet).toEqual(['icon-192.png?v=2 074780068c9f', 'icon-512.png?v=2 e7cc711567c6']);
 });
 
 test('telefonun Samsung olduğu modelden öğrenilir ve sonraki açılış için saklanır', async ({ page }) => {
