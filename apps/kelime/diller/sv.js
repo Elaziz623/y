@@ -63,15 +63,15 @@ en minut|Vänta en minut, tack.
 alltid|Hon är alltid vänlig.
 ibland|Ibland lagar jag mat på kvällen.
 aldrig|Han dricker aldrig kaffe.`,
-d:`en mamma / mor|Min mamma lagar mycket god mat.
-en pappa / far|Min pappa arbetar på ett kontor.
+d:`en mamma / en mor|Min mamma lagar mycket god mat.
+en pappa / en far|Min pappa arbetar på ett kontor.
 en bror|Min bror spelar fotboll.
 en syster|Min syster bor i Berlin.
 en son|Deras son går i skolan.
 en dotter|Vår dotter vill bli läkare.
 ett barn|Barnet leker i trädgården.
-en mormor / farmor|Min mormor berättar en historia för mig.
-en morfar / farfar|Min morfar läser tidningen.
+en mormor / en farmor|Min mormor berättar en historia för mig.
+en morfar / en farfar|Min morfar läser tidningen.
 föräldrar|Mina föräldrar kommer i morgon.
 en vän|Han är min bästa vän.
 en granne|Vår granne har en hund.
@@ -317,7 +317,7 @@ ett universitet|Han studerar på universitetet.
 ett språk|Tyska är ett vackert språk.
 ett ord|Jag kan inte det här ordet.
 en fråga|Jag har en fråga.
-ett jobb / arbete|Jag tycker om mitt jobb.
+ett jobb / ett arbete|Jag tycker om mitt jobb.
 en chef|Min chef är inte här i dag.
 en kollega|Min kollega hjälper mig.
 ett kontor|Kontoret ligger på andra våningen.
@@ -350,7 +350,7 @@ en blankett|Fyll i den här blanketten, tack.
 en underskrift|Din underskrift saknas här.
 en adress|Vad är din adress?
 ett födelsedatum|Skriv ditt födelsedatum, tack.
-ett avtal / kontrakt|Jag skriver under avtalet.
+ett avtal / ett kontrakt|Jag skriver under avtalet.
 en hyra|Hyran betalas varje månad.
 en försäkring|Försäkringen betalar kostnaderna.
 en skatt|Den här skatten är mycket hög.
@@ -403,7 +403,7 @@ en fjärdedel|En fjärdedel av tårtan är kvar.
 en procent|Priset har sjunkit med tio procent.
 ett tal|Mitt favorittal är sju.
 en summa|Summan är femtio euro.`,
-u:`en sport / idrott|Sport är bra för hälsan.
+u:`en sport / en idrott|Sport är bra för hälsan.
 en fotboll|Barnen spelar fotboll i trädgården.
 en match|Matchen börjar klockan åtta.
 ett lag|Vårt lag spelade bra.
@@ -413,7 +413,7 @@ simma|Jag kan simma bra.
 dansa|Vill du dansa med mig?
 sjunga|Hon kan sjunga mycket vackert.
 en musik|Jag lyssnar på musik när jag arbetar.
-en låt / sång|Jag älskar den här låten.
+en låt / en sång|Jag älskar den här låten.
 en film|Filmen är två timmar lång.
 en bio|I kväll går vi på bio.
 ett foto|Det här är ett gammalt foto.
@@ -448,7 +448,7 @@ en ingenjör|Ingenjören bygger en bro.
 en sjuksköterska|Sjuksköterskan hjälper patienten.
 en polis|Polisen visar oss vägen.
 en kock|Kocken smakar på soppan.
-en chaufför / förare|Chauffören väntar ute.
+en chaufför / en förare|Chauffören väntar ute.
 en frisör|Frisören klipper mitt hår.
 en bagare|Bagaren går upp mycket tidigt.
 en försäljare|Försäljaren är mycket vänlig.
@@ -485,7 +485,7 @@ högljudd|Musiken är för högljudd.
 farlig|Den här vägen är farlig.`,
 y:`en resväska|Min resväska är mycket tung.
 en karta|Vi letar efter hotellet på kartan.
-en bokning / reservation|Jag har en bokning för två personer.
+en bokning / en reservation|Jag har en bokning för två personer.
 en ankomst|Ankomsten är klockan sex.
 en ingång|Ingången är på baksidan.
 en utgång|Var är utgången?
@@ -494,7 +494,7 @@ en tull|Vi fick vänta i tullen.
 en gräns|Gränsen ligger inte långt härifrån.
 en försening|Flygplanet har två timmars försening.
 en taxi|Kan du ringa efter en taxi åt oss?
-ett fartyg / skepp|Fartyget ligger i hamnen.
+ett fartyg / ett skepp|Fartyget ligger i hamnen.
 en våning|Ditt rum ligger på andra våningen.
 en hiss|Hissen fungerar inte.
 en reception|Receptionen är öppen på natten också.
@@ -685,8 +685,8 @@ en hyresvärd|Hyresvärden bor där uppe.
 flytta|Vi vill flytta nästa månad.`,
 ai:`en make|Hennes make är kock.
 en fru|Hans fru är läkare.
-en farbror / morbror|Min farbror bor i Izmir.
-en moster / faster|Min moster lagar mycket god mat.
+en farbror / en morbror|Min farbror bor i Izmir.
+en moster / en faster|Min moster lagar mycket god mat.
 en kusin|Min kusin studerar i Wien.
 en flicka|Flickan leker med bollen.
 en pojke|Pojken är sex år.
@@ -802,7 +802,7 @@ absolut / definitivt|Du borde absolut se den här filmen.
 exakt|Vad var det exakt som hände?
 å andra sidan|Å andra sidan är det billigare här.
 en åsikt|Vad är din åsikt?
-en anledning / orsak|Anledningen är mycket enkel.`,
+en anledning / en orsak|Anledningen är mycket enkel.`,
 ao:`förbereda|Jag måste förbereda presentationen.
 förbättra|Jag vill förbättra min tyska.
 lova|Jag kan inte lova något.
@@ -834,7 +834,7 @@ ett bostadsområde|Det här bostadsområdet är mycket lugnt.
 en bottenvåning|Vi bor på bottenvåningen.
 en källare|Cyklarna står i källaren.
 ett tak|Taket måste repareras.
-en el / ström|Det finns ingen el i dag.
+en el / en ström|Det finns ingen el i dag.
 ett eluttag|Eluttaget sitter bakom sängen.
 en kran|Kranen droppar.
 en diskmaskin|Diskmaskinen är trasig.

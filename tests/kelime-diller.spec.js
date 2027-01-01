@@ -19,7 +19,7 @@ const OZEL = {
   nl: { tan: /^(de|het) /, isimsiz: ['het eens zijn', 'de moeite waard zijn'], cekim: ['kunnen', 'opmerken', 'missen (iemand)'], ilk: ['hallo', 'één', 'de maandag', 'de moeder', 'het brood'], son: ['veel succes', 'eerste', 'nooit', 'de bruiloft', 'de groente'] },
   // Çoğul adlar, yönler, internet ve polisen tanımlıksız; bokad tid isimdir
   sv: { tan: /^(en|ett) /, isimsiz: ['föräldrar', 'människor', 'sopor', 'pengar', 'byxor', 'glasögon', 'det förflutna', 'internet', 'nyheter', 'norr', 'söder', 'öster', 'väster', 'ett ögonblick', 'driftskostnader', 'möbler', 'kontanter', 'polisen'],
-    cekim: ['en himmel', 'kunna', 'röd', 'de / dom', 'en el / ström'], ilk: ['hej', 'ett', 'en måndag', 'en mamma / mor', 'ett bröd'], son: ['lycka till', 'första', 'aldrig', 'ett bröllop', 'en grönsak'] }
+    cekim: ['en himmel', 'kunna', 'röd', 'de / dom', 'en el / en ström'], ilk: ['hej', 'ett', 'en måndag', 'en mamma / en mor', 'ett bröd'], son: ['lycka till', 'första', 'aldrig', 'ett bröllop', 'en grönsak'] }
 };
 test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, tekrarsız ve cümleli', () => {
   expect(fs.readdirSync(path.join(KLASOR, 'diller')).sort()).toEqual(Object.keys(EK).map(d => d + '.js').sort());
@@ -40,6 +40,8 @@ test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, 
         gor.add(w.toLowerCase());
         // Tanımlık sadece isimde ve her isimde (ay adları tanımlıksız: konu s)
         if (z.tan.test(w) !== /^(der|die|das) /.test(kl[i].split('|')[1]) && !z.isimsiz.includes(w) && !(k === 's' && i < 12)) sorun.push('tanımlık ' + yer);
+        // Eğik çizgiden sonraki ismin de tanımlığı yazılır: yoksa yanlışı (en arbete) doğru sayılırdı
+        if (z.tan.test(w) && w.split(' / ').some(x => !z.tan.test(x))) sorun.push('eş anlamlı tanımlıksız ' + yer);
         const kok = sade(w.replace(z.tan, '')).replace(/\(.*\)/, '').trim(), parca = kok.split(/[^\p{L}]+/u).filter(x => x.length > 2);
         if (!z.cekim.includes(w) && !(parca.length ? parca : [kok]).some(x => sade(o).includes(x.slice(0, Math.max(3, x.length - 2))))) sorun.push('cümlede yok ' + yer);
       });
@@ -255,10 +257,10 @@ test.describe('İsveççe seçiliyken', () => {
     await expect(page.locator('#kwDolu')).toBeVisible();
     const s = await page.evaluate(() => [
       kwDogruMu('hus', 'ett hus'), kwDogruMu('en hus', 'ett hus'), kwDogruMu('att äta', 'äta'), kwDogruMu('appelsin', 'en apelsin'), kwDogruMu('agg', 'ett ägg'),
-      kwDogruMu('idag', 'i dag'), kwDogruMu('istället för', 'i stället för'), kwDogruMu('mor', 'en mamma / mor'), kwDogruMu('dom', 'de / dom'), kwDogruMu('lag', 'ett lag'), kwDogruMu('en lag', 'ett lag'),
+      kwDogruMu('idag', 'i dag'), kwDogruMu('istället för', 'i stället för'), kwDogruMu('mor', 'en mamma / en mor'), kwDogruMu('ett mor', 'en mamma / en mor'), kwDogruMu('dom', 'de / dom'), kwDogruMu('lag', 'ett lag'), kwDogruMu('en lag', 'ett lag'),
       kwDogruMu('en ko', 'en kö'), kwDogruMu('har', 'här'), kwDogruMu('hår', 'här'),
       kwYakinMi('villa', 'vila'), kwYakinMi('nyckle', 'en nyckel'), kwYakinMi('ett nykcel', 'en nyckel'), kwYakinMi('nykcel', 'en nyckel')]);
-    expect(s).toEqual([true, false, true, false, true, true, true, true, true, true, false, false, true, false, false, false, false, true]);
+    expect(s).toEqual([true, false, true, false, true, true, true, true, false, true, true, false, false, true, false, false, false, false, true]);
   });
 });
 
