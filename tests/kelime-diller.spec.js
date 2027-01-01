@@ -152,7 +152,7 @@ test.describe('Portekizce seçiliyken', () => {
 
   test('açılışta kelimeler kendiliğinden iner: ana menüde kart, çalışma, konu ve ilerleme çalışır', async ({ page }) => {
     await page.goto('/#ana');
-    await expect(page.locator('#hTodayL')).toContainText('Portekizce · 12 kart');
+    await expect(page.locator('#hTodayL')).toContainText('Portekizce · 0 / 12 kart');
     for (const h of ['kwilerle', 'kwara', 'kwform', 'kwtoplu', 'kwkonu', 'kelime', 'kwcalis']) {
       await page.goto('/#' + h);
       await expect(page.locator('#v-' + h)).toBeVisible();

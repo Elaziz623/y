@@ -15,8 +15,8 @@
 const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot','kwilerle','kwara'];
 const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_IYI=6,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4,KW_IZOR=5,KW_BGUN=35,KW_TEK='2027-01-02';
 /* KW_TEK: hedefin "bugünün listesi" olduğu ilk gün; öncekilerde hedef kart sayısıydı. KW_BGUN: listesi biten günler bu kadar gün saklanır */
-/* KWC: ayar, KWS: gün sayıları, KWB: listesi biten günler, KWD: {dil:{k,i,n}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
-let KWC={},KWS={},KWB=[],KWD={},kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
+/* KWC: ayar, KWS: gün sayıları, KWB: listesi biten günler, kwBekB: listesi son cevapla biten, daha yazılmamış gün, KWD: {dil:{k,i,n}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
+let KWC={},KWS={},KWB=[],KWD={},kwBekB='',kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
 /* kwK: açık konu ("ben" = kendi kelimelerin, "zor" = zorlandıkların); kwF: düzenlenen kelime; kwN: ayrıntısı açık hazır kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık;
    kwUst: konunun ya da kelimenin açıldığı ekran ('' = ana ekran, 'kwilerle', 'kwara'), Geri oraya döner */
 let kwK=null,kwF=null,kwN=null,kwO=null,kwBitti=false,kwTum=false,kwUst='';
@@ -92,14 +92,14 @@ function kwPut(ana,dil,ad){
     b.set(kwRef.collection('dil').doc(d),y,{merge:true});
   }
   /* Bu yazmayla bugünün listesi bittiyse gün de yazılır. Ayara değil s'ye: çevrimdışı telefon öbüründe değişen ayarı ezmesin */
-  const t=today();
-  if(kwVar()&&!KWB.includes(t)&&kwListeBitti()){
+  const t=kwBekB||(kwVar()&&kwListeBitti()?today():'');
+  if(t&&!KWB.includes(t)){
     const s={['b'+t]:1},es=tkAdd(t,-KW_BGUN);for(const g of KWB)if(g<es)s['b'+g]=DEL;
     KWB=KWB.filter(g=>g>=es).concat(t);ana=Object.assign({},ana,{s:Object.assign({},ana&&ana.s,s)});
   }
   if(ana)b.set(kwRef,Object.assign({v:1,t:Date.now()},ana),{merge:true});
   const p=b.commit();kwRender();kwSt();
-  return p.then(()=>{if(kwFail){kwFail=false;kwSt()}return true},()=>{kwFail=true;kwSt();return false});
+  return p.then(()=>{if(kwBekB===t)kwBekB='';if(kwFail){kwFail=false;kwSt()}return true},()=>{kwFail=true;kwSt();return false});
 }
 const kwCfgYaz=()=>kwPut({cfg:JSON.stringify(KWC)});
 /* Biriken cevapları yaz. Reddedilirse yeniden birikime döner, sonraki yazmayla tekrar denenir. */
@@ -145,7 +145,7 @@ function kwStart(uid){
 function kwStop(){
   kwYaz();
   for(const f of kwUnsub)f();
-  kwUnsub=[];kwRef=null;KWC={};KWS={};KWB=[];KWD={};kwBek={i:{},s:{},n:0};kwPend={main:false,dil:false};
+  kwUnsub=[];kwRef=null;KWC={};KWS={};KWB=[];KWD={};kwBekB='';kwBek={i:{},s:{},n:0};kwPend={main:false,dil:false};
   kwMainOk=kwDilOk=kwDilBos=kwMainOn=kwErr=kwFail=false;kwK=kwF=kwN=kwO=null;kwIste=kwDHata='';$('kwAQ').value='';
   kwSt();kwRender();
 }
@@ -201,9 +201,9 @@ const kwYeniHak=()=>KWC.y||10;
 const KW_UST=new Set(KW_KONU.filter(x=>x[3]===2).map(x=>x[0])),kwSevi=k=>KW_UST.has(k)===(KWC.v===2);
 /* Bugün: tekrar zamanı gelenler (en eskisi önce) ve günlük paydan kalan yeni kelimeler (kendi kelimeleri, seçilen seviye, öbür seviye).
    Günün hedefi bu listedir: kal = kalan kart, bit = bugün yapılan kart (sıradaki tekrarı bugünden sayılmış kelime). "Biliyorum" denenler
-   yapılmış sayılmaz: yerlerine başka yeni kelime gelir, liste kısalmaz. */
+   yapılmış sayılmaz (kwBildi): yerlerine başka yeni kelime gelir, liste kısalmaz. */
 function kwBugun(l){
-  const t=today(),dr=kwDurumlar(),son=KW_ARA.map(n=>tkAdd(t,n)),yap=s=>s&&s[1]===son[s[0]]&&(s[2]||s[0]<KW_ARA.length-1);
+  const t=today(),dr=kwDurumlar(),son=KW_ARA.map(n=>tkAdd(t,n)),yap=s=>!!s&&s[1]===son[s[0]];
   let bas=0;for(const x of Object.values(dr))if(x[2]===t)bas++;
   const tek=l.filter(x=>dr[x.id]&&dr[x.id][1]<=t).sort((a,b)=>dr[a.id][1]<dr[b.id][1]?-1:dr[a.id][1]>dr[b.id][1]?1:dr[a.id][0]-dr[b.id][0]);
   const y=l.filter(x=>!dr[x.id]),on=x=>x.k==='ben'||kwSevi(x.k);
@@ -342,7 +342,7 @@ function kwRenderIlerle(){
   /* Son beş hafta: hafta, Y Takvim'deki ilk günle başlar */
   const ilk=tkAdd(t,-28-(tkDate(t).getDay()-tkFirst()+7)%7),g=Array.from({length:35},(_,i)=>tkAdd(ilk,i));
   kwHtml('kwIG',g.slice(0,7).map(d=>`<i aria-hidden="true">${TK_DS[tkDate(d).getDay()]}</i>`).join('')+g.map(d=>{
-    const n=kwSayi(d),b=d===t?' bu':'',ok=KWB.includes(d)||(d===t?bt:d<KW_TEK&&n>=h);
+    const n=kwSayi(d),b=d===t?' bu':'',ok=KWB.includes(d)||d===t&&bt||d<KW_TEK&&n>=h;
     return d>t?`<span class="gel">${+d.slice(8)}</span>`:`<span class="${ok?'ok':n?'yari':''}${b}" role="img" aria-label="${ok?T`${tkLong(d)}: ${n} cevap, liste tamam`:T`${tkLong(d)}: ${n} cevap`}">${+d.slice(8)}</span>`;
   }).join(''));
   const l=kwHepsi(),dr=kwDurumlar(),k=[0,0,0,0];for(const x of l){const s=dr[x.id];k[!s?3:s[0]<KW_OGR?2:s[0]<KW_IYI?1:0]++}
@@ -391,7 +391,8 @@ function kwRenderKonu(){
     return kwSatir(x,s&&(ben||zor||s[2]||s[0]<KW_ARA.length-1)?`<small class="mute">${ad}</small>`:ben?`<small class="mute">${T('Yeni')}</small>`:`<button type="button" class="lk" data-kwb="${x.id}" aria-pressed="${!!s}" aria-label="${T`${esc(x.w)}: biliyorum`}">${s?'✓ ':''}${T('Biliyorum')}</button>`)}).join('')+(l.length>KW_GOR?`<p class="mute">${T`İlk ${KW_GOR} kelime görünüyor. Diğerleri için ara.`}</p>`:l.length||!c.length?'':`<p class="mute">${T('Bu aramaya uyan kelime yok.')}</p>`));
 }
 $('kwQ').addEventListener('input',kwRenderKonu);
-const kwBildi=()=>[KW_ARA.length-1,tkAdd(today(),KW_ARA[KW_ARA.length-1]),''];
+/* Aralığın bir gün sonrası: bugün sorulup bilinen kelimeden ayrılır, günün yapılan kartlarına girmez (kwBugun) */
+const kwBildi=()=>[KW_ARA.length-1,tkAdd(today(),KW_ARA[KW_ARA.length-1]+1),''];
 /* Listede kelimeye dokununca: kendi kelimesiyse form, hazır kelimeyse ayrıntısı */
 function kwKelAc(e){
   const d=e.target.closest('[data-kwe]'),n=e.target.closest('[data-kwn]');
@@ -619,6 +620,7 @@ function kwIsle(k,dogru,eski,say){
   }else if(eski)(kwBek.i[d]=kwBek.i[d]||{})[k.x.id]=eski;
   if(say)kwBek.s[t]=(kwBek.s[t]||0)+1;
   kwBek.n++;
+  if(kwListeBitti())kwBekB=t; // yazma gece yarısından sonraya kalabilir
 }
 /* yazi: yazarak verilen cevap; yakin: küçük yazım hatasıyla doğru sayıldı */
 function kwCevap(dogru,secim,yazi,yakin){

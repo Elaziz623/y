@@ -131,7 +131,7 @@ test.describe('ilk açılış', () => {
     await page.click('#kwGo');
     for (let i = 0; i < 10; i++) await page.click('[data-kwt=bil]');
     await expect(page.locator('.kwm')).toHaveText('10 kelime biliniyor sayıldı.');
-    expect((await oku(page, DOC + '/dil/en', 'i')).a1).toEqual([7, '2027-04-24', '']);
+    expect((await oku(page, DOC + '/dil/en', 'i')).a1).toEqual([7, '2027-04-25', '']);
     expect(await oku(page, DOC, 's')).toEqual({ '2026-12-24': 7 });
   });
 });
