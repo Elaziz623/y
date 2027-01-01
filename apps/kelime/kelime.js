@@ -11,14 +11,14 @@
      n: kelimeye yazılan hatırlatma notları (hazır ya da kendi kelimesi)
    Doğru bilinen kelime bir üst kutuya çıkar ve daha geç sorulur (KW_ARA gün), yanlışta 1. kutuya döner.
    Cevaplar biriktirilip birkaçı birlikte yazılır (kwYaz): kart başına yazma ücretsiz kotayı boşa harcardı. */
-const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot','kwilerle'];
+const KW_VIEWS=['kelime','kwcalis','kwkonu','kwform','kwtoplu','kwnot','kwilerle','kwara'];
 const KW_ARA=[0,1,3,7,14,30,60,120],KW_OGR=4,KW_IYI=6,KW_YENI=[5,10,15,20,30],KW_HED=[10,20,30,50,100],KW_OTURUM=20,KW_MAX=1500,KW_BAYT=650000,KW_WMAX=80,KW_MMAX=120,KW_OMAX=160,KW_GUN=750,KW_GOR=100,KW_ILK=7,KW_ZOR=2,KW_NOT=500,KW_NMAX=120,KW_NBAYT=100000,KW_PEK=4,KW_IZOR=5;
 /* KWC: ayar, KWS: gün sayıları, KWD: {dil:{k,i,n}}; kwBek: henüz yazılmamış cevaplar {dil:{id:durum}} ve gün sayıları */
 let KWC={},KWS={},KWD={},kwBek={i:{},s:{},n:0},kwRef=null,kwUnsub=[],kwPend={main:false,dil:false},kwMainOk=false,kwDilOk=false,kwDilBos=false,kwMainOn=false,kwErr=false,kwFail=false;
 /* kwK: açık konu ("ben" = kendi kelimelerin, "zor" = zorlandıkların); kwF: düzenlenen kelime; kwN: ayrıntısı açık hazır kelime; kwO: süren çalışma; kwTum: ana ekranda bütün konular açık;
-   kwIl: konu ya da kelime İlerleme ekranından açıldı, Geri oraya döner */
-let kwK=null,kwF=null,kwN=null,kwO=null,kwBitti=false,kwTum=false,kwIl=false;
-const kwUstEk=()=>kwIl?'kwilerle':'kelime',kwGeri=()=>kwK?'kwkonu':kwUstEk();
+   kwUst: konunun ya da kelimenin açıldığı ekran ('' = ana ekran, 'kwilerle', 'kwara'), Geri oraya döner */
+let kwK=null,kwF=null,kwN=null,kwO=null,kwBitti=false,kwTum=false,kwUst='';
+const kwUstOku=x=>x==='kwara'?x:x?'kwilerle':'',kwUstEk=()=>kwUst||'kelime',kwGeri=()=>kwK?'kwkonu':kwUstEk();
 /* Kendi dosyasındaki diller (KW_EK). kwDY: süren indirmeler {dil: söz}; kwIste: seçilip kelimeleri inmekte olan dil; kwDHata: kelimeleri inemeyen dil */
 let kwDY={},kwIste='',kwDHata='';
 
@@ -137,7 +137,7 @@ function kwStop(){
   kwYaz();
   for(const f of kwUnsub)f();
   kwUnsub=[];kwRef=null;KWC={};KWS={};KWD={};kwBek={i:{},s:{},n:0};kwPend={main:false,dil:false};
-  kwMainOk=kwDilOk=kwDilBos=kwMainOn=kwErr=kwFail=false;kwK=kwF=kwN=kwO=null;kwIste=kwDHata='';
+  kwMainOk=kwDilOk=kwDilBos=kwMainOn=kwErr=kwFail=false;kwK=kwF=kwN=kwO=null;kwIste=kwDHata='';$('kwAQ').value='';
   kwSt();kwRender();
 }
 for(const ad of ['online','offline'])window.addEventListener(ad,()=>{if(ad==='online')kwDilBak();kwSt();if(!kwVar())kwRender()});
@@ -263,7 +263,7 @@ function kwGrup(ad,{n,o,iy,bs},uc){
 const kwKutu=l=>l.map(([v,k])=>`<div><b class="num">${v}</b><span>${k}</span></div>`).join('');
 function kwRenderAna(){
   const y=kwLoaded(),d=KWC.d,v=kwVar();
-  $('kwBos').hidden=v;$('kwDolu').hidden=!v;$('kwAdd').hidden=!v||location.hash!=='#kelime';
+  $('kwBos').hidden=v;$('kwDolu').hidden=!v;$('kwAdd').hidden=$('kwAra').hidden=!v||location.hash!=='#kelime';
   $('kwBosT').textContent=!y?yukYazi():d||kwIste||kwDHata?kwDYazi():T('Hangi dilde kelime çalışmak istiyorsun? Sonradan değiştirebilir, birden çok dil çalışabilirsin.');$('kwDilB').hidden=!y;
   /* Hazır kelimelerin anlamı uygulamanın dilinde: o dilin kendisi seçilmez (önceden seçilmişse kalır, anlamı Türkçe) */
   for(const e of [...$('kwDilB').children,...$('kwDil').options]){const k=e.dataset.kwd||e.value;e.hidden=e.disabled=DIL!=='tr'&&k===DIL&&k!==d}
@@ -359,8 +359,11 @@ $('kwIZ').addEventListener('click',kwKelAc);
 
 /* ---------- Konu: kelime listesi ---------- */
 /* Telefon sayfayı yeniden yüklerse açık konu ve kelime oturumdan gelir */
-function kwSakla(){try{sessionStorage.setItem('y-kw',kwK||'');sessionStorage.setItem('y-kwn',kwN||'');sessionStorage.setItem('y-kwi',kwIl?'1':'')}catch(e){/* kapalı */}}
-function kwHatirla(){try{if(!kwK)kwK=sessionStorage.getItem('y-kw')||null;if(!kwN)kwN=sessionStorage.getItem('y-kwn')||null;if(!kwIl)kwIl=!!sessionStorage.getItem('y-kwi')}catch(e){/* kapalı */}}
+function kwSakla(){try{sessionStorage.setItem('y-kw',kwK||'');sessionStorage.setItem('y-kwn',kwN||'');sessionStorage.setItem('y-kwi',kwUst);sessionStorage.setItem('y-kwa',$('kwAQ').value)}catch(e){/* kapalı */}}
+function kwHatirla(){try{if(!kwK)kwK=sessionStorage.getItem('y-kw')||null;if(!kwN)kwN=sessionStorage.getItem('y-kwn')||null;if(!kwUst)kwUst=kwUstOku(sessionStorage.getItem('y-kwi'))}catch(e){/* kapalı */}}
+/* Listedeki kelime: dokununca ayrıntısı açılır (kwKelAc); sag: sağındaki yazı ya da düğme */
+const kwDurAd=s=>!s?T('Yeni'):s[0]>=KW_OGR?T('Öğrenildi'):T('Öğreniliyor');
+const kwSatir=(x,sag)=>`<div class="kwr"><button type="button" ${x.k==='ben'?'data-kwe':'data-kwn'}="${x.id}" class="kwrb">${kwYab(x.w)}<span>${esc(x.m)}</span>${kwNot(x.id)?`<span class="kwnt">${esc(kwNot(x.id))}</span>`:''}</button>${sag}${kwSesDug(x.w)}</div>`;
 function kwRenderKonu(){
   kwHatirla();
   if(!kwKonuAd(kwK))kwK='ben';
@@ -372,8 +375,8 @@ function kwRenderKonu(){
   $('kwKBen').hidden=!ben;$('kwKBos').hidden=!!c.length||zor;$('kwKZor').hidden=!zor;
   $('kwKZor').textContent=c.length?T('Birkaç kez yanıldığın kelimeler. Kelimeyi yüksek sesle söyle, sesini bildiğin bir kelimeye ya da gözünde canlanan bir görüntüye bağla. Öğrenince listeden çıkar. Kelimeye dokunup kendine bir hatırlatma notu yazabilirsin.'):T('Şu an zorlandığın kelime yok.');
   kwHtml('kwKL',l.slice(0,KW_GOR).map(x=>{
-    const s=dr[x.id],ad=!s?T('Yeni'):s[0]>=KW_OGR?T('Öğrenildi'):T('Öğreniliyor');
-    return `<div class="kwr"><button type="button" ${x.k==='ben'?'data-kwe':'data-kwn'}="${x.id}" class="kwrb">${kwYab(x.w)}<span>${esc(x.m)}</span>${kwNot(x.id)?`<span class="kwnt">${esc(kwNot(x.id))}</span>`:''}</button>${s&&(ben||zor||s[2]||s[0]<KW_ARA.length-1)?`<small class="mute">${ad}</small>`:ben?`<small class="mute">${T('Yeni')}</small>`:`<button type="button" class="lk" data-kwb="${x.id}" aria-pressed="${!!s}" aria-label="${T`${esc(x.w)}: biliyorum`}">${s?'✓ ':''}${T('Biliyorum')}</button>`}${kwSesDug(x.w)}</div>`}).join('')+(l.length>KW_GOR?`<p class="mute">${T`İlk ${KW_GOR} kelime görünüyor. Diğerleri için ara.`}</p>`:l.length||!c.length?'':`<p class="mute">${T('Bu aramaya uyan kelime yok.')}</p>`));
+    const s=dr[x.id],ad=kwDurAd(s);
+    return kwSatir(x,s&&(ben||zor||s[2]||s[0]<KW_ARA.length-1)?`<small class="mute">${ad}</small>`:ben?`<small class="mute">${T('Yeni')}</small>`:`<button type="button" class="lk" data-kwb="${x.id}" aria-pressed="${!!s}" aria-label="${T`${esc(x.w)}: biliyorum`}">${s?'✓ ':''}${T('Biliyorum')}</button>`)}).join('')+(l.length>KW_GOR?`<p class="mute">${T`İlk ${KW_GOR} kelime görünüyor. Diğerleri için ara.`}</p>`:l.length||!c.length?'':`<p class="mute">${T('Bu aramaya uyan kelime yok.')}</p>`));
 }
 $('kwQ').addEventListener('input',kwRenderKonu);
 const kwBildi=()=>[KW_ARA.length-1,tkAdd(today(),KW_ARA[KW_ARA.length-1]),''];
@@ -396,6 +399,49 @@ $('kwKGo').addEventListener('click',()=>{kwO=null;location.hash='kwcalis'});
 $('kwKEk').addEventListener('click',()=>{kwF=null;location.hash='kwform'});
 $('kwKTop').addEventListener('click',()=>{location.hash='kwtoplu'});
 
+/* ---------- Bütün kelimelerde arama ----------
+   Kelimede de anlamda da aranır, örnek cümlede değil. Büyük harf, aksan ve tanımlık fark etmez, parantez içi de bulunur ("sıra": kuyruk (sıra)).
+   Sıra: tam uyan, içinde o kelime geçen, öyle başlayan, içinde öyle başlayan kelime olan, üç harften sonra ortasında geçen; eşitlikte kısa olan. */
+const KW_AMAX=50,kwAnh=new WeakMap();
+/* Metnin aranan halleri: p tanımlıksız karşılıkları, k bunların ae, dj gibi yazımları sadeleşmişi, t olduğu gibi */
+function kwAnhYap(s,d){
+  const l=kwParca(s).flatMap(k=>[kwYalin(k),kwAcik(k)]),f=ara=>[...new Set(l.map(k=>kwSade(ara?kwSoy(k,d):k,ara,d)))].filter(Boolean);
+  return {p:f(true),k:f(false),t:kwSade(kwAcik(s),true)};
+}
+const kwAraPu=(t,q)=>t===q?0:(' '+t+' ').includes(' '+q+' ')?1:t.startsWith(q)?2:(' '+t).includes(' '+q)?3:q.length>2&&(t.includes(q)||t.replace(/ /g,'').startsWith(q.replace(/ /g,'')))?4:9;
+/* En iyi uyum: binliği sıra, gerisi uzunluk; uymuyorsa 9000 ve üstü. Olduğu gibi yazılış ("der tisch"), birkaç kelime aranıyorsa önde ("der ti"),
+   tek kelimeyse en sondadır: "de" yazınca önce "der …"ler gelmesin */
+function kwAraEn(y,q){
+  const en=(l,z,ek)=>Math.min(9e3,...l.map(x=>kwAraPu(x,z)*1e3+x.length+ek)),t=en([y.t],q.t,0),p=q.p[0],k=q.k[0];
+  return Math.min(t<4e3?t+(q.t.includes(' ')?-500:5e3):9e3,p?en(y.p,p,0):9e3,k?en(y.k,k,500):9e3);
+}
+function kwAraBul(s){
+  const d=KWC.d,md=DIL===d?'tr':DIL,a=s.replace(/[,;/()]/g,' '),qw=kwAnhYap(a,d),qm=kwAnhYap(a,md);if(!qw.t)return [];
+  return kwHepsi().map(x=>{
+    let y=kwAnh.get(x);if(!y)kwAnh.set(x,y=[kwAnhYap(x.w,d),kwAnhYap(x.m,md)]);
+    return [x,Math.min(kwAraEn(y[0],qw),kwAraEn(y[1],qm))];
+  }).filter(y=>y[1]<9e3).sort((a,b)=>a[1]-b[1]).map(y=>y[0]);
+}
+function kwRenderAra(){
+  const y=kwVar(),s=$('kwAQ').value.trim();$('kwAK').hidden=!y;$('kwAY').hidden=y;if(!y){$('kwAY').textContent=kwYok();return}
+  const l=s?kwAraBul(s):[],dr=kwDurumlar();
+  $('kwAS').textContent=!s?T('Kelimeyi ya da anlamını yaz; kendi eklediklerin de bulunur.'):!l.length?T('Bu aramaya uyan kelime yok.'):l.length>KW_AMAX?T`${l.length} kelimeden ilk ${KW_AMAX} tanesi. Birkaç harf daha yaz.`:T`${l.length} kelime`;
+  $('kwAEk').hidden=!s||!!l.length;
+  kwHtml('kwAL',l.slice(0,KW_AMAX).map(x=>kwSatir(x,`<small class="mute">${kwDurAd(dr[x.id])}</small>`)).join(''));
+}
+/* Ana ekrandan boş açılır, imleç kutuda. Kelimeden dönünce ya da sayfa yeniden yüklenince aranan durur ve klavye sonuçları kapatmaz. */
+function kwAraAc(){
+  const q=$('kwAQ');
+  if(navFrom==='kelime'){q.value='';kwSakla();formOdak('kwara','kwAQ')}
+  else if(!q.value)try{q.value=sessionStorage.getItem('y-kwa')||''}catch(e){/* kapalı */}
+  kwRenderAra();
+}
+$('kwAQ').addEventListener('input',()=>{kwSakla();kwRenderAra()});
+$('kwAF').addEventListener('submit',e=>{e.preventDefault();$('kwAQ').blur()}); // klavyedeki "Ara": klavye kapanır, sonuçlar görünür
+$('kwAL').addEventListener('click',kwKelAc);
+/* Bulunamayan kelime forma taşınır: anlamını bilmeden zaten eklenemeyeceği için yazılan, kelimenin kendisi sayılır */
+$('kwAEk').addEventListener('click',()=>{kwF=null;kwFIlk=kwMetin($('kwAQ').value,KW_WMAX);location.hash='kwform'});
+
 /* ---------- Çalışma ---------- */
 function kwKaristir(l){const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* Sıradaki kartlar: tekrarlar, sonra yeniler; ikisi de yoksa fazladan yeni kelime, o da yoksa en az bilinenler */
@@ -413,10 +459,11 @@ function kwBasla(){
 const KW_ART={de:['der','die','das'],fr:['le','la','les',"l'"],es:['el','la','los','las'],it:['il','lo','la','i','gli','le',"l'"],pt:['o','a','os','as'],nl:['de','het'],sv:['en','ett']};
 const KW_ONEK={de:'ein|eine',en:'to|the|a|an',fr:'un|une|des',es:'un|una|unos|unas',it:'un|uno|una',bs:'-',pt:'um|uma|uns|umas|à|às',nl:'een',sv:'att'};
 const kwArt=(s,d)=>{const m=/^(\p{L}+)( |['’])/u.exec(s.trim().toLowerCase());return m&&(KW_ART[d]||[]).find(a=>a===(m[2]===' '?m[1]:m[1]+"'"))||''};
-/* Karşılaştırma için sade yazım: büyük harf, aksan, noktalama ve tanımlık fark etmez; ä yerine ae, đ yerine dj de olur. ara: tanımlık kalsın */
-function kwSade(s,ara){
-  let x=kwYalin(s).trim().toLowerCase();const d=KWC.d,a=ara?'':kwArt(x,d);
-  if(a)x=x.slice(a.length).trim();else if(!ara)x=x.replace(new RegExp('^('+(KW_ONEK[d]||'-')+") +(?=.)",'u'),'');
+/* Baştaki tanımlık ("der", "a") ve İngilizce "to" gibi ek atılır */
+const kwSoy=(x,d=KWC.d)=>{const a=kwArt(x,d);return a?x.slice(a.length).trim():x.replace(new RegExp('^('+(KW_ONEK[d]||'-')+') +(?=.)','iu'),'')};
+/* Karşılaştırma için sade yazım: büyük harf, aksan, noktalama ve tanımlık fark etmez; ä yerine ae, đ yerine dj de olur. ara: tanımlık ve ae, dj kalsın; d: metnin dili */
+function kwSade(s,ara,d=KWC.d){
+  let x=kwYalin(s).trim().toLowerCase();if(!ara)x=kwSoy(x,d);
   x=x.replace(/ı/g,'i').replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   if(!ara&&d==='de')x=x.replace(/([aou])e/g,'$1');
   if(!ara&&d==='bs')x=x.replace(/dj/g,'d');
@@ -424,8 +471,7 @@ function kwSade(s,ara){
 }
 /* Aksanıyla yazım, tanımlıksız. Cevap aksanı atılınca tutsa da listedeki başka bir kelimeyse (schön yerine schon, sí yerine si) doğru sayılmaz. */
 function kwTam(s){
-  const x=s.replace(/[()]/g,' ').trim().toLowerCase().normalize('NFC'),a=kwArt(x,KWC.d);
-  return (a?x.slice(a.length):x.replace(new RegExp('^('+(KW_ONEK[KWC.d]||'-')+') +(?=.)','u'),'')).replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  return kwSoy(s.replace(/[()]/g,' ').trim().toLowerCase().normalize('NFC')).replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 }
 function kwBaskaMi(c,w){
   const x=kwTam(c),f=z=>kwParca(z).some(k=>kwTam(k)===x||kwTam(kwYalin(k))===x);
@@ -484,10 +530,7 @@ function kwDinMi(k){
 }
 /* Cümlede boşluk: örnek cümlede kelimenin sözlükteki hali tam bir kez geçiyorsa [önce, kelime, sonra], yoksa null.
    Çekimlenmiş kelime sorulmaz: hangi halin istendiği bilinemez. */
-function kwKok(w){
-  const x=kwYalin(kwIlk(w)),a=kwArt(x,KWC.d);
-  return a?x.slice(a.length).trim():x.replace(new RegExp('^('+(KW_ONEK[KWC.d]||'-')+') +(?=.)','iu'),'');
-}
+const kwKok=w=>kwSoy(kwYalin(kwIlk(w)));
 function kwBosluk(x){
   const w=kwKok(x.w),o=x.o||'';if(!w||!o)return null;
   const r=new RegExp('(^|[^\\p{L}\\p{N}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^\\p{L}\\p{N}])','giu'),m=r.exec(o);
@@ -739,13 +782,14 @@ $('kwNF2').addEventListener('submit',e=>{
 
 /* ---------- Kendi kelimen ---------- */
 $('kwFA').innerHTML=KW_ART.de.map(a=>`<button type="button" class="ghost" data-kwa="${a}">${a}</button>`).join('');
+let kwFIlk=''; // aramada bulunamayan kelime, yeni kelime formuna
 function kwFormAc(){
   const y=kwVar();$('kwFF').hidden=!y;$('kwFY').hidden=y;if(!y){$('kwFY').textContent=kwYok();return}
   const x=kwF&&kwVeri().k[kwF]||null;if(!x)kwF=null;
   $('kwFT').textContent=x?T('Kelimeyi düzenle'):T('Yeni kelime');formHata('kwFE','');
-  $('kwFWL').textContent=T`${kwDilAd()} kelime¦dil`;$('kwFW').lang=KWC.d;$('kwFW').value=x?x.w:'';$('kwFM').value=x?x.m:'';$('kwFO').value=x&&x.o||'';kwNotDoldur($('kwFN'),kwF);
+  $('kwFWL').textContent=T`${kwDilAd()} kelime¦dil`;$('kwFW').lang=KWC.d;$('kwFW').value=x?x.w:kwFIlk;$('kwFM').value=x?x.m:'';$('kwFO').value=x&&x.o||'';kwNotDoldur($('kwFN'),kwF);
   $('kwFA').hidden=KWC.d!=='de';$('kwFH').innerHTML=kwHarfler();$('kwFH').hidden=!KW_HARF[KWC.d];$('kwFX').hidden=!x;$('kwFYn').hidden=!!x;$('kwFVaz').href='#'+kwGeri();kwFArt();
-  if(!x)formOdak('kwform','kwFW');
+  if(!x)formOdak('kwform',kwFIlk?'kwFM':'kwFW');kwFIlk='';
 }
 /* Kutuda sadece tanımlık varken de ("der ") tanınsın */
 const kwFArtOku=()=>{const v=$('kwFW').value.trim();return KW_ART.de.includes(v.toLowerCase())?v.toLowerCase():kwArt(v,'de')};
@@ -872,6 +916,7 @@ function kwRender(){
   if(h==='kelime')kwRenderAna();
   else if(h==='kwkonu')kwRenderKonu();
   else if(h==='kwilerle')kwRenderIlerle();
+  else if(h==='kwara')kwRenderAra();
   else if(h==='kwform'){if($('kwFF').hidden)kwFormAc()}
   else if(h==='kwtoplu'){if($('kwTF').hidden)kwTAc();else kwTCiz()}
   else if(h==='kwnot'){const g=$('kwNN');if($('kwNK').hidden||g.value===g.dataset.e&&g.value!==kwNot(kwN))kwNotAc()} // yazmaya başlanmadıysa yeni gelen not görünür
@@ -882,19 +927,20 @@ function kwRender(){
   }
 }
 window.addEventListener('hashchange',()=>{if(location.hash!=='#kwcalis'&&kwO){const g=$('kwNI');if(!kwNotKap())kwUyar(T`Not kaydedilemedi, yer kalmadı: ${kwNotOku(g)}`);kwO=null;kwYaz();if(kwSesVar)speechSynthesis.cancel()}});
-TASLAK.kwform={hazir:kwVar,al:()=>({f:kwF,k:kwK,i:kwIl,d:KWC.d}),
-  koy(x){if(x.d!==KWC.d||x.f&&!kwVeri().k[x.f])return false;kwF=x.f;kwK=x.k;kwIl=!!x.i},ui:kwFArt};
-TASLAK.kwtoplu={hazir:kwVar,al:()=>({k:kwK,i:kwIl,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwK=x.k;kwIl=!!x.i},ui:()=>kwTCiz()};
-TASLAK.kwnot={hazir:kwVar,al:()=>({n:kwN,k:kwK,i:kwIl,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwN=x.n;kwK=x.k;kwIl=!!x.i}};
+TASLAK.kwform={hazir:kwVar,al:()=>({f:kwF,k:kwK,i:kwUst,d:KWC.d}),
+  koy(x){if(x.d!==KWC.d||x.f&&!kwVeri().k[x.f])return false;kwF=x.f;kwK=x.k;kwUst=kwUstOku(x.i)},ui:kwFArt};
+TASLAK.kwtoplu={hazir:kwVar,al:()=>({k:kwK,i:kwUst,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwK=x.k;kwUst=kwUstOku(x.i)},ui:()=>kwTCiz()};
+TASLAK.kwnot={hazir:kwVar,al:()=>({n:kwN,k:kwK,i:kwUst,d:KWC.d}),koy(x){if(x.d!==KWC.d)return false;kwN=x.n;kwK=x.k;kwUst=kwUstOku(x.i)}};
 SUBS.push({screen:'kw',views:KW_VIEWS,
   open(h){
-    const ana=h==='kelime';kwBitti=false;if(ana||h==='kwilerle'){kwK=null;kwIl=!ana}if(h==='kwnot'||h==='kwkonu')kwHatirla();
-    $('kwBack').href=ana?'#ana':h==='kwilerle'?'#kelime':'#'+(h==='kwkonu'?kwUstEk():kwGeri());$('kwBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
-    $('kwAdd').hidden=true;
+    const ana=h==='kelime';kwBitti=false;const ust=ana||h==='kwilerle'||h==='kwara';if(ust){kwK=null;kwUst=ana?'':h}if(h==='kwnot'||h==='kwkonu')kwHatirla();
+    $('kwBack').href=ana?'#ana':ust?'#kelime':'#'+(h==='kwkonu'?kwUstEk():kwGeri());$('kwBack').setAttribute('aria-label',ana?T('Ana menü'):T('Geri'));
+    $('kwAdd').hidden=$('kwAra').hidden=true;
     if(kwSesVar)speechSynthesis.getVoices(); // ses listesi ilk istekten sonra dolar: çalışma başlayınca hazır olsun
     if(h==='kwform')kwFormAc();
     else if(h==='kwtoplu')kwTAc();
     else if(h==='kwnot')kwNotAc();
+    else if(h==='kwara')kwAraAc();
     else kwRender();
   },
   bos:()=>kwLoaded()&&!KWC.d,

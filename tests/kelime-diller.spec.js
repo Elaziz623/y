@@ -153,7 +153,7 @@ test.describe('Portekizce seçiliyken', () => {
   test('açılışta kelimeler kendiliğinden iner: ana menüde kart, çalışma, konu ve ilerleme çalışır', async ({ page }) => {
     await page.goto('/#ana');
     await expect(page.locator('#hTodayL')).toContainText('Portekizce · 12 kart');
-    for (const h of ['kwilerle', 'kwform', 'kwtoplu', 'kwkonu', 'kelime', 'kwcalis']) {
+    for (const h of ['kwilerle', 'kwara', 'kwform', 'kwtoplu', 'kwkonu', 'kelime', 'kwcalis']) {
       await page.goto('/#' + h);
       await expect(page.locator('#v-' + h)).toBeVisible();
       await expect(page.locator('#v-' + h)).not.toContainText('indir', { useInnerText: true });
@@ -166,9 +166,9 @@ test.describe('Portekizce seçiliyken', () => {
     await page.goto('/#kelime');
     await expect(page.locator('#kwBosT')).toHaveText('Portekizce kelimeler indirilemedi. İnternetini kontrol edip dili yeniden seç.');
     await expect(page.locator('#kwDolu')).toBeHidden();
-    await expect(page.locator('#kwAdd')).toBeHidden();
+    for (const id of ['#kwAdd', '#kwAra']) await expect(page.locator(id)).toBeHidden();
     await expect(page.locator('[data-kwd=en]')).toBeVisible();
-    for (const [h, id] of [['kwcalis', 'kwC'], ['kwkonu', 'kwKY'], ['kwilerle', 'kwIY'], ['kwform', 'kwFY'], ['kwtoplu', 'kwTY']]) {
+    for (const [h, id] of [['kwcalis', 'kwC'], ['kwkonu', 'kwKY'], ['kwilerle', 'kwIY'], ['kwara', 'kwAY'], ['kwform', 'kwFY'], ['kwtoplu', 'kwTY']]) {
       await page.evaluate(x => { location.hash = x; }, h);
       await expect(page.locator('#' + id)).toContainText('Portekizce kelimeler indirilemedi.');
     }

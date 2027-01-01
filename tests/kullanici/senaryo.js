@@ -158,6 +158,15 @@ async function kelime(t) {
   await t.internet(true);
   await t.geri();
   await bekle(t, '#v-kelime');
+  // Merak ettiği kelimeyi arar, sayfasına bakar, geri gelir
+  await dokun(t, '#kwAra');
+  await yaz(t, '#kwAQ', 'masa');
+  await dokun(t, '#kwAL .kwrb');
+  await expect(t.page.locator('#kwNC')).toContainText('der Tisch');
+  await t.geri();
+  await expect(t.page.locator('#kwAQ'), 'kelimeden dönünce aranan durur').toHaveValue('masa');
+  await t.geri();
+  await bekle(t, '#v-kelime');
   await anaMenu(t);
 }
 

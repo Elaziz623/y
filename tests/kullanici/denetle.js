@@ -18,7 +18,14 @@ module.exports = () => {
     if ((r.right > W + 1 || r.left < -1) && gorunur(e) && !kayar(e)) { out.push('ekrandan taşıyor: ' + ad(e)); break; }
   }
   // Kullanıcının kendi yazdığı metin değil, uygulamanın ürettiği bozuk değerler
-  const m = document.body.innerText.match(/.{0,30}(\bNaN\b|\bundefined\b|\bnull\b|\[object |Invalid Date|\bInfinity\b).{0,30}/);
-  if (m) out.push('bozuk yazı: ' + m[0]);
+  const bozuk = /.{0,30}(\bNaN\b|\bundefined\b|\bnull\b|\[object |Invalid Date|\bInfinity\b).{0,30}/;
+  if (bozuk.test(document.body.innerText)) {
+    // Y Kelime'deki Almanca "null" sayılmaz: sıfır demek
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const e = w.currentNode.parentElement, m = w.currentNode.data.match(bozuk);
+      if (m && gorunur(e) && !e.closest('script,style') && !(m[1] === 'null' && e.closest('#kw') && e.closest('[lang]').lang === 'de')) { out.push('bozuk yazı: ' + m[0]); break; }
+    }
+  }
   return out;
 };

@@ -799,7 +799,7 @@
 <!-- ===== Y Kelime (apps/kelime) ===== -->
 <div id="kw" class="screen">
 <header>
- <div class="top"><a class="round" id="kwBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Kelime</h1><button class="round" id="kwAdd" type="button" aria-label="Kelime ekle" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <div class="top"><a class="round" id="kwBack" href="#ana" aria-label="Ana menü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Y Kelime</h1><a class="round" id="kwAra" href="#kwara" aria-label="Kelime ara" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></a><button class="round" id="kwAdd" type="button" aria-label="Kelime ekle" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
  <div class="sub mute"><span id="kwSt" class="cevc"></span></div>
 </header>
 <main class="wrap">
@@ -846,6 +846,15 @@
    <p class="mute" id="kwKZor" hidden></p>
    <div class="fld tkq" id="kwQW" hidden><input id="kwQ" type="search" autocomplete="off" placeholder="Kelimelerimde ara" aria-label="Kelimelerimde ara"></div>
    <div class="card kwkl" id="kwKL"></div>
+  </div>
+</section>
+<section id="v-kwara" class="view" aria-label="Kelime ara">
+  <p class="mute" id="kwAY" hidden></p>
+  <div id="kwAK" hidden>
+   <form id="kwAF" class="fld tkq" role="search" novalidate><input id="kwAQ" type="search" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Kelime ya da anlamı" aria-label="Kelime ara"></form>
+   <p class="mute kwin" id="kwAS" role="status"></p>
+   <button class="lk" type="button" id="kwAEk" hidden>+ Kelime ekle</button>
+   <div class="card kwkl" id="kwAL"></div>
   </div>
 </section>
 <section id="v-kwform" class="view" aria-label="Kelime formu">

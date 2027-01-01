@@ -2006,5 +2006,9 @@ dilYukle({
 'Günlük hedef, yeni kelime sayısı, sesli okuma':'Dnevni cilj, broj novih riječi, čitanje naglas',
 'En çok yanıldığın kelimeler':'Riječi na kojima najviše griješiš',
 '{0} yanlış':'{0} {0/greška/greške/grešaka}',
-'Yeni öğrenildi':'Novo naučeno'
+'Yeni öğrenildi':'Novo naučeno',
+'Kelime ara':'Traži riječi',
+'Kelime ya da anlamı':'Riječ ili značenje',
+'Kelimeyi ya da anlamını yaz; kendi eklediklerin de bulunur.':'Upiši riječ ili značenje; traži se i među tvojim riječima.',
+'{0} kelimeden ilk {1} tanesi. Birkaç harf daha yaz.':'Prikazano prvih {1} od {0} riječi. Upiši još nekoliko slova.'
 });
