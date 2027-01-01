@@ -90,7 +90,7 @@ test.describe('ilk açılış', () => {
     const i = await oku(page, DE, 'i');
     expect(Object.keys(i).length).toBe(10);
     expect(i.a1).toEqual([1, '2026-12-26', '2026-12-25']);
-    expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 10 });
+    expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 10, 'b2026-12-25': 1 });
     // Kart başına değil, 5 cevapta bir yazılır: dil seçimi + 2 yazma
     expect(await page.evaluate(() => window.__fb.calls.batches)).toBe(3);
     await page.click('[data-kwt=kapat]');
@@ -131,7 +131,7 @@ test.describe('ilk açılış', () => {
     await page.click('#kwGo');
     for (let i = 0; i < 10; i++) await page.click('[data-kwt=bil]');
     await expect(page.locator('.kwm')).toHaveText('10 kelime biliniyor sayıldı.');
-    expect((await oku(page, DOC + '/dil/en', 'i')).a1).toEqual([7, '2027-04-24', '']);
+    expect((await oku(page, DOC + '/dil/en', 'i')).a1).toEqual([7, '2027-04-25', '']);
     expect(await oku(page, DOC, 's')).toEqual({ '2026-12-24': 7 });
   });
 });
@@ -595,7 +595,7 @@ test.describe('kayıt reddedilirse', () => {
     await page.locator('[data-kwc]').getByText('merhaba', { exact: true }).click();
     await page.click('#kwBack');
     await expect(page.locator('#kwSt')).toHaveText('Kaydedilemedi');
-    await expect(page.locator('#kwHT')).toHaveText('1 / 10 kart');
+    await expect(page.locator('#kwHT')).toHaveText('1 / 11 kart');
     await page.evaluate(() => { window.__TEST__.failWrites = false; kwYaz(); });
     await expect.poll(async () => (await oku(page, DE, 'i')).a1).toEqual([2, '2026-12-28', '2026-12-01']);
     expect(await oku(page, DOC, 's')).toEqual({ '2026-12-25': 1 });

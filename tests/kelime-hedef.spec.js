@@ -1,10 +1,11 @@
-// Y Kelime: günlük hedef, üst üste gün (seri) ve İlerleme ekranı.
+// Y Kelime: bugünün listesi (günün hedefi), üst üste gün (seri) ve İlerleme ekranı.
 const { test, expect } = require('./fixtures');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
 const DOC = 'users/u-recep/apps/kelime', DE = DOC + '/dil/de', BS = DOC + '/dil/bs';
 const J = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.stringify(v)]));
 const state = (cfg, s, i = {}, ek = {}) => ({ user: RECEP, docs: Object.assign({ [DOC]: { v: 1, t: 1, cfg: JSON.stringify(Object.assign({ d: 'de', l: 0, a: 0 }, cfg)), s }, [DE]: { t: 1, i: J(i) } }, ek) });
+const gunler = page => page.evaluate(d => Object.keys(window.__fb.docs[d].s).filter(g => window.__fb.docs[d].s[g]).sort(), DOC);
 const cfg = page => page.evaluate(d => JSON.parse(window.__fb.docs[d].cfg), DOC);
 const say = (page, id) => page.locator(`#${id} > div`).evaluateAll(l => Object.fromEntries(l.map(x => [x.querySelector('span').textContent, x.querySelector('b').textContent])));
 
@@ -51,48 +52,74 @@ test.describe('eski günler silinirken', () => {
     await page.locator('[data-kwc]').first().click();
     await page.click('#kwBack');
     await page.evaluate(() => db.waitForPendingWrites());
-    expect(await page.evaluate(d => Object.keys(window.__fb.docs[d].s).filter(g => window.__fb.docs[d].s[g]).sort(), DOC)).toEqual(['2024-12-05', '2024-12-06', '2026-12-24', '2026-12-25']);
+    expect(await gunler(page)).toEqual(['2024-12-05', '2024-12-06', '2026-12-24', '2026-12-25']);
     expect(await cfg(page)).toEqual({ d: 'de', y: 5, l: 0, a: 0, u: 6 });
     expect(await page.evaluate(() => Object.keys(KWS).length)).toBe(4);
     await expect(page.locator('#kwSay b').nth(2)).toHaveText('6');
   });
 });
 
-test.describe('ana ekran', () => {
-  test.use({ state: state({ y: 5, o: 1 }, { '2026-12-25': 4, '2026-12-24': 9, '2026-12-22': 2, '2026-12-10': 1 }) });
+/* Bugün başlanmış n yeni kelime: günlük 5 yeni kelime payından düşer */
+const yeni = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['g' + (i + 1), [1, '2026-12-26', '2026-12-25']]));
+const tek = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['e' + (i + 1), [2, '2026-12-25', '2026-12-01']]));
+const kutu = page => page.locator('#hTodayL .htr', { hasText: 'Kelime' });
 
-  test('hedefin ne kadarı dolu görünür; hedef ayarı kaydolur, öbür ayarlar durur', async ({ page }) => {
-    await page.goto('/#kelime');
-    await expect(page.locator('#kwHT')).toHaveText('4 / 10 kart');
-    await expect(page.locator('#kwHP')).toHaveJSProperty('value', 4);
+test.describe('bugünün listesi', () => {
+  // 3 tekrar bekliyor, 1 tekrar ve 1 yeni kelime bugün yapıldı; e7 dün soruldu, e6'ya bugün "biliyorum" dendi, e8 zaten biliniyordu ama bugün yanlış bilindi
+  const i = { e1: [2, '2026-12-25', '2026-12-01'], e2: [1, '2026-12-20', '2026-12-01'], e3: [4, '2026-12-24', '2026-12-01'], e4: [2, '2026-12-28', '2026-12-01'], e5: [1, '2026-12-26', '2026-12-25'],
+    e6: [7, '2027-04-25', ''], e7: [2, '2026-12-27', '2026-12-01'], e8: [1, '2026-12-26', '', 1] };
+  test.use({ state: state({ y: 5, o: 1, h: 100 }, { '2026-12-25': 128, '2026-12-24': 9, '2026-12-22': 2, '2026-12-10': 1 }, i) });
+
+  test('ana menü ile Y Kelime aynı sayıyı yazar; cevaplanan kart sayısı ve eski hedef etkilemez', async ({ page }) => {
+    await page.goto('/#ana');
+    await expect(kutu(page).locator('b')).toHaveText('Almanca · 3 / 10 kart');
+    await kutu(page).click();
+    await expect(page.locator('#kwHT')).toHaveText('3 / 10 kart');
+    await expect(page.locator('#kwBT')).toHaveText('Kalan: 3 tekrar, 4 yeni kelime');
+    await expect(page.locator('#kwHP')).toHaveJSProperty('value', 3);
     await expect(page.locator('#kwHP')).toHaveJSProperty('max', 10);
-    expect(await say(page, 'kwSay')).toEqual({ Öğrenilen: '0', 'Üst üste gün': '3', 'En uzun seri': '3' });
+    expect(await say(page, 'kwSay')).toEqual({ Öğrenilen: '2', 'Üst üste gün': '3', 'En uzun seri': '3' });
+  });
+
+  test('ayarda sadece yeni kelime sayısı var, listeyi büyütür; eski hedef ve öbür ayarlar silinmez', async ({ page }) => {
+    await page.goto('/#kelime');
     await page.click('#kwDolu details summary');
-    await expect(page.locator('#kwHed')).toHaveValue('10');
-    await page.selectOption('#kwHed', '20');
-    await expect(page.locator('#kwHT')).toHaveText('4 / 20 kart');
+    await expect(page.locator('#kwDolu .acl select')).toHaveCount(1);
+    await expect(page.locator('#kwDolu .acl .kwin')).toHaveText(/^Bugünün listesi: /);
+    await page.selectOption('#kwYeni', '30');
+    await expect(page.locator('#kwHT')).toHaveText('3 / 35 kart');
     await page.evaluate(() => db.waitForPendingWrites());
-    expect(await cfg(page)).toEqual({ d: 'de', y: 5, o: 1, l: 0, a: 0, h: 20 });
-    // Başka cihazdan gelen kartlar hedefi doldurur, çubuk taşmaz
-    await page.evaluate(d => window.__fb.put(d, { s: { '2026-12-25': 23 } }, true), DOC);
-    await expect(page.locator('#kwHT')).toHaveText('23 / 20 kart ✓');
-    await expect(page.locator('#kwHP')).toHaveJSProperty('value', 20);
+    expect(await cfg(page)).toEqual({ d: 'de', y: 30, o: 1, l: 0, a: 0, h: 100 });
+  });
+
+  test('başka cihazda çalışılınca ilerler, bitince iki yerde de tamam yazar', async ({ page }) => {
+    await page.goto('/#kelime');
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ e1: [3, '2027-01-01', '2026-12-01'] })]);
+    await expect(page.locator('#kwHT')).toHaveText('4 / 10 kart');
+    await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ e2: [2, '2026-12-28', '2026-12-01'], e3: [1, '2026-12-26', '2026-12-01', 1], ...yeni(4) })]);
+    await expect(page.locator('#kwHT')).toHaveText('10 / 10 kart ✓');
+    await expect(page.locator('#kwBT')).toHaveText('Bugünlük tamam. İstersen biraz daha çalış.');
+    await expect(page.locator('#kwGo')).toHaveText('Biraz daha çalış');
+    await page.click('#kwBack');
+    await expect(kutu(page).locator('b')).toHaveText('Bugünlük tamam');
   });
 });
 
-test.describe('ayar yoksa ya da bozuksa', () => {
-  for (const h of [undefined, 0, 15, '20', -10, null]) test.describe(String(h) + typeof h, () => {
-    test.use({ state: state({ h }, {}) });
-    test('hedef 10 karttır', async ({ page }) => {
-      await page.goto('/#kelime');
-      await expect(page.locator('#kwHT')).toHaveText('0 / 10 kart');
-      await expect(page.locator('#kwHed')).toHaveValue('10');
-    });
+test.describe('liste boşken', () => {
+  // Bütün kelimeler biliniyor: bugün yapılacak ya da yapılmış kart yok
+  test.use({ state: state({ y: 5 }, { '2026-12-24': 1 }) });
+  test('0 / 0 yazmaz', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwHT')).toHaveText('0 / 5 kart');
+    await expect(page.locator('#kwBT')).toHaveText('5 yeni kelime');
+    await page.evaluate(() => { kwPut(null, { i: Object.fromEntries(kwHepsi().map(x => [x.id, kwBildi()])) }); });
+    await expect(page.locator('#kwHT')).toHaveText('✓');
+    await expect(page.locator('#kwHP')).toHaveJSProperty('value', 1);
+    expect(await gunler(page), 'çalışılmayan gün listesi bitmiş sayılmaz').toEqual(['2026-12-24']);
   });
 });
 
 test.describe('çalışmanın sonu', () => {
-  const tek = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['e' + (i + 1), [2, '2026-12-25', '2026-12-01']]));
   /* Bekleyen tekrarları doğru yanıtlar, yeni kelimeleri atlar */
   async function calis(page, acik) {
     if (!acik) await page.click('#kwGo');
@@ -104,45 +131,116 @@ test.describe('çalışmanın sonu', () => {
     }
     await expect(page.locator('#kwC h2')).toHaveText('Bitti');
   }
+  const renk = page => page.evaluate(() => { location.hash = 'kwilerle'; }).then(() => page.locator('#kwIG .bu').getAttribute('class'));
 
-  test.describe('hedefe ulaşınca', () => {
-    test.use({ state: state({}, { '2026-12-25': 7, '2026-12-24': 9 }, tek(3)) });
-    test('bir kez kutlanır; sonraki çalışmada yeniden kutlanmaz', async ({ page }) => {
+  test.describe('liste bitince', () => {
+    // b2026-11-01 ekrandan çoktan çıkmış bir gün; cfg'deki z: bu sürümün bilmediği ayar
+    test.use({ state: state({ y: 5, z: 1 }, { '2026-12-24': 9, b2026: 1, 'b2026-11-01': 1, 'b2026-12-20': 1 }, { ...tek(3), ...yeni(5) }) });
+    test('bir kez kutlanır, gün kaydolur, ayara dokunulmaz; sonraki çalışmada yeniden kutlanmaz', async ({ page }) => {
+      await page.goto('/#kelime');
+      await expect(page.locator('#kwHT')).toHaveText('5 / 8 kart');
+      await calis(page);
+      await expect(page.locator('.kwhs')).toHaveText('Bugünün listesini bitirdin! 2 gündür üst üste çalışıyorsun.');
+      await expect(page.locator('.kwhs')).toHaveClass(/dog/);
+      await page.evaluate(() => db.waitForPendingWrites());
+      expect(await gunler(page)).toEqual(['2026-12-24', '2026-12-25', 'b2026', 'b2026-12-20', 'b2026-12-25']);
+      expect(await cfg(page), 'başka cihazda değişen ayar ezilmesin').toEqual({ d: 'de', y: 5, z: 1, l: 0, a: 0 });
+      await page.click('[data-kwt=kapat]');
+      await expect(page.locator('#kwHT')).toHaveText('8 / 8 kart ✓');
+      // "Biraz daha çalış": listede olmayan kelimeler
+      await page.click('#kwGo');
+      await expect(page.locator('#kwC .kwc')).toBeVisible();
+      await page.evaluate(() => { kwO.q = [{ x: kwHaz('de').find(x => x.id === 'e1') }]; kwO.n = 1; kwSor(); });
+      await calis(page, true);
+      await expect(page.locator('.kwhs')).toHaveCount(0);
+      expect(await renk(page)).toBe('ok bu');
+      // Yeni kelime sayısı artırılınca liste yeniden uzar; bitmiş gün bitmiş kalır
+      await page.click('#kwBack');
+      await page.click('#kwDolu .acl summary');
+      await page.selectOption('#kwYeni', '10');
+      await expect(page.locator('#kwHT')).toHaveText('8 / 13 kart');
+      expect(await renk(page)).toBe('ok bu');
+    });
+  });
+
+  test.describe('kayıt reddedilince', () => {
+    test.use({ state: Object.assign({ failWrites: true }, state({ y: 5 }, { '2026-12-24': 9 }, { ...tek(1), ...yeni(5) })) });
+    test('liste bitişi de cevaplar gibi sonra yeniden yazılır', async ({ page }) => {
       await page.goto('/#kelime');
       await calis(page);
-      await expect(page.locator('.kwhs')).toHaveText('Günlük hedefine ulaştın!');
-      await page.evaluate(d => window.__fb.put(d, { i: { e9: '[2,"2026-12-25","2026-12-01"]' } }, true), DE);
-      await page.click('[data-kwt=kapat]');
-      await expect(page.locator('#kwHT')).toHaveText('10 / 10 kart ✓');
-      await calis(page);
-      await expect(page.locator('.kwhs')).toHaveCount(0);
-      await page.click('[data-kwt=kapat]');
-      await expect(page.locator('#kwHT')).toHaveText('11 / 10 kart ✓');
+      await expect(page.locator('#kwSt')).toHaveText('Kaydedilemedi');
+      expect(await gunler(page)).toEqual(['2026-12-24']);
+      await page.evaluate(() => { window.__TEST__.failWrites = false; kwYaz(); });
+      await expect.poll(() => gunler(page)).toEqual(['2026-12-24', '2026-12-25', 'b2026-12-25']);
+      expect(await page.evaluate(d => window.__fb.docs[d].s, DOC)).toEqual({ '2026-12-24': 9, '2026-12-25': 1, 'b2026-12-25': 1 });
     });
   });
 
   test.describe('gece yarısını geçince', () => {
-    test.use({ state: state({}, { '2026-12-25': 12, '2026-12-24': 9 }, tek(10)) });
-    test('kartlar yeni güne sayılır, yeni günün hedefi ve serisi kutlanır', async ({ page }) => {
+    test.use({ state: state({ y: 5 }, { '2026-12-25': 12, '2026-12-24': 9 }, { ...tek(3), ...yeni(5) }) });
+    test('kartlar yeni güne sayılır, yeni günün listesi bitmiş sayılmaz', async ({ page }) => {
       await page.goto('/#kelime');
       await page.click('#kwGo');
       await expect(page.locator('#kwC .kwc')).toBeVisible();
       await page.clock.setFixedTime(new Date('2026-12-26T00:05:00+01:00'));
       await calis(page, true);
-      await expect(page.locator('.kwhs')).toHaveText('Günlük hedefine ulaştın! 3 gündür üst üste çalışıyorsun.');
+      // Dün başlanan beş kelimenin tekrarı ve beş yeni kelime kaldı
+      await expect(page.locator('.kwhs')).toHaveText('3 gündür üst üste çalışıyorsun.');
+      await expect(page.locator('[data-kwt=yine]')).toHaveText('Devam et (10 kaldı)');
+      await page.evaluate(() => db.waitForPendingWrites());
+      expect(await gunler(page)).toEqual(['2026-12-24', '2026-12-25', '2026-12-26']);
+      await page.click('[data-kwt=kapat]');
+      await expect(page.locator('#kwHT')).toHaveText('3 / 13 kart');
     });
   });
 
-  test.describe('ulaşmayınca', () => {
-    test.use({ state: state({ h: 20 }, { '2026-12-24': 9, '2026-12-23': 1 }, tek(2)) });
-    test('kalan kart ve günün ilk çalışmasında seri yazar', async ({ page }) => {
+  test.describe('son cevaptan sonra gün dönerse', () => {
+    test.use({ state: state({ y: 5 }, { '2026-12-24': 9 }, { ...tek(1), ...yeni(5) }) });
+    test('bitiş, cevabın verildiği güne yazılır', async ({ page }) => {
+      await page.goto('/#kelime');
+      await page.click('#kwGo');
+      await page.click(`[data-kwc="${await page.evaluate(() => kwO.sik.indexOf(kwDogruSik(kwO.tur, kwO.q[0].x)))}"]`);
+      await page.clock.setFixedTime(new Date('2026-12-26T00:01:00+01:00'));
+      await page.click('[data-kwt=devam]');
+      await expect(page.locator('#kwC h2')).toHaveText('Bitti');
+      await page.evaluate(() => db.waitForPendingWrites());
+      expect(await gunler(page)).toEqual(['2026-12-24', '2026-12-25', 'b2026-12-25']);
+      expect(await page.evaluate(() => kwBekB)).toBe('');
+    });
+  });
+
+  test.describe('önceden "biliyorum" denen kelimenin tekrarı', () => {
+    test.use({ state: state({ y: 5 }, { '2026-12-24': 9 }, { e1: [7, '2026-12-25', ''], ...yeni(5) }) });
+    test('yapılan karta sayılır; bugün "biliyorum" denen sayılmaz', async ({ page }) => {
+      await page.goto('/#kelime');
+      await expect(page.locator('#kwHT')).toHaveText('5 / 6 kart');
+      await page.evaluate(() => { kwPut(null, { i: { e9: kwBildi() } }); });
+      await expect(page.locator('#kwHT')).toHaveText('5 / 6 kart');
+      await page.click('#kwGo');
+      await page.evaluate(() => { kwCevap(true, 1); });
+      await page.click('[data-kwt=devam]');
+      await page.click('[data-kwt=kapat]');
+      await expect(page.locator('#kwHT')).toHaveText('6 / 6 kart ✓');
+    });
+  });
+
+  test.describe('bitmeyince', () => {
+    test.use({ state: state({ y: 5 }, { '2026-12-24': 9, '2026-12-23': 1 }, { ...tek(2), e3: [2, '2026-12-28', '2026-12-01'] }) });
+    test('kalan kart düğmede; konu çalışılınca listede kalan ayrıca yazılır', async ({ page }) => {
       await page.goto('/#kelime');
       await calis(page);
-      await expect(page.locator('.kwhs')).toHaveText('Günlük hedefe 18 kart kaldı. 3 gündür üst üste çalışıyorsun.');
-      await page.evaluate(d => window.__fb.put(d, { i: { e9: '[2,"2026-12-25","2026-12-01"]' } }, true), DE);
-      await page.click('[data-kwt=kapat]');
-      await calis(page);
-      await expect(page.locator('.kwhs')).toHaveText('Günlük hedefe 17 kart kaldı.');
+      await expect(page.locator('.kwhs')).toHaveText('3 gündür üst üste çalışıyorsun.');
+      await expect(page.locator('.kwhs')).not.toHaveClass(/dog/);
+      await expect(page.locator('[data-kwt=yine]')).toHaveText('Devam et (5 kaldı)');
+      expect(await gunler(page)).toEqual(['2026-12-23', '2026-12-24', '2026-12-25']);
+      expect(await renk(page)).toBe('yari bu');
+      // Zorlandıkların (konu): kendi kelimeleri bitti, bugünün listesi duruyor
+      await page.evaluate(([d, i]) => window.__fb.put(d, { i }, true), [DE, J({ e9: [2, '2026-12-25', '2026-12-01', 3] })]);
+      await page.click('#kwBack');
+      await page.click('#kwL [data-kwk=zor]');
+      await page.click('#kwKGo');
+      await calis(page, true);
+      await expect(page.locator('.kwhs')).toHaveText('Bugünün listesinde 5 kart kaldı.');
     });
   });
 });
@@ -157,7 +255,7 @@ test.describe('İlerleme ekranı', () => {
     await page.getByRole('link', { name: 'Ayrıntılar' }).click();
     await expect(page.locator('#kwIS > div')).toHaveCount(3);
     // Son 30 gün 26 Kasım'da başlar: 25 Kasım sayılmaz
-    expect(await say(page, 'kwIS')).toEqual({ 'Üst üste gün': '3', 'En uzun seri': '3', 'Kart (30 gün)': '31' });
+    expect(await say(page, 'kwIS')).toEqual({ 'Üst üste gün': '3', 'En uzun seri': '3', 'Cevap (30 gün)': '31' });
     const g = await page.locator('#kwIG > *').evaluateAll(l => l.map(x => [x.textContent, x.className, x.getAttribute('aria-label')]));
     expect(g).toHaveLength(42);
     expect(g.slice(0, 7).map(x => x[0])).toEqual(['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']);
@@ -165,8 +263,7 @@ test.describe('İlerleme ekranı', () => {
     expect(g[7][0]).toBe('23');
     expect(g[41].slice(0, 2)).toEqual(['27', 'gel']);
     const dolu = g.slice(7).filter(x => x[1] && x[1] !== 'gel');
-    expect(dolu).toEqual([['25', 'yari', '25 Kasım Çarşamba: 8 kart'], ['26', 'yari', '26 Kasım Perşembe: 5 kart'], ['23', 'ok', '23 Aralık Çarşamba: 12 kart'], ['24', 'ok', '24 Aralık Perşembe: 10 kart'], ['25', 'yari bu', '25 Aralık Cuma: 4 kart']]);
-    await expect(page.locator('#kwIH')).toHaveText('Hedefin: günde 10 kart');
+    expect(dolu).toEqual([['25', 'yari', '25 Kasım Çarşamba: 8 cevap'], ['26', 'yari', '26 Kasım Perşembe: 5 cevap'], ['23', 'ok', '23 Aralık Çarşamba: 12 cevap, liste tamam'], ['24', 'ok', '24 Aralık Perşembe: 10 cevap, liste tamam'], ['25', 'yari bu', '25 Aralık Cuma: 4 cevap']]);
     await expect(page.locator('#kwID')).toHaveText('Almanca kelimeler');
     const n = await page.evaluate(() => kwHepsi().length);
     await expect(page.locator('#kwIDL > span')).toHaveText(['İyice yerleşti: 2', 'Yeni öğrenildi: 2', 'Öğreniliyor: 2', `Henüz çalışılmadı: ${n - 6}`]);
@@ -180,7 +277,10 @@ test.describe('İlerleme ekranı', () => {
     await expect(page.locator('#kwIL')).toBeVisible();
     expect((await cubuk(page, 'kwIL')).map(x => x.slice(0, 2))).toEqual([['Almanca', 5], ['Boşnakça', 1]]);
     // Başka cihazda çalışılınca ekran kendiliğinden yenilenir; Geri ana ekrana döner
-    await page.evaluate(d => window.__fb.put(d, { s: { '2026-12-25': 10 } }, true), DOC);
+    await page.evaluate(d => window.__fb.put(d, { s: { '2026-12-25': 9 } }, true), DOC);
+    await expect(page.locator('#kwIG .bu')).toHaveAttribute('aria-label', '25 Aralık Cuma: 9 cevap');
+    await expect(page.locator('#kwIG .bu')).toHaveClass('yari bu');
+    await page.evaluate(d => window.__fb.put(d, { s: { 'b2026-12-25': 1 } }, true), DOC);
     await expect(page.locator('#kwIG .bu')).toHaveClass('ok bu');
     await page.click('#kwBack');
     await expect(page.locator('#kwDolu')).toBeVisible();
@@ -199,6 +299,23 @@ test.describe('İlerleme ekranı', () => {
   });
 });
 
+test.describe('hedef değişince', () => {
+  // 2 Ocak 2027'den önceki günler o günkü kart hedefiyle (h, yoksa 10), sonrakiler listenin bitişiyle işaretli
+  test.use({ state: state({ h: 20 }, { '2026-12-30': 25, '2026-12-31': 19, '2027-01-01': 20, '2027-01-02': 50, '2027-01-03': 5, 'b2027-01-03': 1, '2027-01-04': 20 }) });
+  test('eski günlerin işareti aynen kalır', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00+01:00'));
+    await page.goto('/#kwilerle');
+    await expect(page.locator('#kwIG > *')).toHaveCount(42);
+    const g = await page.locator('#kwIG > span').evaluateAll(l => l.filter(x => x.className && !x.classList.contains('gel')).map(x => [x.textContent, x.className]));
+    expect(g, 'bugün çalışılmadı').toEqual([['30', 'ok'], ['31', 'yari'], ['1', 'ok'], ['2', 'yari'], ['3', 'ok'], ['4', 'yari'], ['5', ' bu']]);
+    // Çok kart cevaplamak yetmez, liste bitince işaretlenir
+    await page.evaluate(d => window.__fb.put(d, { s: { '2027-01-05': 200 } }, true), DOC);
+    await expect(page.locator('#kwIG .bu')).toHaveClass('yari bu');
+    await page.evaluate(() => { kwPut(null, { i: Object.fromEntries(kwHaz('de').slice(0, 10).map(x => [x.id, [1, '2027-01-06', '2027-01-05']])) }); });
+    await expect(page.locator('#kwIG .bu')).toHaveClass('ok bu');
+  });
+});
+
 test.describe('dil seçilmemişken', () => {
   test.use({ state: { user: RECEP, docs: {} } });
   test('İlerleme ekranı önce dil seçmeyi söyler', async ({ page }) => {
@@ -213,7 +330,7 @@ test.describe('hiç çalışılmamışken', () => {
   test('sayılar sıfır, tek dilde dil bölümü yok', async ({ page }) => {
     await page.goto('/#kwilerle');
     await expect(page.locator('#kwIS > div')).toHaveCount(3);
-    expect(await say(page, 'kwIS')).toEqual({ 'Üst üste gün': '0', 'En uzun seri': '0', 'Kart (30 gün)': '0' });
+    expect(await say(page, 'kwIS')).toEqual({ 'Üst üste gün': '0', 'En uzun seri': '0', 'Cevap (30 gün)': '0' });
     await expect(page.locator('#kwIDL > span')).toHaveText(['İyice yerleşti: 0', 'Yeni öğrenildi: 0', 'Öğreniliyor: 0', 'Henüz çalışılmadı: 1000']);
     await expect(page.locator('#kwIA')).toBeHidden();
   });

@@ -79,7 +79,7 @@ const belgeler = () => ({
   [KOK + 'aliskanlik/ay/2026-12']: { t: 1, k: { a1_08: 8, a1_09: 3, a3_08: 2, izin_07: 1 } },
   [KOK + 'notlar']: { v: 1, t: 1 },
   [KOK + 'notlar/bolum/1']: { t: 1, n: J(NOTLAR) },
-  [KOK + 'kelime']: { v: 1, t: 1, cfg: JSON.stringify(KELIME_CFG), s: { '2026-12-07': 14, '2026-12-08': 22 } },
+  [KOK + 'kelime']: { v: 1, t: 1, cfg: JSON.stringify(KELIME_CFG), s: { '2026-12-07': 14, '2026-12-08': 22, 'b2026-12-08': 1 } },
   [KOK + 'kelime/dil/de']: { t: 1, k: J(KELIME), i: J(KELIME_DURUM), n: J(KELIME_NOT) }
 });
 

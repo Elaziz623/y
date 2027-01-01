@@ -58,11 +58,10 @@
 .kwnt{border-left:3px solid var(--acc);padding-left:8px;overflow-wrap:anywhere}.kwc p.kwnt{display:inline-block;margin:4px 0;text-align:left}
 #kw .kwrb .kwnt{margin-top:2px;color:var(--ink)}
 .kwnk form{text-align:left}.kwnk .tkbtns{margin-top:0}.kwc .kwnd{margin:12px 0 0;font-size:14px}
-/* Günlük hedef ve ilerleme */
+/* Bugünün listesi ve ilerleme */
 .kwc .kwhs{font-weight:600}.kwc .kwhs.dog{color:var(--dog)}
 .kwin{font-size:14px;margin:0 0 14px}.card>.kwin{margin:4px 0 0}
 #kwIK>.card{margin-bottom:12px}#kwIK h3{margin:0 0 10px}
-.kwih{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin-bottom:10px;font-size:14px}#kwIK .kwih h3{margin:0}
 #kwIG .ok,.kwil .ok{background:var(--acc);color:var(--on)}#kwIG .ok{font-weight:600}
 #kwIG .yari,.kwil .yari{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 #kwIG .gel{color:var(--mute)}

@@ -807,14 +807,14 @@
   <div class="card bosk" id="kwBos"><p id="kwBosT">Yükleniyor…</p><div class="kwd" id="kwDilB" hidden></div></div>
   <div id="kwDolu" hidden>
    <div class="card kwgun"><div class="kwust"><h3>Bugün</h3><select id="kwDil" aria-label="Çalışılan dil"></select></div>
-    <p id="kwBT"></p><div class="kwp"><progress id="kwHP" max="1" value="0" aria-label="Günlük hedef"></progress><span class="num mute" id="kwHT"></span></div><button class="btn" type="button" id="kwGo">Çalışmaya başla</button></div>
+    <p id="kwBT"></p><div class="kwp"><progress id="kwHP" max="1" value="0" aria-label="Bugünün listesi"></progress><span class="num mute" id="kwHT"></span></div><button class="btn" type="button" id="kwGo">Çalışmaya başla</button></div>
    <div class="bh"><h3 class="sh">İlerleme</h3><a class="lk" href="#kwilerle">Ayrıntılar</a></div>
    <div class="stats" id="kwSay"></div>
    <div class="bh"><h3 class="sh">Konular</h3><button class="lk" type="button" id="kwLT" aria-controls="kwL" hidden></button></div>
    <div class="seg kwsv" id="kwSev" role="group" aria-label="Kelime seviyesi"><button type="button" data-kwv="1" class="on" aria-pressed="true">Temel seviye</button><button type="button" data-kwv="2" aria-pressed="false">Bir üst seviye</button></div>
    <p class="mute kwsn">Yeni kelimeler önce seçtiğin seviyeden gelir.</p>
    <div class="card kwkl" id="kwL"></div>
-   <div class="card aclk"><details class="acl"><summary><b>Ayarlar</b><span class="mute">Günlük hedef, yeni kelime sayısı, sesli okuma</span></summary><div class="aclb"><label class="fld">Günlük hedef<select id="kwHed"></select></label><label class="fld">Günde yeni kelime<select id="kwYeni"></select></label><label class="tkchk" id="kwOtoW"><input id="kwOto" type="checkbox"> Çalışırken kelimeyi kendiliğinden oku</label><label class="tkchk" id="kwDinW"><input id="kwDin" type="checkbox"> Dinleme soruları da sor</label><label class="tkchk"><input id="kwPek" type="checkbox"> Çalışmanın sonunda pekiştir (cümle kur, eşleştir)</label><p class="mute tknote">Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.</p></div></details></div>
+   <div class="card aclk"><details class="acl"><summary><b>Ayarlar</b><span class="mute">Yeni kelime sayısı, sesli okuma, pekiştirme</span></summary><div class="aclb"><label class="fld">Günde yeni kelime<select id="kwYeni"></select></label><p class="mute kwin">Bugünün listesi: zamanı gelen tekrarlar ve bu kadar yeni kelime.</p><label class="tkchk" id="kwOtoW"><input id="kwOto" type="checkbox"> Çalışırken kelimeyi kendiliğinden oku</label><label class="tkchk" id="kwDinW"><input id="kwDin" type="checkbox"> Dinleme soruları da sor</label><label class="tkchk"><input id="kwPek" type="checkbox"> Çalışmanın sonunda pekiştir (cümle kur, eşleştir)</label><p class="mute tknote">Doğru bildiğin kelime 1, 3, 7, 14, 30, 60 ve 120 gün sonra yeniden sorulur; yanlış bildiğin ertesi gün. Dört kez bilince öğrenilmiş sayılır.</p></div></details></div>
   </div>
 </section>
 <section id="v-kwcalis" class="view" aria-label="Çalışma">
@@ -827,7 +827,7 @@
    <h2 class="pt">İlerleme</h2>
    <div class="stats" id="kwIS"></div>
    <p class="mute kwin">Haftada bir gün ara vermek seriyi bozmaz.</p>
-   <div class="card"><div class="kwih"><h3>Son beş hafta</h3><span class="mute" id="kwIH"></span></div><div class="ayt" id="kwIG"></div><p class="mute kwil"><span class="ok" aria-hidden="true"></span>Hedef tamam<span class="yari" aria-hidden="true"></span>Çalışıldı</p></div>
+   <div class="card"><h3>Son beş hafta</h3><div class="ayt" id="kwIG"></div><p class="mute kwil"><span class="ok" aria-hidden="true"></span>Liste tamam<span class="yari" aria-hidden="true"></span>Çalışıldı</p></div>
    <div class="card"><h3 id="kwID"></h3><div id="kwISV"></div><p class="mute kwil" id="kwIDL"></p></div>
    <div class="card"><h3>Gelecek tekrarlar</h3><div id="kwITL"></div></div>
    <div class="card aclk" id="kwIA" hidden>
