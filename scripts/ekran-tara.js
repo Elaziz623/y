@@ -141,6 +141,8 @@ const olc = () => {
         const ic = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((g, k) => g - parseFloat(c[k]), e.offsetWidth);
         return t.measureText(e.value || e.placeholder).width > ic + 1;
       }).map(e => `${e.id ? '#' + e.id : e.getAttribute('aria-label')} kutusunda "${e.value || e.placeholder}"`))),
+    // Yanındaki uzun yazı onay kutusunu sıkıştırınca kutu küçülür, kare kalmaz ve yazısı öbür satırlardan solda başlar
+    ezik: tekil(hepsi.filter(e => e.matches('input[type=checkbox],input[type=radio]') && Math.abs(e.offsetWidth - e.offsetHeight) > 1).map(ad)),
     tasan: tekil(hepsi.filter(e => { const r = e.getBoundingClientRect(); return (r.right > W + 1 || r.left < -1) && !kayar(e); }).map(ad))
   };
 };
@@ -173,7 +175,7 @@ async function main() {
       await page.goto(site + '#' + ekran);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
-      if (dokun && !await page.locator(dokun).count()) return { ad: ad + ' (atlandı: ' + dokun + ' yok)', boy: 0, hatalar, kucuk: [], binen: [], sigmayan: [], tasan: [] }; // ör. hafta sonu bugünün dersi yok
+      if (dokun && !await page.locator(dokun).count()) return { ad: ad + ' (atlandı: ' + dokun + ' yok)', boy: 0, hatalar, kucuk: [], binen: [], sigmayan: [], ezik: [], tasan: [] }; // ör. hafta sonu bugünün dersi yok
       if (dokun) { await page.locator(dokun).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
       if (kod) { await page.evaluate(kod); await page.waitForTimeout(300); }
       const dosya = path.join(CIKTI, `${ad}-${genislik}${bos ? '-bos' : ''}${koyu ? '-koyu' : ''}.png`);
@@ -185,7 +187,7 @@ async function main() {
     const sonuc = [], sira = [...ekranlar];
     await Promise.all([1, 2, 3].map(async () => { while (sira.length) sonuc.push(await tek(sira.shift())); }));
     sonuc.sort((a, b) => b.boy - a.boy);
-    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.binen.length && 'ÜST ÜSTE: ' + s.binen.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.sigmayan.length && 'KUTUYA SIĞMAYAN: ' + s.sigmayan.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
+    for (const s of sonuc) console.log([`${s.ad}: ${(s.boy / YUKSEKLIK).toFixed(1)} ekran boyu`, s.kucuk.length && 'küçük dokunma: ' + s.kucuk.join(', '), s.binen.length && 'ÜST ÜSTE: ' + s.binen.join(', '), s.tasan.length && 'TAŞAN: ' + s.tasan.join(', '), s.sigmayan.length && 'KUTUYA SIĞMAYAN: ' + s.sigmayan.join(', '), s.ezik.length && 'EZİK KUTU: ' + s.ezik.join(', '), s.hatalar.length && 'HATA: ' + s.hatalar.join(' | ')].filter(Boolean).join(' · '));
     console.log('Görüntüler: ' + path.relative(process.cwd(), CIKTI) + '/');
   } finally { await browser.close(); srv.close(); }
 }

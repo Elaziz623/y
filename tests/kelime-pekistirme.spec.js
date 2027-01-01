@@ -1,5 +1,6 @@
 // Y Kelime: çalışmanın sonundaki pekiştirme (cümle kurma, eşleştirme) ve kelimeye yazılan hatırlatma notu.
 const { test, expect } = require('./fixtures');
+const { gercekYazi } = require('../scripts/ekran-tara');
 
 const RECEP = { uid: 'u-recep', email: 'recep@test.com', emailVerified: true, password: 'dogru123' };
 const DOC = 'users/u-recep/apps/kelime', DE = DOC + '/dil/de';
@@ -120,6 +121,24 @@ test.describe('pekiştirme', () => {
     await page.check('#kwPek');
     await yazildi(page);
     expect(JSON.parse(await page.evaluate(d => window.__fb.docs[d].cfg, DOC))).toEqual({ d: 'de', y: 5, l: 0 });
+  });
+
+  test('ayarlardaki üç onay kutusu aynı boyda ve hizada; iki satıra taşan yazı altındaki açıklamaya yapışmaz', async ({ page }) => {
+    await gercekYazi(page);
+    await page.goto('/#kelime');
+    await page.locator('#v-kelime details summary').click();
+    await page.evaluate(() => document.fonts.ready);
+    for (const g of [320, 360, 390]) {
+      await page.setViewportSize({ width: g, height: 800 });
+      const s = await page.evaluate(() => {
+        const yazi = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects(); };
+        const l = ['kwOto', 'kwDin', 'kwPek'].map(id => { const k = $(id).getBoundingClientRect(), y = [...yazi($(id).parentElement.lastChild)]; return { kutu: [k.left, k.width, k.height], sol: y[0].left, satir: y.length, alt: y[y.length - 1].bottom }; });
+        return { l, bosluk: yazi(document.querySelector('#v-kelime .aclb .tknote'))[0].top - l[2].alt };
+      });
+      expect(s.l[2].satir, g + ' px: uzun yazı iki satır').toBeGreaterThan(1);
+      for (const k of s.l) { expect(k.kutu.slice(1), g + ' px').toEqual([22, 22]); expect([k.kutu[0], k.sol], g + ' px').toEqual([s.l[0].kutu[0], s.l[0].sol]); }
+      expect(s.bosluk, g + ' px').toBeGreaterThanOrEqual(8);
+    }
   });
 
   test('pekiştirme sırasında çıkılınca cevaplar kaydedilmiş olur', async ({ page }) => {
