@@ -2006,5 +2006,9 @@ dilYukle({
 'Günlük hedef, yeni kelime sayısı, sesli okuma':'Daily goal, number of new words, read aloud',
 'En çok yanıldığın kelimeler':'Words you miss most',
 '{0} yanlış':'{0} {0/mistake/mistakes}',
-'Yeni öğrenildi':'Newly learned'
+'Yeni öğrenildi':'Newly learned',
+'Kelime ara':'Search words',
+'Kelime ya da anlamı':'Word or meaning',
+'Kelimeyi ya da anlamını yaz; kendi eklediklerin de bulunur.':'Type a word or its meaning; your own words are searched too.',
+'{0} kelimeden ilk {1} tanesi. Birkaç harf daha yaz.':'Showing the first {1} of {0} words. Type a few more letters.'
 });

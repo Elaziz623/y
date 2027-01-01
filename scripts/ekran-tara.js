@@ -10,7 +10,7 @@ const path = require('path');
 const KOK = path.join(__dirname, '..');
 const CIKTI = path.join(KOK, 'test-results', 'tarama');
 const EKRANLAR = ['ana', 'bugun', 'kilo', 'menu', 'plan', 'ayarlar', 'program', 'hedef', 'hafta', 'gecmis',
-  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'kwnot', 'kwilerle', 'hesap'];
+  'takvim', 'tkhafta', 'etkinlik', 'tkliste', 'tkayar', 'animsatici', 'anliste', 'anform', 'anlform', 'butce', 'btform', 'btayar', 'ders', 'drform', 'drodev', 'drayar', 'aliskanlik', 'aldetay', 'alform', 'notlar', 'notyaz', 'kelime', 'kwcalis', 'kwkonu', 'kwform', 'kwtoplu', 'kwnot', 'kwilerle', 'kwara', 'hesap'];
 // Dokununca açılan paneller ve formlar: ad → [ekran, dokunulacak öğe, sonra sayfada çalışacak kod?]. Görüntü, dokunduktan sonra ekranda görünen kısımdır.
 // Üçüncüsü, dokunarak varması uzun olan durum içindir (ör. çalışmanın sonundaki pekiştirme).
 const ACILAN = {
@@ -22,6 +22,7 @@ const ACILAN = {
   'kelime+cevap': ['kelime', '#kwGo', "kwO.q=[{x:kwBen()[0]}];kwSor();kwCevap(false,0)"], 'kelime+notyaz': ['kelime', '#kwGo', "kwO.q=[{x:kwHaz('de')[22]}];kwSor();kwCevap(false,0);document.querySelector('[data-kwt=not]').click()"],
   'kelime+cumle': ['kelime', '#kwGo', "kwO.q=[];kwCumSor(kwHaz('de').filter(x=>x.o.split(' ').length>6).sort((a,b)=>b.o.length-a.o.length)[0]);document.querySelectorAll('[data-kwcp]').forEach((b,i)=>{if(i<4)b.click()})"],
   'kelime+esles': ['kelime', '#kwGo', "kwO.q=[];kwEsSor([...kwBen(),...kwHaz('de').slice().sort((a,b)=>b.w.length-a.w.length).slice(0,3)]);document.querySelector('[data-kwes]').click()"],
+  'kelime+ara': ['kelime', '#kwAra', "$('kwAQ').value='ge';$('kwAQ').dispatchEvent(new Event('input'))"], 'kelime+arayok': ['kelime', '#kwAra', "$('kwAQ').value='Eichhörnchen';$('kwAQ').dispatchEvent(new Event('input'))"],
   'kwilerle+yanlis': ['kwilerle', '#kwIZW summary'], 'kwkonu+kelime': ['kwkonu', '#kwKL .kwrb', "kwN='e1';location.hash='kwnot'"]
 };
 const YUKSEKLIK = 760;

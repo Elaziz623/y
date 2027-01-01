@@ -2006,5 +2006,9 @@ dilYukle({
 'Günlük hedef, yeni kelime sayısı, sesli okuma':'Tagesziel, Anzahl neuer Wörter, Vorlesen',
 'En çok yanıldığın kelimeler':'Deine häufigsten Fehler',
 '{0} yanlış':'{0} Fehler',
-'Yeni öğrenildi':'Neu gelernt'
+'Yeni öğrenildi':'Neu gelernt',
+'Kelime ara':'Wörter suchen',
+'Kelime ya da anlamı':'Wort oder Bedeutung',
+'Kelimeyi ya da anlamını yaz; kendi eklediklerin de bulunur.':'Gib ein Wort oder seine Bedeutung ein; deine eigenen Wörter werden mit durchsucht.',
+'{0} kelimeden ilk {1} tanesi. Birkaç harf daha yaz.':'Die ersten {1} von {0} Wörtern. Gib noch ein paar Buchstaben ein.'
 });
