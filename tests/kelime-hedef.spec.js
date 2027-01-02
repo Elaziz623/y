@@ -199,6 +199,7 @@ test.describe('çalışmanın sonu', () => {
     test('bitiş, cevabın verildiği güne yazılır', async ({ page }) => {
       await page.goto('/#kelime');
       await page.click('#kwGo');
+      await expect(page.locator('.kwc')).toBeVisible(); // çalışma adres değişince başlar: kwO ondan sonra dolu
       await page.click(`[data-kwc="${await page.evaluate(() => kwO.sik.indexOf(kwDogruSik(kwO.tur, kwO.q[0].x)))}"]`);
       await page.clock.setFixedTime(new Date('2026-12-26T00:01:00+01:00'));
       await page.click('[data-kwt=devam]');
@@ -217,6 +218,7 @@ test.describe('çalışmanın sonu', () => {
       await page.evaluate(() => { kwPut(null, { i: { e9: kwBildi() } }); });
       await expect(page.locator('#kwHT')).toHaveText('5 / 6 kart');
       await page.click('#kwGo');
+      await expect(page.locator('.kwc')).toBeVisible();
       await page.evaluate(() => { kwCevap(true, 1); });
       await page.click('[data-kwt=devam]');
       await page.click('[data-kwt=kapat]');
