@@ -3,6 +3,9 @@
 Bu dosyayı elle düzenleme: PR'lar `degisiklikler/` klasörüne not ekler; birleştirmeden sonra `npm run surum` ile açılan "Sürüm x.y.z" PR'ı `APP_VERSION`'ı artırıp buraya yazar.
 Sürüm numarası: `büyük.orta.küçük` — büyük: veriyi ya da girişi etkileyen köklü değişiklik, orta: yeni özellik, küçük: düzeltme.
 
+## 1.175.0 — 2027-01-02
+- Y Kelime'ye Lehçe eklendi: 50 konuda 1000 kelime, hepsi örnek cümleli. Fiillerin iki biçimi (kupić / kupować) birlikte gösterilir, hangisini yazarsan doğru sayılır.
+
 ## 1.174.0 — 2027-01-02
 - Y Kelime: günün tek bir hedefi var, o da bugünün listesi (zamanı gelen tekrarlar ve yeni kelimeler). Ana menüdeki kutu ve Y Kelime'deki "Bugün" kartı artık aynı sayıyı yazar; liste bitince ✓ çıkar.
 - Y Kelime ayarlarında ayrı "Günlük hedef" kalktı, yalnızca "Günde yeni kelime" var. Serin, öğrendiklerin ve geçmiş günlerin aynen duruyor.
