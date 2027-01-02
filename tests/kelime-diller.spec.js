@@ -13,13 +13,15 @@ const cfg = page => page.evaluate(d => JSON.parse((window.__fb.docs[d] || {}).cf
 
 test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date('2026-12-25T10:00:00+01:00') }); });
 
-/* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ilk (kimlikler kaymasın) */
+/* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ek (çekimde değişebilen son harf sayısı, yoksa 2), ilk (kimlikler kaymasın) */
 const OZEL = {
   pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] },
   nl: { tan: /^(de|het) /, isimsiz: ['het eens zijn', 'de moeite waard zijn'], cekim: ['kunnen', 'opmerken', 'missen (iemand)'], ilk: ['hallo', 'één', 'de maandag', 'de moeder', 'het brood'], son: ['veel succes', 'eerste', 'nooit', 'de bruiloft', 'de groente'] },
   // Çoğul adlar, yönler, internet ve polisen tanımlıksız; bokad tid isimdir
   sv: { tan: /^(en|ett) /, isimsiz: ['föräldrar', 'människor', 'sopor', 'pengar', 'byxor', 'glasögon', 'det förflutna', 'internet', 'nyheter', 'norr', 'söder', 'öster', 'väster', 'ett ögonblick', 'driftskostnader', 'möbler', 'kontanter', 'polisen'],
-    cekim: ['en himmel', 'kunna', 'röd', 'de / dom', 'en el / en ström'], ilk: ['hej', 'ett', 'en måndag', 'en mamma / en mor', 'ett bröd'], son: ['lycka till', 'första', 'aldrig', 'ett bröllop', 'en grönsak'] }
+    cekim: ['en himmel', 'kunna', 'röd', 'de / dom', 'en el / en ström'], ilk: ['hej', 'ett', 'en måndag', 'en mamma / en mor', 'ett bröd'], son: ['lycka till', 'första', 'aldrig', 'ett bröllop', 'en grönsak'] },
+  // Tanımlık yok; kelimenin sonu çok değişir (marzec, w marcu)
+  pl: { ek: 4, cekim: ['dwa', 'móc', 'zły', 'kto', 'z / ze', 'w / we', 'wieś'], ilk: ['cześć', 'jeden', 'poniedziałek', 'mama / matka', 'chleb'], son: ['powodzenia', 'pierwszy', 'nigdy', 'wesele / ślub', 'warzywa'] }
 };
 test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, tekrarsız ve cümleli', () => {
   expect(fs.readdirSync(path.join(KLASOR, 'diller')).sort()).toEqual(Object.keys(EK).map(d => d + '.js').sort());
@@ -39,11 +41,11 @@ test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, 
         if (gor.has(w.toLowerCase())) sorun.push('iki kez ' + yer);
         gor.add(w.toLowerCase());
         // Tanımlık sadece isimde ve her isimde (ay adları tanımlıksız: konu s)
-        if (z.tan.test(w) !== /^(der|die|das) /.test(kl[i].split('|')[1]) && !z.isimsiz.includes(w) && !(k === 's' && i < 12)) sorun.push('tanımlık ' + yer);
+        if (z.tan && z.tan.test(w) !== /^(der|die|das) /.test(kl[i].split('|')[1]) && !z.isimsiz.includes(w) && !(k === 's' && i < 12)) sorun.push('tanımlık ' + yer);
         // Eğik çizgiden sonraki ismin de tanımlığı yazılır: yoksa yanlışı (en arbete) doğru sayılırdı
-        if (z.tan.test(w) && w.split(' / ').some(x => !z.tan.test(x))) sorun.push('eş anlamlı tanımlıksız ' + yer);
-        const kok = sade(w.replace(z.tan, '')).replace(/\(.*\)/, '').trim(), parca = kok.split(/[^\p{L}]+/u).filter(x => x.length > 2);
-        if (!z.cekim.includes(w) && !(parca.length ? parca : [kok]).some(x => sade(o).includes(x.slice(0, Math.max(3, x.length - 2))))) sorun.push('cümlede yok ' + yer);
+        if (z.tan && z.tan.test(w) && w.split(' / ').some(x => !z.tan.test(x))) sorun.push('eş anlamlı tanımlıksız ' + yer);
+        const kok = sade(z.tan ? w.replace(z.tan, '') : w).replace(/\(.*\)/, '').trim(), parca = kok.split(/[^\p{L}]+/u).filter(x => x.length > 2);
+        if (!z.cekim.includes(w) && !(parca.length ? parca : [kok]).some(x => sade(o).includes(x.slice(0, Math.max(3, x.length - (z.ek || 2)))))) sorun.push('cümlede yok ' + yer);
       });
     }
     expect(sorun).toEqual([]);
@@ -261,6 +263,36 @@ test.describe('İsveççe seçiliyken', () => {
       kwDogruMu('en ko', 'en kö'), kwDogruMu('har', 'här'), kwDogruMu('hår', 'här'),
       kwYakinMi('villa', 'vila'), kwYakinMi('nyckle', 'en nyckel'), kwYakinMi('ett nykcel', 'en nyckel'), kwYakinMi('nykcel', 'en nyckel')]);
     expect(s).toEqual([true, false, true, false, true, true, true, true, false, true, true, false, false, true, false, false, false, false, true]);
+  });
+});
+
+test.describe('Lehçe seçiliyken', () => {
+  test.use({ state: { user: RECEP, docs: { [DOC]: { v: 1, t: 1, cfg: '{"d":"pl"}' } } } });
+
+  test('cevap: ł ve öteki özel harfler sade yazılabilir, fiilin iki görünüşü de doğru; başka kelime doğru sayılmaz', async ({ page }) => {
+    await page.goto('/#kelime');
+    await expect(page.locator('#kwDolu')).toBeVisible();
+    const s = await page.evaluate(() => [
+      kwDogruMu('latwy', 'łatwy'), kwDogruMu('zolty', 'żółty'), kwDogruMu('ŁÓŻKO', 'łóżko'), kwDogruMu('piecdziesiat', 'pięćdziesiąt'), kwDogruMu('lubie', 'łatwy'),
+      kwDogruMu('kupować', 'kupić / kupować'), kwDogruMu('kupic', 'kupić / kupować'), kwDogruMu('uczyc sie', 'uczyć się / nauczyć się'), kwDogruMu('uczyć', 'uczyć się / nauczyć się'),
+      kwDogruMu('pokój', 'pokój (na świecie)'), kwDogruMu('zly', 'zły (na kogoś)'), kwDogruMu('wiadomość', 'wiadomości'), kwDogruMu('moc', 'móc'), kwDogruMu('plac', 'płacić'),
+      kwYakinMi('szkloa', 'szkoła'), kwYakinMi('latwwy', 'łatwy'), kwYakinMi('wiadomosc', 'wiadomości'), kwYakinMi('łatwa', 'łatwy')]);
+    expect(s).toEqual([true, true, true, true, false, true, true, true, false, true, true, false, true, false, true, true, false, false]);
+    // Arama da ł'yi l sayar
+    expect(await page.evaluate(() => kwAraBul('lodow').map(x => x.w))).toContain('lodówka');
+    expect(await page.evaluate(() => kwAraBul('lozko').map(x => x.w))).toContain('łóżko');
+  });
+
+  test('özel harflerin hepsi dar ekrana sığar; iki görünüşlü fiilde ilki boşluk sorusudur, ikisi okunur', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.addInitScript(() => { window.__ses = []; speechSynthesis.getVoices = () => [{ lang: 'pl-PL', localService: true }]; speechSynthesis.speak = u => window.__ses.push([u.lang, u.text]); Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {}, configurable: true }); });
+    await page.goto('/#kwform');
+    await expect(page.locator('#kwFF [data-kwh]')).toHaveText([...'ąćęłńóśźż']);
+    await page.click('#kwFF [data-kwh="ł"]');
+    await expect(page.locator('#kwFW')).toHaveValue('ł');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => kwBosluk(kwHaz('pl').find(x => x.id === 'm9')))).toEqual(['Oni chcą ', 'kupić', ' nowy samochód.']);
+    expect(await page.evaluate(() => { kwSoyle('kupić / kupować'); return window.__ses; })).toEqual([['pl-PL', 'kupić, kupować']]);
   });
 });
 

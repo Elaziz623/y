@@ -477,7 +477,7 @@ const kwSoy=(x,d=KWC.d)=>{const a=kwArt(x,d);return a?x.slice(a.length).trim():x
 /* Karşılaştırma için sade yazım: büyük harf, aksan, noktalama ve tanımlık fark etmez; ä yerine ae, đ yerine dj de olur. ara: tanımlık ve ae, dj kalsın; d: metnin dili */
 function kwSade(s,ara,d=KWC.d){
   let x=kwYalin(s).trim().toLowerCase();if(!ara)x=kwSoy(x,d);
-  x=x.replace(/ı/g,'i').replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  x=x.replace(/ı/g,'i').replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/đ/g,'d').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   if(!ara&&d==='de')x=x.replace(/([aou])e/g,'$1');
   if(!ara&&d==='bs')x=x.replace(/dj/g,'d');
   return x.replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -516,7 +516,7 @@ function kwYakinMi(c,w){
   return kwParca(w).some(k=>{const b=kwArt(k,KWC.d);return kwTekFark(x,kwSade(k))&&(!a||!b||a===b)})&&!kwHepsi().some(z=>kwParca(z.w).some(k=>kwSade(k)===x));
 }
 /* Telefon klavyesinde bulunmayabilen harfler: yazı kutusunun altında düğme olarak durur */
-const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ',pt:'áâãàçéêíóôõú',nl:'éëïöü',sv:'åäöé'};
+const KW_HARF={de:'äöüß',fr:'éèêàçùîôœ',es:'áéíóúñü',it:'àèéìòù',bs:'čćšžđ',pt:'áâãàçéêíóôõú',nl:'éëïöü',sv:'åäöé',pl:'ąćęłńóśźż'};
 const kwHarfler=()=>[...(KW_HARF[KWC.d]||'')].map(h=>`<button type="button" class="ghost" data-kwh="${h}" lang="${KWC.d}">${h}</button>`).join('');
 function kwHarfYaz(g,h){
   if(g.readOnly||g.value.length>=g.maxLength)return;
