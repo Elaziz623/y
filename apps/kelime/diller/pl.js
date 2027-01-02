@@ -406,7 +406,7 @@ suma|Suma wynosi pięćdziesiąt euro.`,
 u:`sport|Sport jest zdrowy.
 piłka nożna|Dzieci grają w ogrodzie w piłkę nożną.
 mecz|Mecz zaczyna się o ósmej.
-drużyna|Nasza drużyna dobrze grała.
+drużyna|Nasza drużyna dobrze zagrała.
 wygrać / wygrywać|Chcemy dziś wygrać.
 przegrać / przegrywać|Nikt nie chce przegrać.
 pływać|Umiem dobrze pływać.
@@ -555,7 +555,7 @@ zacząć / zaczynać|Kiedy możemy zacząć?
 skończyć / kończyć|Muszę dziś skończyć tę pracę.
 siedzieć|Chcę siedzieć przy oknie.
 stać|W autobusie musimy stać.
-postawić / położyć|Możesz postawić kwiaty na stole.
+postawić / stawiać / położyć|Możesz postawić kwiaty na stole.
 nieść / nosić|Mogę nieść twoją torbę.
 zmienić / zmieniać|Musimy zmienić nasz plan.
 opowiedzieć / opowiadać|Chcę ci opowiedzieć historię.
@@ -581,7 +581,7 @@ odpocząć / odpoczywać|Po pracy chcę odpocząć.
 pokroić / kroić / ciąć|Możesz pokroić chleb?
 naprawić / naprawiać|Czy może pan naprawić mój rower?
 płakać|Niemowlę zaczyna płakać.
-spaść / upaść|Uważaj, możesz spaść z drabiny!
+spaść / spadać / upaść|Uważaj, możesz spaść z drabiny!
 spieszyć się / pospieszyć się|Musimy się spieszyć, pociąg nie poczeka.`,
 ad:`często|Często go widuję.
 rzadko|Rzadko jem mięso.
@@ -694,7 +694,7 @@ dorosły|Dorosły płaci dziesięć euro.
 żonaty / zamężna|Mój brat jest żonaty.
 nieżonaty / niezamężna|Nadal jestem nieżonaty.
 rozwiedziony|On jest rozwiedziony i ma dwoje dzieci.
-wziąć ślub / pobrać się|Latem chcemy wziąć ślub.
+wziąć ślub / brać ślub|Latem chcemy wziąć ślub.
 urodziny|Kiedy masz urodziny?
 wiek|Wiek nie jest ważny.
 nazwisko|Jak brzmi pani nazwisko?
@@ -734,7 +734,7 @@ przerwa|Teraz jest przerwa.
 zawód|Jaki jest pana zawód?
 bezrobotny|Od trzech miesięcy jest bezrobotny.
 zarabiać / zarobić|Chcę zarabiać więcej pieniędzy.
-zrezygnować z pracy|Ona chce zrezygnować z pracy.
+zrezygnować z pracy / rezygnować z pracy|Ona chce zrezygnować z pracy.
 staż|Staż trwa trzy miesiące.
 nauka zawodu|Nauka zawodu trwa trzy lata.
 ogłoszenie o pracę|Ogłoszenie o pracę jest w internecie.
@@ -808,7 +808,7 @@ poprawić / poprawiać|Chcę poprawić swój niemiecki.
 obiecać / obiecywać|Nie mogę niczego obiecać.
 pozwolić / pozwalać|Nie mogę na to pozwolić.
 zabronić / zabraniać|Nikt nie może mi tego zabronić.
-spóźnić się (na pociąg)|Nie chcę spóźnić się na pociąg.
+spóźnić się / spóźniać się (na pociąg)|Nie chcę spóźnić się na pociąg.
 poddać się / poddawać się|Nie możesz się teraz poddać.
 martwić się|Nie musisz się martwić.
 poskarżyć się / skarżyć się|Chcę poskarżyć się na hałas.
@@ -859,7 +859,7 @@ budżet|Nasz budżet jest mały.
 drobne|Masz drobne?
 moneta|Ta moneta jest bardzo stara.
 banknot|Znalazłem na ziemi banknot.
-wymienić pieniądze|Gdzie mogę wymienić pieniądze?
+wymienić pieniądze / wymieniać pieniądze|Gdzie mogę wymienić pieniądze?
 bezpłatny / darmowy|Muzeum jest dziś bezpłatne.
 portfel|Zgubiłem portfel.
 warto / opłacać się|Warto przyjść wcześnie.`,
@@ -889,7 +889,7 @@ powietrze|Powietrze w górach jest bardzo czyste.
 energia|Ta lampa zużywa mało energii.
 chronić|Musimy chronić przyrodę.
 natura / przyroda|Lubię przebywać na łonie natury.
-oddać do recyklingu|Tę butelkę możesz oddać do recyklingu.
+oddać do recyklingu / oddawać do recyklingu|Tę butelkę możesz oddać do recyklingu.
 plastik|W morzu jest dużo plastiku.
 wyrzucać / wyrzucić|Nie powinieneś wyrzucać chleba.
 marnować / zmarnować|Nie wolno nam marnować wody.
@@ -950,9 +950,9 @@ wymieszać / mieszać|Musisz wszystko dobrze wymieszać.
 dodać / dodawać|Teraz możesz dodać sól.
 usmażyć / smażyć|Możesz usmażyć rybę?
 piec / upiec|Musisz piec ciasto przez pół godziny.
-zagotować|Najpierw musisz zagotować wodę.
+zagotować / gotować|Najpierw musisz zagotować wodę.
 obrać / obierać|Możesz obrać ziemniaki?
-spróbować (jedzenia)|Chcesz spróbować zupy?
+spróbować / próbować (jedzenia)|Chcesz spróbować zupy?
 surowy|Ryba jest jeszcze surowa.
 spalony / przypalony|Chleb jest spalony.
 kromka / plasterek|Chcesz kromkę chleba?

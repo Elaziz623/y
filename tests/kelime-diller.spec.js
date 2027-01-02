@@ -13,7 +13,7 @@ const cfg = page => page.evaluate(d => JSON.parse((window.__fb.docs[d] || {}).cf
 
 test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date('2026-12-25T10:00:00+01:00') }); });
 
-/* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ek (çekimde değişebilen son harf sayısı, yoksa 2), ilk (kimlikler kaymasın) */
+/* Dile özel: tan (tanımlık), isimsiz (tanımlıkla başlayan ama isim olmayan ya da ismi tanımlıksız olan satırlar), cekim (kelimenin kendisi cümlede geçmeyenler), ek (çekimde değişebilen son harf sayısı, yoksa 2), tek (iki görünüşü yazılmayan fiiller), ilk (kimlikler kaymasın) */
 const OZEL = {
   pt: { tan: /^(o|a|os|as) /, isimsiz: ['o que', 'um quarto', 'por cento'], cekim: ['poder', 'amar', 'bom'], ilk: ['olá', 'um', 'a segunda-feira', 'a mãe', 'o pão'], son: ['boa sorte', 'primeiro', 'nunca', 'o casamento', 'os legumes'] },
   nl: { tan: /^(de|het) /, isimsiz: ['het eens zijn', 'de moeite waard zijn'], cekim: ['kunnen', 'opmerken', 'missen (iemand)'], ilk: ['hallo', 'één', 'de maandag', 'de moeder', 'het brood'], son: ['veel succes', 'eerste', 'nooit', 'de bruiloft', 'de groente'] },
@@ -21,7 +21,8 @@ const OZEL = {
   sv: { tan: /^(en|ett) /, isimsiz: ['föräldrar', 'människor', 'sopor', 'pengar', 'byxor', 'glasögon', 'det förflutna', 'internet', 'nyheter', 'norr', 'söder', 'öster', 'väster', 'ett ögonblick', 'driftskostnader', 'möbler', 'kontanter', 'polisen'],
     cekim: ['en himmel', 'kunna', 'röd', 'de / dom', 'en el / en ström'], ilk: ['hej', 'ett', 'en måndag', 'en mamma / en mor', 'ett bröd'], son: ['lycka till', 'första', 'aldrig', 'ett bröllop', 'en grönsak'] },
   // Tanımlık yok; kelimenin sonu çok değişir (marzec, w marcu)
-  pl: { ek: 4, cekim: ['dwa', 'móc', 'zły', 'kto', 'z / ze', 'w / we', 'wieś'], ilk: ['cześć', 'jeden', 'poniedziałek', 'mama / matka', 'chleb'], son: ['powodzenia', 'pierwszy', 'nigdy', 'wesele / ślub', 'warzywa'] }
+  pl: { ek: 4, cekim: ['dwa', 'móc', 'zły', 'kto', 'z / ze', 'w / we', 'wieś'],
+    tek: ['być', 'mieć', 'chcieć', 'móc', 'musieć', 'kochać', 'spać', 'pracować', 'myśleć', 'pamiętać', 'pływać', 'mieszkać', 'potrzebować', 'siedzieć', 'stać', 'śmiać się', 'świętować', 'oglądać telewizję', 'palić (papierosy)', 'płakać', 'boleć', 'martwić się', 'ćwiczyć', 'oddychać', 'uważać', 'chronić', 'tęsknić', 'brakować'], ilk: ['cześć', 'jeden', 'poniedziałek', 'mama / matka', 'chleb'], son: ['powodzenia', 'pierwszy', 'nigdy', 'wesele / ślub', 'warzywa'] }
 };
 test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, tekrarsız ve cümleli', () => {
   expect(fs.readdirSync(path.join(KLASOR, 'diller')).sort()).toEqual(Object.keys(EK).map(d => d + '.js').sort());
@@ -44,6 +45,8 @@ test('her dilin dosyası var; satırları kelimeler.js ile aynı sırada, dolu, 
         if (z.tan && z.tan.test(w) !== /^(der|die|das) /.test(kl[i].split('|')[1]) && !z.isimsiz.includes(w) && !(k === 's' && i < 12)) sorun.push('tanımlık ' + yer);
         // Eğik çizgiden sonraki ismin de tanımlığı yazılır: yoksa yanlışı (en arbete) doğru sayılırdı
         if (z.tan && z.tan.test(w) && w.split(' / ').some(x => !z.tan.test(x))) sorun.push('eş anlamlı tanımlıksız ' + yer);
+        // Öteki fiillerde bitmiş ve bitmemiş görünüş birlikte yazılır: yoksa kupować doğruyken yanlış sayılırdı
+        if (z.tek && /^(to |can$|must$)/.test(kl[i].split('|')[2]) && !w.includes(' / ') && !z.tek.includes(w)) sorun.push('fiilin eşi yok ' + yer);
         const kok = sade(z.tan ? w.replace(z.tan, '') : w).replace(/\(.*\)/, '').trim(), parca = kok.split(/[^\p{L}]+/u).filter(x => x.length > 2);
         if (!z.cekim.includes(w) && !(parca.length ? parca : [kok]).some(x => sade(o).includes(x.slice(0, Math.max(3, x.length - (z.ek || 2)))))) sorun.push('cümlede yok ' + yer);
       });
